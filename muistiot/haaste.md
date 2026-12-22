@@ -75,11 +75,31 @@ pelkällä kirjauksella. Pelaajan täytyy ensin tehdä tilanteesta
 turvallinen omien oikeuksiensa ja käytettävissä olevien toimintojen
 puitteissa tai hälyttää apua.
 
+### Kirjauksen ajankäyttö (päätetty)
+
+Kirjaamisen pitää olla tärkeää, mutta siitä ei saa tulla tylsää
+paperityösimulaattoria.
+
+| Kirjaus | Aika |
+| --- | --- |
+| Lyhyt kirjaus | 1 peliminuutti |
+| Normaali työselostus | 2 peliminuuttia |
+| Tarkka luovutuskirjaus seuraavalle vuorolle | 3 peliminuuttia |
+
+### Kirjauksen vaikutukset (päätetty)
+
+- Seuraava työvuoro tietää, mitä on jo tutkittu.
+- Pelaaja ei joudu aloittamaan selvitystä alusta.
+- Puutteellinen kirjaus voi aiheuttaa turhaa työtä tai väärän
+  korjaustoimenpiteen.
+- Hyvä kirjaus parantaa työvuoron arviointia.
+
+Kirjaaminen ei saa pysäyttää vian pahenemista. Se ei myöskään korvaa
+välitöntä turvallisuustoimenpidettä.
+
 ## Avoimet kysymykset (haaste)
 
-- Miten paljon aikaa kirjaaminen vie?
-- Mihin hyvä kirjaus vaikuttaa: maineeseen, rakennuksen kuntoon,
-  huoltobudjettiin vai seuraavaan yöhön?
+- Miten puutteellinen kirjaus näkyy pelissä konkreettisesti?
 - Mitä "tilaa ammattilainen" maksaa ja kauanko siinä kestää?
 
 ## Muutosloki
@@ -93,3 +113,5 @@ puitteissa tai hälyttää apua.
 - 2026-12-22: Päätetty: pelissä on sähköinen huoltokirja. Kirjaus
   vaatii havainnon, tutkimuksen, syyn siirtoon ja jatkotoimenpiteen.
   Välittömän vaaran tehtävää ei voi siirtää pelkällä kirjauksella.
+- 2026-12-22: Päätetty kirjauksen ajankäyttö (1–3 peliminuuttia) ja
+  vaikutukset. Kirjaaminen ei pysäytä vian pahenemista.

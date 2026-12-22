@@ -26,6 +26,7 @@ käyttäjältä ensin varmistus.
 - [Talousmalli](muistiot/talousmalli.md) – resurssit ja talouden periaatteet.
 - [Haaste](muistiot/haaste.md) – aika, priorisointi ja vastuun kantaminen.
 - [Kiireellisyys](muistiot/kiireellisyys.md) – kiireellisyysluokat ja miten pelaaja tunnistaa kiireellisyyden.
+- [Ammattilaiset](muistiot/ammattilaiset.md) – ammattilaisten hinnat, kestot ja vianrajaus.
 - [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin (esim. anturiviat).
 
 ## Päätökset
@@ -98,6 +99,24 @@ vahvistusta:
   mittaustietojen ristiintarkistus ovat jatkokehitysidea. Rakenne
   suunnitellaan niin, että todellinen tila, järjestelmän ilmoittama
   tila ja pelaajan havainnot pidetään erillään alusta asti.
+- Jokaisella vialla on vakavuus, pahenemisnopeus ja seuraukset.
+  Seuraukset riippuvat vikatyypistä ja näkyvät pelimaailmassa.
+  Pahenemisnopeus on pelaajalle näkymätön (välitön, nopea, hidas,
+  vakaa). Olosuhteet, kuten pakkanen, vaikuttavat nopeuteen.
+- Tutkiminen ja mittaaminen ovat ilmaisia. Pelaajan sallittu huoltotyö
+  voi kuluttaa varaosia ja aikaa. Ammattilainen maksaa huoltobudjetista
+  ja vie aikaa.
+- Kirjaus kuluttaa 1–3 peliminuuttia ja auttaa seuraavaa vuoroa.
+  Kirjaaminen ei pysäytä vian pahenemista eikä korvaa välitöntä
+  turvallisuustoimenpidettä.
+- Ammattilaisen tilaaminen ilman kunnollista vianrajausta maksaa
+  enemmän, koska asentaja joutuu selvittämään vian. Hyvä kirjaus
+  pienentää kustannusta.
+- Pelaaja saa onnistua myös silloin, kun hän ei itse korjaa vikaa:
+  hän tunnistaa ongelman, tekee tilanteen turvalliseksi, hankkii
+  oikean avun ja jättää hyvän luovutuskirjauksen.
+- Peliluvut ovat pelitasapainotusta, eivät tosielämän kustannus- tai
+  aika-arvioita.
 
 ## Avoin idea: työkaverit
 
@@ -124,11 +143,9 @@ Pelisuunnittelu:
 - Mitä vikoja milläkin työkalulla voi tutkia? Tarkentuu myöhemmin.
 - Miten resurssit vaikuttavat toisiinsa? Miten yövuoron tulos siirtyy
   seuraaviin öihin?
-- Mihin hyvä kirjaus seuraavalle työvuorolle vaikuttaa? Miten paljon
-  aikaa kirjaaminen vie?
-- Millaisia tarkat seuraukset ovat eri vikatyypeille ja miten nopeasti
-  vika pahenee?
-- Mitä "tilaa ammattilainen" maksaa ja kauanko siinä kestää?
+- Miten puutteellinen kirjaus näkyy pelissä konkreettisesti?
+- Miten paljon ammattilaisen hinta nousee ilman vianrajausta?
+- Kuinka nopeasti ammattilainen tulee yöllä? Voiko tilauksen perua?
 - Miten useat yöt toimivat: onko yksi talo ja monta yötä, vai
   useita taloja?
 - Vaikuttaako yövuoron tulos seuraaviin öihin?
@@ -161,3 +178,6 @@ Pelisuunnittelu:
 - 2026-12-22: Päätetty: asukas voi vähätellä vakavaa vikaa. Luokat
   näkyvät tekstinä ja värinä. Seuraukset johtuvat viasta. Huoltokirja
   kirjaa siirrot. Anturiviat kirjattu jatkokehitykseen.
+- 2026-12-22: Päätetty vikojen seuraukset ja pahenemisnopeudet,
+  kirjauksen ajankäyttö ja ammattilaisten hinnat. Luvut ovat
+  pelitasapainotusta.

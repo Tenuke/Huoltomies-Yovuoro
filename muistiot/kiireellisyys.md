@@ -130,9 +130,11 @@ Pelaaja voi tutkia tilannetta ja tehdä oman arvionsa. Tutkimus
 - Pelaaja voi merkitä tehtävän odottamaan tai siirtää sen seuraavalle
   työvuorolle perustellusti.
 
-## Laiminlyönnin seuraukset
+## Laiminlyönnin seuraukset (päätetty)
 
 Seuraukset johtuvat itse viasta, eivät yksinkertaisesta pistevähennyksestä.
+
+Yleistaso luokittain:
 
 | Luokka | Mahdollinen seuraus |
 | --- | --- |
@@ -140,6 +142,39 @@ Seuraukset johtuvat itse viasta, eivät yksinkertaisesta pistevähennyksestä.
 | Kiireellinen | Asukkaiden olosuhteet heikkenevät, vika voi pahentua |
 | Normaali | Käyttömukavuus heikkenee, valituksia tulee |
 | Ei kiireellinen | Pieni haitta jatkuu, mutta vakavia seurauksia ei yleensä tule |
+
+Seuraukset vikatyypeittäin:
+
+| Vikatyypin esimerkki | Jos pelaaja ei reagoi |
+| --- | --- |
+| Vesivuoto | Vuoto kasvaa, vesi leviää ja rakenteiden vaurioitumisen riski kasvaa. |
+| Lämmitys ei toimi | Asunnot jäähtyvät vähitellen, asukkaiden tyytymättömyys kasvaa. |
+| Patteri ei lämpene | Yksittäinen asunto jäähtyy, mutta tilanne ei yleensä muutu nopeasti vaaralliseksi. |
+| IV-kone pysähtynyt | Ilmanvaihto heikkenee, sisäilma huononee ja asukkaat alkavat valittaa. |
+| Pumppu pitää ääntä | Vika voi pysyä pitkään ennallaan tai pahentua ja lopulta pysäyttää pumpun. |
+| Sähkövika | Voi aiheuttaa välittömän vaaran tai pahentua nopeasti. Tilanne on tehtävä turvalliseksi ja tarvittaessa kutsuttava ammattilainen. |
+| Valaisin pimeänä | Haitta jatkuu, pimeä alue voi aiheuttaa turvallisuusriskin. |
+
+Tärkeä ero: lämmityksen pysähtyminen koko rakennuksessa on aivan eri
+asia kuin yhden patterin kylmeneminen.
+
+Vian seuraukset näkyvät pelimaailmassa, eivät vain pistemenetyksinä.
+
+## Vian pahenemisnopeus (päätetty)
+
+Neljä nopeusluokkaa. Ne ovat pelaajalle näkymättömiä taustalla olevia
+ominaisuuksia. Pelaajan ei tarvitse tietää luokitusta. Hän oppii
+arvioimaan tilannetta havaintojen perusteella.
+
+| Luokka | Aika | Esimerkki |
+| --- | --- | --- |
+| Välitön | Minuuteissa | Vakava vesivuoto tai vaarallinen sähkövika. Tilanne voi muuttua nopeasti. |
+| Nopea | Tunneissa | Lämmityksen pysähtyminen pakkasella tai nopeasti paheneva pumppuvika. |
+| Hidas | Päivissä | Ilmanvaihdon heikkeneminen tai yksittäisen patterin toimintahäiriö. |
+| Vakaa | Ei itsestään pahene | Yksittäinen pimeä valaisin. Haitta jatkuu, mutta vika ei välttämättä pahene. |
+
+Pahenemisnopeuteen vaikuttavat olosuhteet. Esimerkiksi lämmitysvika
+on talvipakkasella kiireellisempi kuin kesällä.
 
 Esimerkki vesivuodosta:
 
@@ -149,6 +184,9 @@ Esimerkki vesivuodosta:
 - Lopulta voi syntyä suurempi vahinko.
 
 Näin pelaaja oppii, miksi kiireellisyydellä on merkitystä.
+
+Luvut ovat pelitasapainotusta, eivät tosielämän kustannus- tai
+aika-arvioita.
 
 ## Lopulliset pelisäännöt (päätetty)
 
@@ -163,8 +201,7 @@ Näin pelaaja oppii, miksi kiireellisyydellä on merkitystä.
 
 ## Avoimet kysymykset (kiireellisyys)
 
-- Millaisia tarkat seuraukset ovat eri vikatyypeille?
-- Miten paljon aikaa kuluu, ennen kuin vika pahenee?
+- Tarkat peliluvut vikatyypeittäin tarkentuvat toteutuksen yhteydessä.
 
 ## Muutosloki
 
@@ -175,3 +212,6 @@ Näin pelaaja oppii, miksi kiireellisyydellä on merkitystä.
   Luokat näkyvät tekstinä ja värinä. Seuraukset johtuvat viasta.
   Todellista vakavuutta ei näytetä pelaajalle. Lopulliset pelisäännöt
   kirjattu.
+- 2026-12-22: Päätetty seuraukset vikatyypeittäin ja neljä
+  pahenemisnopeusluokkaa (välitön, nopea, hidas, vakaa). Luvut ovat
+  pelitasapainotusta.

@@ -25,6 +25,10 @@ perusidea on hyväksytty. Yksityiskohtia voi vielä muokata.
 - Huoltobudjetti on taloyhtiön rahaa. Pelaajalla ei ole omaa rahaa.
 - Työkalut kuuluvat peliin.
 - Pelissä yritetään noudattaa tosielämää monelta osin.
+- Ammattilaiset maksavat huoltobudjetista. Hinnat ja kestot ovat
+  tiedostossa [Ammattilaiset](ammattilaiset.md).
+- Pelaajan tekemä selvitys ja mittaaminen eivät maksa rahaa.
+  Pelaajan sallittu huoltotyö voi kuluttaa varaosia ja aikaa.
 
 ## Työkalut
 
@@ -75,3 +79,5 @@ Nämä työkaluideat on hyväksytty. Niitä voi muokata myöhemmin.
 - 2026-12-22: Työkaluidea hyväksytty: perustyökalut autossa,
   erikoistyökalut havaintoihin ja huoltobudjetista, ulkopuolinen
   palvelu vaihtoehtona. Väsymys (kunto) jäi avoimeksi.
+- 2026-12-22: Ammattilaisten hinnat ja kestot kirjattu. Tutkiminen on
+  ilmaista, ammattilainen maksaa huoltobudjetista.
