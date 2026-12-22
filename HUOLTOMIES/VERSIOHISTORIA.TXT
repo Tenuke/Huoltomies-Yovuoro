@@ -16,6 +16,18 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.3.1 - 2026-12-22
+------------------
+
+Korjaus versioon 0.3.0.
+
+- Alapalkin vilkkuminen poistettu. Peli piirtaa alapalkin vain, kun
+  sen teksti muuttuu (esimerkiksi kun hahmo kaantyy esineen eteen).
+  Aiemmin alapalkki tyhjennettiin ja piirrettiin uudelleen joka
+  liikkeella.
+- Testattu: Open Watcom -kaannos ilman virheita. DOSBox-Stagingilla
+  TEST OK ja nappainten automaattitesti.
+
 0.3.0 - 2026-12-22
 ------------------
 

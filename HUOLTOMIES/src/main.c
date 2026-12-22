@@ -9,9 +9,10 @@
 #include "world.h"
 
 #define PLAYER_SPEED 2
-#define GAME_VERSION "0.3.0"
+#define GAME_VERSION "0.3.1"
 
 static const char *HUD_TEXT = "M=TEHTAVAT I=INVENTAARIO ESC=VALIKKO";
+static char hud_shown[64] = "";
 
 /* Object in the tile the player is facing, or -1. */
 static int front_object(void)
@@ -32,25 +33,28 @@ static int front_object(void)
     return world_object_at(col, row);
 }
 
-static void draw_hud(void)
+/* Redraw the bottom bar only when its text changes, unless forced. */
+static void draw_hud(int force)
 {
     char buf[64];
     int idx;
 
     idx = front_object();
-    if (idx >= 0) {
+    if (idx >= 0)
         sprintf(buf, "ENTER = TUTKI: %s", world_object_name(idx));
-        ui_draw_hud(buf);
-    } else {
-        ui_draw_hud(HUD_TEXT);
-    }
+    else
+        strcpy(buf, HUD_TEXT);
+    if (!force && strcmp(buf, hud_shown) == 0)
+        return;
+    ui_draw_hud(buf);
+    strcpy(hud_shown, buf);
 }
 
 static void draw_room(void)
 {
     map_draw();
     player_draw();
-    draw_hud();
+    draw_hud(1);
 }
 
 static void draw_tasks_panel(void)
@@ -296,7 +300,7 @@ int main(int argc, char *argv[])
         if (player_x() != old_x || player_y() != old_y) {
             map_redraw_area(old_x, old_y, PLAYER_SIZE, PLAYER_SIZE);
             player_draw();
-            draw_hud();
+            draw_hud(0);
         }
     }
 

@@ -221,3 +221,5 @@ Pelisuunnittelu:
 - 2026-12-22: Vaihe 3 toteutettu (versio 0.3.0): interaktiiviset
   esineet, käyttöliittymä (HUD, tehtävälista, inventaario, esinepaneeli,
   valikko) ja oma 5 x 7 kirjasin. Testattu DOSBox-Stagingissa.
+- 2026-12-22: Versio 0.3.1: alapalkki piirretään vain, kun sen teksti
+  muuttuu, jotta se ei välähdä joka liikkeellä.
