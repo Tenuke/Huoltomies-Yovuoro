@@ -16,6 +16,20 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.3.2 - 2026-12-22
+------------------
+
+Piirron nopeutus.
+
+- Suorakaide, nayton tyhjennys ja sprite piirretaan nyt suoraan
+  nayttomuistiin. Rajaus tehdaan kerran, ei jokaiselle pikselille.
+- Kirjaimet piirretaan suoraan nayttomuistiin, ei jokaisen pikselin
+  kautta erillisella suorakaidepiirrolla.
+- Pienikin uudelleenpiirto (paneelit, alapalkin tekstin muutos,
+  liikkuminen) on nyt selvasti nopeampi.
+- Testattu: Open Watcom -kaannos ilman virheita. DOSBox-Stagingilla
+  TEST OK ja nappainten automaattitesti.
+
 0.3.1 - 2026-12-22
 ------------------
 

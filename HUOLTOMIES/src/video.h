@@ -13,4 +13,7 @@ void video_draw_sprite(int x, int y, const unsigned char *sprite,
 void video_wait_vsync(void);
 void video_save_raw(const char *name);
 
+/* Direct access to the framebuffer for fast drawing (font). */
+unsigned char __far *video_mem(void);
+
 #endif

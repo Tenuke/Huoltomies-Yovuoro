@@ -223,3 +223,6 @@ Pelisuunnittelu:
   valikko) ja oma 5 x 7 kirjasin. Testattu DOSBox-Stagingissa.
 - 2026-12-22: Versio 0.3.1: alapalkki piirretään vain, kun sen teksti
   muuttuu, jotta se ei välähdä joka liikkeellä.
+- 2026-12-22: Versio 0.3.2: piirto suoraan näyttömuistiin (nopeampi
+  suorakaide, sprite, kirjaimet ja tyhjennys). Poistaa uudelleenpiirron
+  nykimisen.

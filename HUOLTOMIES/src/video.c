@@ -1,9 +1,15 @@
 #include <i86.h>
 #include <conio.h>
 #include <stdio.h>
+#include <string.h>
 #include "video.h"
 
 #define VGA ((unsigned char __far *)MK_FP(0xA000, 0))
+
+unsigned char __far *video_mem(void)
+{
+    return VGA;
+}
 
 void video_set_mode(unsigned char mode)
 {
@@ -16,47 +22,64 @@ void video_set_mode(unsigned char mode)
 
 void video_clear(unsigned char color)
 {
-    int i;
-
-    for (i = 0; i < VGA_WIDTH * VGA_HEIGHT; ++i)
-        VGA[i] = color;
+    _fmemset(VGA, color, VGA_WIDTH * VGA_HEIGHT);
 }
 
+/* Clip the rectangle once, then fill rows with fast memory writes. */
 void video_fill_rect(int x, int y, int w, int h, unsigned char color)
 {
-    int tx, ty, px, py;
+    int row;
+    unsigned char __far *p;
 
-    for (ty = 0; ty < h; ++ty) {
-        py = y + ty;
-        if (py < 0 || py >= VGA_HEIGHT)
-            continue;
-        for (tx = 0; tx < w; ++tx) {
-            px = x + tx;
-            if (px < 0 || px >= VGA_WIDTH)
-                continue;
-            VGA[py * VGA_WIDTH + px] = color;
-        }
+    if (w <= 0 || h <= 0)
+        return;
+    if (x < 0) {
+        w += x;
+        x = 0;
+    }
+    if (y < 0) {
+        h += y;
+        y = 0;
+    }
+    if (x + w > VGA_WIDTH)
+        w = VGA_WIDTH - x;
+    if (y + h > VGA_HEIGHT)
+        h = VGA_HEIGHT - y;
+    if (w <= 0 || h <= 0)
+        return;
+    p = VGA + y * VGA_WIDTH + x;
+    for (row = 0; row < h; ++row) {
+        _fmemset(p, color, w);
+        p += VGA_WIDTH;
     }
 }
 
 void video_draw_sprite(int x, int y, const unsigned char *sprite,
                        int w, int h, unsigned char transparent)
 {
-    int sx, sy, px, py;
+    int sx, sy, sx0, sx1, py;
     unsigned char color;
+    unsigned char __far *p;
 
+    if (w <= 0 || h <= 0)
+        return;
+    sx0 = 0;
+    sx1 = w;
+    if (x < 0)
+        sx0 = -x;
+    if (x + w > VGA_WIDTH)
+        sx1 = VGA_WIDTH - x;
+    if (sx0 >= sx1)
+        return;
     for (sy = 0; sy < h; ++sy) {
         py = y + sy;
         if (py < 0 || py >= VGA_HEIGHT)
             continue;
-        for (sx = 0; sx < w; ++sx) {
+        p = VGA + py * VGA_WIDTH + x;
+        for (sx = sx0; sx < sx1; ++sx) {
             color = sprite[sy * w + sx];
-            if (color == transparent)
-                continue;
-            px = x + sx;
-            if (px < 0 || px >= VGA_WIDTH)
-                continue;
-            VGA[py * VGA_WIDTH + px] = color;
+            if (color != transparent)
+                p[sx] = color;
         }
     }
 }
