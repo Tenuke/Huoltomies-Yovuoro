@@ -6,7 +6,7 @@
 #include "player.h"
 
 #define PLAYER_SPEED 2
-#define GAME_VERSION "0.2.0"
+#define GAME_VERSION "0.2.1"
 
 static void run_test(void)
 {
@@ -48,7 +48,7 @@ static void run_test(void)
 
 int main(int argc, char *argv[])
 {
-    int key;
+    int key, old_x, old_y;
 
     if (argc > 1 && strcmp(argv[1], "test") == 0) {
         video_set_mode(0x13);
@@ -57,12 +57,18 @@ int main(int argc, char *argv[])
     }
 
     video_set_mode(0x13);
+    map_draw();
     player_init(2, 2);
+    player_draw();
 
     for (;;) {
+        video_wait_vsync();
         key = input_read_key();
         if (key == KEY_ESC)
             break;
+
+        old_x = player_x();
+        old_y = player_y();
         if (key == KEY_UP)
             player_move(0, -PLAYER_SPEED);
         else if (key == KEY_DOWN)
@@ -72,12 +78,14 @@ int main(int argc, char *argv[])
         else if (key == KEY_RIGHT)
             player_move(PLAYER_SPEED, 0);
 
-        map_draw();
-        player_draw();
-        video_wait_vsync();
+        if (player_x() != old_x || player_y() != old_y) {
+            map_redraw_area(old_x, old_y, PLAYER_SIZE, PLAYER_SIZE);
+            player_draw();
+        }
     }
 
     video_set_mode(0x03);
-    printf("HUOLTO.EXE %s - peli paattyi (Esc).\n", GAME_VERSION);
+    printf("HUOLTO.EXE %s - peli paattyi (Esc). x=%d y=%d\n",
+           GAME_VERSION, player_x(), player_y());
     return 0;
 }

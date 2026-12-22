@@ -65,26 +65,50 @@ static void draw_machine(int x, int y)
     video_fill_rect(x + 9, y + 9, 4, 4, 13);
 }
 
+void map_draw_tile(int col, int row)
+{
+    int x, y;
+
+    if (col < 0 || col >= MAP_COLS || row < 0 || row >= MAP_ROWS)
+        return;
+    x = col * TILE_SIZE;
+    y = row * TILE_SIZE;
+    switch (tile_at(col, row)) {
+    case TILE_WALL:
+        draw_wall(x, y);
+        break;
+    case TILE_MACHINE:
+        draw_machine(x, y);
+        break;
+    default:
+        draw_floor(x, y);
+        break;
+    }
+}
+
 void map_draw(void)
 {
-    int col, row, x, y;
+    int col, row;
 
     video_clear(0);
-    for (row = 0; row < MAP_ROWS; ++row) {
-        y = row * TILE_SIZE;
-        for (col = 0; col < MAP_COLS; ++col) {
-            x = col * TILE_SIZE;
-            switch (tile_at(col, row)) {
-            case TILE_WALL:
-                draw_wall(x, y);
-                break;
-            case TILE_MACHINE:
-                draw_machine(x, y);
-                break;
-            default:
-                draw_floor(x, y);
-                break;
-            }
-        }
-    }
+    for (row = 0; row < MAP_ROWS; ++row)
+        for (col = 0; col < MAP_COLS; ++col)
+            map_draw_tile(col, row);
+}
+
+/* Redraw the tiles that cover a screen area (used to erase the player). */
+void map_redraw_area(int x, int y, int w, int h)
+{
+    int col, row;
+    int c0, c1, r0, r1;
+
+    if (w <= 0 || h <= 0)
+        return;
+    c0 = x / TILE_SIZE;
+    c1 = (x + w - 1) / TILE_SIZE;
+    r0 = y / TILE_SIZE;
+    r1 = (y + h - 1) / TILE_SIZE;
+    for (row = r0; row <= r1; ++row)
+        for (col = c0; col <= c1; ++col)
+            map_draw_tile(col, row);
 }

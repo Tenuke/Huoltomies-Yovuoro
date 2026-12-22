@@ -1,7 +1,7 @@
 HUOLTOMIES - YOVUORO
 ====================
 
-Versio 0.2.0: testihuone, pelihahmo, liikkuminen ja tormaykset.
+Versio 0.2.1: testihuone, pelihahmo, liikkuminen ja tormaykset.
 Versiohistoria on tiedostossa VERSIOHISTORIA.TXT.
 
 Ohjaus

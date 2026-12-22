@@ -215,3 +215,6 @@ Pelisuunnittelu:
 - 2026-12-22: Versiohistoria aloitettu tiedostoon
   HUOLTOMIES/VERSIOHISTORIA.TXT. Versiointi X.Y.Z: 0.1.0 = VGA-testi,
   0.2.0 = testihuone ja liikkuminen.
+- 2026-12-22: Versio 0.2.1: poistettu hahmon vilkkuminen (osittainen
+  uudelleenpiirto ja pystytahdistus) ja parannettu näppäinten
+  tunnistusta.

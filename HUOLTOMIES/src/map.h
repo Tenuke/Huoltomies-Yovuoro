@@ -10,6 +10,8 @@
 #define TILE_MACHINE 2
 
 void map_draw(void);
+void map_draw_tile(int col, int row);
+void map_redraw_area(int x, int y, int w, int h);
 unsigned char map_tile(int col, int row);
 int map_is_solid(int col, int row);
 

@@ -16,6 +16,19 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.2.1 - 2026-12-22
+------------------
+
+Korjauksia versioon 0.2.0.
+
+- Hahmon vilkkuminen poistettu. Peli piirtaa kartan vain kerran ja
+  paivittaa liikkuessa vain hahmon vanhan ja uuden kohdan. Piirto
+  tehdaan pystytahdistuksen alussa.
+- Nappainten kasittely on varmempi: myos 0xE0-alkuinen ja pelkka
+  skannauskoodi tunnistetaan nuolinappaimiksi.
+- Testattu: automaattinen nappaintesti (oikea, oikea, ylos, vasen, alas,
+  Esc) siirsi hahmon oikeaan paikkaan (x=36 y=34). Testiajo TEST OK.
+
 0.2.0 - 2026-12-22
 ------------------
 
