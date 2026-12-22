@@ -23,6 +23,7 @@ käyttäjältä ensin varmistus.
 ## Muistiot
 
 - [Konsepti](muistiot/konsepti.md) – pelin idea, kulku ja esimerkki.
+- [Talousmalli](muistiot/talousmalli.md) – resurssit ja talouden periaatteet (alustava).
 
 ## Päätökset
 
@@ -46,6 +47,13 @@ tiedostossa. Seuraavat asiat odottavat vahvistusta:
 - Pelaaja selviää lopulta useampi yö. Raha ja työkalut liittyvät tähän.
 - Resurssit: aika, kunto, raha, maine ja työkalut. Tarkat kuvaukset
   ovat konsepti-tiedostossa.
+- Diagnoosi: pelaaja ei tiedä vikaa heti. Hän saa havaintoja ja
+  päättelee diagnoosin. Asukkaiden ilmoitukset ovat epätarkkoja.
+  Hyvä tutkiminen säästää rahaa ja ehkäisee turhia korjauksia.
+- Alustava talousmalli: resurssit ovat työaika, huoltobudjetti,
+  rakennuksen kunto ja asukastyytyväisyys. Tarkat kuvaukset ovat
+  talousmalli-tiedostossa. Tämä eroaa aiemmasta resurssilistasta, joten
+  yhdistäminen odottaa vahvistusta.
 
 ## Avoin idea: työkaverit
 
@@ -67,6 +75,10 @@ Peli ja tekniikka:
 Pelisuunnittelu:
 
 - Miten korjaaminen toimii käyttöliittymässä?
+- Vahvistus talousmalliin: korvaako uusi talousmalli aiemman
+  resurssilistan? Jäävätkö pelaajan väsymys (kunto) ja työkalut peliin?
+- Miten resurssit vaikuttavat toisiinsa? Miten yövuoron tulos siirtyy
+  seuraaviin öihin?
 - Miten useat yöt toimivat: onko yksi talo ja monta yötä, vai
   useita taloja?
 - Vaikuttaako yövuoron tulos seuraaviin öihin?
@@ -84,3 +96,5 @@ Pelisuunnittelu:
   maine, työkalut).
 - 2026-12-22: Vahvistettu tavoite selvitä useampi yö. Työkaverit ja
   tehtävien delegointi kirjattu avoimeksi ideaksi.
+- 2026-12-22: Lisätty diagnoosi-idea ja alustava talousmalli
+  (työaika, huoltobudjetti, rakennuksen kunto, asukastyytyväisyys).

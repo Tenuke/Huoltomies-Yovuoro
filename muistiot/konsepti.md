@@ -50,6 +50,18 @@ Suuri asuinkiinteistö. Siinä on:
 - Vikoja pitää selvittää. Pelaaja ei vain paina "korjaa"-nappia.
 - Aika kuluu, ja uusia vikailmoituksia tulee koko ajan.
 
+## Diagnoosi: havainnoista päätelmään
+
+- Pelaaja ei tiedä heti, mikä vika on.
+- Hän saa havaintoja. Havaintojen perusteella hän muodostaa diagnoosin.
+- Hyvä tutkiminen säästää rahaa ja ehkäisee turhia korjauksia.
+- Asukkaat eivät yleensä anna ammattilaistason tietoa. He kertovat
+  oman kokemuksensa ja oman epäilynsä vioista.
+- Pelaajan pitää erottaa, mitä asukas sanoo, ja mitä mittarit ja
+  laitteet oikeasti näyttävät.
+- Hyvä huoltomies ei ole se, joka ostaa eniten varaosia. Hän on se,
+  joka selvittää, mitä on oikeasti tapahtunut.
+
 ## Pelaajan resurssit
 
 | Resurssi | Merkitys |
@@ -62,6 +74,11 @@ Suuri asuinkiinteistö. Siinä on:
 
 Pelaajan tavoite on selvitä lopulta useampi yö. Raha ja työkalut
 liittyvät tähän: niitä voi hankkia myöhemmin.
+
+Alustava talousmalli on omassa tiedostossa
+[Talousmalli](talousmalli.md). Siinä resurssit ovat työaika,
+huoltobudjetti, rakennuksen kunto ja asukastyytyväisyys. Se eroaa
+hieman tämän taulukon resursseista. Yhdistäminen odottaa vahvistusta.
 
 ## Työkaverit (avoin idea)
 
@@ -111,3 +128,5 @@ etsiä.
   yövuoron tavoite ja resurssit (aika, kunto, raha, maine, työkalut).
 - 2026-12-22: Vahvistettu tavoite selvitä useampi yö. Kirjattu
   työkaverit avoimeksi ideaksi: delegointi, kulutettava resurssi avoin.
+- 2026-12-22: Lisätty diagnoosi-idea (havainnot ja asukkaiden
+  epätarkat ilmoitukset) ja linkki talousmalli-tiedostoon.
