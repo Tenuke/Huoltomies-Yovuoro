@@ -212,3 +212,6 @@ Pelisuunnittelu:
 - 2026-12-22: Vaihe 2 toteutettu: testihuone, pelihahmo, nuolinäppäin-
   liikkuminen ja törmäykset. Testiajo (HUOLTO.EXE test) meni läpi
   DOSBox-Stagingissa.
+- 2026-12-22: Versiohistoria aloitettu tiedostoon
+  HUOLTOMIES/VERSIOHISTORIA.TXT. Versiointi X.Y.Z: 0.1.0 = VGA-testi,
+  0.2.0 = testihuone ja liikkuminen.

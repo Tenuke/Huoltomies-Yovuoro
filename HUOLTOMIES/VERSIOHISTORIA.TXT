@@ -1,0 +1,47 @@
+HUOLTOMIES - YOVUORO
+Versiohistoria
+==============
+
+Versiointi
+----------
+
+Versionumero on muotoa X.Y.Z.
+
+- X = 0, kunnes peli on valmis. Valmiin pelin ensimmainen versio on 1.0.0.
+- Y kasvaa yhdella, kun peliin tulee uusi ominaisuus tai kehitysvaihe
+  valmistuu (esim. liikkuminen, tehtavalista, aani).
+- Z kasvaa yhdella, kun tehdaan pieni korjaus tai muutos, joka ei lisaa
+  uutta ominaisuutta.
+
+Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
+kirjataan paivamaara, muutokset ja miten se testattiin.
+
+0.2.0 - 2026-12-22
+------------------
+
+Testihuone, pelihahmo, liikkuminen ja tormaykset (kehitysvaihe 2).
+
+- Testihuone: 20 x 12 ruutua, ruskeat seinat, harmaa lattia ja kaksi
+  konetta oikeassa ylakulmassa.
+- Pelihahmo: 12 x 12 pikselin huoltomies.
+- Liikkuminen nuolinappaimilla, 2 pikselia kerrallaan.
+- Tormaykset: hahmo ei paase seinista eika koneista lapi.
+- Esc palauttaa tekstinayton.
+- Automaattinen testi: HUOLTO.EXE test.
+
+Testattu: Open Watcom -kaannos ilman virheita. DOSBox-Stagingilla
+automaattinen testi tulosti TEST OK. Ruutukaappaus tarkistettu.
+
+0.1.0 - 2026-12-22
+------------------
+
+Ensimmainen toimiva DOS-ohjelma: VGA-testi (kehitysvaihe 1).
+
+- HUOLTO.EXE kääntyy Open Watcom 2.x:lla 16-bittiseksi DOS-ohjelmaksi.
+- Vaihtaa VGA Mode 13h -tilaan (320 x 200, 256 varia).
+- Piirtaa testikuvan: varipalkit, shakkilaudan, raidat, reunat ja
+  vinoviivan.
+- Palaa tekstinayttoon nappainpainalluksella tai 3 sekunnin kuluttua.
+
+Testattu: Open Watcom -kaannos ilman virheita. DOSBox-Stagingilla
+ohjelma vaihtoi Mode 13h -tilaan ja palasi tekstinayttoon.

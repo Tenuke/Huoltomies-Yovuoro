@@ -6,6 +6,7 @@
 #include "player.h"
 
 #define PLAYER_SPEED 2
+#define GAME_VERSION "0.2.0"
 
 static void run_test(void)
 {
@@ -77,6 +78,6 @@ int main(int argc, char *argv[])
     }
 
     video_set_mode(0x03);
-    printf("HUOLTO.EXE - peli paattyi (Esc).\n");
+    printf("HUOLTO.EXE %s - peli paattyi (Esc).\n", GAME_VERSION);
     return 0;
 }
