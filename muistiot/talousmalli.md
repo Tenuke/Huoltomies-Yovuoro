@@ -29,6 +29,14 @@ perusidea on hyväksytty. Yksityiskohtia voi vielä muokata.
   tiedostossa [Ammattilaiset](ammattilaiset.md).
 - Pelaajan tekemä selvitys ja mittaaminen eivät maksa rahaa.
   Pelaajan sallittu huoltotyö voi kuluttaa varaosia ja aikaa.
+- Pelaajaa ei rangaista siitä, että hän tutkii ongelman huolellisesti.
+- Kustannuksia syntyvät varaosista, materiaaleista, ulkopuolisen
+  ammattilaisen tilaamisesta ja mahdollisista laiminlyönnin
+  aiheuttamista vahingoista.
+- Pelaaja ei saa tehdä kaikkia töitä itse. Turvallisuus, osaaminen ja
+  pätevyysrajoitukset pitää huomioida.
+- Mielivaltaisia pistemenetyksiä ei käytetä korvaamaan pelimaailmassa
+  tapahtuvia seurauksia.
 
 ## Työkalut
 
@@ -81,3 +89,5 @@ Nämä työkaluideat on hyväksytty. Niitä voi muokata myöhemmin.
   palvelu vaihtoehtona. Väsymys (kunto) jäi avoimeksi.
 - 2026-12-22: Ammattilaisten hinnat ja kestot kirjattu. Tutkiminen on
   ilmaista, ammattilainen maksaa huoltobudjetista.
+- 2026-12-22: Kustannuslähteet ja sääntö pätevyysrajoista kirjattu.
+  Mielivaltaiset pistemenetykset kielletty.

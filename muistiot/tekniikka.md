@@ -48,13 +48,102 @@ lämpötilamittareita, pumppuja, venttiileitä ja säätöautomatiikkaa.
 7. Tarvittaessa tehdä tilanne turvalliseksi ja kutsua ammattilainen.
 8. Kirjata tehdyt toimenpiteet ja keskeneräiset työt.
 
+## Ohjaus (alustava)
+
+| Näppäin | Toiminto |
+| --- | --- |
+| Nuolinäppäimet | Liikkuminen |
+| Enter | Vuorovaikutus |
+| I | Inventaario |
+| M | Tehtävälista |
+| Esc | Valikko / poistuminen |
+
+Ohjauksen pitää olla yksinkertainen ja toimia DOS-ympäristössä.
+
+## Äänet
+
+- Tavoite: AdLib / OPL2.
+- Mahdollisia ääniä: askeläänet, ovien äänet, pumppujen ja koneiden
+  äänet, hälytykset, valikoiden äänet ja taustamusiikki.
+- Äänet eivät ole ensimmäisen prototyypin tärkein asia. Ne lisätään
+  vasta, kun grafiikka, liikkuminen ja pelin perusrakenne toimivat.
+
+## Ohjelmiston rakenne
+
+- Koodi on modulaarista. Pelilogiikka ja grafiikka erotetaan.
+- Ei tarpeettoman monimutkaista pelimoottoria.
+- Järjestelmälogiikan pitää olla simuloitavissa ilman grafiikkakoodia.
+
+Ehdotettu hakemistorakenne:
+
+```
+HUOLTOMIES/
+  src/
+    main.c
+    video.c / video.h
+    input.c / input.h
+    player.c / player.h
+    map.c / map.h
+    world.c / world.h
+    interact.c
+    ui.c / ui.h
+    time.c / time.h
+    audio.c / audio.h
+    heating.c / heating.h
+  data/
+    graphics/
+    maps/
+    fonts/
+    music/
+  build/
+  Makefile
+  README.TXT
+```
+
+## Kehitysjärjestys
+
+Toteutus pienissä, testattavissa vaiheissa.
+
+1. **Vaihe 1:** DOS EXE kääntyy. VGA Mode 13h toimii. Testikuvio
+   näytölle. Tekstinäyttö palautuu poistuessa.
+2. **Vaihe 2:** Pelihahmo, liikkuminen, törmäykset ja yksi
+   testihuone.
+3. **Vaihe 3:** Interaktiiviset esineet, käyttöliittymä, tehtävälista
+   ja inventaario.
+4. **Vaihe 4:** Lämmitysjärjestelmän simulaatio, ensimmäinen oikea
+   vikatilanne, vian tutkiminen ja korjaaminen.
+5. **Vaihe 5:** Kolme vikatilannetta, ajan kuluminen, kirjaaminen ja
+   vuoron yhteenveto.
+
+## Agentin toimintaperiaatteet
+
+- Älä rakenna kaikkea kerralla.
+- Älä tee ennenaikaista optimointia.
+- Älä lisää tarpeettomia riippuvuuksia.
+- Testaa jokainen vaihe DOSBox-X:ssä.
+- Varmista, että tuloksena syntyy oikea DOS EXE.
+- Dokumentoi käännös- ja käynnistysohjeet.
+- Älä korvaa toimivaa ratkaisua tarpeettomasti uudella.
+- Pidä lähdekoodi ymmärrettävänä ja modulaarisena.
+- Kerro rehellisesti, jos jokin ominaisuus ei ole vielä toteutettu.
+
+## Mittaustiedon luotettavuus ja arkkitehtuuri
+
+- Kaikkea mittaustietoa ei pidä olettaa oikeaksi.
+- Myöhemmin voidaan toteuttaa viallisia lämpötila-antureita,
+  virheellisiä painemittareita, paine-eroanturin tai sen letkujen
+  vikoja, johdotus- ja liitosvikoja sekä automatiikan ja todellisten
+  olosuhteiden ristiriitoja.
+- Pelaajalla pitää olla mahdollisuus havaita ristiriita riippumattomilla
+  mittauksilla.
+- Ominaisuutta ei tarvitse toteuttaa ensimmäisessä prototyypissä, mutta
+  arkkitehtuurin pitää mahdollistaa se myöhemmin (ks.
+  [Jatkokehitys](jatkokehitys.md)).
+
 ## Avoimet kysymykset (tekniikka)
 
 - Mihin tallennus tehdään? (esim. tiedosto kiintolevylle)
-- Äänen laajuus: musiikki, äänet vai molemmat?
 - Kuka tekee grafiikan ja äänet?
-- Mitä ensimmäiseen versioon kuuluu? (talon koko, vikojen määrä,
-  yövuorojen määrä)
 - Miten peli jaetaan? (ladattava tiedosto GitHubissa)
 
 ## Muutosloki
@@ -63,3 +152,6 @@ lämpötilamittareita, pumppuja, venttiileitä ja säätöautomatiikkaa.
   16-bittinen DOS, HUOLTO.EXE, VGA Mode 13h, 320 × 200, 256 väriä,
   AdLib/OPL2, DOSBox-X, näppäimistö. Pelin tyyppi ja yövuoron kulku
   kirjattu.
+- 2026-12-22: Lisätty ohjaus, äänet, hakemistorakenne,
+  kehitysjärjestys ja agentin toimintaperiaatteet sekä vaatimus, että
+  arkkitehtuuri sallii mittaustiedon virheet myöhemmin.

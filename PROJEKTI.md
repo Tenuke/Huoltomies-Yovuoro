@@ -26,7 +26,8 @@ käyttäjältä ensin varmistus.
 - [Talousmalli](muistiot/talousmalli.md) – resurssit ja talouden periaatteet.
 - [Haaste](muistiot/haaste.md) – aika, priorisointi ja vastuun kantaminen.
 - [Kiireellisyys](muistiot/kiireellisyys.md) – kiireellisyysluokat ja miten pelaaja tunnistaa kiireellisyyden.
-- [Tekniikka](muistiot/tekniikka.md) – kohdealusta, työkalut ja pelinäkymä.
+- [Tekniikka](muistiot/tekniikka.md) – kohdealusta, työkalut, ohjaus ja rakenne.
+- [MVP](muistiot/mvp.md) – ensimmäisen pelattavan version tavoitteet.
 - [Ammattilaiset](muistiot/ammattilaiset.md) – ammattilaisten hinnat, kestot ja vianrajaus.
 - [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin (esim. anturiviat).
 
@@ -125,6 +126,17 @@ vahvistusta:
 - Pelinäkymä on ylhäältä kuvattu 2D-pikseligrafiikka. Laitteiden
   käyttöliittymät näyttävät toimintaa graafisilla elementeillä, eivät
   pelkkinä tekstivalikoina.
+- Ensimmäinen versio (MVP): yksi rakennus, yksi yövuoro (10–15 min),
+  yksi hahmo, muutama huone ja käytävä, yksi tekninen tila, kolme
+  vikatilannetta, tehtävälista, inventaario, yksi tekninen
+  käyttöliittymä ja yhteenveto. Ks. [MVP](muistiot/mvp.md).
+- Pelaaja ei saa tehdä kaikkia töitä itse. Turvallisuus, osaaminen ja
+  pätevyysrajoitukset huomioidaan.
+- Kustannuksia syntyy varaosista, materiaaleista, ammattilaisista ja
+  laiminlyönnin vahingoista. Mielivaltaisia pistemenetyksiä ei käytetä.
+- Koodi pidetään modulaarisena ja pelilogiikka erillään grafiikasta.
+  Kehitys tehdään vaiheittain ja testataan DOSBox-X:ssä.
+- Äänet (AdLib/OPL2) lisätään vasta, kun perusrakenne toimii.
 
 ## Avoin idea: työkaverit
 
@@ -139,10 +151,7 @@ ratkaistavaksi. Avoinna on, mitä resurssia delegointi kuluttaisi.
 Peli ja tekniikka:
 
 - Mihin tallennus tehdään?
-- Äänen laajuus: musiikki, äänet vai molemmat?
 - Kuka tekee grafiikan ja äänet?
-- Mitä ensimmäiseen versioon kuuluu? (talon koko, vikojen määrä,
-  yövuorojen määrä)
 - Miten peli jaetaan? (ladattava tiedosto GitHubissa)
 
 Pelisuunnittelu:
@@ -194,3 +203,6 @@ Pelisuunnittelu:
 - 2026-12-22: Tekniset lähtökohdat kirjattu: C, Open Watcom 2.x,
   16-bittinen DOS, HUOLTO.EXE, VGA Mode 13h, 320 × 200, 256 väriä,
   AdLib/OPL2, DOSBox-X ja näppäimistöohjaus.
+- 2026-12-22: MVP:n tavoitteet, ohjaus, äänet, hakemistorakenne ja
+  kehitysjärjestys kirjattu. Päätetty, ettei mielivaltaisia
+  pistemenetyksiä käytetä.
