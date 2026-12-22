@@ -136,6 +136,12 @@ vahvistusta:
   laiminlyönnin vahingoista. Mielivaltaisia pistemenetyksiä ei käytetä.
 - Koodi pidetään modulaarisena ja pelilogiikka erillään grafiikasta.
   Kehitys tehdään vaiheittain ja testataan DOSBox-X:ssä.
+- Pelin tarkoitus on viihde, ei opetus. Pelissä ei vaadita tarkkoja
+  määräyksiä eikä työntekijän lupia; yksityiskohtia saa yksinkertaistaa
+  ja ottaa vapauksia. Peli voi silti mallintaa tosielämää, ja joku voi
+  oppia siitä jotain. Käyttöehdoissa (kirjoitetaan myöhemmin) rajataan
+  vastuu tiukasti ja todetaan selvästi, ettei peli ole tarkoitettu
+  opetuskäyttöön.
 - Äänet (AdLib/OPL2) lisätään vasta, kun perusrakenne toimii.
 
 ## Avoin idea: työkaverit
@@ -226,3 +232,6 @@ Pelisuunnittelu:
 - 2026-12-22: Versio 0.3.2: piirto suoraan näyttömuistiin (nopeampi
   suorakaide, sprite, kirjaimet ja tyhjennys). Poistaa uudelleenpiirron
   nykimisen.
+- 2026-12-22: Päätetty: peli on viihdettä, ei opetusta. Määräyksistä
+  ja luvista voidaan ottaa vapauksia. Vastuu rajataan käyttöehdoissa,
+  jotka kirjoitetaan myöhemmin.
