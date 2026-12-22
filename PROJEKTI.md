@@ -206,3 +206,6 @@ Pelisuunnittelu:
 - 2026-12-22: MVP:n tavoitteet, ohjaus, äänet, hakemistorakenne ja
   kehitysjärjestys kirjattu. Päätetty, ettei mielivaltaisia
   pistemenetyksiä käytetä.
+- 2026-12-22: Vaihe 1 toteutettu: HUOLTOMIES/src, Makefile ja
+  README.TXT. HUOLTO.EXE kääntyy Open Watcomilla ja toimii
+  DOSBox-Stagingissa (VGA 13h ja paluu tekstinäyttöön).
