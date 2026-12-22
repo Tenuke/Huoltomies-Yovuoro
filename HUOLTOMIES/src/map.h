@@ -1,0 +1,16 @@
+#ifndef MAP_H
+#define MAP_H
+
+#define MAP_COLS 20
+#define MAP_ROWS 12
+#define TILE_SIZE 16
+
+#define TILE_FLOOR   0
+#define TILE_WALL    1
+#define TILE_MACHINE 2
+
+void map_draw(void);
+unsigned char map_tile(int col, int row);
+int map_is_solid(int col, int row);
+
+#endif

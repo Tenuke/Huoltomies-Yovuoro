@@ -1,0 +1,14 @@
+#ifndef INPUT_H
+#define INPUT_H
+
+/* BIOS key codes (AH = scancode, AL = ASCII). */
+#define KEY_ESC  0x011B
+#define KEY_UP   0x4800
+#define KEY_DOWN 0x5000
+#define KEY_LEFT 0x4B00
+#define KEY_RIGHT 0x4D00
+
+/* Returns one key code, or 0 if no key is waiting. */
+int input_read_key(void);
+
+#endif

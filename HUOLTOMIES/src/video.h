@@ -6,7 +6,11 @@
 #define VGA_HEIGHT 200
 
 void video_set_mode(unsigned char mode);
-void video_draw_test(void);
-void video_wait_key(void);
+void video_clear(unsigned char color);
+void video_fill_rect(int x, int y, int w, int h, unsigned char color);
+void video_draw_sprite(int x, int y, const unsigned char *sprite,
+                       int w, int h, unsigned char transparent);
+void video_wait_vsync(void);
+void video_save_raw(const char *name);
 
 #endif

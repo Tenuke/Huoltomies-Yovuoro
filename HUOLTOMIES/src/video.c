@@ -1,4 +1,6 @@
 #include <i86.h>
+#include <conio.h>
+#include <stdio.h>
 #include "video.h"
 
 #define VGA ((unsigned char __far *)MK_FP(0xA000, 0))
@@ -12,71 +14,76 @@ void video_set_mode(unsigned char mode)
     int86(0x10, &r, &r);
 }
 
-/* Waits for a key press, or about 3 seconds. */
-void video_wait_key(void)
+void video_clear(unsigned char color)
 {
-    union REGS r;
-    unsigned long start, now;
-    volatile unsigned long __far *ticks =
-        (volatile unsigned long __far *)MK_FP(0x40, 0x6C);
-    volatile unsigned short __far *head =
-        (volatile unsigned short __far *)MK_FP(0x40, 0x1A);
-    volatile unsigned short __far *tail =
-        (volatile unsigned short __far *)MK_FP(0x40, 0x1C);
+    int i;
 
-    start = *ticks;
-    for (;;) {
-        if (*head != *tail) {       /* Key in BIOS keyboard buffer */
-            r.h.ah = 0x00;
-            r.x.ax = 0x0000;
-            int86(0x16, &r, &r);
-            return;
+    for (i = 0; i < VGA_WIDTH * VGA_HEIGHT; ++i)
+        VGA[i] = color;
+}
+
+void video_fill_rect(int x, int y, int w, int h, unsigned char color)
+{
+    int tx, ty, px, py;
+
+    for (ty = 0; ty < h; ++ty) {
+        py = y + ty;
+        if (py < 0 || py >= VGA_HEIGHT)
+            continue;
+        for (tx = 0; tx < w; ++tx) {
+            px = x + tx;
+            if (px < 0 || px >= VGA_WIDTH)
+                continue;
+            VGA[py * VGA_WIDTH + px] = color;
         }
-        now = *ticks;
-        if (now - start >= 55)      /* 55 ticks = about 3 seconds */
-            return;
     }
 }
 
-void video_draw_test(void)
+void video_draw_sprite(int x, int y, const unsigned char *sprite,
+                       int w, int h, unsigned char transparent)
 {
+    int sx, sy, px, py;
+    unsigned char color;
+
+    for (sy = 0; sy < h; ++sy) {
+        py = y + sy;
+        if (py < 0 || py >= VGA_HEIGHT)
+            continue;
+        for (sx = 0; sx < w; ++sx) {
+            color = sprite[sy * w + sx];
+            if (color == transparent)
+                continue;
+            px = x + sx;
+            if (px < 0 || px >= VGA_WIDTH)
+                continue;
+            VGA[py * VGA_WIDTH + px] = color;
+        }
+    }
+}
+
+/* Wait for the start of a vertical retrace. */
+void video_wait_vsync(void)
+{
+    while (inp(0x3DA) & 0x08)
+        ;
+    while (!(inp(0x3DA) & 0x08))
+        ;
+}
+
+/* Test helper: save the 320x200 framebuffer as raw bytes. */
+void video_save_raw(const char *name)
+{
+    FILE *f;
+    unsigned char row[VGA_WIDTH];
     int x, y;
 
-    /* Background */
-    for (y = 0; y < VGA_HEIGHT; ++y)
-        for (x = 0; x < VGA_WIDTH; ++x)
-            VGA[y * VGA_WIDTH + x] = 1;
-
-    /* 16 color bars (standard VGA palette) */
-    for (y = 0; y < 90; ++y)
-        for (x = 0; x < VGA_WIDTH; ++x)
-            VGA[y * VGA_WIDTH + x] = (unsigned char)(x / 20);
-
-    /* Checkerboard */
-    for (y = 90; y < 130; ++y)
-        for (x = 0; x < VGA_WIDTH; ++x)
-            VGA[y * VGA_WIDTH + x] =
-                (unsigned char)(((x / 8) + (y / 8)) & 1 ? 15 : 0);
-
-    /* Color stripes */
-    for (y = 130; y < 150; ++y)
-        for (x = 0; x < VGA_WIDTH; ++x)
-            VGA[y * VGA_WIDTH + x] = (unsigned char)(16 + (x / 40) * 9);
-
-    /* White border */
-    for (x = 0; x < VGA_WIDTH; ++x) {
-        VGA[x] = 15;
-        VGA[(VGA_HEIGHT - 1) * VGA_WIDTH + x] = 15;
-    }
+    f = fopen(name, "wb");
+    if (f == 0)
+        return;
     for (y = 0; y < VGA_HEIGHT; ++y) {
-        VGA[y * VGA_WIDTH] = 15;
-        VGA[y * VGA_WIDTH + VGA_WIDTH - 1] = 15;
+        for (x = 0; x < VGA_WIDTH; ++x)
+            row[x] = VGA[y * VGA_WIDTH + x];
+        fwrite(row, 1, VGA_WIDTH, f);
     }
-
-    /* Diagonal line */
-    for (y = 150; y < 195; ++y) {
-        x = (y - 150) * 4;
-        if (x < VGA_WIDTH)
-            VGA[y * VGA_WIDTH + x] = 14;
-    }
+    fclose(f);
 }

@@ -7,22 +7,20 @@ LD       = $(WATCOM)/binl64/wcl
 OUT      = build/HUOLTO.EXE
 CFLAGS   = -bt=dos -ms -0 -os -w4 -i=src
 
-OBJS = build/main.obj build/video.obj
+OBJS = build/main.obj build/video.obj build/input.obj \
+       build/map.obj build/player.obj
 
 all: $(OUT)
 
 build:
 	mkdir -p build
 
-build/main.obj: src/main.c src/video.h | build
-	WATCOM=$(WATCOM) INCLUDE=$(WATCOM)/h $(CC) $(CFLAGS) -fo=$@ src/main.c
-
-build/video.obj: src/video.c src/video.h | build
-	WATCOM=$(WATCOM) INCLUDE=$(WATCOM)/h $(CC) $(CFLAGS) -fo=$@ src/video.c
+build/%.obj: src/%.c | build
+	WATCOM=$(WATCOM) INCLUDE=$(WATCOM)/h $(CC) $(CFLAGS) -fo=$@ $<
 
 $(OUT): $(OBJS)
 	WATCOM=$(WATCOM) INCLUDE=$(WATCOM)/h PATH=$(WATCOM)/binl64:$(WATCOM)/binw:$$PATH \
 		$(LD) -bt=dos -ms -fe=$(OUT) $(OBJS)
 
 clean:
-	rm -f build/*.obj $(OUT)
+	rm -f build/*.obj $(OUT) build/TESTIMG.RAW build/OUT.TXT

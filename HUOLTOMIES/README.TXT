@@ -1,20 +1,30 @@
 HUOLTOMIES - YOVUORO
 ====================
 
-Vaihe 1: VGA-testi.
+Vaihe 2: testihuone, pelihahmo, liikkuminen ja tormaykset.
 
-Ohjelma vaihtaa VGA Mode 13h -tilaan (320x200, 256 varia),
-piirtaa testikuvan ja palaa tekstinayttoon. Se odottaa
-napainpainallusta noin 3 sekuntia.
+Ohjaus
+------
+
+Nuolinappaimet : liikkuminen
+Esc            : lopettaa ja palaa tekstinayttoon
+
+Peli nayttaa yhden testihuoneen:
+- Harmaa lattia.
+- Ruskeat seinat.
+- Kaksi konetta (sininen laatikko) oikeassa ylakulmassa.
+- Pelihahmo, joka ei voi kayda seinien eika koneiden paalla.
 
 Tiedostot
 ---------
 
-src/main.c    ohjelman alku
-src/video.c   VGA-tila, testikuva ja odotus
-src/video.h
-Makefile      kaannos
-build/        kaannoksen tulos (HUOLTO.EXE)
+src/main.c     ohjelman alku, pelisilmukka ja testiajo
+src/video.c    VGA-tila ja piirtaminen
+src/input.c    nappaimiston luku
+src/map.c      testihuone ja tormaystarkistus
+src/player.c   pelihahmo ja liikkuminen
+Makefile       kaannos
+build/         kaannoksen tulos (HUOLTO.EXE)
 
 Kaannos (Linux, Open Watcom 2.x)
 --------------------------------
@@ -39,9 +49,13 @@ Kaynnista DOSBox-X ja kirjoita:
 
     HUOLTO.EXE
 
-Ruudulle tulee testikuva. Palaa tekstinayttoon painamalla mita
-tahansa nappainta tai odottamalla 3 sekuntia.
+Liiku nuolinappaimilla. Esc palauttaa tekstinayton.
 
-Kaynnistys DOSBox-Stagingilla komentorivilla:
+Automaattinen testi
+-------------------
 
-    dosbox build/HUOLTO.EXE
+    HUOLTO.EXE test
+
+Testi kayttaa hahmoa seinaa pain ja tarkistaa, etta hahmo pysahtyy
+oikeaan kohtaan. Se tulostaa TEST OK tai TEST FAIL ja kirjoittaa
+kuvan tiedostoon TESTIMG.RAW (320x200 tavua).

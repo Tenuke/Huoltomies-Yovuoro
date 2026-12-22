@@ -209,3 +209,6 @@ Pelisuunnittelu:
 - 2026-12-22: Vaihe 1 toteutettu: HUOLTOMIES/src, Makefile ja
   README.TXT. HUOLTO.EXE kääntyy Open Watcomilla ja toimii
   DOSBox-Stagingissa (VGA 13h ja paluu tekstinäyttöön).
+- 2026-12-22: Vaihe 2 toteutettu: testihuone, pelihahmo, nuolinäppäin-
+  liikkuminen ja törmäykset. Testiajo (HUOLTO.EXE test) meni läpi
+  DOSBox-Stagingissa.
