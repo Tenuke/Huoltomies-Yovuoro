@@ -72,7 +72,7 @@ Tarkat kuvaukset ovat tiedostossa [Talousmalli](talousmalli.md).
 | Huoltobudjetti | Taloyhtiön raha. Kuluu varaosiin, ulkopuolisiin palveluihin ja suurempiin korjauksiin. |
 | Rakennuksen kunto | Järjestelmien toimintakunto ja vaurioiden kertyminen. |
 | Asukastyytyväisyys | Asukkaiden tyytyväisyys. Vaikuttaa lopputulokseen. |
-| Työkalut | Mitä vikoja pystyt tutkimaan. Vaikutus ja hankintatapa ovat avoimia. |
+| Työkalut | Mitä vikoja pystyt tutkimaan. Perustyökalut ovat autossa. Erikoistyökalut auttavat tutkimisessa ja ostetaan huoltobudjetista. |
 
 Pelaajan tavoite on selvitä lopulta useampi yö. Pelissä yritetään
 noudattaa tosielämää monelta osin.
@@ -103,6 +103,16 @@ Pelaaja tutkii lämmönjakohuoneen:
 Pelaajan pitää päätellä mittausten perusteella, mistä vikaa kannattaa
 etsiä.
 
+## Mittaustieto ja asukasilmoitukset
+
+- Pelaajalle ei koskaan anneta väärää teknistä mittaustietoa.
+  Ainoastaan asukkaan kuvaus voi olla epätarkka.
+- Pelkkä tutkiminen ja mittareiden tarkistaminen ei kuluta rahaa.
+- Kiireellisyysjärjestelmä on omassa tiedostossa
+  [Kiireellisyys](kiireellisyys.md).
+- Anturiviat ja mittausten vertailu ovat jatkokehitysidea:
+  [Jatkokehitys](jatkokehitys.md).
+
 ## Kaksi pelitapaa
 
 1. **Kävely:** Pelaaja liikkuu rakennuksessa omalla hahmollaan.
@@ -132,3 +142,6 @@ etsiä.
   epätarkat ilmoitukset) ja linkki talousmalli-tiedostoon.
 - 2026-12-22: Vahvistettu, että huoltobudjetti on taloyhtiön rahaa ja
   työkalut kuuluvat peliin. Resurssitaulukko päivitetty.
+- 2026-12-22: Lisätty sääntö: vain asukkaan kuvaus voi olla epätarkka,
+  tekninen mittaustieto on aina oikeaa. Linkit kiireellisyys- ja
+  jatkokehitysmuistioihin.

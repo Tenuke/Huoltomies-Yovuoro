@@ -39,30 +39,47 @@ Nämä vaihtoehdot kuvaavat, että huoltomiehen vastuu ei ole vain
 korjaaminen. Oikea ratkaisu voi olla myös vian rajaaminen tai avun
 pyytäminen.
 
-## Kirjaus seuraavalle työvuorolle (avoin)
+## Kirjaus seuraavalle työvuorolle (päätetty)
 
-Tämä idea on peräisin aiemmasta suunnittelusta toisen agentin kanssa.
-On avoinna, miten toteutus toimisi ja mihin se vaikuttaisi.
+Pelissä on yksinkertainen sähköinen huoltokirja.
 
-Agentin ehdotus:
+Esimerkki:
 
-- Pelaaja kirjaa työvuoron lopussa avoimet asiat. Hyvä kirjaus
-  tarkoittaa, että asia siirtyy seuraavaan yöhön ja voidaan hoitaa
-  sitten.
-- Hyvä kirjaus ei laske mainetta (asukastyytyväisyys), kun asia on
-  aidosti ei-kiireellinen.
-- Huono kirjaus tai kirjaamatta jättäminen voi pahentaa vikaa,
-  laskea rakennuksen kuntoa tai laskea asukastyytyväisyyttä.
-- Kirjaaminen vie vähän työaikaa.
+```
+Huoltokirja – tehtävän siirto
 
-Tämä on vain ehdotus. Sitä ei ole päätetty.
+Odottaa seuraavaa työvuoroa
+
+Tehtävä #003: Porraskäytävän valaistus
+
+- Havainto: Valaisin ei syty.
+- Tutkimus: Lamppu tarkistettu, ei korjausta tehty.
+- Syy siirtoon: Varaosa puuttuu.
+- Jatkotoimenpide: Hanki uusi valaisin.
+- Kiireellisyys: Normaali.
+
+Kirjaus klo 05:42 · Yövuoro
+
+Kirjaus valmis
+```
+
+Siirron yhteydessä pelaajan pitää antaa:
+
+1. Mitä havaittiin?
+2. Mitä tehtiin?
+3. Miksi työtä ei saatu valmiiksi?
+4. Mitä seuraavan vuoron pitää tehdä?
+
+**Tärkeä rajoitus:** välittömän vaaran tehtävää ei voi siirtää
+pelkällä kirjauksella. Pelaajan täytyy ensin tehdä tilanteesta
+turvallinen omien oikeuksiensa ja käytettävissä olevien toimintojen
+puitteissa tai hälyttää apua.
 
 ## Avoimet kysymykset (haaste)
 
-- Miten kirjaus seuraavalle työvuorolle toimii käytännössä?
-- Mihin kirjaus vaikuttaa: maineeseen, rakennuksen kuntoon,
-  huoltobudjettiin vai seuraavaan yöhön?
 - Miten paljon aikaa kirjaaminen vie?
+- Mihin hyvä kirjaus vaikuttaa: maineeseen, rakennuksen kuntoon,
+  huoltobudjettiin vai seuraavaan yöhön?
 - Mitä "tilaa ammattilainen" maksaa ja kauanko siinä kestää?
 
 ## Muutosloki
@@ -73,3 +90,6 @@ Tämä on vain ehdotus. Sitä ei ole päätetty.
 - 2026-12-22: Priorisoinnin tueksi lisätty kiireellisyysjärjestelmä
   omaan tiedostoon. Kysymys kiireellisyydestä poistettu tästä
   muistiosta.
+- 2026-12-22: Päätetty: pelissä on sähköinen huoltokirja. Kirjaus
+  vaatii havainnon, tutkimuksen, syyn siirtoon ja jatkotoimenpiteen.
+  Välittömän vaaran tehtävää ei voi siirtää pelkällä kirjauksella.

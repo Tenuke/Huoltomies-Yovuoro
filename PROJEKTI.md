@@ -26,6 +26,7 @@ käyttäjältä ensin varmistus.
 - [Talousmalli](muistiot/talousmalli.md) – resurssit ja talouden periaatteet.
 - [Haaste](muistiot/haaste.md) – aika, priorisointi ja vastuun kantaminen.
 - [Kiireellisyys](muistiot/kiireellisyys.md) – kiireellisyysluokat ja miten pelaaja tunnistaa kiireellisyyden.
+- [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin (esim. anturiviat).
 
 ## Päätökset
 
@@ -74,6 +75,29 @@ vahvistusta:
 - Peli ei saa vaatia arvaamista eikä rangaista tiedosta, jota pelaajalla
   ei ole ollut mahdollisuutta saada. Kiireellisyysjärjestelmä pidetään
   erillään vikojen simulaatiologiikasta.
+- Asukas voi vähätellä myös erittäin vakavaa vikaa. Asukkaan luonne
+  vaikuttaa ilmoitustapaan (hysteerinen, välinpitämätön, tekninen,
+  ikääntynyt). Pelaajalle ei koskaan anneta väärää teknistä
+  mittaustietoa; vain asukkaan kuvaus voi olla epätarkka.
+- Kiireellisyysluokat näkyvät vikailmoituksissa sekä tekstinä että
+  värinä. Näytetty luokka on alkuperäinen arvio. Pelaajalle ei näytetä
+  erillistä "todellinen kiireellisyys" -tietoa; sen pelaaja päättelee
+  havainnoista.
+- Asukkaan ilmoittama kiireellisyys ja vian todellinen vakavuus ovat
+  kaksi eri asiaa.
+- Laiminlyönnin seuraukset johtuvat itse viasta, eivät
+  pistevähennyksestä. Välitön: vahinko laajenee. Kiireellinen:
+  olosuhteet heikkenevät. Normaali: mukavuus heikkenee, valituksia.
+  Ei kiireellinen: pieni haitta jatkuu.
+- Tehtävän siirto seuraavalle vuorolle kirjataan sähköiseen
+  huoltokirjaan: mitä havaittiin, mitä tehtiin, miksi kesken, mitä
+  seuraavan pitää tehdä. Välittömän vaaran tehtävää ei voi siirtää
+  pelkällä kirjauksella; tilanne pitää tehdä turvalliseksi tai
+  hälyttää apua.
+- Anturien, mittareiden ja automaation virhetilanteet sekä
+  mittaustietojen ristiintarkistus ovat jatkokehitysidea. Rakenne
+  suunnitellaan niin, että todellinen tila, järjestelmän ilmoittama
+  tila ja pelaajan havainnot pidetään erillään alusta asti.
 
 ## Avoin idea: työkaverit
 
@@ -100,10 +124,10 @@ Pelisuunnittelu:
 - Mitä vikoja milläkin työkalulla voi tutkia? Tarkentuu myöhemmin.
 - Miten resurssit vaikuttavat toisiinsa? Miten yövuoron tulos siirtyy
   seuraaviin öihin?
-- Miten kirjaus seuraavalle työvuorolle toimii? Mihin se vaikuttaa?
-  Agentin ehdotus on haaste-tiedostossa.
-- Voiko asukas myös vähätellä välitöntä vikaa?
-- Millaisia seurauksia eri luokkien laiminlyönnistä tulee?
+- Mihin hyvä kirjaus seuraavalle työvuorolle vaikuttaa? Miten paljon
+  aikaa kirjaaminen vie?
+- Millaisia tarkat seuraukset ovat eri vikatyypeille ja miten nopeasti
+  vika pahenee?
 - Mitä "tilaa ammattilainen" maksaa ja kauanko siinä kestää?
 - Miten useat yöt toimivat: onko yksi talo ja monta yötä, vai
   useita taloja?
@@ -134,3 +158,6 @@ Pelisuunnittelu:
 - 2026-12-22: Kiireellisyysjärjestelmä kirjattu: neljä luokkaa,
   alustava kiireellisyys, asukkaan epätarkka kuvaus ja pelimaailman
   vihjeet. Pelaaja tekee lopullisen arvion.
+- 2026-12-22: Päätetty: asukas voi vähätellä vakavaa vikaa. Luokat
+  näkyvät tekstinä ja värinä. Seuraukset johtuvat viasta. Huoltokirja
+  kirjaa siirrot. Anturiviat kirjattu jatkokehitykseen.
