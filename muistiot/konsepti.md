@@ -64,21 +64,21 @@ Suuri asuinkiinteistö. Siinä on:
 
 ## Pelaajan resurssit
 
+Tarkat kuvaukset ovat tiedostossa [Talousmalli](talousmalli.md).
+
 | Resurssi | Merkitys |
 | --- | --- |
-| Aika | Yövuoro päättyy aamulla. |
-| Kunto | Väsymys ja jaksaminen. |
-| Raha | Varaosien ja työkalujen hankinta myöhemmin. |
-| Maine | Asukkaiden tyytyväisyys. |
-| Työkalut | Mitä vikoja pystyt tutkimaan. |
+| Työaika | Yövuoro päättyy aamulla. Tutkimus ja korjaus vievät aikaa. |
+| Huoltobudjetti | Taloyhtiön raha. Kuluu varaosiin, ulkopuolisiin palveluihin ja suurempiin korjauksiin. |
+| Rakennuksen kunto | Järjestelmien toimintakunto ja vaurioiden kertyminen. |
+| Asukastyytyväisyys | Asukkaiden tyytyväisyys. Vaikuttaa lopputulokseen. |
+| Työkalut | Mitä vikoja pystyt tutkimaan. Vaikutus ja hankintatapa ovat avoimia. |
 
-Pelaajan tavoite on selvitä lopulta useampi yö. Raha ja työkalut
-liittyvät tähän: niitä voi hankkia myöhemmin.
+Pelaajan tavoite on selvitä lopulta useampi yö. Pelissä yritetään
+noudattaa tosielämää monelta osin.
 
-Alustava talousmalli on omassa tiedostossa
-[Talousmalli](talousmalli.md). Siinä resurssit ovat työaika,
-huoltobudjetti, rakennuksen kunto ja asukastyytyväisyys. Se eroaa
-hieman tämän taulukon resursseista. Yhdistäminen odottaa vahvistusta.
+Aiempi kunto (väsymys ja jaksaminen) ei ole listassa. On avoinna,
+jääkö se peliin.
 
 ## Työkaverit (avoin idea)
 
@@ -130,3 +130,5 @@ etsiä.
   työkaverit avoimeksi ideaksi: delegointi, kulutettava resurssi avoin.
 - 2026-12-22: Lisätty diagnoosi-idea (havainnot ja asukkaiden
   epätarkat ilmoitukset) ja linkki talousmalli-tiedostoon.
+- 2026-12-22: Vahvistettu, että huoltobudjetti on taloyhtiön rahaa ja
+  työkalut kuuluvat peliin. Resurssitaulukko päivitetty.

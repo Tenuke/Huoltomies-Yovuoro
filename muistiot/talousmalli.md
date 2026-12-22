@@ -1,6 +1,6 @@
 # Pelin talousmalli – Huoltomies – Yövuoro
 
-Tila: alustava hahmotelma (2026-12-22). Odottaa vahvistusta.
+Tila: hahmotelma, perusasiat vahvistettu (2026-12-22).
 
 ## Periaate
 
@@ -14,30 +14,36 @@ Tila: alustava hahmotelma (2026-12-22). Odottaa vahvistusta.
 | Resurssi | Kuvaus |
 | --- | --- |
 | Työaika | Rajallinen ja tärkein resurssi. Jokainen tutkimus ja korjaus vie aikaa. |
-| Huoltobudjetti | Rajallinen. Taloyhtiöllä ei ole rahaa äärettömästi. Kuluu varaosiin, ulkopuolisiin palveluihin ja suurempiin korjauksiin. |
+| Huoltobudjetti | Rajallinen. On taloyhtiön rahaa, ei pelaajan omaa rahaa. Kuluu varaosiin, ulkopuolisiin palveluihin ja suurempiin korjauksiin. |
 | Rakennuksen kunto | Ylläpidettävä. Kuvaa järjestelmien toimintakuntoa ja vaurioiden kertymistä. |
 | Asukastyytyväisyys | Seurattava. Vaikuttaa pelin lopputulokseen, mutta ei saa ohjata tekemään vaarallisia ratkaisuja. |
+| Työkalut | Kuuluvat peliin. Mitä vikoja pystyt tutkimaan. Vaikutus ja hankintatapa ovat vielä avoinna. |
+
+## Päätökset
+
+- Huoltobudjetti on taloyhtiön rahaa. Pelaajalla ei ole omaa rahaa.
+- Työkalut kuuluvat peliin.
+- Pelissä yritetään noudattaa tosielämää monelta osin.
 
 ## Suhde aiempiin resursseihin
 
-Aiemmassa konseptissa resurssit olivat: aika, kunto (väsymys ja
-jaksaminen), raha (varaosien ja työkalujen hankinta), maine
-(asukkaiden tyytyväisyys) ja työkalut.
-
-Erot, jotka pitää vahvistaa:
-
 - **Työaika** vastaa aiempaa aikaa.
-- **Huoltobudjetti** vastaa aiempaa rahaa, mutta se on taloyhtiön
-  budjetti, ei pelaajan oma raha.
+- **Huoltobudjetti** vastaa aiempaa rahaa. Se on taloyhtiön budjetti,
+  ei pelaajan oma raha.
 - **Asukastyytyväisyys** vastaa aiempaa mainetta.
 - **Rakennuksen kunto** on uusi resurssi.
-- **Kunto (väsymys)** ja **työkalut** eivät ole uudessa listassa.
-  Jäävätkö ne peliin vai poistuvatko ne?
+- **Työkalut** jäävät peliin.
+- **Kunto (väsymys ja jaksaminen)** ei ole uudessa listassa. Asia on
+  vielä avoin.
 
 ## Avoimet kysymykset (talousmalli)
 
-- Korvaako uusi talousmalli aiemman resurssilistan kokonaan?
-- Jäävätkö pelaajan väsymys (kunto) ja työkalut peliin?
+- Jääkö pelaajan väsymys (kunto) peliin vai poistuuko se?
+- Mitä työkalut vaikuttavat? Mitä vikoja milläkin työkalulla voi
+  tutkia?
+- Millä resurssilla työkalut hankitaan? Vai ovatko ne jo valmiina
+  pelaajalla? Jos ne ostetaan, ostetaanko ne huoltobudjetista vai
+  jollain muulla resurssilla?
 - Miten työaika, budjetti, rakennuksen kunto ja asukastyytyväisyys
   vaikuttavat toisiinsa? Esimerkiksi: mitä tapahtuu, jos rakennuksen
   kunto huononee liikaa?
@@ -46,3 +52,6 @@ Erot, jotka pitää vahvistaa:
 ## Muutosloki
 
 - 2026-12-22: Ensimmäinen hahmotelma talousmallista kirjattu.
+- 2026-12-22: Vahvistettu, että huoltobudjetti on taloyhtiön rahaa ja
+  työkalut kuuluvat peliin. Työkalujen vaikutus ja hankintatapa
+  jäivät avoimiksi.

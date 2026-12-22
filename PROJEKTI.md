@@ -27,8 +27,8 @@ käyttäjältä ensin varmistus.
 
 ## Päätökset
 
-Ei vielä lopullisia päätöksiä. Alustava hahmotelma on konsepti-
-tiedostossa. Seuraavat asiat odottavat vahvistusta:
+Seuraavat asiat on kirjattu suunnitelmaan. Osa odottaa vielä
+vahvistusta:
 
 - Pelin nimi: Huoltomies – Yövuoro (alustava).
 - Pelaaja liikkuu rakennuksessa omalla hahmollaan.
@@ -45,15 +45,16 @@ tiedostossa. Seuraavat asiat odottavat vahvistusta:
   sekä piha-alue.
 - Aluksi pelaaja työskentelee yksin.
 - Pelaaja selviää lopulta useampi yö. Raha ja työkalut liittyvät tähän.
-- Resurssit: aika, kunto, raha, maine ja työkalut. Tarkat kuvaukset
-  ovat konsepti-tiedostossa.
+- Resurssit: työaika, huoltobudjetti, rakennuksen kunto,
+  asukastyytyväisyys ja työkalut. Tarkat kuvaukset ovat
+  talousmalli-tiedostossa.
+- Huoltobudjetti on taloyhtiön rahaa, ei pelaajan omaa rahaa.
+- Työkalut kuuluvat peliin. Niiden vaikutus ja hankintatapa ovat
+  avoimia.
+- Pelissä yritetään noudattaa tosielämää monelta osin.
 - Diagnoosi: pelaaja ei tiedä vikaa heti. Hän saa havaintoja ja
   päättelee diagnoosin. Asukkaiden ilmoitukset ovat epätarkkoja.
   Hyvä tutkiminen säästää rahaa ja ehkäisee turhia korjauksia.
-- Alustava talousmalli: resurssit ovat työaika, huoltobudjetti,
-  rakennuksen kunto ja asukastyytyväisyys. Tarkat kuvaukset ovat
-  talousmalli-tiedostossa. Tämä eroaa aiemmasta resurssilistasta, joten
-  yhdistäminen odottaa vahvistusta.
 
 ## Avoin idea: työkaverit
 
@@ -75,8 +76,10 @@ Peli ja tekniikka:
 Pelisuunnittelu:
 
 - Miten korjaaminen toimii käyttöliittymässä?
-- Vahvistus talousmalliin: korvaako uusi talousmalli aiemman
-  resurssilistan? Jäävätkö pelaajan väsymys (kunto) ja työkalut peliin?
+- Jääkö pelaajan väsymys (kunto) peliin vai poistuuko se?
+- Mitä työkalut vaikuttavat? Mitä vikoja milläkin työkalulla voi tutkia?
+- Millä resurssilla työkalut hankitaan? Vai ovatko ne jo valmiina
+  pelaajalla?
 - Miten resurssit vaikuttavat toisiinsa? Miten yövuoron tulos siirtyy
   seuraaviin öihin?
 - Miten useat yöt toimivat: onko yksi talo ja monta yötä, vai
@@ -98,3 +101,6 @@ Pelisuunnittelu:
   tehtävien delegointi kirjattu avoimeksi ideaksi.
 - 2026-12-22: Lisätty diagnoosi-idea ja alustava talousmalli
   (työaika, huoltobudjetti, rakennuksen kunto, asukastyytyväisyys).
+- 2026-12-22: Vahvistettu, että huoltobudjetti on taloyhtiön rahaa ja
+  työkalut kuuluvat peliin. Työkalujen vaikutus ja hankintatapa
+  avoimiksi.
