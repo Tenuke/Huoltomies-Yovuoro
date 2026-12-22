@@ -144,12 +144,13 @@ vahvistusta:
   opetuskäyttöön.
 - Agentti toimii apusuunnittelijana: se saa käyttää kaikkea omaa
   tietoaan ja hakea tarvittaessa uutta tietoa mm. internetistä.
-- Mittaustiedon lähde ja näyttötapa ovat erillisiä asioita. Pumppua
-  tutkimalla pelaaja näkee pumpun tilan (käy/seisoo, ääni, tärinä),
-  ei lämpötiloja. Lämpötiloja luetaan erillisistä mittareista:
-  analogisista lämpömittareista putkissa tai säätöautomatiikan
-  näytöltä. Automatiikan näyttämä luku on anturin ja logiikan
-  ilmoittama tieto, ei sama asia kuin putken todellinen lämpötila.
+- Mittaustiedon lähde ja näyttötapa ovat erillisiä asioita kaikilla
+  suureilla (lämpötila, paine, virtaus, sähkövirta, pinnankorkeus,
+  käyntiaika jne.). Laite näyttää vain oman tilansa (käy/seisoo, ääni,
+  tärinä, merkkivalo). Mittausarvo luetaan erillisestä mittarista
+  (analoginen viisari tai digitaalinen mittalaite) tai automaation
+  näytöltä. Automaation luku on anturin ja logiikan ilmoittama tieto,
+  ei sama asia kuin järjestelmän todellinen tila.
 - Äänet (AdLib/OPL2) lisätään vasta, kun perusrakenne toimii.
 
 ## Avoin idea: työkaverit

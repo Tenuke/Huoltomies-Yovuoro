@@ -132,18 +132,28 @@ Toteutus pienissä, testattavissa vaiheissa.
 
 ## Mittaustiedon lähteet ja näyttölaitteet
 
+- Periaate koskee kaikkia suureita, ei vain lämpötilaa: paine,
+  virtaus, sähkövirta, jännite, pinnankorkeus, käyntiaika, kierrosluku,
+  kosteus ja niin edelleen.
 - Mittaustiedon lähde ja näyttötapa ovat erillisiä asioita. Laitteen
-  tutkiminen näyttää vain sen, mitä laitteesta itsestään voi havaita.
-- Pumppua tutkimalla pelaaja näkee esimerkiksi käy/seisoo-tilan, äänen
-  ja tärinän. Pumppu ei näytä lämpötiloja.
-- Lämpötiloja luetaan erikseen:
-  - analoginen lämpömittari putkessa (viisari, luetaan silmällä),
-  - säätöautomatiikan näyttö, jossa näkyy anturin ja logiikan
-    ilmoittama arvo.
-- Automaation näyttämä luku ei ole sama asia kuin putken todellinen
-  lämpötila. Ero tulee anturista, johdotuksesta ja logiikasta.
-- Sama periaate koskee painetta: analoginen painemittari ja
-  automaation paineanturin lukema ovat eri lähteitä.
+  tutkiminen näyttää vain sen, mitä laitteesta itsestään voi havaita
+  (tila, ääni, tärinä, asento, merkkivalo).
+- Mittausarvo luetaan aina erillisestä mittarista tai näytöstä:
+  - analoginen mittari (viisari, luetaan silmällä),
+  - erillinen mittalaite tai anturi,
+  - automaation tai ohjauslogiikan näyttö, jossa näkyy anturin ja
+    logiikan ilmoittama arvo.
+- Esimerkkejä:
+  - Pumppu näyttää käy/seisoo-tilan ja äänen. Paine luetaan
+    painemittarista ja virtaus virtausmittarista, ei pumpusta.
+  - Automaation näytön painelukema ei ole sama asia kuin putkiston
+    todellinen paine. Ero tulee anturista, johdotuksesta ja logiikasta.
+  - Moottorin virta luetaan virtamittarista tai moottorinsuojakytkimen
+    asetuksesta, ei moottorin kyljestä.
+  - Säiliön pinnankorkeus luetaan pinnankorkeusmittarista tai
+    katsomalla säiliöön, ei pumpusta.
+- Automaation näyttämä luku ei ole sama asia kuin järjestelmän
+  todellinen tila. Tämä pätee kaikkiin suureisiin.
 - Villaisin: testiversiossa 0.3.0 pumppu ja automaatio näyttivät
   lämpötiloja suoraan. Tämä korjataan vaiheessa 4.
 
@@ -177,5 +187,8 @@ Toteutus pienissä, testattavissa vaiheissa.
   arkkitehtuuri sallii mittaustiedon virheet myöhemmin.
 - 2026-12-22: Lisätty agentin rooli apusuunnittelijana (oma tieto +
   tarvittaessa internet). Lisätty mittaustiedon lähteet ja
-  näyttölaitteet: pumppu ei näytä lämpötiloja, vaan lämpötilat luetaan
-  erikseen analogisesta mittarista tai automaation näytöltä.
+  näyttölaitteet: laite näyttää vain oman tilansa, ja mittausarvo
+  luetaan erikseen mittarista tai automaation näytöltä.
+- 2026-12-22: Täsmennetty, että periaate koskee kaikkia suureita
+  (paine, virtaus, virta, pinnankorkeus, käyntiaika jne.), ei vain
+  lämpötilaa.
