@@ -61,8 +61,13 @@ Väärä mittaustieto on pelimekaniikka, ei mielivaltainen ansa.
 | Oikeat ja väärät asukasilmoitukset | Heti |
 | Todelliset viat järjestelmissä | Heti |
 | Yksinkertaiset anturiviat | Myöhemmin |
+| Virheelliset mittarilukemat | Myöhemmin |
 | Mittausten vertailu eri välineillä | Myöhemmin |
+| Säätöautomatiikan monimutkaisemmat viat | Myöhemmin |
 | Anturien kalibrointi ja johdotusviat | Mahdollinen jatkokehitys |
+
+Nämä ominaisuudet kirjattiin myös 0.5.0-suunnitelman ulkopuolelle
+(ks. [Tekniikka](tekniikka.md), kohta "Myöhempiin versioihin").
 
 ### Huomioitava jo nyt
 
@@ -87,6 +92,10 @@ pelaajan pitää kävellä mittarilta toiselle.
   graafisesti.
 - Päätetty 2026-12-22: grafiikka piirretään VGA Mode 12h -tilaan
   (640 × 480).
+- Päätetty 2026-12-22: näkymä jaetaan kolmeen osaan (kaukolämpö,
+  lämmitysverkko, käyttövesi) ja mittarit johdetaan lämmönjako-
+  keskuksen simulaatiosta. Katso [Tekniikka](tekniikka.md),
+  suunnitelma 0.5.0.
 
 ## Muutosloki
 
@@ -95,3 +104,7 @@ pelaajan pitää kävellä mittarilta toiselle.
 - 2026-12-22: Erillinen graafinen mittarinäkymä kirjattu
   kehitysideaksi. Taustalla havainto, että mittarilta toiselle
   kävely ja etsiminen ei tunnu hyvältä.
+- 2026-12-22: Täydennetty: virheelliset mittarilukemat ja
+  säätöautomatiikan monimutkaisemmat viat jäävät myöhempiin
+  versioihin. Näkymän kolmiosainen rakenne ja simulaatioperustainen
+  mittaristo kirjattu suunnitelmaan 0.5.0.

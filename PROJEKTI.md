@@ -129,6 +129,30 @@ vahvistusta:
   yhteinen näkymä avautuu Enterillä. Pelaajan ei tarvitse kävellä
   mittarilta toiselle. Graafinen mittarinäkymä toteutetaan
   kehitysideana.
+- Kohde on suomalainen kaukolämpötalo, jossa on lämmönjakokeskus
+  (ei omaa lämmityskattilaa). Mittaristo jaetaan kolmeen osaan:
+  kaukolämpö (ensiö), lämmitysverkko (toisio) ja käyttövesi.
+  Ensiö: kaukolämmön tulo ja paluu, paine-ero, lämpöenergiamittari
+  (energia ja virtaus) ja lämmönsiirrin. Toisio: menoveden ja
+  paluuveden lämpötila, verkoston paine, kiertovesipumppu,
+  säätöventtiili ja säätöautomatiikka. Käyttövesi: oma
+  lämmönsiirrin, lämpimän käyttöveden lämpötila ja tavoitearvo.
+- Mittarit kuvaavat samaa simuloitua järjestelmää. Lukemia ei
+  kovakoodata erikseen: ulkolämpötila ohjaa menoveden tavoitetta,
+  ja pumppu, paine, säätöventtiili ja lämmönsiirrin vaikuttavat
+  lämpötiloihin. Mittari näyttää vain oman lukemansa; automaation
+  näyttö on erillinen kerros.
+- 0.5.0:n esimerkkilukemat: kaukolämmön meno 85 °C, paluu 45 °C,
+  paine-ero 0.8 bar; lämmitysverkon meno 42 °C, paluu 38 °C,
+  paine 1.4 bar (rajat 1.0 ja 1.8 bar, rakennuskohtaiset);
+  käyttövesi 58 °C (tavoite 58 °C); ulkolämpötila -5 °C.
+  Luvut ovat pelikohteen esimerkkejä, eivät yleispäteviä
+  suunnitteluarvoja.
+- Vialliset anturit, virheelliset mittarilukemat, mittausten
+  vertailu eri välineillä, säätöautomatiikan monimutkaisemmat viat
+  sekä anturien johdotus- ja liitosviat jäävät myöhempiin
+  versioihin. Rakenne suunnitellaan niin, että ne voidaan lisätä
+  hallitusti.
 - Pelinäkymä on ylhäältä kuvattu 2D-pikseligrafiikka. Laitteiden
   käyttöliittymät näyttävät toimintaa graafisilla elementeillä, eivät
   pelkkinä tekstivalikoina.
@@ -280,6 +304,14 @@ Pelisuunnittelu:
   laitevalmistajat, alan oppaat).
 - 2026-12-22: Versio 0.4.2: pelin termit korjattu: kiertovesipumppu,
   rakennusautomaatio, patteriventtiili, työkalukärry, lämpömittari.
+- 2026-12-22: Suunnitelma 0.5.0 päivitetty: kohteena suomalainen
+  kaukolämpötalo ja sen lämmönjakokeskus, ei omaa kattilaa.
+  Mittaristo jaettu kolmeen osaan: kaukolämpö (ensiö),
+  lämmitysverkko (toisio) ja käyttövesi. Mittarit johdetaan samasta
+  simulaatiosta (ulkolämpötila, säätöventtiili, pumppu, paine,
+  lämmönsiirrin). Laajennukset (anturiviat, väärät lukemat,
+  mittausten vertailu, johdotusviat) kirjattu myöhempiin
+  versioihin. Ei vielä toteutettu.
 - 2026-12-22: Versio 0.4.1: mittareiden tekstit realismin mukaan.
   Vihjeet ja valmiit tulkinnat pois: pumppu näyttää vain tilansa,
   paluumittari ei näytä eroa menoveteen, painemittari näyttää lukeman

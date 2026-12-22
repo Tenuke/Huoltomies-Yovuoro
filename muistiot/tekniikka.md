@@ -15,9 +15,9 @@ ei rakenneta SDL:n, Windowsin tai modernin grafiikkakirjaston varaan.
 | Kääntäjä | Open Watcom 2.x |
 | Kohde | 16-bittinen DOS-ohjelma |
 | Suoritettava tiedosto | `HUOLTO.EXE` |
-| Grafiikka | VGA Mode 13h |
-| Resoluutio | 320 × 200 pikseliä |
-| Värit | 256 väriä |
+| Grafiikka | VGA Mode 12h |
+| Resoluutio | 640 × 480 pikseliä |
+| Värit | 16 väriä kerrallaan 256 värin paletista |
 | Äänet | AdLib / OPL2 |
 | Testaus | DOSBox-X |
 | Ohjaus | Näppäimistö |
@@ -139,13 +139,139 @@ Toteutus pienissä, testattavissa vaiheissa.
   uudelleen VGA:n tasorekistereiden kautta.
 - Muistin määrä ei ole rajoite.
 - Graafiset mittarit: yksi mittaritaulu lämmönjakohuoneessa,
-  laitekohteet säilyvät ja avaavat yhteisen näkymän. Mittareita
-  voi näyttää graafisesti (kiekkomittari, viisari, rajat).
+  laitekohteet säilyvät ja avaavat yhteisen näkymän. Näkymä on
+  jaettu kolmeen osaan: kaukolämpö (ensiö), lämmitysverkko (toisio)
+  ja käyttövesi. Mittarit piirretään kiekkomittareina (viisari,
+  asteikko, rajat).
 
-## Suunnitelma: Mode 12h ja mittarinäkymä (0.5.0)
+## Suunnitelma: Mode 12h ja lämmönjakokeskuksen mittaristo (0.5.0)
 
-Tila: kirjoitettu 2026-12-22, ei vielä toteutettu. Toteutetaan ennen
+Tila: päivitetty 2026-12-22 (suomalaisen kaukolämpötalon realistinen
+lämmönjakokeskus), ei vielä toteutettu. Toteutetaan ennen
 kehitysvaihetta 5. Versioksi 0.5.0.
+
+### Lähtökohta
+
+- Kohde on suomalainen kaukolämpötalo. Lämmönjakohuoneessa on
+  kaukolämmön alajakokeskus eli lämmönjakokeskus: lämmönsiirtimet,
+  kiertovesipumppu, säätöventtiili, mittarit ja säätöautomatiikka.
+  Talossa ei ole omaa lämmityskattilaa.
+- Periaate: jokainen mittari ja laite kuvaa samaa simuloitua
+  järjestelmää. Lukema johdetaan järjestelmän tilasta (heating.c),
+  ei erillisistä kovakoodatuista vakioista.
+- Mittari näyttää vain oman lukemansa ja asteikkonsa. Automaation
+  näyttö on erillinen kerros (anturit ja logiikka). Pelaaja tekee
+  päätelmät itse; laite tai mittari ei anna valmiita tulkintoja.
+- Luvut ovat tämän pelikohteen esimerkkilukemia, eivät yleispäteviä
+  suunnitteluarvoja. Verkoston paineen rajat ovat rakennuskohtaiset
+  (tässä 1.0 ja 1.8 bar).
+
+### Järjestelmän osat ja mittausarvot
+
+**Ensiöpuoli – kaukolämpö**
+
+| Suure | Esimerkkiarvo | Näyttö |
+| --- | --- | --- |
+| Kaukolämmön tulon lämpötila | 85 °C | kiekkomittari 0–120 °C |
+| Kaukolämmön paluun lämpötila | 45 °C | kiekkomittari 0–120 °C |
+| Kaukolämmön paine-ero | 0.8 bar | kiekkomittari 0–2.0 bar |
+| Lämpöenergiamittari: teho | 50 kW | digitaalinen näyttö |
+| Lämpöenergiamittari: energia | 12450 kWh | digitaalinen näyttö |
+| Lämpöenergiamittari: virtaus | 1.1 m³/h | digitaalinen näyttö |
+| Lämmönsiirrin | – | merkintä kaaviossa; toiminta näkyy lämpötiloissa |
+
+Lämpöenergiamittari on kokonaisuus: virtausanturi, lämpötila-anturit
+ja laskin. Se mittaa ensiöpuolen energiaa ja virtausta.
+
+**Toisiopuoli – talon lämmitysverkko**
+
+| Suure | Esimerkkiarvo | Näyttö |
+| --- | --- | --- |
+| Menoveden lämpötila | 42 °C | kiekkomittari 0–120 °C |
+| Paluuveden lämpötila | 38 °C | kiekkomittari 0–120 °C |
+| Verkoston paine | 1.4 bar | kiekkomittari 0–2.0 bar, rajat 1.0 ja 1.8 bar |
+| Kiertovesipumppu | käy | oma kohde: käy/seisoo ja ääni; käyntitieto myös automaation näytöllä |
+| Säätöventtiili | asento % | automaation näytöllä |
+| Säätöautomatiikka | – | digitaalinen näyttö (anturit, tavoite, tila, hälytykset) |
+
+**Käyttövesi**
+
+| Suure | Esimerkkiarvo | Näyttö |
+| --- | --- | --- |
+| Lämpimän käyttöveden lämpötila | 58 °C | kiekkomittari 0–120 °C |
+| Käyttöveden tavoitearvo | 58 °C | automaation näytöllä |
+| Käyttöveden lämmönsiirrin | – | merkintä kaaviossa |
+
+**Ulkolämpötila** on -5 °C. Ulkolämpötila-anturin lukema näkyy
+säätöautomatiikan näytöllä, ja se ohjaa menoveden tavoitelämpötilaa.
+
+### Simulaatiomalli (heating.c)
+
+- heating.c laajennetaan kolmiosaiseksi: ensiö (kaukolämpö), toisio
+  (lämmitysverkko) ja käyttövesi. Nykyiset toiminnot
+  (heating_supply_temp, heating_return_temp, heating_pressure_dbar,
+  heating_pump_running, heating_pump_noise, heating_radiator_*,
+  heating_auto_*) säilyvät, joten nykyinen peli ja testit toimivat
+  ennallaan.
+- Laskenta kokonaisluvuilla kymmenesosatarkkuudella (esim. 420 =
+  42.0 °C, 14 = 1.4 bar) kuten nyt. Ei liukulukuja.
+- Kytkennät samaan järjestelmään:
+  - Ulkolämpötila → säätökäyrä → menoveden tavoitelämpötila
+    (esim. -5 °C → 42 °C). Yksinkertainen paloittain lineaarinen
+    käyrä kokonaisluvuilla.
+  - Säätöautomatiikka vertaa anturalukemaa tavoitteeseen ja
+    säätelee säätöventtiilin asentoa.
+  - Säätöventtiilin asento, lämmönsiirrin, pumpun käynti ja paine
+    → lämmönsiirto → toisiopuolen meno- ja paluulämpötilat sekä
+    ensiöpuolen paluulämpötila.
+  - Kiertovesipumpun pysähtyminen: vesi ei kierrä, toisiopuolen
+    menolämpötila putoaa, lämmönsiirto pienenee ja ensiöpuolen
+    paluulämpötila nousee.
+  - Verkoston paineen lasku: paine laskee alle alarajan →
+    automaation painehälytys; virtaus ja lämmönsiirto heikkenevät.
+    Normaali paine ei takaa kiertoa: myös pysähtynyt pumppu ja kiinni
+    oleva säätöventtiili pysäyttävät lämmönsiirron.
+  - Patteriventtiilin sulkeutuminen (asunto 12) vaikuttaa asunnon 12
+    patteriin. Yhden patterin vaikutusta koko verkkoon ei mallinneta
+    tässä vaiheessa.
+  - Käyttövesi: oma lämmönsiirrin pitää käyttöveden tavoitearvossa
+    (58 °C), kun lämpöä riittää. Käyttövedellä ei ole vielä omaa vikaa.
+- Vian asetustoiminnot testikäyttöön ja vaihetta 5 varten:
+  pumpun pysäytys, pumpun poikkeava ääni (on jo), verkoston paineen
+  lasku ja säätöventtiilin jumittuminen. 0.5.0:ssa niitä käytetään
+  testissä ja kuvissa; aikapohjainen vikojen eteneminen tulee
+  vaiheessa 5.
+- Kerrokset pysyvät erillään: todellinen tila (heating_*),
+  anturakerros ja automaation tila (heating_auto_*) sekä pelaajan
+  havainnot (mittaritaulu). 0.5.0:ssa anturat näyttävät oikein,
+  mutta rakenne sallii anturiviat myöhemmin (ks. Jatkokehitys).
+- heating_update() laskee johdetut arvot, kun tila muuttuu (alustus,
+  korjaus, vika-asetus). Omaa ajastinta ei ole vielä.
+
+### Mittarinäkymä
+
+- Koko ruudun näkymä 640 × 480, tumma tausta. Ylhäällä otsikko
+  "LAMMONJAKOKESKUS", alhaalla vihje "ESC = SULJE".
+- Kolme pystysuoraa, kehystettyä osiota:
+  - vasen: KAUKOLAMPO (ENSIO)
+  - keskellä: LAMMITYSVERKKO (TOISIO)
+  - oikea: KAYTTOVESI
+- Mittarit ovat kiekkomittareita: 270° asteikko, viisari,
+  asteikkoviivat ja numerot skaalalla 1. Pienet mittarit, säde
+  noin 28–34 px. Lukema näkyy myös tekstinä mittarin alla (esim.
+  "MENOVESI 42 C"). Osioiden otsikot skaalalla 2.
+- Ensiö: kaksi lämpömittaria (tulo, paluu) ja paine-eromittari.
+  Alla digitaalinen lämpöenergiamittarin näyttö (teho, energia,
+  virtaus) ja merkintä lämmönsiirtimestä.
+- Toisio: kolme kiekkomittaria (meno, paluu, paine rajoineen).
+  Alla digitaalinen säätöautomatiikan näyttö: menoveden tavoite,
+  säätöventtiilin asento, pumpputila, ulkolämpötila, anturalukemat
+  ja hälytykset ("EI HALYTYKSIA" tai "PAINEHALYTYS"). Automaation
+  anturalukemat luetaan anturakerroksesta, analogiset mittarit
+  todellisesta tilasta.
+- Käyttövesi: lämpimän käyttöveden kiekkomittari sekä tavoitelämpö-
+  tila automaation näytöllä ja merkintä käyttöveden lämmönsiirtimestä.
+- Trigonometria: pieni kokonaislukutaulukko (cos/sin 0–90°).
 
 ### Näyttötila ja muisti
 
@@ -189,12 +315,12 @@ kehitysvaihetta 5. Versioksi 0.5.0.
 
 ### Kartta ja kohteet
 
-- Uusi ruututyyppi ja kohde: mittaritaulu (MITTARITAULU) lämmön-
-  jakohuoneen seinällä. Piirretään tauluksi, jossa on kolme
-  kiekkomittaria.
+- Uusi ruututyyppi TILE_BOARD ja kohde MITTARITAULU lämmönjako-
+  huoneen seinällä (kartassa kohta 17,6). Piirretään tauluksi, jossa
+  on kolme pientä kiekkomittaria.
 - Kohteet säilyvät: kiertovesipumppu, rakennusautomaatio,
   menoveden lämpömittari, paluuveden lämpömittari, painemittari,
-  patteri, työkalukärry.
+  patteri, työkalukärry. Uusi kohde: mittaritaulu (8 kohdetta).
 - Kiertovesipumppu: paneeli kuten nyt (käy/seisoo ja ääni).
 - Patteri ja työkalukärry: paneelit kuten nyt.
 - Rakennusautomaatio, kolme mittaria ja mittaritaulu: Enter avaa
@@ -202,54 +328,59 @@ kehitysvaihetta 5. Versioksi 0.5.0.
   lukemat näkyvät mittarinäkymässä.
 - Vanhat tekstirivit mittareille ja automaatiolle poistetaan
   käytöstä. Näin lukema on vain yhdessä paikassa (mittarinäkymä).
-
-### Mittarinäkymä
-
-Koko ruudun näkymä, tausta tumma. Ylhäällä otsikko skaalalla 2:
-"LAMMONJAKOHUONEEN MITTARITAULU". Alhaalla vihje:
-"ESC = SULJE".
-
-Kolme analogista kiekkomittaria ylärivissä, keskipisteet
-(120, 170), (320, 170) ja (520, 170), säde 72 px. Asteikko on
-270 astetta: alkaa vasemmalta alhaalta ja päättyy oikealle
-alhaalle. Viisari piirretään viivana keskipisteestä asteikolle.
-Asteikkoviivat 10 pykälän välein, numerot 20 pykälän välein
-skaalalla 1.
-
-- **Menoveden lämpömittari:** asteikko 0–100 °C, viisari
-  todellisesta menoveden lämpötilasta (heating_supply_temp).
-  Alla teksti "MENOVESI 42 C".
-- **Paluuveden lämpömittari:** asteikko 0–100 °C, viisari
-  todellisesta paluuveden lämpötilasta (heating_return_temp).
-  Alla teksti "PALUUVESI 38 C". Erotusta ei näytetä.
-- **Painemittari:** asteikko 0–2.0 bar, viisari todellisesta
-  paineesta (heating_pressure_dbar). Lisäksi kaksi pientä
-  rajaksi viisaria: alaraja 1.0 bar ja yläraja 1.8 bar
-  (erivärinen, lyhyempi). Ei "normaali"-tekstiä. Alla teksti
-  "PAINE 1.4 BAR".
-
-Alueella y = 290–450 digitaalinen näyttölaatikko
-("RAKENNUSAUTOMATION NAYTTO"): rivit menovesi ja paluuvesi,
-verkoston paine sekä "EI HALYTYKSIA.". Näyttö lukee
-anturakerrosta (heating_auto_*), ei todellista tilaa. Analogiset
-mittarit lukevat todellista tilaa. Kerrokset pysyvät erillään,
-vaikka samat arvot nyt näyttävät samalta.
-
-Trigonoometria: pieni kokonaislukutaulukko (cos/sin 0–90
-astetta), ei liukulukulaskentaa piirtosilmukassa.
+- Säätöventtiili ja lämmönsiirtimet näkyvät mittarinäkymässä; niille
+  ei lisätä omia karttakohteita tässä vaiheessa.
 
 ### Toteutusjärjestys
 
-1. video.c/video.h: Mode 12h, uudet piirtorutiinit, tallennus.
+1. video.c/video.h: Mode 12h, uudet piirtorutiinit (piste, viiva,
+   ympyrä, täytetty ympyrä), tallennus 640 × 480.
    Testi: värit, suorakaide, viiva, ympyrä, kuva DOSBoxissa.
-2. font.c, map.c, player.c, ui.c, main.c: asettelu 640 × 480.
+2. font.c, ui.c, player.c, map.c, main.c: asettelu 640 × 480.
    Testi: liikkuminen, törmäykset, paneelit, kuvat.
-3. world.c: mittaritaulu-kohde ja suora avaus mittarinäkymään.
-4. meter_view.c/meter_view.h: mittarinäkymä ja kiekkomittarit.
+3. heating.c/heating.h: kolmiosainen malli, kytkennät, uudet
+   getterit ja vika-asetukset. Testi: oletusarvot, pumpun pysäytys,
+   paineen lasku, säätöventtiilin asento.
+4. world.c/world.h: mittaritaulu-kohde ja suora avaus
+   mittarinäkymään.
+5. meter_view.c/meter_view.h: mittarinäkymä ja kiekkomittarit.
    Piirto erillään simulaatiosta; lukee heating.c:n funktioita.
-5. Testit: testi (törmäykset, toiminnot), kuvat (myös
-   mittarinäkymä) ja automaattiajo. README, VERSIOHISTORIA,
-   PROJEKTI ja muistiot ajan tasalle.
+6. Testit: testi (törmäykset, toiminnot, simulaation kytkennät),
+   kuvat (myös mittarinäkymä ja vikatilanteet) ja automaattiajo.
+   README, VERSIOHISTORIA, PROJEKTI ja muistiot ajan tasalle.
+
+### Vaikutus nykyiseen koodiin
+
+- heating.h/heating.c: laajennus, ei uudelleenkirjoitus. Nykyiset
+  funktiot ja niiden arvot säilyvät.
+- video.c/video.h: uusiksi Mode 12h:lle (jo päätetty). Suora
+  muistikirjoitus (video_mem) poistuu; kirjasin piirretään
+  video_fill_rect-juovilla.
+- font.c/font.h ja ui.c/ui.h: kirjasimen skaala (1 ja 2) sekä
+  640 × 480 -mitat ja HUD-palkki.
+- map.h/map.c: TILE_SIZE 32, uusi TILE_BOARD ja sen piirto.
+- player.h/player.c: PLAYER_SIZE 24, sprite 24 × 24 (voidaan piirtää
+  12 × 12 -data kaksinkertaisena). Nopeus 4 px (main.c:ssä).
+- world.h/world.c: uusi kohde (8 kohdetta), apufunktio, joka kertoo,
+  avaako kohde mittarinäkymän; vanhat mittari- ja automaatiolinjat
+  pois.
+- meter_view.c/meter_view.h: uusi tiedosto; lisätään Makefileen
+  (build/meter_view.obj).
+- main.c: Mode 12h, asettelut, Enter-logiikka (mittarinäkymä tai
+  paneeli), versio 0.5.0, testit ja kuvat.
+- input.c: ei muutoksia.
+- Muut: README.TXT, VERSIOHISTORIA.TXT, PROJEKTI.md ja muistiot.
+
+### Myöhempiin versioihin (ei 0.5.0:ssa)
+
+- Vialliset lämpötila- ja paineanturit sekä virheelliset
+  mittarilukemat.
+- Mittaustietojen vertailu eri mittausvälineillä (esim.
+  kosketusmittari).
+- Säätöautomatiikan monimutkaisemmat viat sekä anturien johdotus- ja
+  liitosviat.
+- Aikapohjainen vikojen eteneminen (vaihe 5).
+- Patterin ja käyttöveden omat viat.
 
 ### Riskit ja huomiot
 
@@ -360,6 +491,13 @@ astetta), ei liukulukulaskentaa piirtosilmukassa.
   työkalukärry, lämpömittari). Lisätty terminologiaperiaate: termit
   varmistetaan lähteistä, kun on epäilystä; puhekieli ei kuulu pelin
   teksteihin.
+- 2026-12-22: Suunnitelma 0.5.0 päivitetty: kohteena suomalainen
+  kaukolämpötalo ja sen lämmönjakokeskus. Mittaristo jaettu kolmeen
+  osaan (kaukolämpö/ensiö, lämmitysverkko/toisio, käyttövesi).
+  Mittarit johdetaan simulaatiosta (ulkolämpötila → säätökäyrä →
+  menoveden tavoite; pumppu, paine, säätöventtiili ja lämmönsiirrin
+  vaikuttavat lämpötiloihin). Uudet esimerkkiarvot ja
+  laajennettavuus anturivikoihin. Ei vielä toteutettu.
 - 2026-12-22: Versio 0.4.1: mittareiden tekstit realismin mukaan.
   Laite tai mittari ei anna vihjeitä eikä valmiita tulkintoja.
   Analoginen mittari näyttää vain lukemansa (ja asteikkonsa rajat).
