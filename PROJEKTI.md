@@ -26,7 +26,7 @@ käyttäjältä ensin varmistus.
 - [Talousmalli](muistiot/talousmalli.md) – resurssit ja talouden periaatteet.
 - [Haaste](muistiot/haaste.md) – aika, priorisointi ja vastuun kantaminen.
 - [Kiireellisyys](muistiot/kiireellisyys.md) – kiireellisyysluokat ja miten pelaaja tunnistaa kiireellisyyden.
-- [Tekniikka](muistiot/tekniikka.md) – kohdealusta, työkalut, ohjaus ja rakenne.
+- [Tekniikka](muistiot/tekniikka.md) – kohdealusta, työkalut, ohjaus, rakenne ja suunnitelma: Mode 12h ja mittarinäkymä.
 - [MVP](muistiot/mvp.md) – ensimmäisen pelattavan version tavoitteet.
 - [Ammattilaiset](muistiot/ammattilaiset.md) – ammattilaisten hinnat, kestot ja vianrajaus.
 - [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin (esim. anturiviat).
@@ -268,6 +268,9 @@ Pelisuunnittelu:
   lämmönjakohuoneessa. Laitekohteet säilyvät ja avaavat yhteisen
   näkymän. Resoluutio vaihdetaan VGA Mode 12h:hon (640 × 480).
   Resoluution vaihto ja mittarinäkymä toteutetaan ennen vaihetta 5.
+- 2026-12-22: Tarkka suunnitelma Mode 12h -muutokselle ja
+  mittarinäkymälle kirjoitettu muistioon tekniikka.md. Toteutus
+  odottaa hyväksyntää.
 - 2026-12-22: Sovittu: termilista tarkistetaan pelin valmistuttua.
   Osa termeistä voi olla pelin kontekstissa OK (esim.
   säätöautomatiikka vs rakennusautomaatio).
