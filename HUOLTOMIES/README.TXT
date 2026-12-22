@@ -1,7 +1,7 @@
 HUOLTOMIES - YOVUORO
 ====================
 
-Versio 0.4.1: lammitysjärjestelman simulaatio ja ensimmainen vika
+Versio 0.4.2: lammitysjärjestelman simulaatio ja ensimmainen vika
 (patteri ei lampene). Mukana liikkuminen, interaktiiviset esineet,
 tehtavalista ja inventaario.
 Versiohistoria on tiedostossa VERSIOHISTORIA.TXT.
@@ -18,12 +18,12 @@ Esc            : sulje paneeli / valikko (JATKA / LOPETA)
 
 Testihuoneessa on:
 - Ruskeat seinat ja harmaa lattia.
-- Oikeassa reunassa: LAMMONJAKOPUMPPU, SAATOAUTOMATIIKKA,
+- Oikeassa reunassa: KIERTOVESIPUMPPU, RAKENNUSAUTOMATIO,
   MENOVEDEN LAMPOMITTARI, PALUUVEDEN LAMPOMITTARI ja PAINEMITTARI.
   Seiso vieressa ja paina Enter.
 - Vasemmassa ylakulmassa: PATTERI (ASUNTO 12).
-- Vihrea tyokaluvaunu vasemmassa alakulmassa. Siita saa
-  LAMPOTILAMITTARIN inventaarioon.
+- Vihrea tyokalukarry vasemmassa alakulmassa. Siita saa
+  LAMPOMITTARIN inventaarioon.
 - Kolme tehtavaa (M).
 
 Mittaustieto
@@ -36,10 +36,9 @@ Mittaustieto
   lampotilansa; eron menoveteen paattelee pelaaja itse.
 - Paine luetaan analogisesta painemittarista. Mittarissa on viisari
   ja pienet viisarit ala- ja ylarajalle (1.0 bar ja 1.8 bar).
-- SAATOAUTOMATIIKAN naytto nayttaa anturien ja logiikan lukemat.
-- Patterin termostaattiventtiili on kiinni. Avaa se patterin
-  paneelista (Enter). Silloin patteri alkaa lammeta ja tehtava 1
-  merkitään valmiiksi.
+- RAKENNUSAUTOMATION naytto nayttaa anturien ja logiikan lukemat.
+- Patteriventtiili on kiinni. Avaa se patterin paneelista (Enter).
+  Silloin patteri alkaa lammeta ja tehtava 1 merkitään valmiiksi.
 
 Alareunan sininen palkki nayttaa komennot. Kun seisot esineen edessa,
 palkki nayttaa myos Enter-komennon.

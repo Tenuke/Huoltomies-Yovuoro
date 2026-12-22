@@ -130,6 +130,23 @@ Toteutus pienissä, testattavissa vaiheissa.
 - Pidä lähdekoodi ymmärrettävänä ja modulaarisena.
 - Kerro rehellisesti, jos jokin ominaisuus ei ole vielä toteutettu.
 
+## Terminologia
+
+- Pelissä käytetään vakiintuneita ammattitermejä, ei puhekieltä.
+  Puhekieli on sallittua keskustelussa, ei pelin teksteissä.
+- Termit varmistetaan lähteistä, kun on pienikin epäilys: esimerkiksi
+  Rakennetun ympäristön pääsanasto (sanastot.suomi.fi), laitevalmistajien
+  (Danfoss, Grundfos, Wilo) ja alan oppaiden tekstit.
+- Valitut termit:
+  - kiertovesipumppu (lämmitysverkon pumppu; ei "lämmönjakopumppu"
+    eikä "lämpöpumppu", joka on eri laite)
+  - rakennusautomaatio (suositettava termi; synonyymit
+    kiinteistöautomaatio ja taloautomaatio)
+  - patteri, patteriventtiili (termostaattinen patteriventtiili)
+  - menovesi, paluuvesi, lämmitysverkko
+  - painemittari, lämpömittari (ei "lämpötilamittari")
+  - työkalukärry
+
 ## Mittaustiedon lähteet ja näyttölaitteet
 
 - Periaate koskee kaikkia suureita, ei vain lämpötilaa: paine,
@@ -197,6 +214,11 @@ Toteutus pienissä, testattavissa vaiheissa.
   putkien lämpömittarit, painemittari ja automaation näyttö ovat
   omia kohteitaan. Ensimmäinen vika: patterin termostaattiventtiili
   on kiinni, ja pelaaja avaa sen.
+- 2026-12-22: Versio 0.4.2: pelin termit korjattu ammattitermeihin
+  (kiertovesipumppu, rakennusautomaatio, patteriventtiili,
+  työkalukärry, lämpömittari). Lisätty terminologiaperiaate: termit
+  varmistetaan lähteistä, kun on epäilystä; puhekieli ei kuulu pelin
+  teksteihin.
 - 2026-12-22: Versio 0.4.1: mittareiden tekstit realismin mukaan.
   Laite tai mittari ei anna vihjeitä eikä valmiita tulkintoja.
   Analoginen mittari näyttää vain lukemansa (ja asteikkonsa rajat).

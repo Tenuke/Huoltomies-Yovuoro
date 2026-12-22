@@ -10,7 +10,7 @@
 #include "heating.h"
 
 #define PLAYER_SPEED 2
-#define GAME_VERSION "0.4.1"
+#define GAME_VERSION "0.4.2"
 
 static const char *HUD_TEXT = "M=TEHTAVAT I=INVENTAARIO ESC=VALIKKO";
 static char hud_shown[64] = "";

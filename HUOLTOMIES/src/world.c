@@ -19,9 +19,9 @@ typedef struct {
 } WorldObject;
 
 static WorldObject objects[WORLD_OBJECT_COUNT] = {
-    { 17, 1, OBJ_PUMP,     "LAMMONJAKOPUMPPU", 0 },
-    { 17, 2, OBJ_AUTO,     "SAATOAUTOMATIIKKA", 0 },
-    { 2, 10, OBJ_CART,     "TYOKALUVAUNU", 0 },
+    { 17, 1, OBJ_PUMP,     "KIERTOVESIPUMPPU", 0 },
+    { 17, 2, OBJ_AUTO,     "RAKENNUSAUTOMATIO", 0 },
+    { 2, 10, OBJ_CART,     "TYOKALUKARRY", 0 },
     { 17, 3, OBJ_SUPPLY,   "MENOVEDEN LAMPOMITTARI", 0 },
     { 17, 4, OBJ_RETURN,   "PALUUVEDEN LAMPOMITTARI", 0 },
     { 17, 5, OBJ_PRESSURE, "PAINEMITTARI", 0 },
@@ -30,8 +30,8 @@ static WorldObject objects[WORLD_OBJECT_COUNT] = {
 
 static const char *tasks[WORLD_TASK_COUNT] = {
     "1. PATTERI EI LAMPENE (ASUNTO 12)",
-    "2. LAMMITYKSEN PAINE ON LASKENUT",
-    "3. PUMPPU PITAA POIKKEAVAA AANTA"
+    "2. LAMMITYSVERKON PAINE ON LASKENUT",
+    "3. KIERTOVESIPUMPPU PITAA POIKKEAVAA AANTA"
 };
 
 static const char *inventory[WORLD_MAX_ITEMS];
@@ -121,8 +121,8 @@ static const char *build_line(int index, int line)
             return heating_radiator_heats() ? "PATTERI ON LAMMIN."
                                             : "PATTERI ON KYLMA.";
         if (heating_radiator_valve_open())
-            return "TERMOSTAATTIVENTTIILI ON AUKI.";
-        return "TERMOSTAATTIVENTTIILI ON KIINNI. VESI SEISOO.";
+            return "PATTERIVENTTIILI ON AUKI.";
+        return "PATTERIVENTTIILI ON KIINNI. VESI EI KIERRA.";
     default:
         return "";
     }
@@ -136,7 +136,7 @@ const char *world_object_line(int index, int line)
         return build_line(index, 0);
     if (line == 1) {
         if (objects[index].used && objects[index].kind == OBJ_CART)
-            return "VAUNU ON JO TYHJENNETTY.";
+            return "KARRY ON JO TYHJENNETTY.";
         return build_line(index, 1);
     }
     return "";
@@ -152,7 +152,7 @@ int world_use_object(int index)
         return 0;
     objects[index].used = 1;
     if (inventory_count < WORLD_MAX_ITEMS) {
-        inventory[inventory_count] = "LAMPOTILAMITTARI";
+        inventory[inventory_count] = "LAMPOMITTARI";
         ++inventory_count;
     }
     return 1;
@@ -164,7 +164,7 @@ const char *world_object_action_label(int index)
         return 0;
     if (objects[index].kind == OBJ_RADIATOR &&
         !heating_radiator_valve_open())
-        return "AVAA TERMOSTAATTIVENTTIILI";
+        return "AVAA PATTERIVENTTIILI";
     return 0;
 }
 
