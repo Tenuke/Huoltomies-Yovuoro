@@ -1,7 +1,7 @@
 HUOLTOMIES - YOVUORO
 ====================
 
-Versio 0.4.0: lammitysjärjestelman simulaatio ja ensimmainen vika
+Versio 0.4.1: lammitysjärjestelman simulaatio ja ensimmainen vika
 (patteri ei lampene). Mukana liikkuminen, interaktiiviset esineet,
 tehtavalista ja inventaario.
 Versiohistoria on tiedostossa VERSIOHISTORIA.TXT.
@@ -31,8 +31,11 @@ Mittaustieto
 
 - Pumppu nayttaa vain tilansa (kay/seisoo ja aanen). Siina ei ole
   mittareita.
-- Meno- ja paluuveden lampotilat luetaan putkien lampomittareista.
-- Paine luetaan painemittarista.
+- Meno- ja paluuveden lampotilat luetaan putkien analogisista
+  lampomittareista (asteikko 0-100 C). Paluumittari nayttaa vain oman
+  lampotilansa; eron menoveteen paattelee pelaaja itse.
+- Paine luetaan analogisesta painemittarista. Mittarissa on viisari
+  ja pienet viisarit ala- ja ylarajalle (1.0 bar ja 1.8 bar).
 - SAATOAUTOMATIIKAN naytto nayttaa anturien ja logiikan lukemat.
 - Patterin termostaattiventtiili on kiinni. Avaa se patterin
   paneelista (Enter). Silloin patteri alkaa lammeta ja tehtava 1

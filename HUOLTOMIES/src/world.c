@@ -42,6 +42,9 @@ static char line1_buf[64];
 static char task_buf[64];
 static const char *action_result = "";
 
+#define PRESSURE_LOW_DBAR  10
+#define PRESSURE_HIGH_DBAR 18
+
 static void format_bar(char *buf, int dbar)
 {
     sprintf(buf, "%d.%d", dbar / 10, dbar % 10);
@@ -67,7 +70,8 @@ const char *world_object_name(int index)
 static const char *build_line(int index, int line)
 {
     char bar[8];
-    int diff;
+    char low[8];
+    char high[8];
 
     switch (objects[index].kind) {
     case OBJ_PUMP:
@@ -78,7 +82,7 @@ static const char *build_line(int index, int line)
                 return "KAYNNISSA. KUULUU KOLINA.";
             return "KAYNNISSA. TASAINEN KAYNTIAANI.";
         }
-        return "PUMPUSSA EI MITTAREITA. KATSO MITTARIT.";
+        return "";
     case OBJ_AUTO:
         if (line == 0) {
             sprintf(line0_buf, "NAYTTO: MENOVESI %d C PALUUVESI %d C",
@@ -94,25 +98,24 @@ static const char *build_line(int index, int line)
                     heating_supply_temp());
             return line0_buf;
         }
-        return "ASTEIKKO 0-100 C. LUETAAN SILMALLA.";
+        return "ANALOGINEN MITTARI. ASTEIKKO 0-100 C.";
     case OBJ_RETURN:
         if (line == 0) {
             sprintf(line0_buf, "PUTKEN LAMPOMITTARI: %d C.",
                     heating_return_temp());
             return line0_buf;
         }
-        diff = heating_supply_temp() - heating_return_temp();
-        sprintf(line1_buf, "PALUUVESI. ERO MENOVETEEN %d C.", diff);
-        return line1_buf;
+        return "ANALOGINEN MITTARI. ASTEIKKO 0-100 C.";
     case OBJ_PRESSURE:
         format_bar(bar, heating_pressure_dbar());
         if (line == 0) {
-            sprintf(line0_buf, "PAINEMITTARI: %s BAR.", bar);
+            sprintf(line0_buf, "PAINEMITTARI (ANALOGINEN): %s BAR.", bar);
             return line0_buf;
         }
-        if (heating_pressure_dbar() < 10)
-            return "PAINE ON LIAN ALHAINEN.";
-        return "KAYNTIPAINE ON NORMAALI.";
+        format_bar(low, PRESSURE_LOW_DBAR);
+        format_bar(high, PRESSURE_HIGH_DBAR);
+        sprintf(line1_buf, "ALARAJA %s BAR. YLARAJA %s BAR.", low, high);
+        return line1_buf;
     case OBJ_RADIATOR:
         if (line == 0)
             return heating_radiator_heats() ? "PATTERI ON LAMMIN."

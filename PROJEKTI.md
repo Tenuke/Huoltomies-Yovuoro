@@ -252,3 +252,8 @@ Pelisuunnittelu:
   simulaatio (heating.c) ja ensimmäinen vika, patterin suljettu
   termostaattiventtiili. Pumppu, mittarit ja automaation näyttö ovat
   erillisiä kohteita. Testattu DOSBox-Stagingissa.
+- 2026-12-22: Versio 0.4.1: mittareiden tekstit realismin mukaan.
+  Vihjeet ja valmiit tulkinnat pois: pumppu näyttää vain tilansa,
+  paluumittari ei näytä eroa menoveteen, painemittari näyttää lukeman
+  ja asteikon rajat ilman "normaali"-arviota. Pelaaja lukee ja
+  päättelee itse.

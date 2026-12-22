@@ -197,3 +197,9 @@ Toteutus pienissä, testattavissa vaiheissa.
   putkien lämpömittarit, painemittari ja automaation näyttö ovat
   omia kohteitaan. Ensimmäinen vika: patterin termostaattiventtiili
   on kiinni, ja pelaaja avaa sen.
+- 2026-12-22: Versio 0.4.1: mittareiden tekstit realismin mukaan.
+  Laite tai mittari ei anna vihjeitä eikä valmiita tulkintoja.
+  Analoginen mittari näyttää vain lukemansa (ja asteikkonsa rajat).
+  Paluumittari ei näytä eroa menoveteen; pelaaja vertaa lukemia
+  itse. Automaation logiikka voi laskea erotuksen digitaalisista
+  antureista, mutta se on eri asia kuin analoginen mittari.
