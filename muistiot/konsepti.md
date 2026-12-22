@@ -95,10 +95,10 @@ vettä tulee normaalisti.
 
 Pelaaja tutkii lämmönjakohuoneen:
 
-- Menoveden lämpötila 24 °C.
-- Paluuveden lämpötila 22 °C.
-- Lämmitysverkon paine 1,3 bar.
-- Kiertovesipumppu käy.
+- Menoveden lämpötila 24 °C (luettu putken lämpömittarista).
+- Paluuveden lämpötila 22 °C (luettu putken lämpömittarista).
+- Lämmitysverkon paine 1,3 bar (analoginen painemittari).
+- Kiertovesipumppu käy (pumpun tila, ei lämpötiloja).
 
 Pelaajan pitää päätellä mittausten perusteella, mistä vikaa kannattaa
 etsiä.
@@ -145,3 +145,5 @@ etsiä.
 - 2026-12-22: Lisätty sääntö: vain asukkaan kuvaus voi olla epätarkka,
   tekninen mittaustieto on aina oikeaa. Linkit kiireellisyys- ja
   jatkokehitysmuistioihin.
+- 2026-12-22: Esimerkkiä tarkennettu: lämpötilat luetaan putkien
+  mittareista ja paine painemittarista, pumppu näyttää vain tilansa.

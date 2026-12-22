@@ -142,6 +142,14 @@ vahvistusta:
   oppia siitä jotain. Käyttöehdoissa (kirjoitetaan myöhemmin) rajataan
   vastuu tiukasti ja todetaan selvästi, ettei peli ole tarkoitettu
   opetuskäyttöön.
+- Agentti toimii apusuunnittelijana: se saa käyttää kaikkea omaa
+  tietoaan ja hakea tarvittaessa uutta tietoa mm. internetistä.
+- Mittaustiedon lähde ja näyttötapa ovat erillisiä asioita. Pumppua
+  tutkimalla pelaaja näkee pumpun tilan (käy/seisoo, ääni, tärinä),
+  ei lämpötiloja. Lämpötiloja luetaan erillisistä mittareista:
+  analogisista lämpömittareista putkissa tai säätöautomatiikan
+  näytöltä. Automatiikan näyttämä luku on anturin ja logiikan
+  ilmoittama tieto, ei sama asia kuin putken todellinen lämpötila.
 - Äänet (AdLib/OPL2) lisätään vasta, kun perusrakenne toimii.
 
 ## Avoin idea: työkaverit
@@ -235,3 +243,7 @@ Pelisuunnittelu:
 - 2026-12-22: Päätetty: peli on viihdettä, ei opetusta. Määräyksistä
   ja luvista voidaan ottaa vapauksia. Vastuu rajataan käyttöehdoissa,
   jotka kirjoitetaan myöhemmin.
+- 2026-12-22: Agentin rooli kirjattu: apusuunnittelija, joka käyttää
+  omaa tietoaan ja hakee lisätietoa tarvittaessa. Realismihuomio
+  kirjattu: pumppu ei näytä lämpötiloja; analogiset mittarit ja
+  automaation anturit ja näytöt ovat eri asioita.

@@ -117,6 +117,9 @@ Toteutus pienissä, testattavissa vaiheissa.
 
 ## Agentin toimintaperiaatteet
 
+- Agentti toimii apusuunnittelijana. Se saa käyttää kaikkea omaa
+  tietoaan ja hakea uutta tietoa saatavilla olevista lähteistä,
+  esimerkiksi internetistä.
 - Älä rakenna kaikkea kerralla.
 - Älä tee ennenaikaista optimointia.
 - Älä lisää tarpeettomia riippuvuuksia.
@@ -126,6 +129,23 @@ Toteutus pienissä, testattavissa vaiheissa.
 - Älä korvaa toimivaa ratkaisua tarpeettomasti uudella.
 - Pidä lähdekoodi ymmärrettävänä ja modulaarisena.
 - Kerro rehellisesti, jos jokin ominaisuus ei ole vielä toteutettu.
+
+## Mittaustiedon lähteet ja näyttölaitteet
+
+- Mittaustiedon lähde ja näyttötapa ovat erillisiä asioita. Laitteen
+  tutkiminen näyttää vain sen, mitä laitteesta itsestään voi havaita.
+- Pumppua tutkimalla pelaaja näkee esimerkiksi käy/seisoo-tilan, äänen
+  ja tärinän. Pumppu ei näytä lämpötiloja.
+- Lämpötiloja luetaan erikseen:
+  - analoginen lämpömittari putkessa (viisari, luetaan silmällä),
+  - säätöautomatiikan näyttö, jossa näkyy anturin ja logiikan
+    ilmoittama arvo.
+- Automaation näyttämä luku ei ole sama asia kuin putken todellinen
+  lämpötila. Ero tulee anturista, johdotuksesta ja logiikasta.
+- Sama periaate koskee painetta: analoginen painemittari ja
+  automaation paineanturin lukema ovat eri lähteitä.
+- Villaisin: testiversiossa 0.3.0 pumppu ja automaatio näyttivät
+  lämpötiloja suoraan. Tämä korjataan vaiheessa 4.
 
 ## Mittaustiedon luotettavuus ja arkkitehtuuri
 
@@ -155,3 +175,7 @@ Toteutus pienissä, testattavissa vaiheissa.
 - 2026-12-22: Lisätty ohjaus, äänet, hakemistorakenne,
   kehitysjärjestys ja agentin toimintaperiaatteet sekä vaatimus, että
   arkkitehtuuri sallii mittaustiedon virheet myöhemmin.
+- 2026-12-22: Lisätty agentin rooli apusuunnittelijana (oma tieto +
+  tarvittaessa internet). Lisätty mittaustiedon lähteet ja
+  näyttölaitteet: pumppu ei näytä lämpötiloja, vaan lämpötilat luetaan
+  erikseen analogisesta mittarista tai automaation näytöltä.
