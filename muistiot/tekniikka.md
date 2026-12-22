@@ -146,6 +146,10 @@ Toteutus pienissä, testattavissa vaiheissa.
   - menovesi, paluuvesi, lämmitysverkko
   - painemittari, lämpömittari (ei "lämpötilamittari")
   - työkalukärry
+- Osa termeistä voi olla pelin kontekstissa hyväksyttäviä
+  (esim. säätöautomatiikka rakennusautomaation sijaan). Valittu
+  termilista tarkistetaan pelin valmistuttua, ja silloin päätetään,
+  tarvitseeko nimiä muuttaa.
 
 ## Mittaustiedon lähteet ja näyttölaitteet
 
@@ -214,6 +218,8 @@ Toteutus pienissä, testattavissa vaiheissa.
   putkien lämpömittarit, painemittari ja automaation näyttö ovat
   omia kohteitaan. Ensimmäinen vika: patterin termostaattiventtiili
   on kiinni, ja pelaaja avaa sen.
+- 2026-12-22: Sovittu: termilista tarkistetaan pelin valmistuttua.
+  Osa termeistä voi olla pelin kontekstissa OK.
 - 2026-12-22: Versio 0.4.2: pelin termit korjattu ammattitermeihin
   (kiertovesipumppu, rakennusautomaatio, patteriventtiili,
   työkalukärry, lämpömittari). Lisätty terminologiaperiaate: termit

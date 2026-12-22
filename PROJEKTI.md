@@ -185,6 +185,9 @@ Pelisuunnittelu:
 - Vaikuttaako yövuoron tulos seuraaviin öihin?
 - Toteutetaanko työkaverit ja miten? Delegointi on mahdollinen idea.
   Avoinna: mitä resurssia delegointi kuluttaisi?
+- Tarkistetaan pelin termilista, kun peli on valmis. Osa termeistä
+  voi olla pelin kontekstissa OK (esim. säätöautomatiikka vai
+  rakennusautomaatio). Silloin päätetään mahdollisista muutoksista.
 
 ## Muutosloki
 
@@ -252,6 +255,9 @@ Pelisuunnittelu:
   simulaatio (heating.c) ja ensimmäinen vika, patterin suljettu
   termostaattiventtiili. Pumppu, mittarit ja automaation näyttö ovat
   erillisiä kohteita. Testattu DOSBox-Stagingissa.
+- 2026-12-22: Sovittu: termilista tarkistetaan pelin valmistuttua.
+  Osa termeistä voi olla pelin kontekstissa OK (esim.
+  säätöautomatiikka vs rakennusautomaatio).
 - 2026-12-22: Päätetty: pelissä käytetään vakiintuneita
   ammattitermejä. Puhekieli on sallittua vain keskustelussa.
   Epäselvät termit varmistetaan internetistä (esim. sanastot,
