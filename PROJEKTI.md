@@ -25,6 +25,7 @@ käyttäjältä ensin varmistus.
 - [Konsepti](muistiot/konsepti.md) – pelin idea, kulku ja esimerkki.
 - [Talousmalli](muistiot/talousmalli.md) – resurssit ja talouden periaatteet.
 - [Haaste](muistiot/haaste.md) – aika, priorisointi ja vastuun kantaminen.
+- [Kiireellisyys](muistiot/kiireellisyys.md) – kiireellisyysluokat ja miten pelaaja tunnistaa kiireellisyyden.
 
 ## Päätökset
 
@@ -65,6 +66,14 @@ vahvistusta:
 - Pelaaja voi hoitaa vian itse, rajata vian ja tehdä turvallisen
   väliaikaisen ratkaisun, tilata ammattilaisen tai jättää asian
   seuraavalle työvuorolle kirjattuna.
+- Kiireellisyysjärjestelmä: neljä luokkaa (välitön, kiireellinen,
+  normaali, ei kiireellinen). Vikailmoituksessa on alustava
+  kiireellisyys, asukkaan kuvaus ja ilmoitusaika. Asukas voi liioitella
+  tai vähätellä. Pelimaailma antaa lisävihjeitä. Pelaaja tekee lopullisen
+  arvion.
+- Peli ei saa vaatia arvaamista eikä rangaista tiedosta, jota pelaajalla
+  ei ole ollut mahdollisuutta saada. Kiireellisyysjärjestelmä pidetään
+  erillään vikojen simulaatiologiikasta.
 
 ## Avoin idea: työkaverit
 
@@ -93,8 +102,8 @@ Pelisuunnittelu:
   seuraaviin öihin?
 - Miten kirjaus seuraavalle työvuorolle toimii? Mihin se vaikuttaa?
   Agentin ehdotus on haaste-tiedostossa.
-- Miten pelaaja tietää, mikä on kiireellistä? Näkyykö se ilmoituksessa
-  vai pitääkö se päätellä?
+- Voiko asukas myös vähätellä välitöntä vikaa?
+- Millaisia seurauksia eri luokkien laiminlyönnistä tulee?
 - Mitä "tilaa ammattilainen" maksaa ja kauanko siinä kestää?
 - Miten useat yöt toimivat: onko yksi talo ja monta yötä, vai
   useita taloja?
@@ -122,3 +131,6 @@ Pelisuunnittelu:
   ulkopuolinen palvelu). Väsymys (kunto) jäi avoimeksi.
 - 2026-12-22: Pelin haaste kirjattu: aika, priorisointi ja vastuun
   kantaminen. Kirjaus seuraavalle työvuorolle jäi avoimeksi.
+- 2026-12-22: Kiireellisyysjärjestelmä kirjattu: neljä luokkaa,
+  alustava kiireellisyys, asukkaan epätarkka kuvaus ja pelimaailman
+  vihjeet. Pelaaja tekee lopullisen arvion.

@@ -16,7 +16,8 @@ vastuun kantaminen.
 ## 2. Priorisointi
 
 Ongelmat eivät ole samanarvoisia. Pelaajan pitää tunnistaa, mikä on
-kiireellistä ja mikä ei.
+kiireellistä ja mikä ei. Kiireellisyydelle on oma mekanismi:
+[Kiireellisyysjärjestelmä](kiireellisyys.md).
 
 Esimerkkejä:
 
@@ -62,8 +63,6 @@ Tämä on vain ehdotus. Sitä ei ole päätetty.
 - Mihin kirjaus vaikuttaa: maineeseen, rakennuksen kuntoon,
   huoltobudjettiin vai seuraavaan yöhön?
 - Miten paljon aikaa kirjaaminen vie?
-- Miten pelaaja tietää, mikä on kiireellistä? Näkyykö se ilmoituksessa
-  vai pitääkö pelaajan itse päätellä?
 - Mitä "tilaa ammattilainen" maksaa ja kauanko siinä kestää?
 
 ## Muutosloki
@@ -71,3 +70,6 @@ Tämä on vain ehdotus. Sitä ei ole päätetty.
 - 2026-12-22: Pelin haaste kirjattu: aika, priorisointi ja vastuun
   kantaminen. Kirjaus seuraavalle työvuorolle kirjattu avoimeksi
   ideaksi.
+- 2026-12-22: Priorisoinnin tueksi lisätty kiireellisyysjärjestelmä
+  omaan tiedostoon. Kysymys kiireellisyydestä poistettu tästä
+  muistiosta.
