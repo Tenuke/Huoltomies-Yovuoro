@@ -49,8 +49,11 @@ vahvistusta:
   asukastyytyväisyys ja työkalut. Tarkat kuvaukset ovat
   talousmalli-tiedostossa.
 - Huoltobudjetti on taloyhtiön rahaa, ei pelaajan omaa rahaa.
-- Työkalut kuuluvat peliin. Niiden vaikutus ja hankintatapa ovat
-  avoimia.
+- Työkalut kuuluvat peliin. Perustyökalut ovat mukana autossa.
+  Erikoistyökalut (esim. lämpökamera) paljastavat tarkempia havaintoja
+  ja ostetaan huoltobudjetista. Ilman niitä vian voi silti selvittää,
+  mutta se vie enemmän aikaa. Ulkopuolinen palvelu on vaihtoehto, ja
+  se maksaa huoltobudjetista. Ideaa voi muokata myöhemmin.
 - Pelissä yritetään noudattaa tosielämää monelta osin.
 - Diagnoosi: pelaaja ei tiedä vikaa heti. Hän saa havaintoja ja
   päättelee diagnoosin. Asukkaiden ilmoitukset ovat epätarkkoja.
@@ -76,10 +79,9 @@ Peli ja tekniikka:
 Pelisuunnittelu:
 
 - Miten korjaaminen toimii käyttöliittymässä?
-- Jääkö pelaajan väsymys (kunto) peliin vai poistuuko se?
-- Mitä työkalut vaikuttavat? Mitä vikoja milläkin työkalulla voi tutkia?
-- Millä resurssilla työkalut hankitaan? Vai ovatko ne jo valmiina
-  pelaajalla?
+- Jääkö pelaajan väsymys (kunto) peliin vai poistuuko se? Päätös
+  jätettiin myöhemmäksi. Agentin ehdotus: jätetään aluksi pois.
+- Mitä vikoja milläkin työkalulla voi tutkia? Tarkentuu myöhemmin.
 - Miten resurssit vaikuttavat toisiinsa? Miten yövuoron tulos siirtyy
   seuraaviin öihin?
 - Miten useat yöt toimivat: onko yksi talo ja monta yötä, vai
@@ -104,3 +106,5 @@ Pelisuunnittelu:
 - 2026-12-22: Vahvistettu, että huoltobudjetti on taloyhtiön rahaa ja
   työkalut kuuluvat peliin. Työkalujen vaikutus ja hankintatapa
   avoimiksi.
+- 2026-12-22: Työkaluidea hyväksytty (perustyökalut, erikoistyökalut,
+  ulkopuolinen palvelu). Väsymys (kunto) jäi avoimeksi.

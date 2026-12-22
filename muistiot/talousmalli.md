@@ -1,6 +1,7 @@
 # Pelin talousmalli – Huoltomies – Yövuoro
 
-Tila: hahmotelma, perusasiat vahvistettu (2026-12-22).
+Tila: hahmotelma, perusasiat vahvistettu (2026-12-22). Työkalujen
+perusidea on hyväksytty. Yksityiskohtia voi vielä muokata.
 
 ## Periaate
 
@@ -17,13 +18,28 @@ Tila: hahmotelma, perusasiat vahvistettu (2026-12-22).
 | Huoltobudjetti | Rajallinen. On taloyhtiön rahaa, ei pelaajan omaa rahaa. Kuluu varaosiin, ulkopuolisiin palveluihin ja suurempiin korjauksiin. |
 | Rakennuksen kunto | Ylläpidettävä. Kuvaa järjestelmien toimintakuntoa ja vaurioiden kertymistä. |
 | Asukastyytyväisyys | Seurattava. Vaikuttaa pelin lopputulokseen, mutta ei saa ohjata tekemään vaarallisia ratkaisuja. |
-| Työkalut | Kuuluvat peliin. Mitä vikoja pystyt tutkimaan. Vaikutus ja hankintatapa ovat vielä avoinna. |
+| Työkalut | Kuuluvat peliin. Mitä vikoja pystyt tutkimaan. Perustyökalut ovat mukana autossa. Erikoistyökalut auttavat tutkimisessa. |
 
 ## Päätökset
 
 - Huoltobudjetti on taloyhtiön rahaa. Pelaajalla ei ole omaa rahaa.
 - Työkalut kuuluvat peliin.
 - Pelissä yritetään noudattaa tosielämää monelta osin.
+
+## Työkalut
+
+- **Perustyökalut** (ruuvimeisseli, pumppuavain, yleismittari) ovat
+  huoltomiehen mukana autossa. Niitä ei tarvitse ostaa.
+- **Erikoistyökalut** (lämpökamera, virtapihdit, savukaasuanalysaattori)
+  paljastavat tarkempia havaintoja.
+- Ilman erikoistyökalua vian voi silti selvittää, mutta se vie enemmän
+  aikaa.
+- Toinen vaihtoehto ilman erikoistyökalua: ulkopuolinen palvelu tekee
+  mittauksen. Tämä maksaa huoltobudjetista.
+- Ehdotuksen mukainen hankinta: erikoistyökalut ostetaan
+  huoltobudjetista. Ne voisivat olla käytössä seuraavissa öissä.
+
+Nämä työkaluideat on hyväksytty. Niitä voi muokata myöhemmin.
 
 ## Suhde aiempiin resursseihin
 
@@ -34,16 +50,17 @@ Tila: hahmotelma, perusasiat vahvistettu (2026-12-22).
 - **Rakennuksen kunto** on uusi resurssi.
 - **Työkalut** jäävät peliin.
 - **Kunto (väsymys ja jaksaminen)** ei ole uudessa listassa. Asia on
-  vielä avoin.
+  vielä avoin. Päätös jätettiin myöhemmäksi.
 
 ## Avoimet kysymykset (talousmalli)
 
-- Jääkö pelaajan väsymys (kunto) peliin vai poistuuko se?
-- Mitä työkalut vaikuttavat? Mitä vikoja milläkin työkalulla voi
-  tutkia?
-- Millä resurssilla työkalut hankitaan? Vai ovatko ne jo valmiina
-  pelaajalla? Jos ne ostetaan, ostetaanko ne huoltobudjetista vai
-  jollain muulla resurssilla?
+- Jääkö pelaajan väsymys (kunto) peliin vai poistuuko se? Tekijä ei
+  osannut päättää.
+  - Agentin ehdotus: jätetään väsymys aluksi pois, koska työaika
+    mittaa osin samaa asiaa. Peli pysyy yksinkertaisena. Väsymyksen
+    voi lisätä myöhemmin.
+- Mitä vikoja milläkin työkalulla voi tutkia? Tarkat yksityiskohdat
+  tarkentuvat myöhemmin.
 - Miten työaika, budjetti, rakennuksen kunto ja asukastyytyväisyys
   vaikuttavat toisiinsa? Esimerkiksi: mitä tapahtuu, jos rakennuksen
   kunto huononee liikaa?
@@ -55,3 +72,6 @@ Tila: hahmotelma, perusasiat vahvistettu (2026-12-22).
 - 2026-12-22: Vahvistettu, että huoltobudjetti on taloyhtiön rahaa ja
   työkalut kuuluvat peliin. Työkalujen vaikutus ja hankintatapa
   jäivät avoimiksi.
+- 2026-12-22: Työkaluidea hyväksytty: perustyökalut autossa,
+  erikoistyökalut havaintoihin ja huoltobudjetista, ulkopuolinen
+  palvelu vaihtoehtona. Väsymys (kunto) jäi avoimeksi.
