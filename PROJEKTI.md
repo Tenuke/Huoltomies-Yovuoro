@@ -26,6 +26,7 @@ käyttäjältä ensin varmistus.
 - [Talousmalli](muistiot/talousmalli.md) – resurssit ja talouden periaatteet.
 - [Haaste](muistiot/haaste.md) – aika, priorisointi ja vastuun kantaminen.
 - [Kiireellisyys](muistiot/kiireellisyys.md) – kiireellisyysluokat ja miten pelaaja tunnistaa kiireellisyyden.
+- [Tekniikka](muistiot/tekniikka.md) – kohdealusta, työkalut ja pelinäkymä.
 - [Ammattilaiset](muistiot/ammattilaiset.md) – ammattilaisten hinnat, kestot ja vianrajaus.
 - [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin (esim. anturiviat).
 
@@ -117,6 +118,13 @@ vahvistusta:
   oikean avun ja jättää hyvän luovutuskirjauksen.
 - Peliluvut ovat pelitasapainotusta, eivät tosielämän kustannus- tai
   aika-arvioita.
+- Kohdealusta on oikea MS-DOS, ei Windows-peli joka näyttää DOS-peliltä.
+  Kieli C, kääntäjä Open Watcom 2.x, 16-bittinen DOS-ohjelma
+  HUOLTO.EXE, VGA Mode 13h (320 × 200, 256 väriä), äänet
+  AdLib/OPL2, testaus DOSBox-X, näppäimistöohjaus.
+- Pelinäkymä on ylhäältä kuvattu 2D-pikseligrafiikka. Laitteiden
+  käyttöliittymät näyttävät toimintaa graafisilla elementeillä, eivät
+  pelkkinä tekstivalikoina.
 
 ## Avoin idea: työkaverit
 
@@ -130,10 +138,12 @@ ratkaistavaksi. Avoinna on, mitä resurssia delegointi kuluttaisi.
 
 Peli ja tekniikka:
 
-- Kohdeympäristö: oikea DOS (esim. DOSBox), selain vai molemmat?
-- Ohjelmointikieli ja työkalut?
+- Mihin tallennus tehdään?
+- Äänen laajuus: musiikki, äänet vai molemmat?
 - Kuka tekee grafiikan ja äänet?
-- Julkaistaanko peli GitHubissa (esim. ladattava tiedosto)?
+- Mitä ensimmäiseen versioon kuuluu? (talon koko, vikojen määrä,
+  yövuorojen määrä)
+- Miten peli jaetaan? (ladattava tiedosto GitHubissa)
 
 Pelisuunnittelu:
 
@@ -181,3 +191,6 @@ Pelisuunnittelu:
 - 2026-12-22: Päätetty vikojen seuraukset ja pahenemisnopeudet,
   kirjauksen ajankäyttö ja ammattilaisten hinnat. Luvut ovat
   pelitasapainotusta.
+- 2026-12-22: Tekniset lähtökohdat kirjattu: C, Open Watcom 2.x,
+  16-bittinen DOS, HUOLTO.EXE, VGA Mode 13h, 320 × 200, 256 väriä,
+  AdLib/OPL2, DOSBox-X ja näppäimistöohjaus.
