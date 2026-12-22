@@ -8,7 +8,8 @@ OUT      = build/HUOLTO.EXE
 CFLAGS   = -bt=dos -ms -0 -os -w4 -i=src
 
 OBJS = build/main.obj build/video.obj build/input.obj \
-       build/map.obj build/player.obj
+       build/map.obj build/player.obj build/font.obj \
+       build/ui.obj build/world.obj
 
 all: $(OUT)
 
@@ -23,4 +24,4 @@ $(OUT): $(OBJS)
 		$(LD) -bt=dos -ms -fe=$(OUT) $(OBJS)
 
 clean:
-	rm -f build/*.obj $(OUT) build/TESTIMG.RAW build/OUT.TXT
+	rm -f build/*.obj $(OUT) build/OUT.TXT build/TESTIMG.* build/SHOT*.RAW build/SHOT*.PNG

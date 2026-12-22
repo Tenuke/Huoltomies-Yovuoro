@@ -2,3 +2,5 @@ build/*.obj
 build/OUT.TXT
 build/TESTIMG.RAW
 build/TESTIMG.PNG
+build/SHOT*.RAW
+build/SHOT*.PNG

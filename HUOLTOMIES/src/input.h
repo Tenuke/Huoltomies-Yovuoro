@@ -2,7 +2,8 @@
 #define INPUT_H
 
 /* BIOS key codes (AH = scancode, AL = ASCII). */
-#define KEY_ESC  0x011B
+#define KEY_ESC   0x011B
+#define KEY_ENTER 0x1C0D
 #define KEY_UP   0x4800
 #define KEY_DOWN 0x5000
 #define KEY_LEFT 0x4B00

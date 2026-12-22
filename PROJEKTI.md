@@ -218,3 +218,6 @@ Pelisuunnittelu:
 - 2026-12-22: Versio 0.2.1: poistettu hahmon vilkkuminen (osittainen
   uudelleenpiirto ja pystytahdistus) ja parannettu näppäinten
   tunnistusta.
+- 2026-12-22: Vaihe 3 toteutettu (versio 0.3.0): interaktiiviset
+  esineet, käyttöliittymä (HUD, tehtävälista, inventaario, esinepaneeli,
+  valikko) ja oma 5 x 7 kirjasin. Testattu DOSBox-Stagingissa.

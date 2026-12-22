@@ -16,6 +16,26 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.3.0 - 2026-12-22
+------------------
+
+Interaktiiviset esineet, kayttoliittyma, tehtavalista ja inventaario
+(kehitysvaihe 3).
+
+- 5 x 7 pikselin kirjasin ja tekstin piirto.
+- Kayttoliittyma: sininen alapalkki, tehtavalistapaneeli (M),
+  inventaariopaneeli (I), esinepaneeli (Enter) ja valikko (Esc:
+  JATKA / LOPETA).
+- Pelihahmo katsoo viimeksi liikuttuun suuntaan.
+- Interaktiiviset esineet: LAMMONJAKOPUMPPU, SAATOAUTOMATIIKKA ja
+  TYOKALUVAUNU. Vaunusta saa LAMPOTILAMITTARIN inventaarioon.
+- Kolme avointa tehtavaa tehtavalistassa.
+- Automaattinen testi tarkistaa myos esineen tunnistuksen ja poiminnan.
+
+Testattu: Open Watcom -kaannos ilman virheita. DOSBox-Stagingilla
+TEST OK. Nappainten automaattitesti kaytti vaunun, avasi paneelit ja
+lopetti pelin valikosta. Nayttokuvat (shots) tarkistettu.
+
 0.2.1 - 2026-12-22
 ------------------
 

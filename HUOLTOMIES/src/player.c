@@ -33,6 +33,7 @@ static const unsigned char player_sprite[PLAYER_SIZE * PLAYER_SIZE] = {
 #undef T
 
 static int px, py;
+static int facing = DIR_DOWN;
 
 static int can_stand(int x, int y)
 {
@@ -61,6 +62,7 @@ void player_init(int tile_col, int tile_row)
 void player_move(int dx, int dy)
 {
     int step;
+    int old_x = px, old_y = py;
 
     if (dx > 0) {
         for (step = 0; step < dx; ++step)
@@ -81,6 +83,27 @@ void player_move(int dx, int dy)
             if (can_stand(px, py - 1))
                 --py;
     }
+
+    if (px != old_x || py != old_y) {
+        if (dx > 0)
+            facing = DIR_RIGHT;
+        else if (dx < 0)
+            facing = DIR_LEFT;
+        else if (dy > 0)
+            facing = DIR_DOWN;
+        else if (dy < 0)
+            facing = DIR_UP;
+    }
+}
+
+void player_set_dir(int dir)
+{
+    facing = dir;
+}
+
+int player_dir(void)
+{
+    return facing;
 }
 
 void player_draw(void)

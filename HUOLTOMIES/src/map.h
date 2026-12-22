@@ -8,6 +8,7 @@
 #define TILE_FLOOR   0
 #define TILE_WALL    1
 #define TILE_MACHINE 2
+#define TILE_SHELF   3
 
 void map_draw(void);
 void map_draw_tile(int col, int row);

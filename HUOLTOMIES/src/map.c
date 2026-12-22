@@ -1,7 +1,7 @@
 #include "map.h"
 #include "video.h"
 
-/* Test room: # = wall, . = floor, M = machine. */
+/* Test room: # = wall, . = floor, M = machine, T = tool shelf. */
 static const char *map_rows[MAP_ROWS] = {
     "####################",
     "#................M.#",
@@ -13,7 +13,7 @@ static const char *map_rows[MAP_ROWS] = {
     "#..................#",
     "#.......#..........#",
     "#..................#",
-    "#..................#",
+    "#.T................#",
     "####################"
 };
 
@@ -25,6 +25,8 @@ static unsigned char tile_at(int col, int row)
         return TILE_WALL;
     if (map_rows[row][col] == 'M')
         return TILE_MACHINE;
+    if (map_rows[row][col] == 'T')
+        return TILE_SHELF;
     return TILE_FLOOR;
 }
 
@@ -65,6 +67,18 @@ static void draw_machine(int x, int y)
     video_fill_rect(x + 9, y + 9, 4, 4, 13);
 }
 
+static void draw_shelf(int x, int y)
+{
+    video_fill_rect(x, y, TILE_SIZE, TILE_SIZE, 2);
+    video_fill_rect(x + 1, y + 1, TILE_SIZE - 2, 1, 15);
+    video_fill_rect(x + 1, y + 1, 1, TILE_SIZE - 2, 15);
+    video_fill_rect(x + TILE_SIZE - 2, y + 1, 1, TILE_SIZE - 2, 15);
+    video_fill_rect(x + 1, y + TILE_SIZE - 2, TILE_SIZE - 2, 1, 15);
+    video_fill_rect(x + 3, y + 4, 3, 8, 7);
+    video_fill_rect(x + 9, y + 4, 3, 8, 14);
+    video_fill_rect(x + 2, y + 7, 12, 1, 0);
+}
+
 void map_draw_tile(int col, int row)
 {
     int x, y;
@@ -79,6 +93,9 @@ void map_draw_tile(int col, int row)
         break;
     case TILE_MACHINE:
         draw_machine(x, y);
+        break;
+    case TILE_SHELF:
+        draw_shelf(x, y);
         break;
     default:
         draw_floor(x, y);
