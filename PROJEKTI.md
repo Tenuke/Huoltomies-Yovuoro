@@ -23,7 +23,8 @@ käyttäjältä ensin varmistus.
 ## Muistiot
 
 - [Konsepti](muistiot/konsepti.md) – pelin idea, kulku ja esimerkki.
-- [Talousmalli](muistiot/talousmalli.md) – resurssit ja talouden periaatteet (alustava).
+- [Talousmalli](muistiot/talousmalli.md) – resurssit ja talouden periaatteet.
+- [Haaste](muistiot/haaste.md) – aika, priorisointi ja vastuun kantaminen.
 
 ## Päätökset
 
@@ -58,6 +59,12 @@ vahvistusta:
 - Diagnoosi: pelaaja ei tiedä vikaa heti. Hän saa havaintoja ja
   päättelee diagnoosin. Asukkaiden ilmoitukset ovat epätarkkoja.
   Hyvä tutkiminen säästää rahaa ja ehkäisee turhia korjauksia.
+- Pelin haaste on kolme asiaa: aika, priorisointi ja vastuun
+  kantaminen. Yövuoron aika ei riitä kaikkiin ongelmiin, joten pelaaja
+  valitsee, mikä on kiireellistä.
+- Pelaaja voi hoitaa vian itse, rajata vian ja tehdä turvallisen
+  väliaikaisen ratkaisun, tilata ammattilaisen tai jättää asian
+  seuraavalle työvuorolle kirjattuna.
 
 ## Avoin idea: työkaverit
 
@@ -84,6 +91,11 @@ Pelisuunnittelu:
 - Mitä vikoja milläkin työkalulla voi tutkia? Tarkentuu myöhemmin.
 - Miten resurssit vaikuttavat toisiinsa? Miten yövuoron tulos siirtyy
   seuraaviin öihin?
+- Miten kirjaus seuraavalle työvuorolle toimii? Mihin se vaikuttaa?
+  Agentin ehdotus on haaste-tiedostossa.
+- Miten pelaaja tietää, mikä on kiireellistä? Näkyykö se ilmoituksessa
+  vai pitääkö se päätellä?
+- Mitä "tilaa ammattilainen" maksaa ja kauanko siinä kestää?
 - Miten useat yöt toimivat: onko yksi talo ja monta yötä, vai
   useita taloja?
 - Vaikuttaako yövuoron tulos seuraaviin öihin?
@@ -108,3 +120,5 @@ Pelisuunnittelu:
   avoimiksi.
 - 2026-12-22: Työkaluidea hyväksytty (perustyökalut, erikoistyökalut,
   ulkopuolinen palvelu). Väsymys (kunto) jäi avoimeksi.
+- 2026-12-22: Pelin haaste kirjattu: aika, priorisointi ja vastuun
+  kantaminen. Kirjaus seuraavalle työvuorolle jäi avoimeksi.
