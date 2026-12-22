@@ -1,8 +1,9 @@
 HUOLTOMIES - YOVUORO
 ====================
 
-Versio 0.3.0: testihuone, pelihahmo, liikkuminen, tormaykset,
-interaktiiviset esineet, tehtavalista ja inventaario.
+Versio 0.4.0: lammitysjärjestelman simulaatio ja ensimmainen vika
+(patteri ei lampene). Mukana liikkuminen, interaktiiviset esineet,
+tehtavalista ja inventaario.
 Versiohistoria on tiedostossa VERSIOHISTORIA.TXT.
 
 Ohjaus
@@ -10,17 +11,32 @@ Ohjaus
 
 Nuolinappaimet : liikkuminen
 Enter          : tutki esine, jonka edessa seisot
+                 (esinepaneelissa: tee korjaustoimenpide, jos sellainen on)
 M              : tehtavalista
 I              : inventaario
-Esc            : valikko (JATKA / LOPETA)
+Esc            : sulje paneeli / valikko (JATKA / LOPETA)
 
 Testihuoneessa on:
 - Ruskeat seinat ja harmaa lattia.
-- Kaksi konetta oikeassa ylakulmassa:
-  LAMMONJAKOPUMPPU ja SAATOAUTOMATIIKKA. Seiso vieressa ja paina Enter.
+- Oikeassa reunassa: LAMMONJAKOPUMPPU, SAATOAUTOMATIIKKA,
+  MENOVEDEN LAMPOMITTARI, PALUUVEDEN LAMPOMITTARI ja PAINEMITTARI.
+  Seiso vieressa ja paina Enter.
+- Vasemmassa ylakulmassa: PATTERI (ASUNTO 12).
 - Vihrea tyokaluvaunu vasemmassa alakulmassa. Siita saa
   LAMPOTILAMITTARIN inventaarioon.
-- Kolme avointa tehtavaa (M).
+- Kolme tehtavaa (M).
+
+Mittaustieto
+------------
+
+- Pumppu nayttaa vain tilansa (kay/seisoo ja aanen). Siina ei ole
+  mittareita.
+- Meno- ja paluuveden lampotilat luetaan putkien lampomittareista.
+- Paine luetaan painemittarista.
+- SAATOAUTOMATIIKAN naytto nayttaa anturien ja logiikan lukemat.
+- Patterin termostaattiventtiili on kiinni. Avaa se patterin
+  paneelista (Enter). Silloin patteri alkaa lammeta ja tehtava 1
+  merkitään valmiiksi.
 
 Alareunan sininen palkki nayttaa komennot. Kun seisot esineen edessa,
 palkki nayttaa myos Enter-komennon.
@@ -36,6 +52,7 @@ src/map.c      testihuone ja tormaystarkistus
 src/player.c   pelihahmo ja liikkuminen
 src/ui.c       kayttoliittymapaneelit
 src/world.c    esineet, inventaario ja tehtavat
+src/heating.c  lammitysjärjestelman simulaatio
 Makefile       kaannos
 build/         kaannoksen tulos (HUOLTO.EXE)
 
@@ -67,11 +84,13 @@ Automaattiset testit
 
     HUOLTO.EXE test
 
-Testi kayttaa hahmon seiniin, tarkistaa esineen tunnistuksen ja
-tavaroiden poimimisen. Tulostaa TEST OK tai TEST FAIL ja kirjoittaa
-kuvan tiedostoon TESTIMG.RAW (320x200 tavua).
+Testi kayttaa hahmon seiniin, tarkistaa esineen tunnistuksen,
+tavaroiden poimimisen ja lammitysjärjestelman tilan ja patterin
+korjaamisen. Tulostaa TEST OK tai TEST FAIL ja kirjoittaa kuvan
+tiedostoon TESTIMG.RAW (320x200 tavua).
 
     HUOLTO.EXE shots
 
-Piirtaa nelja nayttokuvaa tiedostoihin SHOT1.RAW - SHOT4.RAW:
-pelihuone, tehtavalista, inventaario ja esinepaneeli.
+Piirtaa kuusi nayttokuvaa tiedostoihin SHOT1.RAW - SHOT6.RAW:
+pelihuone, tehtavalista, inventaario, pumpun paneeli, patterin paneeli
+ennen korjausta ja patterin paneeli korjauksen jalkeen.

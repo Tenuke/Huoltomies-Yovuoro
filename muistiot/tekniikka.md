@@ -192,3 +192,8 @@ Toteutus pienissä, testattavissa vaiheissa.
 - 2026-12-22: Täsmennetty, että periaate koskee kaikkia suureita
   (paine, virtaus, virta, pinnankorkeus, käyntiaika jne.), ei vain
   lämpötilaa.
+- 2026-12-22: Vaihe 4 toteutettu: heating.c mallintaa lämmitysverkon
+  todellisen tilan ja automaation anturalukemat erikseen. Pumppu,
+  putkien lämpömittarit, painemittari ja automaation näyttö ovat
+  omia kohteitaan. Ensimmäinen vika: patterin termostaattiventtiili
+  on kiinni, ja pelaaja avaa sen.

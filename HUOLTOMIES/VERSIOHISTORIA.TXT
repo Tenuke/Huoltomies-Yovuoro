@@ -16,6 +16,30 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.4.0 - 2026-12-22
+------------------
+
+Lammitysjärjestelman simulaatio ja ensimmainen vika (kehitysvaihe 4).
+
+- Uusi moduuli heating.c: lammitysverkon tila (pumppu, meno- ja
+  paluuvesi, paine, patterin venttiili). Todellinen tila ja
+  automaation anturalukemat ovat erillisia kerroksia.
+- Laitteet nayttavat vain oman tilansa: pumppu kay/seisoo ja aanen.
+  Lampotilat luetaan putkien lampomittareista, paine painemittarista
+  ja anturalukemat SAATOAUTOMATIIKAN naytolta.
+- Ensimmainen vika: PATTERI (ASUNTO 12) on kylma, koska
+  termostaattiventtiili on kiinni. Pelaaja avaa venttiilin
+  esinepaneelista Enterilla. Patteri alkaa lammeta ja tehtava 1
+  merkitään valmiiksi.
+- Testihuone: uusi patteriruutu ja viisi mittari- ja koneruutua
+  oikeassa reunassa.
+- Automaattinen testi tarkistaa lammitysverkon tilan ja patterin
+  korjaamisen. Kuvatesti piirtaa kuusi nayttokuvaa.
+
+Testattu: Open Watcom -kaannos ilman virheita. DOSBox-Stagingilla
+TEST OK, kuvatesti ja nappainten automaattiajo. Nayttokuvat
+(SHOT1, SHOT5, SHOT6) tarkistettu.
+
 0.3.2 - 2026-12-22
 ------------------
 

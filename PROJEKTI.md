@@ -248,3 +248,7 @@ Pelisuunnittelu:
   omaa tietoaan ja hakee lisätietoa tarvittaessa. Realismihuomio
   kirjattu: pumppu ei näytä lämpötiloja; analogiset mittarit ja
   automaation anturit ja näytöt ovat eri asioita.
+- 2026-12-22: Vaihe 4 toteutettu (versio 0.4.0): lämmitysjärjestelmän
+  simulaatio (heating.c) ja ensimmäinen vika, patterin suljettu
+  termostaattiventtiili. Pumppu, mittarit ja automaation näyttö ovat
+  erillisiä kohteita. Testattu DOSBox-Stagingissa.

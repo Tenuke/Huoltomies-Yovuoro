@@ -7,9 +7,10 @@
 #include "player.h"
 #include "ui.h"
 #include "world.h"
+#include "heating.h"
 
 #define PLAYER_SPEED 2
-#define GAME_VERSION "0.3.2"
+#define GAME_VERSION "0.4.0"
 
 static const char *HUD_TEXT = "M=TEHTAVAT I=INVENTAARIO ESC=VALIKKO";
 static char hud_shown[64] = "";
@@ -86,8 +87,11 @@ static void draw_inventory_panel(void)
     ui_text(18, 132, "ESC = SULJE", UI_HINT);
 }
 
-static void draw_object_panel(int index, int picked)
+static void draw_object_panel(int index, int picked, const char *result)
 {
+    char hint[64];
+    const char *label;
+
     ui_panel(8, 36, 304, 104, world_object_name(index));
     ui_text(18, 62, world_object_line(index, 0), UI_TEXT);
     if (picked) {
@@ -99,7 +103,15 @@ static void draw_object_panel(int index, int picked)
     } else {
         ui_text(18, 76, world_object_line(index, 1), UI_TEXT);
     }
-    ui_text(18, 128, "ENTER = SULJE", UI_HINT);
+    if (result[0] != 0)
+        ui_text(18, 90, result, UI_TITLE);
+    label = world_object_action_label(index);
+    if (label != 0) {
+        sprintf(hint, "ENTER = %s ESC = SULJE", label);
+        ui_text(18, 128, hint, UI_HINT);
+    } else {
+        ui_text(18, 128, "ENTER = SULJE", UI_HINT);
+    }
 }
 
 static void wait_close_key(void)
@@ -113,13 +125,26 @@ static void wait_close_key(void)
     }
 }
 
+/* Object panel: Enter does the fixing action if there is one, Esc closes. */
 static void show_object_panel(int index)
 {
-    int picked;
+    int picked, key;
+    const char *result;
 
+    result = "";
     picked = world_use_object(index);
-    draw_object_panel(index, picked);
-    wait_close_key();
+    for (;;) {
+        draw_object_panel(index, picked, result);
+        key = ui_wait_key();
+        if (key == KEY_ESC)
+            return;
+        if (key != KEY_ENTER)
+            continue;
+        if (world_object_action_label(index) == 0)
+            return;
+        result = world_do_action(index);
+        picked = 0;
+    }
 }
 
 static void show_tasks_panel(void)
@@ -163,6 +188,7 @@ static void run_test(void)
     int i;
     int x_wall, y_wall, y_block;
     int obj, picked1, picked2, count1, count2, front;
+    int heat_before, heat_after;
 
     /* Walk right into the east wall. */
     player_init(2, 2);
@@ -193,6 +219,12 @@ static void run_test(void)
     picked2 = world_use_object(obj);
     count2 = world_inventory_count();
 
+    /* Heating simulation: radiator fault and fixing action. */
+    heating_init();
+    heat_before = heating_radiator_heats();
+    world_do_action(world_object_at(2, 1));
+    heat_after = heating_radiator_heats();
+
     draw_room();
     video_save_raw("TESTIMG.RAW");
 
@@ -203,9 +235,17 @@ static void run_test(void)
     printf("TEST front object=%d (want 0)\n", front);
     printf("TEST pickup=%d/%d second=%d/%d (want 1/1 0/1)\n",
            picked1, count1, picked2, count2);
+    printf("TEST heating pump=%d supply=%d return=%d pressure=%d\n",
+           heating_pump_running(), heating_supply_temp(),
+           heating_return_temp(), heating_pressure_dbar());
+    printf("TEST radiator before=%d after=%d (want 0 1)\n",
+           heat_before, heat_after);
     if (x_wall == 260 && y_wall == 164 && y_block == 36 &&
         front == 0 && picked1 == 1 && count1 == 1 &&
-        picked2 == 0 && count2 == 1)
+        picked2 == 0 && count2 == 1 &&
+        heating_pump_running() == 1 && heating_supply_temp() == 42 &&
+        heating_return_temp() == 38 && heating_pressure_dbar() == 14 &&
+        heat_before == 0 && heat_after == 1)
         printf("TEST OK\n");
     else
         printf("TEST FAIL\n");
@@ -214,6 +254,7 @@ static void run_test(void)
 static void run_shots(void)
 {
     video_set_mode(0x13);
+    heating_init();
 
     player_init(16, 1);
     player_set_dir(DIR_RIGHT);
@@ -229,8 +270,18 @@ static void run_shots(void)
     video_save_raw("SHOT3.RAW");
 
     draw_room();
-    draw_object_panel(0, 0);
+    draw_object_panel(0, 0, "");
     video_save_raw("SHOT4.RAW");
+
+    /* Radiator panel before and after the fixing action. */
+    draw_room();
+    draw_object_panel(world_object_at(2, 1), 0, "");
+    video_save_raw("SHOT5.RAW");
+    world_do_action(world_object_at(2, 1));
+    draw_room();
+    draw_object_panel(world_object_at(2, 1), 0,
+                      "VENTTIILI AVATTU. PATTERI ALKAA LAMMETA.");
+    video_save_raw("SHOT6.RAW");
 
     video_set_mode(0x03);
     printf("SHOTS OK\n");
@@ -252,6 +303,7 @@ int main(int argc, char *argv[])
     }
 
     video_set_mode(0x13);
+    heating_init();
     player_init(2, 2);
     draw_room();
 

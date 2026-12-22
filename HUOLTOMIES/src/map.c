@@ -1,14 +1,15 @@
 #include "map.h"
 #include "video.h"
 
-/* Test room: # = wall, . = floor, M = machine, T = tool shelf. */
+/* Test room: # = wall, . = floor, M = machine or meter,
+   T = tool shelf, R = radiator. */
 static const char *map_rows[MAP_ROWS] = {
     "####################",
+    "#.R..............M.#",
     "#................M.#",
+    "#....####........M.#",
     "#................M.#",
-    "#....####..........#",
-    "#..................#",
-    "#.........#........#",
+    "#.........#......M.#",
     "#..................#",
     "#..................#",
     "#.......#..........#",
@@ -27,6 +28,8 @@ static unsigned char tile_at(int col, int row)
         return TILE_MACHINE;
     if (map_rows[row][col] == 'T')
         return TILE_SHELF;
+    if (map_rows[row][col] == 'R')
+        return TILE_RADIATOR;
     return TILE_FLOOR;
 }
 
@@ -79,6 +82,20 @@ static void draw_shelf(int x, int y)
     video_fill_rect(x + 2, y + 7, 12, 1, 0);
 }
 
+static void draw_radiator(int x, int y)
+{
+    int i;
+
+    draw_floor(x, y);
+    video_fill_rect(x + 1, y + 4, 14, 9, 7);
+    for (i = 0; i < 14; i += 2)
+        video_fill_rect(x + 1 + i, y + 5, 1, 7, 8);
+    video_fill_rect(x + 1, y + 4, 14, 1, 15);
+    video_fill_rect(x + 1, y + 12, 14, 1, 15);
+    video_fill_rect(x + 2, y + 13, 2, 2, 8);
+    video_fill_rect(x + 12, y + 13, 2, 2, 8);
+}
+
 void map_draw_tile(int col, int row)
 {
     int x, y;
@@ -96,6 +113,9 @@ void map_draw_tile(int col, int row)
         break;
     case TILE_SHELF:
         draw_shelf(x, y);
+        break;
+    case TILE_RADIATOR:
+        draw_radiator(x, y);
         break;
     default:
         draw_floor(x, y);
