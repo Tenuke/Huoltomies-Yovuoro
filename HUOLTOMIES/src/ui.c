@@ -2,30 +2,32 @@
 #include "video.h"
 #include "font.h"
 
+#define UI_HEADER_H 34
+
 void ui_panel(int x, int y, int w, int h, const char *title)
 {
     video_fill_rect(x, y, w, h, UI_BG);
-    video_fill_rect(x, y, w, 1, UI_BORDER);
-    video_fill_rect(x, y + h - 1, w, 1, UI_BORDER);
-    video_fill_rect(x, y, 1, h, UI_BORDER);
-    video_fill_rect(x + w - 1, y, 1, h, UI_BORDER);
+    video_fill_rect(x, y, w, 2, UI_BORDER);
+    video_fill_rect(x, y + h - 2, w, 2, UI_BORDER);
+    video_fill_rect(x, y, 2, h, UI_BORDER);
+    video_fill_rect(x + w - 2, y, 2, h, UI_BORDER);
 
-    font_draw_text(x + 6, y + 4, title, UI_TITLE, 1);
-    video_fill_rect(x + 4, y + 14, w - 8, 1, 8);
+    font_draw_text(x + 12, y + 8, title, UI_TITLE, 2);
+    video_fill_rect(x + 8, y + UI_HEADER_H, w - 16, 1, 8);
 }
 
 void ui_draw_hud(const char *text)
 {
-    int y = 192;
+    int y = VGA_HEIGHT - 96;
 
-    video_fill_rect(0, y, 320, 200 - y, 1);
-    video_fill_rect(0, y, 320, 1, 15);
-    font_draw_text(4, y + 1, text, 15, 1);
+    video_fill_rect(0, y, VGA_WIDTH, 96, 1);
+    video_fill_rect(0, y, VGA_WIDTH, 2, 15);
+    font_draw_text(8, y + (96 - 14) / 2, text, 15, 2);
 }
 
 void ui_text(int x, int y, const char *text, unsigned char color)
 {
-    font_draw_text(x, y, text, color, 1);
+    font_draw_text(x, y, text, color, 2);
 }
 
 int ui_wait_key(void)

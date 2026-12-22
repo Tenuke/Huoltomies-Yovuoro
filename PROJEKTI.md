@@ -321,3 +321,8 @@ Pelisuunnittelu:
 - 2026-12-22: Täsmennetty sanamuotoa: kohde on usean asunnon
   kerrostalo, ei omakotitalo. Suunnitelman sana "kaukolämpötalo"
   korjattu.
+- 2026-12-22: Versio 0.5.0 toteutettu: VGA Mode 12h (640 × 480),
+  asettelu uusiksi, kaukolämpötalon lämmönjakokeskuksen kolmiosainen
+  simulaatio (kaukolämpö, lämmitysverkko, käyttövesi) kytkettynä
+  mittareihin, kartan mittaritaulu ja graafinen mittarinäkymä.
+  Testattu DOSBox-Stagingissa: TEST OK, SHOTS OK. Kuvat tarkistettu.

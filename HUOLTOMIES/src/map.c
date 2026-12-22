@@ -10,7 +10,7 @@ static const char *map_rows[MAP_ROWS] = {
     "#....####........M.#",
     "#................M.#",
     "#.........#......M.#",
-    "#..................#",
+    "#................B.#",
     "#..................#",
     "#.......#..........#",
     "#..................#",
@@ -30,6 +30,8 @@ static unsigned char tile_at(int col, int row)
         return TILE_SHELF;
     if (map_rows[row][col] == 'R')
         return TILE_RADIATOR;
+    if (map_rows[row][col] == 'B')
+        return TILE_BOARD;
     return TILE_FLOOR;
 }
 
@@ -46,7 +48,7 @@ int map_is_solid(int col, int row)
 static void draw_floor(int x, int y)
 {
     video_fill_rect(x, y, TILE_SIZE, TILE_SIZE, 8);
-    video_fill_rect(x + 7, y + 7, 2, 2, 7);
+    video_fill_rect(x + TILE_SIZE / 2 - 2, y + TILE_SIZE / 2 - 2, 4, 4, 7);
 }
 
 static void draw_wall(int x, int y)
@@ -54,32 +56,37 @@ static void draw_wall(int x, int y)
     int i;
 
     video_fill_rect(x, y, TILE_SIZE, TILE_SIZE, 6);
-    for (i = 3; i < TILE_SIZE; i += 4)
+    for (i = 7; i < TILE_SIZE; i += 8)
         video_fill_rect(x, y + i, TILE_SIZE, 1, 4);
-    video_fill_rect(x, y + 10, TILE_SIZE, 1, 4);
+    video_fill_rect(x + 15, y, 1, 7, 4);
+    video_fill_rect(x + 7, y + 8, 1, 7, 4);
+    video_fill_rect(x + 23, y + 8, 1, 7, 4);
+    video_fill_rect(x + 15, y + 16, 1, 7, 4);
+    video_fill_rect(x + 7, y + 24, 1, 7, 4);
+    video_fill_rect(x + 23, y + 24, 1, 7, 4);
 }
 
 static void draw_machine(int x, int y)
 {
     video_fill_rect(x, y, TILE_SIZE, TILE_SIZE, 1);
-    video_fill_rect(x + 1, y + 1, TILE_SIZE - 2, 1, 15);
-    video_fill_rect(x + 1, y + 1, 1, TILE_SIZE - 2, 15);
-    video_fill_rect(x + TILE_SIZE - 2, y + 1, 1, TILE_SIZE - 2, 15);
-    video_fill_rect(x + 1, y + TILE_SIZE - 2, TILE_SIZE - 2, 1, 15);
-    video_fill_rect(x + 3, y + 3, 4, 4, 14);
-    video_fill_rect(x + 9, y + 9, 4, 4, 13);
+    video_fill_rect(x + 2, y + 2, TILE_SIZE - 4, 2, 15);
+    video_fill_rect(x + 2, y + TILE_SIZE - 4, TILE_SIZE - 4, 2, 15);
+    video_fill_rect(x + 2, y + 2, 2, TILE_SIZE - 4, 15);
+    video_fill_rect(x + TILE_SIZE - 4, y + 2, 2, TILE_SIZE - 4, 15);
+    video_fill_rect(x + 6, y + 6, 8, 8, 14);
+    video_fill_rect(x + 18, y + 18, 8, 8, 13);
 }
 
 static void draw_shelf(int x, int y)
 {
     video_fill_rect(x, y, TILE_SIZE, TILE_SIZE, 2);
-    video_fill_rect(x + 1, y + 1, TILE_SIZE - 2, 1, 15);
-    video_fill_rect(x + 1, y + 1, 1, TILE_SIZE - 2, 15);
-    video_fill_rect(x + TILE_SIZE - 2, y + 1, 1, TILE_SIZE - 2, 15);
-    video_fill_rect(x + 1, y + TILE_SIZE - 2, TILE_SIZE - 2, 1, 15);
-    video_fill_rect(x + 3, y + 4, 3, 8, 7);
-    video_fill_rect(x + 9, y + 4, 3, 8, 14);
-    video_fill_rect(x + 2, y + 7, 12, 1, 0);
+    video_fill_rect(x + 2, y + 2, TILE_SIZE - 4, 2, 15);
+    video_fill_rect(x + 2, y + TILE_SIZE - 4, TILE_SIZE - 4, 2, 15);
+    video_fill_rect(x + 2, y + 2, 2, TILE_SIZE - 4, 15);
+    video_fill_rect(x + TILE_SIZE - 4, y + 2, 2, TILE_SIZE - 4, 15);
+    video_fill_rect(x + 6, y + 8, 6, 16, 7);
+    video_fill_rect(x + 18, y + 8, 6, 16, 14);
+    video_fill_rect(x + 4, y + 14, 24, 2, 0);
 }
 
 static void draw_radiator(int x, int y)
@@ -87,13 +94,30 @@ static void draw_radiator(int x, int y)
     int i;
 
     draw_floor(x, y);
-    video_fill_rect(x + 1, y + 4, 14, 9, 7);
-    for (i = 0; i < 14; i += 2)
-        video_fill_rect(x + 1 + i, y + 5, 1, 7, 8);
-    video_fill_rect(x + 1, y + 4, 14, 1, 15);
-    video_fill_rect(x + 1, y + 12, 14, 1, 15);
-    video_fill_rect(x + 2, y + 13, 2, 2, 8);
-    video_fill_rect(x + 12, y + 13, 2, 2, 8);
+    video_fill_rect(x + 2, y + 8, 28, 18, 7);
+    for (i = 0; i < 28; i += 4)
+        video_fill_rect(x + 2 + i, y + 10, 2, 14, 8);
+    video_fill_rect(x + 2, y + 8, 28, 2, 15);
+    video_fill_rect(x + 2, y + 24, 28, 2, 15);
+    video_fill_rect(x + 4, y + 26, 4, 4, 8);
+    video_fill_rect(x + 24, y + 26, 4, 4, 8);
+}
+
+/* Meter board on the wall: a blue panel with three small dials. */
+static void draw_board(int x, int y)
+{
+    draw_wall(x, y);
+    video_fill_rect(x + 4, y + 4, 24, 24, 1);
+    video_fill_rect(x + 4, y + 4, 24, 2, 15);
+    video_fill_rect(x + 4, y + 26, 24, 2, 15);
+    video_fill_rect(x + 4, y + 4, 2, 24, 15);
+    video_fill_rect(x + 26, y + 4, 2, 24, 15);
+    video_fill_circle(x + 10, y + 16, 3, 7);
+    video_fill_circle(x + 16, y + 16, 3, 7);
+    video_fill_circle(x + 22, y + 16, 3, 7);
+    video_fill_rect(x + 9, y + 15, 2, 1, 4);
+    video_fill_rect(x + 15, y + 15, 2, 1, 4);
+    video_fill_rect(x + 21, y + 15, 2, 1, 4);
 }
 
 void map_draw_tile(int col, int row)
@@ -116,6 +140,9 @@ void map_draw_tile(int col, int row)
         break;
     case TILE_RADIATOR:
         draw_radiator(x, y);
+        break;
+    case TILE_BOARD:
+        draw_board(x, y);
         break;
     default:
         draw_floor(x, y);

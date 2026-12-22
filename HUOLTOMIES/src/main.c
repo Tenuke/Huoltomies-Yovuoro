@@ -8,9 +8,10 @@
 #include "ui.h"
 #include "world.h"
 #include "heating.h"
+#include "meter_view.h"
 
-#define PLAYER_SPEED 2
-#define GAME_VERSION "0.4.2"
+#define PLAYER_SPEED 4
+#define GAME_VERSION "0.5.0"
 
 static const char *HUD_TEXT = "M=TEHTAVAT I=INVENTAARIO ESC=VALIKKO";
 static char hud_shown[64] = "";
@@ -63,28 +64,28 @@ static void draw_tasks_panel(void)
     int i, n;
     char buf[64];
 
-    ui_panel(8, 24, 304, 120, "TEHTAVAT");
+    ui_panel(16, 48, 608, 260, "TEHTAVAT");
     n = world_task_count();
     for (i = 0; i < n; ++i)
-        ui_text(18, 50 + i * 12, world_task_text(i), UI_TEXT);
+        ui_text(36, 100 + i * 30, world_task_text(i), UI_TEXT);
     sprintf(buf, "AVOIMIA TYO: %d", n);
-    ui_text(18, 50 + n * 12 + 6, buf, UI_TITLE);
-    ui_text(18, 132, "ESC = SULJE", UI_HINT);
+    ui_text(36, 100 + n * 30 + 8, buf, UI_TITLE);
+    ui_text(36, 276, "ESC = SULJE", UI_HINT);
 }
 
 static void draw_inventory_panel(void)
 {
     int i, n;
 
-    ui_panel(8, 40, 304, 104, "INVENTAARIO");
+    ui_panel(16, 56, 608, 220, "INVENTAARIO");
     n = world_inventory_count();
     if (n == 0) {
-        ui_text(18, 64, "TYHJA. TYOKALUT OVAT AUTOSSA.", UI_TEXT);
+        ui_text(36, 108, "TYHJA. TYOKALUT OVAT AUTOSSA.", UI_TEXT);
     } else {
         for (i = 0; i < n; ++i)
-            ui_text(18, 64 + i * 12, world_inventory_item(i), UI_TEXT);
+            ui_text(36, 108 + i * 30, world_inventory_item(i), UI_TEXT);
     }
-    ui_text(18, 132, "ESC = SULJE", UI_HINT);
+    ui_text(36, 244, "ESC = SULJE", UI_HINT);
 }
 
 static void draw_object_panel(int index, int picked, const char *result)
@@ -92,25 +93,25 @@ static void draw_object_panel(int index, int picked, const char *result)
     char hint[64];
     const char *label;
 
-    ui_panel(8, 36, 304, 104, world_object_name(index));
-    ui_text(18, 62, world_object_line(index, 0), UI_TEXT);
+    ui_panel(16, 56, 608, 240, world_object_name(index));
+    ui_text(36, 108, world_object_line(index, 0), UI_TEXT);
     if (picked) {
         char buf[64];
 
         sprintf(buf, "SAIT: %s", world_inventory_item(
                     world_inventory_count() - 1));
-        ui_text(18, 76, buf, UI_TITLE);
+        ui_text(36, 144, buf, UI_TITLE);
     } else {
-        ui_text(18, 76, world_object_line(index, 1), UI_TEXT);
+        ui_text(36, 144, world_object_line(index, 1), UI_TEXT);
     }
     if (result[0] != 0)
-        ui_text(18, 90, result, UI_TITLE);
+        ui_text(36, 176, result, UI_TITLE);
     label = world_object_action_label(index);
     if (label != 0) {
         sprintf(hint, "ENTER = %s ESC = SULJE", label);
-        ui_text(18, 128, hint, UI_HINT);
+        ui_text(36, 264, hint, UI_HINT);
     } else {
-        ui_text(18, 128, "ENTER = SULJE", UI_HINT);
+        ui_text(36, 264, "ENTER = SULJE", UI_HINT);
     }
 }
 
@@ -166,12 +167,12 @@ static int run_menu(void)
 
     sel = 0;
     for (;;) {
-        ui_panel(96, 52, 128, 96, "VALIKKO");
-        ui_text(104, 80, ">", sel == 0 ? UI_TITLE : UI_BG);
-        ui_text(116, 80, "JATKA", UI_TEXT);
-        ui_text(104, 94, ">", sel == 1 ? UI_TITLE : UI_BG);
-        ui_text(116, 94, "LOPETA", UI_TEXT);
-        ui_text(104, 132, "ENTER = VALITSE", UI_HINT);
+        ui_panel(180, 120, 280, 220, "VALIKKO");
+        ui_text(208, 180, ">", sel == 0 ? UI_TITLE : UI_BG);
+        ui_text(232, 180, "JATKA", UI_TEXT);
+        ui_text(208, 212, ">", sel == 1 ? UI_TITLE : UI_BG);
+        ui_text(232, 212, "LOPETA", UI_TEXT);
+        ui_text(231, 306, "ENTER = VALITSE", UI_HINT);
 
         key = ui_wait_key();
         if (key == KEY_UP || key == KEY_DOWN)
@@ -189,8 +190,10 @@ static void run_test(void)
     int x_wall, y_wall, y_block;
     int obj, picked1, picked2, count1, count2, front;
     int heat_before, heat_after;
+    int normal_ok, pump_ok, press_ok, valve_ok, reset_ok;
+    int board_front, board_ok;
 
-    /* Walk right into the east wall. */
+    /* Walk right into the machine column. */
     player_init(2, 2);
     for (i = 0; i < 150; ++i)
         player_move(PLAYER_SPEED, 0);
@@ -219,32 +222,112 @@ static void run_test(void)
     picked2 = world_use_object(obj);
     count2 = world_inventory_count();
 
+    /* Meter board and direct opening of the meter view. */
+    player_init(17, 5);
+    player_set_dir(DIR_DOWN);
+    board_front = front_object();
+    board_ok = (board_front == 7 &&
+                world_object_opens_meter_view(world_object_at(17, 6)) &&
+                world_object_opens_meter_view(world_object_at(17, 2)) &&
+                world_object_opens_meter_view(world_object_at(17, 3)) &&
+                world_object_opens_meter_view(world_object_at(17, 4)) &&
+                world_object_opens_meter_view(world_object_at(17, 5)) &&
+                !world_object_opens_meter_view(world_object_at(17, 1)) &&
+                !world_object_opens_meter_view(world_object_at(2, 1)) &&
+                !world_object_opens_meter_view(world_object_at(2, 10)));
+
     /* Heating simulation: radiator fault and fixing action. */
     heating_init();
     heat_before = heating_radiator_heats();
     world_do_action(world_object_at(2, 1));
     heat_after = heating_radiator_heats();
 
+    /* Normal state: all three sections of the substation. */
+    normal_ok = (heating_pump_running() == 1 &&
+                 heating_supply_temp() == 42 &&
+                 heating_return_temp() == 38 &&
+                 heating_pressure_dbar() == 14 &&
+                 heating_primary_supply_temp() == 85 &&
+                 heating_primary_return_temp() == 45 &&
+                 heating_primary_pressure_diff_dbar() == 8 &&
+                 heating_energy_power_kw() == 50 &&
+                 heating_energy_total_kwh() == 12450 &&
+                 heating_primary_flow_dl_h() == 11 &&
+                 heating_outdoor_temp() == -5 &&
+                 heating_auto_supply_target() == 42 &&
+                 heating_valve_position() == 9 &&
+                 heating_dhw_temp() == 58 &&
+                 heating_dhw_target_temp() == 58 &&
+                 heating_auto_pressure_alarm() == 0);
+
+    /* Pump stopped: no circulation, secondary cools, primary return rises. */
+    heating_set_pump_stopped(1);
+    pump_ok = (heating_pump_running() == 0 &&
+               heating_supply_temp() == 22 &&
+               heating_return_temp() == 22 &&
+               heating_primary_return_temp() == 85 &&
+               heating_energy_power_kw() == 0 &&
+               heating_primary_flow_dl_h() == 0 &&
+               heating_auto_pump_running() == 0);
+    heating_set_pump_stopped(0);
+
+    /* Low network pressure: alarm and weaker heat transfer. */
+    heating_set_pressure_fault(1);
+    press_ok = (heating_pressure_dbar() == 7 &&
+                heating_auto_pressure_dbar() == 7 &&
+                heating_auto_pressure_alarm() == 1 &&
+                heating_supply_temp() == 34 &&
+                heating_return_temp() == 32 &&
+                heating_primary_return_temp() == 61 &&
+                heating_energy_power_kw() == 30 &&
+                heating_primary_flow_dl_h() == 6);
+    heating_set_pressure_fault(0);
+
+    /* Control valve stuck: no heat transfer. */
+    heating_set_valve_stuck(1);
+    valve_ok = (heating_valve_position() == 0 &&
+                heating_supply_temp() == 22 &&
+                heating_primary_return_temp() == 85 &&
+                heating_energy_power_kw() == 0);
+    heating_set_valve_stuck(0);
+
+    /* Reset returns to the normal state. */
+    heating_init();
+    reset_ok = (heating_supply_temp() == 42 &&
+                heating_pressure_dbar() == 14 &&
+                heating_pump_running() == 1 &&
+                heating_auto_pressure_alarm() == 0);
+
     draw_room();
     video_save_raw("TESTIMG.RAW");
 
     video_set_mode(0x03);
-    printf("TEST right wall x=%d (want 260)\n", x_wall);
-    printf("TEST south wall y=%d (want 164)\n", y_wall);
-    printf("TEST block y=%d (want 36)\n", y_block);
+    printf("TEST right wall x=%d (want 520)\n", x_wall);
+    printf("TEST south wall y=%d (want 328)\n", y_wall);
+    printf("TEST block y=%d (want 72)\n", y_block);
     printf("TEST front object=%d (want 0)\n", front);
     printf("TEST pickup=%d/%d second=%d/%d (want 1/1 0/1)\n",
            picked1, count1, picked2, count2);
     printf("TEST heating pump=%d supply=%d return=%d pressure=%d\n",
            heating_pump_running(), heating_supply_temp(),
            heating_return_temp(), heating_pressure_dbar());
+    printf("TEST heating primary=%d/%d diff=%d power=%d flow=%d\n",
+           heating_primary_supply_temp(), heating_primary_return_temp(),
+           heating_primary_pressure_diff_dbar(), heating_energy_power_kw(),
+           heating_primary_flow_dl_h());
+    printf("TEST heating target=%d valve=%d dhw=%d/%d normal=%d\n",
+           heating_auto_supply_target(), heating_valve_position(),
+           heating_dhw_temp(), heating_dhw_target_temp(), normal_ok);
+    printf("TEST faults pump=%d pressure=%d valve=%d reset=%d (want 1 1 1 1)\n",
+           pump_ok, press_ok, valve_ok, reset_ok);
+    printf("TEST meter view board=%d front=%d (want 1 7)\n",
+           board_ok, board_front);
     printf("TEST radiator before=%d after=%d (want 0 1)\n",
            heat_before, heat_after);
-    if (x_wall == 260 && y_wall == 164 && y_block == 36 &&
+    if (x_wall == 520 && y_wall == 328 && y_block == 72 &&
         front == 0 && picked1 == 1 && count1 == 1 &&
-        picked2 == 0 && count2 == 1 &&
-        heating_pump_running() == 1 && heating_supply_temp() == 42 &&
-        heating_return_temp() == 38 && heating_pressure_dbar() == 14 &&
+        picked2 == 0 && count2 == 1 && board_ok &&
+        normal_ok && pump_ok && press_ok && valve_ok && reset_ok &&
         heat_before == 0 && heat_after == 1)
         printf("TEST OK\n");
     else
@@ -253,7 +336,7 @@ static void run_test(void)
 
 static void run_shots(void)
 {
-    video_set_mode(0x13);
+    video_set_mode(0x12);
     heating_init();
 
     player_init(16, 1);
@@ -283,6 +366,23 @@ static void run_shots(void)
                       "VENTTIILI AVATTU. PATTERI ALKAA LAMMETA.");
     video_save_raw("SHOT6.RAW");
 
+    /* Meter view: normal state, low pressure and stopped pump. */
+    heating_init();
+    meter_view_draw();
+    video_save_raw("SHOT7.RAW");
+
+    heating_init();
+    heating_set_pressure_fault(1);
+    meter_view_draw();
+    video_save_raw("SHOT8.RAW");
+
+    heating_init();
+    heating_set_pump_stopped(1);
+    heating_set_pump_noise(1);
+    meter_view_draw();
+    video_save_raw("SHOT9.RAW");
+    heating_init();
+
     video_set_mode(0x03);
     printf("SHOTS OK\n");
 }
@@ -293,7 +393,7 @@ int main(int argc, char *argv[])
     int running = 1;
 
     if (argc > 1 && strcmp(argv[1], "test") == 0) {
-        video_set_mode(0x13);
+        video_set_mode(0x12);
         run_test();
         return 0;
     }
@@ -302,7 +402,7 @@ int main(int argc, char *argv[])
         return 0;
     }
 
-    video_set_mode(0x13);
+    video_set_mode(0x12);
     heating_init();
     player_init(2, 2);
     draw_room();
@@ -331,8 +431,13 @@ int main(int argc, char *argv[])
             continue;
         }
         if (key == KEY_ENTER) {
-            if (front_object() >= 0) {
-                show_object_panel(front_object());
+            int obj = front_object();
+
+            if (obj >= 0) {
+                if (world_object_opens_meter_view(obj))
+                    meter_view_show();
+                else
+                    show_object_panel(obj);
                 draw_room();
             }
             continue;

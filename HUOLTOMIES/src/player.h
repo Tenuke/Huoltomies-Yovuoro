@@ -1,7 +1,7 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
-#define PLAYER_SIZE 12
+#define PLAYER_SIZE 24
 
 #define DIR_UP    0
 #define DIR_RIGHT 1

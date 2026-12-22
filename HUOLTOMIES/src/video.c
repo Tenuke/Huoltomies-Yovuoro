@@ -4,11 +4,48 @@
 #include <string.h>
 #include "video.h"
 
-#define VGA ((unsigned char __far *)MK_FP(0xA000, 0))
+/* VGA Mode 12h: 640 x 480, 16 colors, 4 bit planes.
+   Memory is planar: 80 bytes per row per plane. */
 
-unsigned char __far *video_mem(void)
+#define VGA ((unsigned char __far *)MK_FP(0xA000, 0))
+#define VGA_STRIDE (VGA_WIDTH / 8)
+
+#define GC_INDEX 0x3CE
+#define GC_DATA  0x3CF
+#define SC_INDEX 0x3C4
+#define SC_DATA  0x3C5
+
+/* Shadow copies of the VGA registers. Port I/O is slow in emulators and
+   on real hardware, so a register is written only when its value changes. */
+static int gc_shadow[16];
+static int sc_shadow[8];
+
+static void gc_write(int index, int value)
 {
-    return VGA;
+    if (gc_shadow[index] == value)
+        return;
+    outp(GC_INDEX, index);
+    outp(GC_DATA, value);
+    gc_shadow[index] = value;
+}
+
+static void sc_write(int index, int value)
+{
+    if (sc_shadow[index] == value)
+        return;
+    outp(SC_INDEX, index);
+    outp(SC_DATA, value);
+    sc_shadow[index] = value;
+}
+
+static void reset_shadow(void)
+{
+    int i;
+
+    for (i = 0; i < 16; ++i)
+        gc_shadow[i] = -1;
+    for (i = 0; i < 8; ++i)
+        sc_shadow[i] = -1;
 }
 
 void video_set_mode(unsigned char mode)
@@ -18,17 +55,77 @@ void video_set_mode(unsigned char mode)
     r.h.ah = 0x00;
     r.h.al = mode;
     int86(0x10, &r, &r);
+    reset_shadow();
+}
+
+/* Solid fill: write mode 0 with set/reset (color) on all planes. */
+static void fill_setup(unsigned char color)
+{
+    gc_write(0, color & 0x0F);  /* set/reset value = color */
+    gc_write(1, 0x0F);          /* enable set/reset on all planes */
+    gc_write(3, 0x00);          /* replace, no rotate */
+    gc_write(5, 0x00);          /* write mode 0, read mode 0 */
+    gc_write(6, 0x05);          /* graphics mode, A000:0000 */
+    gc_write(8, 0xFF);          /* bit mask: all pixels */
+    sc_write(2, 0x0F);          /* map mask: all planes */
+}
+
+static void fill_end(void)
+{
+    gc_write(1, 0x00);
+    gc_write(8, 0xFF);
+}
+
+/* Fill whole, byte-aligned bytes with one color. */
+static void fill_bytes(unsigned char __far *p, int count, unsigned char color)
+{
+    if (count <= 0)
+        return;
+    fill_setup(color);
+    _fmemset(p, 0xFF, count);
+    fill_end();
+}
+
+/* Change only the pixels selected by mask in one byte. The byte is read
+   plane by plane, changed in software and written back plane by plane.
+   This does not depend on the VGA latches. */
+static void write_masked_byte(unsigned char __far *p, unsigned char mask,
+                              unsigned char color)
+{
+    unsigned char oldb[4];
+    unsigned char newb;
+    int plane;
+
+    for (plane = 0; plane < 4; ++plane) {
+        gc_write(4, plane);
+        oldb[plane] = *p;
+    }
+    gc_write(7, 0x0F);          /* color don't care */
+    gc_write(1, 0x00);          /* set/reset off */
+    gc_write(3, 0x00);
+    gc_write(5, 0x00);          /* write mode 0 */
+    gc_write(6, 0x05);
+    for (plane = 0; plane < 4; ++plane) {
+        if (color & (1 << plane))
+            newb = oldb[plane] | mask;
+        else
+            newb = oldb[plane] & (unsigned char)~mask;
+        sc_write(2, 1 << plane);
+        *p = newb;
+    }
+    sc_write(2, 0x0F);
 }
 
 void video_clear(unsigned char color)
 {
-    _fmemset(VGA, color, VGA_WIDTH * VGA_HEIGHT);
+    video_fill_rect(0, 0, VGA_WIDTH, VGA_HEIGHT, color);
 }
 
-/* Clip the rectangle once, then fill rows with fast memory writes. */
 void video_fill_rect(int x, int y, int w, int h, unsigned char color)
 {
     int row;
+    int b0, b1;
+    unsigned char m0, m1;
     unsigned char __far *p;
 
     if (w <= 0 || h <= 0)
@@ -47,39 +144,148 @@ void video_fill_rect(int x, int y, int w, int h, unsigned char color)
         h = VGA_HEIGHT - y;
     if (w <= 0 || h <= 0)
         return;
-    p = VGA + y * VGA_WIDTH + x;
-    for (row = 0; row < h; ++row) {
-        _fmemset(p, color, w);
-        p += VGA_WIDTH;
+
+    b0 = x >> 3;
+    b1 = (x + w - 1) >> 3;
+    m0 = (unsigned char)(0xFF >> (x & 7));
+    m1 = (unsigned char)(0xFF << (7 - ((x + w - 1) & 7)));
+
+    p = VGA + y * VGA_STRIDE;
+    if ((x & 7) == 0 && (w & 7) == 0) {
+        /* Byte-aligned rectangle: one mask for all rows, no port I/O. */
+        fill_setup(color);
+        for (row = 0; row < h; ++row) {
+            _fmemset(p + b0, 0xFF, w >> 3);
+            p += VGA_STRIDE;
+        }
+        fill_end();
+    } else if (b0 == b1) {
+        for (row = 0; row < h; ++row) {
+            write_masked_byte(p + b0, (unsigned char)(m0 & m1), color);
+            p += VGA_STRIDE;
+        }
+    } else {
+        for (row = 0; row < h; ++row) {
+            write_masked_byte(p + b0, m0, color);
+            fill_bytes(p + b0 + 1, b1 - b0 - 1, color);
+            write_masked_byte(p + b1, m1, color);
+            p += VGA_STRIDE;
+        }
+    }
+}
+
+void video_put_pixel(int x, int y, unsigned char color)
+{
+    if (x < 0 || x >= VGA_WIDTH || y < 0 || y >= VGA_HEIGHT)
+        return;
+    write_masked_byte(VGA + y * VGA_STRIDE + (x >> 3),
+                      (unsigned char)(0x80 >> (x & 7)), color);
+}
+
+void video_draw_line(int x0, int y0, int x1, int y1, unsigned char color)
+{
+    int dx, dy, sx, sy, err, e2;
+
+    dx = x1 - x0;
+    if (dx < 0)
+        dx = -dx;
+    sx = (x0 < x1) ? 1 : -1;
+    dy = y1 - y0;
+    if (dy < 0)
+        dy = -dy;
+    sy = (y0 < y1) ? 1 : -1;
+    dy = -dy;
+    err = dx + dy;
+
+    for (;;) {
+        if (x0 >= 0 && x0 < VGA_WIDTH && y0 >= 0 && y0 < VGA_HEIGHT)
+            write_masked_byte(VGA + y0 * VGA_STRIDE + (x0 >> 3),
+                              (unsigned char)(0x80 >> (x0 & 7)), color);
+        if (x0 == x1 && y0 == y1)
+            break;
+        e2 = 2 * err;
+        if (e2 >= dy) {
+            err += dy;
+            x0 += sx;
+        }
+        if (e2 <= dx) {
+            err += dx;
+            y0 += sy;
+        }
+    }
+}
+
+static void circle_point(int x, int y, unsigned char color)
+{
+    if (x >= 0 && x < VGA_WIDTH && y >= 0 && y < VGA_HEIGHT)
+        write_masked_byte(VGA + y * VGA_STRIDE + (x >> 3),
+                          (unsigned char)(0x80 >> (x & 7)), color);
+}
+
+void video_draw_circle(int cx, int cy, int r, unsigned char color)
+{
+    int x, y, err;
+
+    if (r < 0)
+        return;
+    x = r;
+    y = 0;
+    err = 1 - r;
+    while (x >= y) {
+        circle_point(cx + x, cy + y, color);
+        circle_point(cx + y, cy + x, color);
+        circle_point(cx - y, cy + x, color);
+        circle_point(cx - x, cy + y, color);
+        circle_point(cx - x, cy - y, color);
+        circle_point(cx - y, cy - x, color);
+        circle_point(cx + y, cy - x, color);
+        circle_point(cx + x, cy - y, color);
+        ++y;
+        if (err < 0) {
+            err += 2 * y + 1;
+        } else {
+            --x;
+            err += 2 * (y - x) + 1;
+        }
+    }
+}
+
+void video_fill_circle(int cx, int cy, int r, unsigned char color)
+{
+    int dy, dx, rem;
+
+    if (r < 0)
+        return;
+    for (dy = -r; dy <= r; ++dy) {
+        rem = r * r - dy * dy;
+        dx = 0;
+        while ((dx + 1) * (dx + 1) <= rem)
+            ++dx;
+        video_fill_rect(cx - dx, cy + dy, 2 * dx + 1, 1, color);
     }
 }
 
 void video_draw_sprite(int x, int y, const unsigned char *sprite,
                        int w, int h, unsigned char transparent)
 {
-    int sx, sy, sx0, sx1, py;
+    int sx, sy, px, py;
     unsigned char color;
-    unsigned char __far *p;
 
     if (w <= 0 || h <= 0)
-        return;
-    sx0 = 0;
-    sx1 = w;
-    if (x < 0)
-        sx0 = -x;
-    if (x + w > VGA_WIDTH)
-        sx1 = VGA_WIDTH - x;
-    if (sx0 >= sx1)
         return;
     for (sy = 0; sy < h; ++sy) {
         py = y + sy;
         if (py < 0 || py >= VGA_HEIGHT)
             continue;
-        p = VGA + py * VGA_WIDTH + x;
-        for (sx = sx0; sx < sx1; ++sx) {
+        for (sx = 0; sx < w; ++sx) {
             color = sprite[sy * w + sx];
-            if (color != transparent)
-                p[sx] = color;
+            if (color == transparent)
+                continue;
+            px = x + sx;
+            if (px < 0 || px >= VGA_WIDTH)
+                continue;
+            write_masked_byte(VGA + py * VGA_STRIDE + (px >> 3),
+                              (unsigned char)(0x80 >> (px & 7)), color);
         }
     }
 }
@@ -93,20 +299,42 @@ void video_wait_vsync(void)
         ;
 }
 
-/* Test helper: save the 320x200 framebuffer as raw bytes. */
+/* Test helper: save the 640x480 framebuffer as one byte per pixel.
+   Each plane row is read with one read map select. */
 void video_save_raw(const char *name)
 {
     FILE *f;
     unsigned char row[VGA_WIDTH];
-    int x, y;
+    unsigned char pbuf[4][VGA_STRIDE];
+    int y, i, plane, bit, color;
+    unsigned char __far *p;
 
     f = fopen(name, "wb");
     if (f == 0)
         return;
+    gc_write(1, 0x00);
+    gc_write(3, 0x00);
+    gc_write(5, 0x00);
     for (y = 0; y < VGA_HEIGHT; ++y) {
-        for (x = 0; x < VGA_WIDTH; ++x)
-            row[x] = VGA[y * VGA_WIDTH + x];
+        p = VGA + y * VGA_STRIDE;
+        for (plane = 0; plane < 4; ++plane) {
+            gc_write(4, plane);
+            for (i = 0; i < VGA_STRIDE; ++i)
+                pbuf[plane][i] = p[i];
+        }
+        for (i = 0; i < VGA_STRIDE; ++i) {
+            for (bit = 7; bit >= 0; --bit) {
+                color = 0;
+                for (plane = 0; plane < 4; ++plane) {
+                    if (pbuf[plane][i] & (1 << bit))
+                        color |= (1 << plane);
+                }
+                row[i * 8 + (7 - bit)] = (unsigned char)color;
+            }
+        }
         fwrite(row, 1, VGA_WIDTH, f);
     }
     fclose(f);
+    gc_write(4, 0);
+    gc_write(8, 0xFF);
 }

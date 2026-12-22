@@ -9,6 +9,7 @@
 #define OBJ_RETURN   4
 #define OBJ_PRESSURE 5
 #define OBJ_RADIATOR 6
+#define OBJ_BOARD    7
 
 typedef struct {
     int col;
@@ -25,7 +26,8 @@ static WorldObject objects[WORLD_OBJECT_COUNT] = {
     { 17, 3, OBJ_SUPPLY,   "MENOVEDEN LAMPOMITTARI", 0 },
     { 17, 4, OBJ_RETURN,   "PALUUVEDEN LAMPOMITTARI", 0 },
     { 17, 5, OBJ_PRESSURE, "PAINEMITTARI", 0 },
-    { 2, 1,  OBJ_RADIATOR, "PATTERI (ASUNTO 12)", 0 }
+    { 2, 1,  OBJ_RADIATOR, "PATTERI (ASUNTO 12)", 0 },
+    { 17, 6, OBJ_BOARD,    "MITTARITAULU", 0 }
 };
 
 static const char *tasks[WORLD_TASK_COUNT] = {
@@ -37,18 +39,8 @@ static const char *tasks[WORLD_TASK_COUNT] = {
 static const char *inventory[WORLD_MAX_ITEMS];
 static int inventory_count = 0;
 
-static char line0_buf[64];
-static char line1_buf[64];
 static char task_buf[64];
 static const char *action_result = "";
-
-#define PRESSURE_LOW_DBAR  10
-#define PRESSURE_HIGH_DBAR 18
-
-static void format_bar(char *buf, int dbar)
-{
-    sprintf(buf, "%d.%d", dbar / 10, dbar % 10);
-}
 
 int world_object_at(int col, int row)
 {
@@ -67,12 +59,19 @@ const char *world_object_name(int index)
     return objects[index].name;
 }
 
+int world_object_opens_meter_view(int index)
+{
+    int kind;
+
+    if (index < 0 || index >= WORLD_OBJECT_COUNT)
+        return 0;
+    kind = objects[index].kind;
+    return kind == OBJ_AUTO || kind == OBJ_SUPPLY || kind == OBJ_RETURN ||
+           kind == OBJ_PRESSURE || kind == OBJ_BOARD;
+}
+
 static const char *build_line(int index, int line)
 {
-    char bar[8];
-    char low[8];
-    char high[8];
-
     switch (objects[index].kind) {
     case OBJ_PUMP:
         if (line == 0) {
@@ -83,39 +82,6 @@ static const char *build_line(int index, int line)
             return "KAYNNISSA. TASAINEN KAYNTIAANI.";
         }
         return "";
-    case OBJ_AUTO:
-        if (line == 0) {
-            sprintf(line0_buf, "NAYTTO: MENOVESI %d C PALUUVESI %d C",
-                    heating_auto_supply_temp(), heating_auto_return_temp());
-            return line0_buf;
-        }
-        format_bar(bar, heating_auto_pressure_dbar());
-        sprintf(line1_buf, "PAINE %s BAR. EI HALYTYKSIA.", bar);
-        return line1_buf;
-    case OBJ_SUPPLY:
-        if (line == 0) {
-            sprintf(line0_buf, "PUTKEN LAMPOMITTARI: %d C.",
-                    heating_supply_temp());
-            return line0_buf;
-        }
-        return "ANALOGINEN MITTARI. ASTEIKKO 0-100 C.";
-    case OBJ_RETURN:
-        if (line == 0) {
-            sprintf(line0_buf, "PUTKEN LAMPOMITTARI: %d C.",
-                    heating_return_temp());
-            return line0_buf;
-        }
-        return "ANALOGINEN MITTARI. ASTEIKKO 0-100 C.";
-    case OBJ_PRESSURE:
-        format_bar(bar, heating_pressure_dbar());
-        if (line == 0) {
-            sprintf(line0_buf, "PAINEMITTARI (ANALOGINEN): %s BAR.", bar);
-            return line0_buf;
-        }
-        format_bar(low, PRESSURE_LOW_DBAR);
-        format_bar(high, PRESSURE_HIGH_DBAR);
-        sprintf(line1_buf, "ALARAJA %s BAR. YLARAJA %s BAR.", low, high);
-        return line1_buf;
     case OBJ_RADIATOR:
         if (line == 0)
             return heating_radiator_heats() ? "PATTERI ON LAMMIN."

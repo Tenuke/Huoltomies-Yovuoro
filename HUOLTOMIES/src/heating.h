@@ -1,16 +1,21 @@
 #ifndef HEATING_H
 #define HEATING_H
 
-/* Heating system simulation. Kept separate from graphics.
+/* Heating substation simulation (district heating). Kept separate from
+   graphics.
 
    Three layers are kept apart:
    - true state of the system (what really happens),
    - automation sensor readings (what the control system shows),
    - player observations (read from separate meters). */
 
+/* Building-specific pressure limits (heating network, 0.1 bar units). */
+#define HEATING_PRESSURE_MIN_DBAR 10
+#define HEATING_PRESSURE_MAX_DBAR 18
+
 void heating_init(void);
 
-/* True state of the system. */
+/* True state: heating network (secondary side). */
 int heating_pump_running(void);
 int heating_pump_noise(void);        /* 0 = normal sound */
 int heating_supply_temp(void);       /* C, menovesi */
@@ -19,12 +24,37 @@ int heating_pressure_dbar(void);     /* 0.1 bar, e.g. 14 = 1.4 bar */
 int heating_radiator_heats(void);
 int heating_radiator_valve_open(void);
 
+/* True state: district heating (primary side). */
+int heating_primary_supply_temp(void);      /* C, kaukolammon tulo */
+int heating_primary_return_temp(void);      /* C, kaukolammon paluu */
+int heating_primary_pressure_diff_dbar(void); /* 0.1 bar */
+int heating_energy_power_kw(void);          /* kW */
+int heating_energy_total_kwh(void);         /* kWh */
+int heating_primary_flow_dl_h(void);        /* 0.1 m3/h */
+
+/* True state: other measurements and controls. */
+int heating_outdoor_temp(void);      /* C */
+int heating_valve_position(void);    /* %, saatoventtiili */
+int heating_dhw_temp(void);          /* C, lammas kayttovesi */
+int heating_dhw_target_temp(void);   /* C, tavoitearvo */
+
 /* Values shown by the automation display (sensor layer). */
 int heating_auto_supply_temp(void);
 int heating_auto_return_temp(void);
 int heating_auto_pressure_dbar(void);
+int heating_auto_outdoor_temp(void);
+int heating_auto_supply_target(void);  /* C, saatokayran tavoite */
+int heating_auto_valve_position(void); /* % */
+int heating_auto_pump_running(void);   /* pumpun kayntitieto */
+int heating_auto_pressure_alarm(void); /* 1 = painehalytys */
 
 /* Player actions. Return 1 if the state changed. */
 int heating_open_radiator_valve(void);
+
+/* Fault settings for tests and for phase 5 (timed faults). */
+void heating_set_pump_stopped(int on);
+void heating_set_pump_noise(int on);
+void heating_set_pressure_fault(int on);
+void heating_set_valve_stuck(int on);
 
 #endif

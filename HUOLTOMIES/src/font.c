@@ -89,8 +89,7 @@ static const Glyph *find_glyph(char c)
 void font_draw_char(int x, int y, char c, unsigned char color, int scale)
 {
     const Glyph *g;
-    int row, col, px, py, sx, sy;
-    unsigned char __far *p;
+    int row, col, end;
 
     g = find_glyph(c);
     if (g == 0 || scale < 1)
@@ -99,21 +98,18 @@ void font_draw_char(int x, int y, char c, unsigned char color, int scale)
         y + GLYPH_H * scale <= 0 || y >= VGA_HEIGHT)
         return;
     for (row = 0; row < GLYPH_H; ++row) {
-        for (col = 0; col < GLYPH_W; ++col) {
-            if (g->rows[row][col] != '#')
+        col = 0;
+        while (col < GLYPH_W) {
+            if (g->rows[row][col] != '#') {
+                ++col;
                 continue;
-            px = x + col * scale;
-            py = y + row * scale;
-            for (sy = 0; sy < scale; ++sy) {
-                if (py + sy < 0 || py + sy >= VGA_HEIGHT)
-                    continue;
-                p = video_mem() + (py + sy) * VGA_WIDTH + px;
-                for (sx = 0; sx < scale; ++sx) {
-                    if (px + sx < 0 || px + sx >= VGA_WIDTH)
-                        continue;
-                    p[sx] = color;
-                }
             }
+            end = col;
+            while (end < GLYPH_W && g->rows[row][end] == '#')
+                ++end;
+            video_fill_rect(x + col * scale, y + row * scale,
+                            (end - col) * scale, scale, color);
+            col = end;
         }
     }
 }

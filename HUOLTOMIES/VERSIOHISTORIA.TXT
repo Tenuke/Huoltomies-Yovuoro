@@ -16,6 +16,43 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.5.0 - 2026-12-22
+------------------
+
+Kaukolampotalon lammanjakokeskuksen mittaristo ja mittarinakyma.
+Nayttotila on nyt VGA Mode 12h (640 x 480, 16 varia).
+
+- video.c/video.h uusiksi Mode 12h:lle: tasomuisti, suorakaide,
+  piste, viiva, ympyrkaari ja taytetty ympyrkaari, sprite ja
+  kuvatallennus 640 x 480 -koossa. Rekisterien valimuisti ja
+  osittaisten tavujen varma piirto taso kerrallaan.
+- Asettelu 640 x 480: ruutu 32 x 32 pikselia, pelaaja 24 x 24,
+  nopeus 4 pikselia. Kirjasin skaalalla 1 ja 2. Paneelit, HUD ja
+  valikko skaalattu.
+- heating.c: lammanjakokeskus jaettu kolmeen osaan: kaukolampo
+  (tulo 85 C, paluu 45 C, paine-ero 0.8 bar, lampoenergiamittari),
+  lammin verkko (meno 42 C, paluu 38 C, paine 1.4 bar) ja kayttovesi
+  (58 C). Lukemat johdetaan samasta simulaatiosta: ulkolampotila
+  ohjaa menoveden tavoiteta, ja pumppu, paine, saatoventtiili ja
+  lamman siirrin vaikuttavat lampotiloihin. Vika-asetukset testiin
+  ja vaihetta 5 varten (pumppu seisoo, paine laskenut, venttiili
+  jumissa).
+- world.c/world.h: uusi kohde MITTARITAULU (8 kohdetta). Automaatio,
+  kolme mittaria ja mittaritaulu avaavat suoraan mittarinakyman.
+  Vanhat mittaritekstit poistettu.
+- meter_view.c/meter_view.h: kolmiosainen graafinen mittarinakyma
+  kiekkomittareineen (viisarit, asteikot, paineen rajat) ja
+  automaation digitaalinen naytto.
+- map.c: ruututyyppi mittaritaululle ja sen piirto.
+- Testit: HUOLTO.EXE test tarkistaa liikkumisen, esineet, simulaation
+  oikeat arvot ja vikatilanteet, mukana mittaritaulun avaus.
+  Kuvatesti piirtaa yhdeksan kuvaa (myos mittarinakyma terveessa
+  tilassa, matalalla paineella ja pysahtyneella pumpulla).
+
+Testattu: Open Watcom -kaannos ilman virheita. DOSBox-Stagingilla
+TEST OK ja SHOTS OK. Nayttokuvat (muun muassa SHOT1, SHOT2, SHOT7,
+SHOT8) tarkistettu.
+
 0.4.2 - 2026-12-22
 ------------------
 

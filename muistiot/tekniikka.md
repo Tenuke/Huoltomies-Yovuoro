@@ -146,9 +146,8 @@ Toteutus pienissä, testattavissa vaiheissa.
 
 ## Suunnitelma: Mode 12h ja lämmönjakokeskuksen mittaristo (0.5.0)
 
-Tila: päivitetty 2026-12-22 (suomalaisen kerrostalon realistinen
-lämmönjakokeskus), ei vielä toteutettu. Toteutetaan ennen
-kehitysvaihetta 5. Versioksi 0.5.0.
+Tila: toteutettu 2026-12-22 (versio 0.5.0). Suunnitelma kirjoitettiin
+ja päivitettiin 2026-12-22. Toteutettiin ennen kehitysvaihetta 5.
 
 ### Lähtökohta
 
@@ -278,6 +277,9 @@ säätöautomatiikan näytöllä, ja se ohjaa menoveden tavoitelämpötilaa.
 - Käyttövesi: lämpimän käyttöveden kiekkomittari sekä tavoitelämpö-
   tila automaation näytöllä ja merkintä käyttöveden lämmönsiirtimestä.
 - Trigonometria: pieni kokonaislukutaulukko (cos/sin 0–90°).
+- Toteutuksessa asteikkonumerot piirretään harvakseltaan (lämpömittarit
+  0, 60, 120; painemittarit 0, 1.0, 2.0), jotta numerot mahtuvat
+  pieneen kiekkoon. Tarkka lukema on viisarin alla tekstinä.
 
 ### Näyttötila ja muisti
 
@@ -497,6 +499,11 @@ säätöautomatiikan näytöllä, ja se ohjaa menoveden tavoitelämpötilaa.
   työkalukärry, lämpömittari). Lisätty terminologiaperiaate: termit
   varmistetaan lähteistä, kun on epäilystä; puhekieli ei kuulu pelin
   teksteihin.
+- 2026-12-22: Versio 0.5.0 toteutettu: Mode 12h -piirto, asettelu
+  640 × 480, kolmiosainen lämmönjakokeskuksen simulaatio, kartan
+  mittaritaulu ja graafinen mittarinäkymä. Osittaiset tavut piirretään
+  taso kerrallaan (VGA-lukot). Testattu DOSBox-Stagingissa
+  (TEST OK, SHOTS OK) ja kuvat tarkistettu.
 - 2026-12-22: Suunnitelma 0.5.0 päivitetty: kohteena suomalainen
   kerrostalo ja sen lämmönjakokeskus. Mittaristo jaettu kolmeen
   osaan (kaukolämpö/ensiö, lämmitysverkko/toisio, käyttövesi).

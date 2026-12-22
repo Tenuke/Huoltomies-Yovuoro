@@ -32,8 +32,29 @@ static const unsigned char player_sprite[PLAYER_SIZE * PLAYER_SIZE] = {
 #undef Y
 #undef T
 
+/* The 12 x 12 drawing is expanded to the 24 x 24 sprite at startup. */
+static unsigned char player_sprite24[PLAYER_SIZE * PLAYER_SIZE];
+
 static int px, py;
 static int facing = DIR_DOWN;
+
+static void build_sprite(void)
+{
+    int x, y, sx, sy, dx, dy;
+
+    for (y = 0; y < 12; ++y) {
+        for (x = 0; x < 12; ++x) {
+            for (sy = 0; sy < 2; ++sy) {
+                for (sx = 0; sx < 2; ++sx) {
+                    dx = x * 2 + sx;
+                    dy = y * 2 + sy;
+                    player_sprite24[dy * PLAYER_SIZE + dx] =
+                        player_sprite[y * 12 + x];
+                }
+            }
+        }
+    }
+}
 
 static int can_stand(int x, int y)
 {
@@ -55,6 +76,7 @@ static int can_stand(int x, int y)
 
 void player_init(int tile_col, int tile_row)
 {
+    build_sprite();
     px = tile_col * TILE_SIZE + (TILE_SIZE - PLAYER_SIZE) / 2;
     py = tile_row * TILE_SIZE + (TILE_SIZE - PLAYER_SIZE) / 2;
 }
@@ -108,7 +130,7 @@ int player_dir(void)
 
 void player_draw(void)
 {
-    video_draw_sprite(px, py, player_sprite, PLAYER_SIZE, PLAYER_SIZE, 255);
+    video_draw_sprite(px, py, player_sprite24, PLAYER_SIZE, PLAYER_SIZE, 255);
 }
 
 int player_x(void)
