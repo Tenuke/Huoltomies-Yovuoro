@@ -129,8 +129,9 @@ vahvistusta:
   yhteinen näkymä avautuu Enterillä. Pelaajan ei tarvitse kävellä
   mittarilta toiselle. Graafinen mittarinäkymä toteutetaan
   kehitysideana.
-- Kohde on suomalainen kaukolämpötalo, jossa on lämmönjakokeskus
-  (ei omaa lämmityskattilaa). Mittaristo jaetaan kolmeen osaan:
+- Kohde on suomalainen kerrostalo (useita asuntoja ja
+  porrashuoneet), jossa on yhteinen lämmönjakokeskus (ei omaa
+  lämmityskattilaa). Mittaristo jaetaan kolmeen osaan:
   kaukolämpö (ensiö), lämmitysverkko (toisio) ja käyttövesi.
   Ensiö: kaukolämmön tulo ja paluu, paine-ero, lämpöenergiamittari
   (energia ja virtaus) ja lämmönsiirrin. Toisio: menoveden ja
@@ -305,7 +306,7 @@ Pelisuunnittelu:
 - 2026-12-22: Versio 0.4.2: pelin termit korjattu: kiertovesipumppu,
   rakennusautomaatio, patteriventtiili, työkalukärry, lämpömittari.
 - 2026-12-22: Suunnitelma 0.5.0 päivitetty: kohteena suomalainen
-  kaukolämpötalo ja sen lämmönjakokeskus, ei omaa kattilaa.
+  kerrostalo ja sen lämmönjakokeskus, ei omaa kattilaa.
   Mittaristo jaettu kolmeen osaan: kaukolämpö (ensiö),
   lämmitysverkko (toisio) ja käyttövesi. Mittarit johdetaan samasta
   simulaatiosta (ulkolämpötila, säätöventtiili, pumppu, paine,
@@ -317,3 +318,6 @@ Pelisuunnittelu:
   paluumittari ei näytä eroa menoveteen, painemittari näyttää lukeman
   ja asteikon rajat ilman "normaali"-arviota. Pelaaja lukee ja
   päättelee itse.
+- 2026-12-22: Täsmennetty sanamuotoa: kohde on usean asunnon
+  kerrostalo, ei omakotitalo. Suunnitelman sana "kaukolämpötalo"
+  korjattu.

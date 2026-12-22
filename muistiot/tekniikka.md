@@ -146,16 +146,22 @@ Toteutus pienissä, testattavissa vaiheissa.
 
 ## Suunnitelma: Mode 12h ja lämmönjakokeskuksen mittaristo (0.5.0)
 
-Tila: päivitetty 2026-12-22 (suomalaisen kaukolämpötalon realistinen
+Tila: päivitetty 2026-12-22 (suomalaisen kerrostalon realistinen
 lämmönjakokeskus), ei vielä toteutettu. Toteutetaan ennen
 kehitysvaihetta 5. Versioksi 0.5.0.
 
 ### Lähtökohta
 
-- Kohde on suomalainen kaukolämpötalo. Lämmönjakohuoneessa on
+- Kohde on suomalainen kerrostalo, jossa on useita asuntoja ja
+  porrashuoneet. Rakennuksessa on yhteinen lämmönjakohuone, jossa on
   kaukolämmön alajakokeskus eli lämmönjakokeskus: lämmönsiirtimet,
   kiertovesipumppu, säätöventtiili, mittarit ja säätöautomatiikka.
-  Talossa ei ole omaa lämmityskattilaa.
+  Rakennuksessa ei ole omaa lämmityskattilaa.
+- Lämmönjakokeskus palvelee koko rakennusta. Pelikenttä on
+  toistaiseksi yksi testihuone, ja asunnon 12 patteri on siinä yhden
+  asunnon edustaja. Kerrostalon tilarakenne (useat asunnot,
+  porrashuoneet, kellari) on kirjattu konseptiin ja rakennetaan
+  myöhemmissä vaiheissa.
 - Periaate: jokainen mittari ja laite kuvaa samaa simuloitua
   järjestelmää. Lukema johdetaan järjestelmän tilasta (heating.c),
   ei erillisistä kovakoodatuista vakioista.
@@ -183,7 +189,7 @@ kehitysvaihetta 5. Versioksi 0.5.0.
 Lämpöenergiamittari on kokonaisuus: virtausanturi, lämpötila-anturit
 ja laskin. Se mittaa ensiöpuolen energiaa ja virtausta.
 
-**Toisiopuoli – talon lämmitysverkko**
+**Toisiopuoli – rakennuksen lämmitysverkko**
 
 | Suure | Esimerkkiarvo | Näyttö |
 | --- | --- | --- |
@@ -492,7 +498,7 @@ säätöautomatiikan näytöllä, ja se ohjaa menoveden tavoitelämpötilaa.
   varmistetaan lähteistä, kun on epäilystä; puhekieli ei kuulu pelin
   teksteihin.
 - 2026-12-22: Suunnitelma 0.5.0 päivitetty: kohteena suomalainen
-  kaukolämpötalo ja sen lämmönjakokeskus. Mittaristo jaettu kolmeen
+  kerrostalo ja sen lämmönjakokeskus. Mittaristo jaettu kolmeen
   osaan (kaukolämpö/ensiö, lämmitysverkko/toisio, käyttövesi).
   Mittarit johdetaan simulaatiosta (ulkolämpötila → säätökäyrä →
   menoveden tavoite; pumppu, paine, säätöventtiili ja lämmönsiirrin
@@ -504,3 +510,7 @@ säätöautomatiikan näytöllä, ja se ohjaa menoveden tavoitelämpötilaa.
   Paluumittari ei näytä eroa menoveteen; pelaaja vertaa lukemia
   itse. Automaation logiikka voi laskea erotuksen digitaalisista
   antureista, mutta se on eri asia kuin analoginen mittari.
+- 2026-12-22: Täsmennetty sanamuotoa: kohde on usean asunnon
+  kerrostalo, ei omakotitalo. Suunnitelman sana "kaukolämpötalo"
+  korjattu. Huomautettu, että testihuone ja asunnon 12 patteri ovat
+  toistaiseksi yhden asunnon edustaja.
