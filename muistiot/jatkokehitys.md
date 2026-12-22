@@ -71,7 +71,27 @@ lisätä myöhemmin ilman isoa uudelleenkirjoitusta. Siksi todellinen tila,
 järjestelmän ilmoittama tila ja pelaajan havainnot pidetään erillään jo
 alusta asti.
 
+## Erillinen mittarinäkymä
+
+Idea: oma näkymä, jossa mittarit ja laitteet näytetään graafisesti
+(yksi tai useampi kiekkomittari, automaation näyttö) ilman, että
+pelaajan pitää kävellä mittarilta toiselle.
+
+- Lähtökohta: useiden mittareiden ja laitteiden luona kiertäminen ja
+  etsiminen tuntuu huonolta pelikokemukselta.
+- Graafinen toteutus 320 x 200 -tilassa on mahdollinen (esim. suuri
+  kiekkomittari paneelissa tai koko ruudun mittarinäkymä).
+- Päätetty 2026-12-22: yksi mittaritaulu lämmönjakohuoneessa.
+  Erilliset laitekohteet säilyvät, ja niiden Enter avaa yhteisen
+  näkymän, jossa kaikki mittarit ja automaation näyttö ovat
+  graafisesti.
+- Päätetty 2026-12-22: grafiikka piirretään VGA Mode 12h -tilaan
+  (640 × 480).
+
 ## Muutosloki
 
 - 2026-12-22: Anturien, mittareiden ja automaation virhetilanteet sekä
   mittaustietojen ristiintarkistus kirjattu jatkokehitysideoiksi.
+- 2026-12-22: Erillinen graafinen mittarinäkymä kirjattu
+  kehitysideaksi. Taustalla havainto, että mittarilta toiselle
+  kävely ja etsiminen ei tunnu hyvältä.

@@ -121,8 +121,14 @@ vahvistusta:
   aika-arvioita.
 - Kohdealusta on oikea MS-DOS, ei Windows-peli joka näyttää DOS-peliltä.
   Kieli C, kääntäjä Open Watcom 2.x, 16-bittinen DOS-ohjelma
-  HUOLTO.EXE, VGA Mode 13h (320 × 200, 256 väriä), äänet
-  AdLib/OPL2, testaus DOSBox-X, näppäimistöohjaus.
+  HUOLTO.EXE, VGA Mode 12h (640 × 480, 16 väriä kerrallaan 256 värin
+  paletista), äänet AdLib/OPL2, testaus DOSBox-X, näppäimistöohjaus.
+  (Päätetty 2026-12-22; aiempi suunnitelma oli Mode 13h 320 × 200.)
+- Mittarit ja automaation näyttö luetaan yhdestä mittaritaulusta
+  lämmönjakohuoneessa. Erilliset laitekohteet säilyvät, ja niiden
+  yhteinen näkymä avautuu Enterillä. Pelaajan ei tarvitse kävellä
+  mittarilta toiselle. Graafinen mittarinäkymä toteutetaan
+  kehitysideana.
 - Pelinäkymä on ylhäältä kuvattu 2D-pikseligrafiikka. Laitteiden
   käyttöliittymät näyttävät toimintaa graafisilla elementeillä, eivät
   pelkkinä tekstivalikoina.
@@ -255,6 +261,13 @@ Pelisuunnittelu:
   simulaatio (heating.c) ja ensimmäinen vika, patterin suljettu
   termostaattiventtiili. Pumppu, mittarit ja automaation näyttö ovat
   erillisiä kohteita. Testattu DOSBox-Stagingissa.
+- 2026-12-22: Kehitysideaksi kirjattu erillinen graafinen
+  mittarinäkymä. Nykyinen malli, jossa pelaaja kävelee mittarilta
+  toiselle, ei tunnu hyvältä.
+- 2026-12-22: Päätetty: mittarit avautuvat yhdestä mittaritaulusta
+  lämmönjakohuoneessa. Laitekohteet säilyvät ja avaavat yhteisen
+  näkymän. Resoluutio vaihdetaan VGA Mode 12h:hon (640 × 480).
+  Resoluution vaihto ja mittarinäkymä toteutetaan ennen vaihetta 5.
 - 2026-12-22: Sovittu: termilista tarkistetaan pelin valmistuttua.
   Osa termeistä voi olla pelin kontekstissa OK (esim.
   säätöautomatiikka vs rakennusautomaatio).

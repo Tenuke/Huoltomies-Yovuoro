@@ -130,6 +130,18 @@ Toteutus pienissä, testattavissa vaiheissa.
 - Pidä lähdekoodi ymmärrettävänä ja modulaarisena.
 - Kerro rehellisesti, jos jokin ominaisuus ei ole vielä toteutettu.
 
+## Näyttötila ja grafiikka
+
+- Päätös 2026-12-22: VGA Mode 12h, 640 × 480, 16 väriä kerrallaan
+  256 värin paletista. (Aiempi suunnitelma oli Mode 13h 320 × 200.)
+- Mode 12h on tasomuisti: 4 bittitasoa, yksi bitti väriä kohden.
+  Piirtorutiinit (suorakaide, sprite, kirjain, tyhjennys) kirjoitetaan
+  uudelleen VGA:n tasorekistereiden kautta.
+- Muistin määrä ei ole rajoite.
+- Graafiset mittarit: yksi mittaritaulu lämmönjakohuoneessa,
+  laitekohteet säilyvät ja avaavat yhteisen näkymän. Mittareita
+  voi näyttää graafisesti (kiekkomittari, viisari, rajat).
+
 ## Terminologia
 
 - Pelissä käytetään vakiintuneita ammattitermejä, ei puhekieltä.
@@ -218,6 +230,8 @@ Toteutus pienissä, testattavissa vaiheissa.
   putkien lämpömittarit, painemittari ja automaation näyttö ovat
   omia kohteitaan. Ensimmäinen vika: patterin termostaattiventtiili
   on kiinni, ja pelaaja avaa sen.
+- 2026-12-22: Päätetty vaihtaa VGA Mode 12h:hon (640 × 480) ja
+  toteuttaa yhteinen graafinen mittarinäkymä mittaritaulusta.
 - 2026-12-22: Sovittu: termilista tarkistetaan pelin valmistuttua.
   Osa termeistä voi olla pelin kontekstissa OK.
 - 2026-12-22: Versio 0.4.2: pelin termit korjattu ammattitermeihin
