@@ -16,6 +16,29 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.8.4 - 2026-12-23
+------------------
+
+Korjaus hahmon piirtoon liikkuessa (pelaajapalaute: hahmon alaosa
+katoaa yha liikkuessa).
+
+- player.c: hahmon piirto tehdään nyt yhdellä kirjoituksella ilman
+  valissa olevaa tyhjaa kuvaa. Vanhan ja uuden spriten kattama alue
+  rakennetaan muistissa: puhdas tausta (vanhan spriten alta tallennettu
+  tausta ja sen ulkopuolelta ruudulta luettu tausta) ja sen paalle
+  uuden spriten pikselit. Koko alue kirjoitetaan ruudulle kertaalleen,
+  joten hahmo ei ehdi kadota valissa.
+- player.c/player.h: player_erase poistettu, tilalle player_forget,
+  jota draw_room kutsuu ennen koko huoneen uudelleenpiirtoa.
+- video_save_block ja video_restore_block sailyvat ennallaan.
+
+Testattu: Open Watcom -kaannos ilman varoituksia. DOSBox-Stagingilla
+TEST OK ja SHOTS OK (18 kuvaa), kaikki kuvat pikselilleen samat kuin
+versiossa 0.8.2. Liiketesti: hahmo liikutettiin eri suuntiin ja
+parittomilla askelilla; jokaisen vaiheen jalkeen liikkeessa piirretty
+kuva oli pikselilleen sama kuin tuoreeltaan piirretty huone hahmon
+kanssa. Liiketta ei voitu kokeilla pelaamalla.
+
 0.8.3 - 2026-12-23
 ------------------
 

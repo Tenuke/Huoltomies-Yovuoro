@@ -717,3 +717,10 @@ Tila: toteutettu 2026-12-23 (versio 0.8.0).
   aikana ei piirretä laattoja uudelleen. KEY_STEP 5, MOVE_PENDING 10,
   MOVE_STEP 2. Testattu: TEST OK, SHOTS OK (18 kuvaa, samat kuin
   0.8.2), liiketesti OK. 600 liikekuvaa: 1366 ms (vanha tapa 2271 ms).
+- 2026-12-23: Versio 0.8.4: hahmon alaosa katosi liikkeessä, koska
+  vanha kuva pyyhittiin taustaan ja uusi piirrettiin vasta sitten.
+  Nyt player_draw rakentaa vanhan ja uuden spriten unionialueen
+  muistiin (puhdas tausta + uusi sprite) ja kirjoittaa sen kerralla
+  taso kerrallaan. player_erase poistettu; draw_room kutsuu
+  player_forget-funktiota ennen map_draw-piirtoa. Testattu: TEST OK,
+  SHOTS OK (18 kuvaa, samat kuin 0.8.2), liiketesti OK.

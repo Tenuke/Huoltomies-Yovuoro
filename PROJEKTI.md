@@ -431,3 +431,8 @@ Pelisuunnittelu:
   liikkeen. Liikeaskel: KEY_STEP 5, MOVE_PENDING 10, MOVE_STEP 2.
   Testattu: TEST OK, SHOTS OK, kuvat samat kuin 0.8.2:ssa,
   liiketesti (kuva liikkeen jälkeen sama kuin tuore piirto).
+- 2026-12-23: Versio 0.8.4: hahmon piirto liikkeessä yhdellä
+  kirjoituksella. Vanhan ja uuden spriten alue rakennetaan muistissa
+  (puhdas tausta + uusi sprite) ja kirjoitetaan kerralla, joten
+  hahmon alaosa ei enää katoa välissä. player_erase -> player_forget.
+  Testattu: TEST OK, SHOTS OK (kuvat samat kuin 0.8.2), liiketesti OK.
