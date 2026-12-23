@@ -492,3 +492,7 @@ Pelisuunnittelu:
   jatkokehitys.md järjestetty: äänten viilaus, useampi yö ja
   tallennus, anturiviat ja mittausten ristiintarkistus. Testattu
   DOSBox-Stagingissa: TEST OK, SHOTS OK (20 kuvaa).
+- 2026-12-23: Käyttäjä hyväksyi 0.11.0:n ja pyysi yhdistämään
+  commitit päähaaraan. Haara yhdistettiin `main`-haaraan
+  (merge-commit 317ffe4); PR #3 suljettiin. Päähaarassa on nyt
+  versiot 0.10.0, 0.10.1 ja 0.11.0.

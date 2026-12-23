@@ -38,9 +38,12 @@ Tila: 2026-12-23, versio 0.11.0. Lue ensin AGENTS.md ja PROJEKTI.md.
   todellisesta tilasta (heating_radiator_temp, heating_pump_temp), ei
   automaation anturakerroksesta. main.c:n show_object_panel käsittelee
   L-näppäimen ja draw_object_panel piirtää vihjeen.
-- Haara `freebuff/07f49c24e966222862f0575a`, avoin PR #3:
-  https://github.com/Tenuke/Huoltomies-Yovuoro/pull/3
-  Pidä PR avoinna, pushaa commitit heti samaan haaraan.
+- Versio 0.11.0 on yhdistetty päähaaraan `main` (merge-commit
+  317ffe4, PR #3 suljettu). Kaikki aiemmat versiot 0.1.0–0.11.0 ovat
+  nyt `main`-haarassa.
+- Uusi kehitystyö aloitetaan uudesta haarasta `main`-haaran päälle,
+  commitit pushattaan heti ja pull request avataan ensimmäisen pushin
+  jälkeen.
 
 ## Valmis: pienet viimeistelyt (0.11.0)
 
