@@ -51,3 +51,7 @@ pelattava.
   (lämmönjakohuone, käytävä ja asunto 12) sekä ovet ja siirtyminen
   huoneiden välillä. Tavoitelistasta useampi huone ja käytävä sekä
   yksi tekninen tila on nyt toteutettu. Äänet tulevat myöhemmin.
+- 2026-12-23: Versio 0.10.0 (vaihe 9): AdLib/OPL2-äänet
+  (askeleet, oven ääni, pumpun hurina ja kolina,
+  puhelinilmoituksen hälytys ja asentajan valmistumisen kilahdus).
+  Taustamusiikkia ei ole.

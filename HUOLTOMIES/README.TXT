@@ -1,15 +1,17 @@
 HUOLTOMIES - YOVUORO
 ====================
 
-Versio 0.9.0: useampi huone ja kaytava. Rakennuksessa on
-lammanjakohuone, kaytava ja asunto 12, ja huoneiden valilla siirrytaan
-ovista Enterilla. Mukana myos ammattilaisen tilaaminen,
-huoltobudjetti, vikailmoitukset puhelimitse, kiireellisyysluokat,
-yovuoro kello 22:00-06:00, kolme vikaa, huoltokirja ja vuoron
-yhteenveto. Nayttotila on VGA Mode 12h (640 x 480, 16 varia). Mukana
-liikkuminen, interaktiiviset esineet, tehtavalista, inventaario,
-lampojarjestelman simulaatio ja mittarinakyma. Versiohistoria on
-tiedostossa VERSIOHISTORIA.TXT.
+Versio 0.10.0: AdLib/OPL2-aanet. Askeleet, oven aani, pumpun hurina
+ja kolina seka puhelinilmoituksen ja asentajan valmistumisen
+halytykset kuuluvat nyt pelissa. Mukana myos useampi huone ja
+kaytava: rakennuksessa on lammanjakohuone, kaytava ja asunto 12, ja
+huoneiden valilla siirrytaan ovista Enterilla. Mukana myos
+ammattilaisen tilaaminen, huoltobudjetti, vikailmoitukset
+puhelimitse, kiireellisyysluokat, yovuoro kello 22:00-06:00, kolme
+vikaa, huoltokirja ja vuoron yhteenveto. Nayttotila on VGA Mode 12h
+(640 x 480, 16 varia). Mukana liikkuminen, interaktiiviset esineet,
+tehtavalista, inventaario, lampojarjestelman simulaatio ja
+mittarinakyma. Versiohistoria on tiedostossa VERSIOHISTORIA.TXT.
 
 Ohjaus
 ------
@@ -49,6 +51,24 @@ niin hahmo siirtyy toiseen huoneeseen oven luo. Alapalkki kertoo oven
 kohdalla, minne ovi johtaa (esim. ENTER = SIIRRY: KAYTAVA).
 
 Kolme vikailmoitusta tulee tehtavalistalle (M).
+
+Aanet (AdLib / OPL2)
+--------------------
+
+Peli soittaa aanet AdLib-yhteensopivalle OPL2-piirille (portit 0x388
+ja 0x389). Aanitiedostoja ei tarvita. Jos koneessa ei ole AdLib-
+yhteensopivaa aanta, peli toimii silti ilman aania.
+
+- Askeleet: lyhyt matala tumpahdus liikkuessa, noin 0.25 s valein.
+- Ovi: matala tumahdus ja salvan klikahdus, kun siirryt huoneesta
+  toiseen.
+- Pumppu: pehmea hurina (64 Hz ja 128 Hz) ja poikkeava kolina noin
+  sekunnin valein. Ne kuuluvat vain lammanjakohuoneessa, kun pumppu
+  kay. Kun pumppu pysahtyy, aani lakkaa.
+- Puhelinilmoitus: kaksisavelinen halytys (korkea savel, sitten
+  matalampi).
+- Asentajan valmistuminen: lyhyt kilahdus (ASENTAJA KAYNYT -ilmoitus).
+- Taustamusiikkia ei ole.
 
 Mittaristo ja mittarinakyma
 ---------------------------
@@ -190,6 +210,7 @@ src/main.c        ohjelman alku, pelisilmukka ja testit
 src/video.c       VGA Mode 12h ja piirtaminen
 src/font.c        5 x 7 pikselin kirjasin (skaalaus 1 ja 2)
 src/input.c       nappaimiston luku
+src/audio.c       AdLib/OPL2-aanet ja pumpun hurina
 src/map.c         huoneet, kartat, ovet ja tormaystarkistus
 src/player.c      pelihahmo ja liikkuminen
 src/ui.c          kayttoliittymapaneelit
@@ -227,7 +248,8 @@ Kaynnista DOSBox (esim. DOSBox-Staging) ja kirjoita:
     HUOLTO.EXE
 
 Jos piirto tuntuu hitaalta, aseta DOSBoxin suoritinsyklit suuriksi
-(cycles=max).
+(cycles=max). Aanet kuuluvat, jos DOSBoxin aani on paalla (AdLib/OPL2
+on oletuksena kaytossa).
 
 Automaattiset testit
 --------------------
@@ -246,7 +268,8 @@ pysahtymisen, vuoron paattymisen klo 06:00 seka kirjausten
 ajankayton, tehtavien tilat ja vikailmoitukset (saapumisajat,
 kiireellisyydet ja kuittaus) seka ammattilaisen tilaamisen (hinta
 vianrajauksella ja ilman, budjetti, peruutus ennen saapumista,
-korjaukset, ilmoitus ja yhteenvedon huomiot). Tulostaa TEST OK tai
+korjaukset, ilmoitus ja yhteenvedon huomiot) seka aani-moduulin
+savutestin (OPL2-kirjoitukset eivat jumita). Tulostaa TEST OK tai
 TEST FAIL ja kirjoittaa kuvan tiedostoon TESTIMG.RAW (640x480 tavua).
 
     HUOLTO.EXE shots

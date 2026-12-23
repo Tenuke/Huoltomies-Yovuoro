@@ -16,6 +16,40 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.10.0 - 2026-12-23
+-------------------
+
+Vaihe 9: aanet (AdLib / OPL2).
+
+- audio.c/audio.h: uusi aani-moduuli. Aanet syntetisoidaan suoraan
+  OPL2-piirille (portit 0x388 ja 0x389), ei aanitiedostoja eika
+  DMA:ta. Alustus, kaikkien kanavien vaiennus ja OPL2-rekisterien
+  kirjoitusviiveet (vahintaan 6 lukua osoite- ja datakirjoituksen
+  valissa, 35 lukua datakirjoituksen jalkeen).
+- Askeleet: lyhyt matala tumpahdus liikkuessa, noin 0.25 s valein.
+- Ovi: matala tumahdus ja salvan klikahdus huoneen vaihtuessa.
+- Pumppu: pehmea hurina (64 Hz + 128 Hz) ja poikkeava kolina noin
+  1.1 s valein. Ne kuuluvat vain lammanjakohuoneessa, kun pumppu kay;
+  kolina vain, kun pumppu pitaa poikkeavaa aanta. Aani lakkaa, kun
+  pumppu pysahtyy tai hahmo poistuu huoneesta.
+- Puhelinilmoitus: kaksisavelinen halytys (880 Hz ja 659 Hz).
+- Asentajan valmistuminen: lyhyt kilahdus (1047 Hz).
+- main.c: audio_init, audio_refresh joka ruudulla, audio_shutdown
+  ennen yhteenvetoa ja lopetusta seka askel-, ovi-, halytys- ja
+  kilahdus-kutsut.
+- ui.c: audio_refresh myos paneelien odotusluupissa, jotta halytyksen
+  toinen savel ja pumpun kolina jatkuvat paneelin aikana.
+- Makefile: build/audio.obj.
+- HUOLTO.EXE test: aanien savutesti (OPL2-kirjoitukset eivat jumita).
+- Paivitetty: README.TXT, PROJEKTI.md, muistiot/tekniikka.md,
+  muistiot/mvp.md ja SEURAAVA_AGENTTI.md.
+
+Testattu: Open Watcom -kaannos ilman varoituksia. DOSBox-Stagingilla
+TEST OK ja SHOTS OK (20 kuvaa). OPL2-rekisterikirjoitukset
+tarkistettiin erillisella testiajolla: kanavat, taajuudet (fnum),
+avaimet paalle ja pois seka hiljennys. Aania ei voitu kuunnella eika
+laatua arvioida tassa ymparistossa; aanet pitaa kokeilla pelaamalla.
+
 0.9.0 - 2026-12-23
 ------------------
 

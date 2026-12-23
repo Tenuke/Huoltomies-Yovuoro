@@ -240,6 +240,11 @@ vahvistusta:
   käytävä ja asunto 12. Huoneiden välillä siirrytään oven kohdalla
   Enterillä; alapalkki kertoo, minne ovi johtaa. Kohteet ovat
   huonekohtaisia, ja asunto 12:n patteri on asunnossa 12.
+- Äänet (0.10.0): AdLib/OPL2-äänet syntetisoidaan suoraan piirille
+  (portit 0x388/0x389), ei äänitiedostoja eikä DMA:ta. Ääniä ovat
+  askeleet, oven ääni, pumpun hurina ja kolina (vain
+  lämmönjakohuoneessa) sekä hälytykset puhelinilmoituksesta ja
+  asentajan valmistumisesta. Taustamusiikkia ei ole.
 
 ## Avoin idea: työkaverit
 
@@ -456,3 +461,10 @@ Pelisuunnittelu:
   DOSBox-Stagingissa: Open Watcom -käännös ilman varoituksia,
   TEST OK, SHOTS OK (20 kuvaa). Liikkumista ja oven käyttöä
   pelaamalla ei voitu testata automaattisesti.
+- 2026-12-23: Versio 0.10.0 (vaihe 9) toteutettu: AdLib/OPL2-äänet
+  (audio.c/audio.h): askeleet, oven ääni, pumpun hurina ja kolina,
+  puhelinilmoituksen kaksisävelinen hälytys ja asentajan
+  valmistumisen kilahdus. Testattu DOSBox-Stagingissa: Open Watcom
+  -käännös ilman varoituksia, TEST OK, SHOTS OK (20 kuvaa) ja
+  OPL2-rekisterikirjoitusten tarkistus erillisellä testiajolla.
+  Ääniä ei voitu kuunnella tässä ympäristössä.

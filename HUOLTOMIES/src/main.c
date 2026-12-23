@@ -11,12 +11,13 @@
 #include "meter_view.h"
 #include "shift.h"
 #include "shift_view.h"
+#include "audio.h"
 
 #define PLAYER_SPEED 4
 #define MOVE_STEP    2   /* pixels drawn per frame while a key repeats */
 #define KEY_STEP     5   /* pixels added per arrow key press/repeat */
 #define MOVE_PENDING 10  /* max stored distance waiting for the next frame */
-#define GAME_VERSION "0.9.0"
+#define GAME_VERSION "0.10.0"
 
 static const char *HUD_TEXT = "M=TEHTAVAT I=INVENTAARIO K=KIRJAUS ESC=VALIKKO";
 static char hud_shown[64] = "";
@@ -272,6 +273,7 @@ static int check_reports(void)
     shown = 0;
     while ((task = shift_pending_report()) >= 0) {
         shift_ack_report(task);
+        audio_alarm();
         report_view_show(task);
         shown = 1;
     }
@@ -287,6 +289,7 @@ static int check_pro_events(void)
     shown = 0;
     while ((task = shift_pending_pro_event()) >= 0) {
         shift_ack_pro_event(task);
+        audio_chime();
         pro_event_view_show(task);
         shown = 1;
     }
@@ -789,6 +792,19 @@ static void run_test(void)
     draw_room();
     video_save_raw("TESTIMG.RAW");
 
+    /* Audio smoke test: OPL2 writes for the pump hum, knock, footstep,
+       door, alarm and chime must not hang. */
+    audio_init();
+    for (i = 0; i < 20; ++i)
+        audio_refresh();
+    audio_footstep();
+    audio_door();
+    audio_alarm();
+    for (i = 0; i < 20; ++i)
+        audio_refresh();
+    audio_chime();
+    audio_shutdown();
+
     video_set_mode(0x03);
     printf("TEST right wall x=%d (want 520)\n", x_wall);
     printf("TEST south wall y=%d (want 328)\n", y_wall);
@@ -982,6 +998,7 @@ int main(int argc, char *argv[])
 
     video_set_mode(0x12);
     input_init();
+    audio_init();
     shift_init();
     map_set_room(ROOM_HEAT);
     player_init(2, 2);
@@ -989,8 +1006,10 @@ int main(int argc, char *argv[])
 
     while (running) {
         video_wait_vsync();
+        audio_refresh();
         shift_tick();
         if (shift_is_over()) {
+            audio_shutdown();
             summary_view_show();
             break;
         }
@@ -1032,6 +1051,7 @@ int main(int argc, char *argv[])
 
                 pending = 0;
                 if (enter_door()) {
+                    audio_door();
                     draw_room();
                     continue;
                 }
@@ -1092,9 +1112,11 @@ int main(int argc, char *argv[])
         if (player_x() != old_x || player_y() != old_y) {
             player_draw();
             draw_hud(0);
+            audio_footstep();
         }
     }
 
+    audio_shutdown();
     video_set_mode(0x03);
     printf("HUOLTO.EXE %s - peli paattyi. x=%d y=%d\n",
            GAME_VERSION, player_x(), player_y());

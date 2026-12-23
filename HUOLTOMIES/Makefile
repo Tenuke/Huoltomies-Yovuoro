@@ -10,7 +10,7 @@ CFLAGS   = -bt=dos -ms -0 -os -w4 -i=src
 OBJS = build/main.obj build/video.obj build/input.obj \
        build/map.obj build/player.obj build/font.obj \
        build/ui.obj build/world.obj build/heating.obj build/meter_view.obj \
-       build/shift.obj build/shift_view.obj
+       build/shift.obj build/shift_view.obj build/audio.obj
 
 all: $(OUT)
 

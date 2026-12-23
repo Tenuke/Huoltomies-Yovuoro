@@ -621,6 +621,83 @@ Tila: toteutettu 2026-12-23 (versio 0.9.0).
 - Liikkumista ja ovien käyttöä varsinaisessa pelisilmukassa ei voi
   testata automaattisesti; ne pitää kokeilla pelaamalla.
 
+## Toteutettu: vaihe 9 – äänet (AdLib/OPL2) (0.10.0)
+
+Tila: toteutettu 2026-12-23 (versio 0.10.0).
+
+### Periaate
+
+- Äänet syntetisoidaan suoraan AdLib-yhteensopivalle OPL2-piirille
+  (YM3812). Käytetään portteja 0x388 (osoite ja status) ja 0x389
+  (data). Ei äänitiedostoja, ei DMA:ta eikä keskeytyksiä.
+- Kortin puuttuminen ei haittaa: porttikirjoitukset jäävät
+  huomiotta. Peli ei yritä tunnistaa korttia.
+- Kirjoitusviiveet: vähintään 6 lukua 0x388-portista osoite- ja
+  datakirjoituksen välissä ja 35 lukua datakirjoituksen jälkeen.
+- Uusi moduuli: audio.c/audio.h. Makefileen build/audio.obj.
+- Kaikki äänet ovat pieniä efektejä; taustamusiikkia ei ole.
+
+### Kanavat ja äänet
+
+| Kanava | Käyttö | Taajuus ja vaimeneminen |
+| --- | --- | --- |
+| 0 | askel | 96 / 78 Hz vuorotellen, nopea vaimeneminen; uusi askel noin 0.25 s välein |
+| 1 | oven matala tumahdus | 62 Hz, vaimenee noin 0.2–0.3 s |
+| 2 | oven salvan klikahdus | 480 Hz, nopea vaimeneminen |
+| 3 | hälytyksen 1. sävel | 880 Hz |
+| 4 | hälytyksen 2. sävel | 659 Hz, soitetaan 14 ruudun kuluttua |
+| 5 | pumpun hurina | 64 Hz, jatkuva (EGT = 1) |
+| 6 | pumpun kolina | 68 / 86 Hz vuorotellen, FM-moduloitu ja feedback; noin 1.1 s välein |
+| 7 | kilahdus | 1047 Hz |
+| 8 | pumpun hurinan 2. sävel | 128 Hz, hiljaisempi |
+
+- OPL2:n operaattoripaikat: kanavan moduloiva operaattori on
+  offsetissa (ch / 3) * 8 + (ch % 3) ja kantoaalto +3.
+- F-numero lasketaan kokonaisluvuilla kaavasta
+  fnum = freq * 2^(20 - block) / 49716 ja pyöristetään; valitaan
+  pienin block, jolla fnum mahtuu 10 bitin alueelle.
+- Kertakäyttöäänet ovat perkussiivisia (EGT = 0, SL = 15, nopea DR):
+  ääni vaimenee itsestään ilman ajastettua key-offia.
+- Pumpun hurina on jatkuva (EGT = 1, SL = 0, DR = 0, AR = 6, RR = 8):
+  key-on aloittaa pehmeän sisäänfadauksen ja key-off saa aikaan
+  hitaan vaimenemisen.
+- Hälytyksen toinen sävel ajastetaan ruutulaskurilla
+  (ALARM_DELAY = 14). Samoin askelten väli (STEP_PERIOD = 15) ja
+  kolinan väli (KNOCK_PERIOD = 66) lasketaan ruuduissa.
+
+### Kytkentä peliin
+
+- main.c: audio_init() heti näyttötilan ja näppäimistön alustuksen
+  jälkeen. Joka ruudulla kutsutaan audio_refresh(), joka lukee
+  pumpun tilan (heating.c) ja huoneen (map.c): hurina ja kolina
+  kuuluvat vain ROOM_HEAT-huoneessa ja vain pumpun käydessä.
+- Ääni soitetaan, kun hahmo liikkuu (askel) ja kun enter_door
+  onnistuu (ovi). Hälytys soitetaan ennen puhelinilmoitusnäkymää ja
+  kilahdus ennen ASENTAJA KAYNYT -ilmoitusta.
+- ui_wait_key() kutsuu myös audio_refresh()-funktiota, joten
+  paneelien ja näkymien aikana hälytyksen 2. sävel ja pumpun kolina
+  jatkuvat.
+- Vuoron päättyessä audio_shutdown() hiljentää kanavat ennen
+  yhteenvetoa ja lopetuksessa ennen paluuta tekstinäyttöön.
+  Testi- ja kuvatiloissa ääntä ei alusteta.
+
+### Testaus ja rajoitukset
+
+- HUOLTO.EXE test: äänien savutesti (audio_init, audio_refresh x20,
+  askel, ovi, hälytys, audio_refresh x20, kilahdus, audio_shutdown).
+  TEST OK DOSBox-Stagingissa, ei jumittumisia.
+- Erillinen testiajo (host-koneella, ei mukana pelissä): audio.c
+  käännettiin väärennetyllä conio.h:llä, joka tallensi kaikki
+  OPL2-rekisterikirjoitukset. Tarkistettiin alustus (WSE, rytmitila
+  pois, kaikki kanavat key-off, operaattorit hiljaisiksi), kanavien
+  ja taajuuksien oikeellisuus, key-on/key-off-tilat, hälytyksen
+  kahden sävelen järjestys, askelten ja kolinoitten väli sekä
+  shutdownin hiljennys. Kaikki tarkistukset menivät läpi.
+- Ääniä ei voitu kuunnella eikä äänen laatua arvioida tässä
+  ympäristössä (ei äänilaitetta eikä DOSBoxin nauhoitushotkeyta).
+  Käyttäjän pitää kokeilla ääniä pelaamalla; voimakkuudet ja sävyt
+  ovat helposti säädettävissä audio.c:n vakioista.
+
 ## Terminologia
 
 - Pelissä käytetään vakiintuneita ammattitermejä, ei puhekieltä.
@@ -803,3 +880,9 @@ Tila: toteutettu 2026-12-23 (versio 0.9.0).
   huoneesta toiseen. Testattu DOSBox-Stagingissa: TEST OK, SHOTS OK
   (20 kuvaa). Liikkumista ja oven käyttöä pelaamalla ei voitu testata
   automaattisesti.
+- 2026-12-23: Versio 0.10.0 (vaihe 9) toteutettu: AdLib/OPL2-äänet.
+  Askeleet, oven ääni, pumpun hurina ja kolina lämmönjakohuoneessa,
+  puhelinilmoituksen kaksisävelinen hälytys ja asentajan
+  valmistumisen kilahdus. OPL2-rekisterikirjoitukset tarkistettiin
+  erillisellä testiajolla; TEST OK ja SHOTS OK (20 kuvaa)
+  DOSBox-Stagingissa. Ääniä ei voitu kuunnella tässä ympäristössä.
