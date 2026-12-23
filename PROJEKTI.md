@@ -201,6 +201,14 @@ vahvistusta:
 - Vuoron päätyttyä (klo 06:00) näytetään yhteenveto: tehtävien tilat,
   huomiot (mm. pysähtynyt pumppu, alhainen paine, puutteellinen
   kirjaus) ja sanallinen arvio. Erillisiä pistemenetyksiä ei ole.
+- Vikailmoitukset (0.7.0): asukkaat ilmoittavat vioista puhelimitse
+  kello 22:00, 22:10 ja 22:30. Ilmoituksessa näkyvät asunto, asukkaan
+  oma kuvaus ja alustava kiireellisyysluokka (VALITON, KIIREELLINEN,
+  NORMAALI, EI KIIREELLINEN) tekstinä ja värinä. Luokka on asukkaan
+  arvio, ei vian todellinen vakavuus. Tehtävä tulee listoihin vasta
+  ilmoituksen jälkeen, ja tehtävän nimi tulee ilmoituksesta.
+  Tehtävälista (M) ja huoltokirja (K) näyttävät kiireellisyyden,
+  ilmoitusajan ja asukkaan kuvauksen.
 
 ## Avoin idea: työkaverit
 
@@ -352,3 +360,7 @@ Pelisuunnittelu:
   alapalkkiin vain muuttuneilta numeroilta (ei koko palkin tyhjennystä
   ja uudelleenpiirtoa joka minuutilla), kello päivittyy myös
   paikallaan seisten ja tehtävälistan K = KIRJAUS avaa huoltokirjan.
+- 2026-12-23: Versio 0.7.0 (vaihe 6) toteutettu: vikailmoitukset
+  puhelimitse, kiireellisyysluokat tekstinä ja värinä, ilmoitusnäkymä
+  ja tehtävänimet ilmoituksen mukaan. Testattu DOSBox-Stagingissa:
+  TEST OK, SHOTS OK (15 kuvaa).

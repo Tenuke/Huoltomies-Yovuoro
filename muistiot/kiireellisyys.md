@@ -219,3 +219,9 @@ aika-arvioita.
   tehtävälistassa. Viat ja niiden seuraukset (pumpun pysähtyminen,
   heikentynyt lämmönsiirto) toimivat taustalla; tarkemmat
   kiireellisyystekstit tulevat myöhemmin.
+- 2026-12-23: Versiossa 0.7.0 kiireellisyysluokat näytetään.
+  Vikailmoitukset tulevat puhelimitse kello 22:00, 22:10 ja 22:30.
+  Luokka näkyy tekstinä ja värinä ilmoitusnäkymässä, tehtävälistassa
+  ja huoltokirjassa. Luokka on asukkaan alustava arvio. Asunto 7
+  vähättelee ja asunto 9 liioittelee; pelaaja päättelee todellisen
+  tilanteen itse.

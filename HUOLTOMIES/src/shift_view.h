@@ -9,6 +9,11 @@
 void log_view_draw(int screen, int task, int sel);
 void log_view_show(void);
 
+/* Phone report (vika ilmoitus): resident's description and the initial
+   urgency class. */
+void report_view_draw(int task);
+void report_view_show(int task);
+
 void summary_view_draw(void);
 void summary_view_show(void);
 

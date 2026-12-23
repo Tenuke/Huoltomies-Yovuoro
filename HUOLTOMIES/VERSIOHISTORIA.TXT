@@ -16,6 +16,33 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.7.0 - 2026-12-23
+------------------
+
+Vikailmoitukset, kiireellisyysluokat ja puhelinsoitot (kehitysvaihe 6).
+
+- shift.c/shift.h: kolme vikailmoitusta tulevat vuoron aikana kello
+  22:00, 22:10 ja 22:30. Ilmoituksessa on asunto, asukkaan oma kuvaus
+  (kaksi rivia) ja asukkaan alustava kiireellisyys: VALITON,
+  KIIREELLINEN, NORMAALI tai EI KIIREELLINEN. Luokka naytetaan
+  tekstina ja varina. Se on asukkaan arvio, ei vian todellinen
+  vakavuus.
+- Tehtavien nimet tulevat ilmoituksesta (esim. "2. PATTERIT
+  VIILEITA (ASUNTO 7)"), eivat suoraan viasta. Tehtava nakyy
+  listoissa vasta, kun ilmoitus on tullut.
+- shift_view.c/shift_view.h: uusi puhelinilmoitusnakyma
+  (report_view_draw/report_view_show). Kiireellisyysluokka naytetaan
+  huoltokirjan tehtavalistassa ja tehtavapaneelissa (M), joka nayttaa
+  myos ilmoitusajan ja asukkaan kuvauksen.
+- main.c: uusi ilmoitus avaa puhelinilmoitusnakyman, jonka Enter
+  kuittaa. Testi tarkistaa ilmoitusten saapumisajat, kiireellisyydet,
+  aktiivisten tehtavien jarjestyksen ja kuittauksen. Kuvatesti
+  piirtaa 15 kuvaa (SHOT13-SHOT15 uusia).
+
+Testattu: Open Watcom -kaannos ilman virheita. DOSBox-Stagingilla
+TEST OK ja SHOTS OK. Nayttokuvat SHOT2, SHOT10, SHOT12, SHOT13,
+SHOT14 ja SHOT15 tarkistettu.
+
 0.6.1 - 2026-12-23
 ------------------
 

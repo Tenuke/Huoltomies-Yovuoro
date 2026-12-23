@@ -16,14 +16,35 @@ static int manual_min;
 static int elapsed_min;
 static int next_pump_stop;
 static int log_opt[SHIFT_TASK_COUNT];
+static int report_acked[SHIFT_TASK_COUNT];
 
 static char text_buf[96];
 
+/* Task titles come from the resident's report, not from the fault. */
 static const char *task_titles[SHIFT_TASK_COUNT] = {
-    "1. PATTERI EI LAMPENE (ASUNTO 12)",
-    "2. LAMMITYSVERKON PAINE ON LASKENUT",
-    "3. KIERTOVESIPUMPPU PITAA POIKKEAVAA AANTA"
+    "1. PATTERI ON KYLMA (ASUNTO 12)",
+    "2. PATTERIT VIILEITA (ASUNTO 7)",
+    "3. KOLINAA SEINAN TAKANA (ASUNTO 9)"
 };
+
+/* Phone reports: arrival time (minutes from 22:00), the resident's
+   initial urgency, place and the resident's own words. */
+static const int report_min[SHIFT_TASK_COUNT] = { 0, 10, 30 };
+static const int report_urg[SHIFT_TASK_COUNT] = {
+    SHIFT_URG_NORMAL, SHIFT_URG_NORMAL, SHIFT_URG_NOW
+};
+static const char *report_places[SHIFT_TASK_COUNT] = {
+    "ASUNTO 12", "ASUNTO 7", "ASUNTO 9"
+};
+static const char *report_lines[SHIFT_TASK_COUNT][2] = {
+    { "OLOHUONEEN PATTERI ON KYLMA.", "MUUT HUONEET OVAT LAMPIA." },
+    { "PATTERIT TUNTUVAT VIILEILTA.", "LAMPINTA VETTA TULEE NORMAAALISTI." },
+    { "KOVA KOLINA SEINAN TAKAA!", "KOHTA HAJOAA KAIKKI!" }
+};
+static const char *urgency_texts[4] = {
+    "VALITON", "KIIREELLINEN", "NORMAALI", "EI KIIREELLINEN"
+};
+static const int urgency_colors[4] = { 12, 14, 15, 7 };
 
 static const char *status_texts[4] = {
     "AVOIN", "VALMIS", "KIRJATTU", "LUOVUTETTU"
@@ -54,8 +75,10 @@ void shift_init(void)
     manual_min = 0;
     elapsed_min = 0;
     next_pump_stop = PUMP_STOP_MIN;
-    for (i = 0; i < SHIFT_TASK_COUNT; ++i)
+    for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
         log_opt[i] = -1;
+        report_acked[i] = 0;
+    }
 }
 
 void shift_tick(void)
@@ -113,6 +136,112 @@ void shift_clock_text(char *buf)
 int shift_task_count(void)
 {
     return SHIFT_TASK_COUNT;
+}
+
+int shift_task_arrived(int task)
+{
+    if (task < 0 || task >= SHIFT_TASK_COUNT)
+        return 0;
+    return elapsed_min >= report_min[task];
+}
+
+int shift_active_count(void)
+{
+    int i, n;
+
+    n = 0;
+    for (i = 0; i < SHIFT_TASK_COUNT; ++i)
+        if (shift_task_arrived(i))
+            ++n;
+    return n;
+}
+
+int shift_active_task(int index)
+{
+    int i, n;
+
+    n = 0;
+    for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
+        if (!shift_task_arrived(i))
+            continue;
+        if (n == index)
+            return i;
+        ++n;
+    }
+    return -1;
+}
+
+int shift_report_minute(int task)
+{
+    if (task < 0 || task >= SHIFT_TASK_COUNT)
+        return 0;
+    return report_min[task];
+}
+
+void shift_report_time_text(int task, char *buf)
+{
+    int total;
+
+    if (task < 0 || task >= SHIFT_TASK_COUNT) {
+        strcpy(buf, "--:--");
+        return;
+    }
+    total = SHIFT_START_MIN + report_min[task];
+    if (total >= 24 * 60)
+        total -= 24 * 60;
+    sprintf(buf, "%02d:%02d", total / 60, total % 60);
+}
+
+const char *shift_report_place(int task)
+{
+    if (task < 0 || task >= SHIFT_TASK_COUNT)
+        return "";
+    return report_places[task];
+}
+
+const char *shift_report_line(int task, int line)
+{
+    if (task < 0 || task >= SHIFT_TASK_COUNT || line < 0 || line > 1)
+        return "";
+    return report_lines[task][line];
+}
+
+int shift_task_urgency(int task)
+{
+    if (task < 0 || task >= SHIFT_TASK_COUNT)
+        return SHIFT_URG_NORMAL;
+    return report_urg[task];
+}
+
+const char *shift_urgency_text(int urgency)
+{
+    if (urgency < 0 || urgency > SHIFT_URG_LOW)
+        return "";
+    return urgency_texts[urgency];
+}
+
+int shift_urgency_color(int urgency)
+{
+    if (urgency < 0 || urgency > SHIFT_URG_LOW)
+        return 7;
+    return urgency_colors[urgency];
+}
+
+int shift_pending_report(void)
+{
+    int i;
+
+    for (i = SHIFT_TASK_COUNT - 1; i >= 0; --i)
+        if (shift_task_arrived(i) && !report_acked[i])
+            return i;
+    return -1;
+}
+
+void shift_ack_report(int task)
+{
+    if (task < 0 || task >= SHIFT_TASK_COUNT)
+        return;
+    report_acked[task] = 1;
 }
 
 const char *shift_task_title(int task)

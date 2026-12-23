@@ -114,6 +114,8 @@ Toteutus pienissä, testattavissa vaiheissa.
    vikatilanne, vian tutkiminen ja korjaaminen.
 5. **Vaihe 5:** Kolme vikatilannetta, ajan kuluminen, kirjaaminen ja
    vuoron yhteenveto.
+6. **Vaihe 6:** Vikailmoitukset puhelimitse, kiireellisyysluokat ja
+   ilmoitusnäkymä.
 
 ## Agentin toimintaperiaatteet
 
@@ -469,6 +471,43 @@ Tila: toteutettu 2026-12-23 (versio 0.6.0).
 - main.c: K avaa huoltokirjan, silmukka päivittää kellon ja näyttää
   yhteenvedon vuoron päätyttyä. Testi ja kuvatesti (12 kuvaa).
 
+## Toteutettu: vaihe 6 – vikailmoitukset ja kiireellisyys (0.7.0)
+
+Tila: toteutettu 2026-12-23 (versio 0.7.0).
+
+### Ilmoitukset
+
+- Kolme vikailmoitusta tulevat vuoron aikana: 22:00 (patteri,
+  asunto 12), 22:10 (patterit viileitä, asunto 7) ja 22:30 (kolinaa
+  seinän takana, asunto 9). Ajat ovat peliminuutteja vuoron alusta.
+- Ilmoituksessa on asunto, asukkaan oma kuvaus (kaksi riviä) ja
+  asukkaan alustava kiireellisyysluokka: VALITON, KIIREELLINEN,
+  NORMAALI tai EI KIIREELLINEN. Luokka näytetään tekstinä ja värinä.
+- Ilmoituksen kiireellisyys on asukkaan arvio, ei vian todellinen
+  vakavuus. Asunto 7 vähättelee (NORMAALI, todellisuudessa verkon
+  paine on alhaalla) ja asunto 9 liioittelee (VALITON,
+  todellisuudessa koliseva pumppu). Pelaaja päättelee tilanteen
+  mittareista ja laitteista.
+- Tehtävä syntyy vasta, kun ilmoitus on tullut. Tehtävän nimi tulee
+  ilmoituksesta eikä paljasta diagnoosia. Tehtävien kokonaismäärä on
+  edelleen kolme; saapuneet tehtävät haetaan järjestyksessä
+  (shift_active_count / shift_active_task).
+- Ilmoitus avaa puhelinilmoitusnäkymän (report_view_show). Enter
+  kuittaa sen. Käsittelemättömät ilmoitukset (shift_pending_report)
+  näytetään ennen seuraavaa piirtoa.
+- Tehtäväpaneeli (M) ja huoltokirjan tehtävälista (K) näyttävät
+  kiireellisyysluokan värillisenä tekstinä, ilmoitusajan ja asukkaan
+  kuvauksen. Huoltokirja listaa vain saapuneet tehtävät.
+
+### Moduulit
+
+- shift.c/shift.h: ilmoitusten tiedot, saapuminen, kuittaus ja
+  saapuneiden tehtävien järjestys. Ei grafiikkaa.
+- shift_view.c/shift_view.h: report_view_draw / report_view_show,
+  huoltokirjan tehtävälista saapuneilla tehtävillä.
+- main.c: tehtäväpaneeli, ilmoitusten näyttö pelisilmukassa, testit
+  ja kuvatesti (15 kuvaa).
+
 ## Terminologia
 
 - Pelissä käytetään vakiintuneita ammattitermejä, ei puhekieltä.
@@ -598,3 +637,7 @@ Tila: toteutettu 2026-12-23 (versio 0.6.0).
   muuttuneilta numeroilta (ui_draw_hud_clock), joten koko palkkia ei
   enää väläytetä joka peliminuutilla. Kello päivittyy myös paikallaan
   seisten. Tehtävälistan K = KIRJAUS avaa huoltokirjan.
+- 2026-12-23: Versio 0.7.0 (vaihe 6): vikailmoitukset puhelimitse
+  kello 22:00, 22:10 ja 22:30, kiireellisyysluokat tekstinä ja värinä,
+  puhelinilmoitusnäkymä ja tehtävänimet ilmoituksen mukaan. Testattu
+  DOSBox-Stagingissa: TEST OK, SHOTS OK (15 kuvaa).

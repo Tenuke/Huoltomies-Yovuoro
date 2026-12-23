@@ -1,8 +1,9 @@
 HUOLTOMIES - YOVUORO
 ====================
 
-Versio 0.6.1: yovuoro kello 22:00-06:00, kolme vikaa, huoltokirja
-ja vuoron yhteenveto. Nayttotila on VGA Mode 12h (640 x 480,
+Versio 0.7.0: vikailmoitukset puhelimitse, kiireellisyysluokat,
+yovuoro kello 22:00-06:00, kolme vikaa, huoltokirja ja vuoron
+yhteenveto. Nayttotila on VGA Mode 12h (640 x 480,
 16 varia). Mukana liikkuminen, interaktiiviset esineet, tehtavalista,
 inventaario, lampojarjestelman simulaatio ja mittarinakyma.
 Versiohistoria on tiedostossa VERSIOHISTORIA.TXT.
@@ -15,7 +16,8 @@ Enter          : tutki esine, jonka edessa seisot
                  (paneelissa: tee korjaustoimenpide, jos sellainen on;
                   mittaritaulu, rakennusautomaatio ja mittarit avaavat
                   yhteisen mittarinakyman)
-M              : tehtavalista ja tehtavien tilat (K avaa huoltokirjan)
+M              : tehtavalista, vikailmoitukset ja kiireellisyys
+                 (K avaa huoltokirjan)
 I              : inventaario
 K              : huoltokirja (tehtavan valinta ja kirjaus)
 Esc            : sulje paneeli, mittarinakyma tai valikko
@@ -29,7 +31,7 @@ Testihuoneessa on:
 - Vasemmassa ylakulmassa: PATTERI (ASUNTO 12).
 - Vihrea tyokalukarry vasemmassa alakulmassa. Siita saa
   LAMPOMITTARIN inventaarioon.
-- Kolme tehtavaa (M).
+- Kolme vikailmoitusta (M).
 
 Mittaristo ja mittarinakyma
 ---------------------------
@@ -72,6 +74,32 @@ Silloin patteri alkaa lammeta ja tehtava 1 merkitaan valmiiksi.
 
 Alareunan sininen palkki nayttaa kellon ja komennot. Kun seisot
 esineen edessa, palkki nayttaa myos Enter-komennon.
+
+Vikailmoitukset ja kiireellisyys
+--------------------------------
+
+Asukkaat ilmoittavat vioista puhelimitse. Ilmoitus tulee koko
+ruudulle: asunto, kiireellisyysluokka, asukkaan oma kuvaus ja
+ilmoitusta vastaava tehtava. Enter kuittaa ilmoituksen. Ilmoitukset
+tulevat kello 22:00, 22:10 ja 22:30.
+
+Kiireellisyysluokat ovat VALITON, KIIREELLINEN, NORMAALI ja EI
+KIIREELLINEN. Luokka naytetaan seka tekstina etta varina: VALITON
+punaisena, KIIREELLINEN keltaisena, NORMAALI valkoisena ja EI
+KIIREELLINEN harmaana.
+
+Luokka on asukkaan alustava arvio, ei vian todellinen vakavuus.
+Asukas voi liioitella tai vahatella. Pelaaja paattelee tilanteen
+itse mittareista ja laitteista. Esimerkiksi asunto 7 ilmoittaa
+patterien tuntuvan viileilta (NORMAALI), mutta todellisuudessa
+lammitysverkon paine on laskenut. Asunto 9 ilmoittaa kovasta
+kolinasta (VALITON), mutta aanen aiheuttaa koliseva
+kiertovesipumppu.
+
+Tehtavalista (M) ja huoltokirja (K) nayttavat kullekin tehtavalle
+kiireellisyyden, ilmoitusajan ja asukkaan kuvauksen. Tehtava nakyy
+listoissa vasta, kun ilmoitus on tullut. Tehtavan nimi tulee
+ilmoituksesta, ei suoraan viasta.
 
 Yovuoro, viat ja huoltokirja
 ---------------------------
@@ -121,7 +149,7 @@ src/world.c       esineet, inventaario ja tehtavat
 src/heating.c     lammanjakokeskuksen simulaatio
 src/meter_view.c  mittarinakyma ja kiekkomittarit
 src/shift.c       yovuoron kello, viat, tehtavien tilat ja kirjaukset
-src/shift_view.c  huoltokirjanakyma ja yhteenvetonakyma
+src/shift_view.c  huoltokirja, ilmoitusnakyma ja yhteenvetonakyma
 Makefile          kaannos
 build/            kaannoksen tulos (HUOLTO.EXE)
 
@@ -163,14 +191,16 @@ matala paine, jumittunut saatoventtiili). Lisaksi se tarkistaa
 yovuoron aloitustilan (kello 22:00 ja kolme vikaa), pumpun
 pysahtymisen klo 02:00, uudelleenkaynnistyksen ja uuden
 pysahtymisen, vuoron paattymisen klo 06:00 seka kirjausten
-ajankayton ja tehtavien tilat. Tulostaa TEST OK tai TEST FAIL ja
+ajankayton, tehtavien tilat ja vikailmoitukset (saapumisajat,
+kiireellisyydet ja kuittaus). Tulostaa TEST OK tai TEST FAIL ja
 kirjoittaa kuvan tiedostoon TESTIMG.RAW (640x480 tavua).
 
     HUOLTO.EXE shots
 
-Piirtaa kaksitoista nayttokuvaa tiedostoihin SHOT1.RAW - SHOT12.RAW:
+Piirtaa viisitoista nayttokuvaa tiedostoihin SHOT1.RAW - SHOT15.RAW:
 pelihuone, tehtavalista, inventaario, pumpun paneeli, patterin paneeli
 ennen korjausta ja korjauksen jalkeen, mittarinakyma terveessa
 tilassa, mittarinakyma matalalla paineella, mittarinakyma pysahtyneella
-pumpulla, huoltokirjan tehtavalista, kirjausvaihtoehdot ja vuoron
-yhteenveto.
+pumpulla, huoltokirjan tehtavalista, kirjausvaihtoehdot, vuoron
+yhteenveto, kaksi puhelinilmoitusta ja tehtavalista kolmen
+ilmoituksen jalkeen.

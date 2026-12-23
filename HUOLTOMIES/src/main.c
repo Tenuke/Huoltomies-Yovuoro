@@ -13,7 +13,7 @@
 #include "shift_view.h"
 
 #define PLAYER_SPEED 4
-#define GAME_VERSION "0.6.1"
+#define GAME_VERSION "0.7.0"
 
 static const char *HUD_TEXT = "M=TEHTAVAT I=INVENTAARIO K=KIRJAUS ESC=VALIKKO";
 static char hud_shown[64] = "";
@@ -80,15 +80,17 @@ static void draw_room(void)
 
 static void draw_tasks_panel(void)
 {
-    int i, n, open, st;
-    char buf[64];
+    int i, n, open, st, task, urg;
+    char buf[80];
+    char clk[8];
     unsigned char color;
 
-    ui_panel(16, 40, 608, 300, "TEHTAVAT");
-    n = shift_task_count();
+    ui_panel(16, 40, 608, 326, "TEHTAVAT");
+    n = shift_active_count();
     open = 0;
     for (i = 0; i < n; ++i) {
-        st = shift_task_status(i);
+        task = shift_active_task(i);
+        st = shift_task_status(task);
         color = UI_TEXT;
         if (st == SHIFT_TASK_DONE || st == SHIFT_TASK_HANDED)
             color = 10;
@@ -96,12 +98,22 @@ static void draw_tasks_panel(void)
             color = UI_TITLE;
         else
             ++open;
-        ui_text(36, 88 + i * 54, shift_task_title(i), color);
-        ui_text(48, 108 + i * 54, shift_task_status_text(i), UI_HINT);
+        ui_text(36, 84 + i * 76, shift_task_title(task), color);
+        urg = shift_task_urgency(task);
+        font_draw_text(604 - font_text_width(shift_urgency_text(urg), 1),
+                       88 + i * 76, shift_urgency_text(urg),
+                       (unsigned char)shift_urgency_color(urg), 1);
+        shift_report_time_text(task, clk);
+        sprintf(buf, "TILA: %s   ILMOITUS KLO %s",
+                shift_task_status_text(task), clk);
+        font_draw_text(48, 106 + i * 76, buf, UI_HINT, 1);
+        sprintf(buf, "%s: %s", shift_report_place(task),
+                shift_report_line(task, 0));
+        font_draw_text(48, 120 + i * 76, buf, UI_TEXT, 1);
     }
     sprintf(buf, "AVOIMIA TYO: %d", open);
-    ui_text(36, 256, buf, UI_TITLE);
-    ui_text(36, 292, "ESC = SULJE  K = KIRJAUS", UI_HINT);
+    ui_text(36, 296, buf, UI_TITLE);
+    ui_text(36, 324, "ESC = SULJE  K = KIRJAUS", UI_HINT);
 }
 
 static void draw_inventory_panel(void)
@@ -207,6 +219,21 @@ static void show_inventory_panel(void)
     wait_close_key();
 }
 
+/* Show a phone report popup for each new report. Returns 1 if any
+   popup was shown. */
+static int check_reports(void)
+{
+    int task, shown;
+
+    shown = 0;
+    while ((task = shift_pending_report()) >= 0) {
+        shift_ack_report(task);
+        report_view_show(task);
+        shown = 1;
+    }
+    return shown;
+}
+
 /* Returns 1 if the player chose to quit. */
 static int run_menu(void)
 {
@@ -241,7 +268,7 @@ static void run_test(void)
     int board_front, board_ok;
     int shift_open, pump_fail, pump_restart_ok, pump_again_run;
     int pump_again_stop, over_ok, log_opts_ok, log_ok, log2_ok;
-    int log_minutes;
+    int log_minutes, reports_ok;
     const char *restart_label;
     const char *restart_text;
     char clk[8];
@@ -368,6 +395,41 @@ static void run_test(void)
                   shift_task_status(1) == SHIFT_TASK_OPEN &&
                   shift_task_status(2) == SHIFT_TASK_OPEN);
 
+    /* Phone reports arrive during the shift and carry the resident's
+       initial urgency (not the true severity of the fault). */
+    shift_init();
+    reports_ok = (shift_active_count() == 1 &&
+                  shift_active_task(0) == 0 &&
+                  shift_task_arrived(0) == 1 &&
+                  shift_task_arrived(1) == 0 &&
+                  shift_pending_report() == 0 &&
+                  shift_task_urgency(0) == SHIFT_URG_NORMAL &&
+                  shift_task_urgency(1) == SHIFT_URG_NORMAL &&
+                  shift_task_urgency(2) == SHIFT_URG_NOW &&
+                  strcmp(shift_urgency_text(SHIFT_URG_NOW), "VALITON") == 0 &&
+                  strcmp(shift_report_place(1), "ASUNTO 7") == 0 &&
+                  shift_report_line(2, 0)[0] != 0 &&
+                  shift_urgency_color(SHIFT_URG_NOW) !=
+                      shift_urgency_color(SHIFT_URG_NORMAL));
+    shift_ack_report(0);
+    reports_ok = reports_ok && shift_pending_report() == -1;
+    shift_advance_minutes(9);
+    reports_ok = reports_ok && shift_active_count() == 1;
+    shift_advance_minutes(1);
+    shift_report_time_text(1, clk);
+    reports_ok = reports_ok && shift_active_count() == 2 &&
+                 shift_active_task(1) == 1 &&
+                 shift_pending_report() == 1 &&
+                 strcmp(clk, "22:10") == 0;
+    shift_ack_report(1);
+    shift_advance_minutes(20);
+    reports_ok = reports_ok && shift_active_count() == 3 &&
+                 shift_active_task(2) == 2 &&
+                 shift_pending_report() == 2 &&
+                 shift_task_arrived(2) == 1;
+    shift_ack_report(2);
+    reports_ok = reports_ok && shift_pending_report() == -1;
+
     /* Noisy pump stops on its own at 02:00. */
     shift_init();
     shift_advance_minutes(239);
@@ -446,6 +508,7 @@ static void run_test(void)
            pump_again_stop, over_ok);
     printf("TEST log opts=%d minutes=%d ok=%d ok2=%d (want 1 3 1 1)\n",
            log_opts_ok, log_minutes, log_ok, log2_ok);
+    printf("TEST reports ok=%d (want 1)\n", reports_ok);
     if (x_wall == 520 && y_wall == 328 && y_block == 72 &&
         front == 0 && picked1 == 1 && count1 == 1 &&
         picked2 == 0 && count2 == 1 && board_ok &&
@@ -453,7 +516,8 @@ static void run_test(void)
         heat_before == 0 && heat_after == 1 &&
         shift_open && pump_fail && pump_restart_ok &&
         pump_again_run == 1 && pump_again_stop && over_ok &&
-        log_opts_ok && log_minutes == 3 && log_ok && log2_ok)
+        log_opts_ok && log_minutes == 3 && log_ok && log2_ok &&
+        reports_ok)
         printf("TEST OK\n");
     else
         printf("TEST FAIL\n");
@@ -521,6 +585,22 @@ static void run_shots(void)
     video_save_raw("SHOT11.RAW");
     summary_view_draw();
     video_save_raw("SHOT12.RAW");
+
+    /* Phone report views: understated and overstated urgency. */
+    shift_init();
+    shift_advance_minutes(10);
+    report_view_draw(1);
+    video_save_raw("SHOT13.RAW");
+
+    shift_init();
+    shift_advance_minutes(30);
+    report_view_draw(2);
+    video_save_raw("SHOT14.RAW");
+
+    /* Task list with all three reports arrived. */
+    draw_room();
+    draw_tasks_panel();
+    video_save_raw("SHOT15.RAW");
     shift_init();
 
     video_set_mode(0x03);
@@ -554,6 +634,8 @@ int main(int argc, char *argv[])
             summary_view_show();
             break;
         }
+        if (check_reports())
+            draw_room();
         draw_clock();
         key = input_read_key();
         if (key == 0)
