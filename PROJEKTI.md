@@ -440,3 +440,7 @@ Pelisuunnittelu:
   jälkeen sivunappain ei toiminut, koska vanha move_dy nollasi uuden
   sivusuunnan. Nyt nuolinappain asettaa suunnan suoraan.
   Testattu: TEST OK, SHOTS OK.
+- 2026-12-23: Seuraava vaihe kirjattu: vaihe 8 (useampi huone ja
+  käytävä: lämmönjakohuone + käytävä + asunto 12, ovet ja
+  siirtyminen). Ohjeet uudelle agentille tiedostossa
+  SEURAAVA_AGENTTI.md. Tavoiteversio 0.9.0.

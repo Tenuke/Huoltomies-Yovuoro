@@ -727,3 +727,6 @@ Tila: toteutettu 2026-12-23 (versio 0.8.0).
 - 2026-12-23: Versio 0.8.5: suuntabugi. Nuolinappain asettaa nyt
   suunnan suoraan (nx=0, ny=0 ennen kasittelya), joten pystysuunnan
   jalkeen sivusuunta toimii. Testattu: TEST OK, SHOTS OK.
+- 2026-12-23: Seuraava vaihe (0.9.0) suunniteltu: useampi huone
+  (lämmönjakohuone, käytävä, asunto 12) ja ovien kautta siirtyminen.
+  Ohjeet uudelle agentille: SEURAAVA_AGENTTI.md.
