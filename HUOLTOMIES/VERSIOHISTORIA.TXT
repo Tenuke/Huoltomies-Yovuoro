@@ -16,6 +16,23 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.8.5 - 2026-12-23
+------------------
+
+Korjaus liikkumiseen (pelaajapalaute: ylos tai alas liikkumisen
+jalkeen hahmo ei enaa liiku sivusuunnassa).
+
+- main.c: suunnan kasittely korjattu. Vanha koodi otti uuden
+  suunnan vanhan suunnan paalle, jolloin pystysuunnan jalkeen jaanyt
+  move_dy nollasi uuden sivusuunnan. Nyt jokainen nuolinappain
+  asettaa suunnan suoraan (sivunappain nollaa pystysuunnan ja
+  painvastoin), joten viimeksi painettu suunta toimii aina.
+
+Testattu: Open Watcom -kaannos ilman varoituksia. DOSBox-Stagingilla
+TEST OK ja SHOTS OK (18 kuvaa). Suuntalogiikka tarkistettu
+kaantamalla ja koodia lukemalla; liikkumista ei voitu kokeilla
+pelaamalla.
+
 0.8.4 - 2026-12-23
 ------------------
 

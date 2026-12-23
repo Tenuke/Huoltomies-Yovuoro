@@ -724,3 +724,6 @@ Tila: toteutettu 2026-12-23 (versio 0.8.0).
   taso kerrallaan. player_erase poistettu; draw_room kutsuu
   player_forget-funktiota ennen map_draw-piirtoa. Testattu: TEST OK,
   SHOTS OK (18 kuvaa, samat kuin 0.8.2), liiketesti OK.
+- 2026-12-23: Versio 0.8.5: suuntabugi. Nuolinappain asettaa nyt
+  suunnan suoraan (nx=0, ny=0 ennen kasittelya), joten pystysuunnan
+  jalkeen sivusuunta toimii. Testattu: TEST OK, SHOTS OK.

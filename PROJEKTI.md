@@ -436,3 +436,7 @@ Pelisuunnittelu:
   (puhdas tausta + uusi sprite) ja kirjoitetaan kerralla, joten
   hahmon alaosa ei enää katoa välissä. player_erase -> player_forget.
   Testattu: TEST OK, SHOTS OK (kuvat samat kuin 0.8.2), liiketesti OK.
+- 2026-12-23: Versio 0.8.5: suuntabugi korjattu. Pystysuunnan
+  jälkeen sivunappain ei toiminut, koska vanha move_dy nollasi uuden
+  sivusuunnan. Nyt nuolinappain asettaa suunnan suoraan.
+  Testattu: TEST OK, SHOTS OK.

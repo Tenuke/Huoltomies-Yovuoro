@@ -16,7 +16,7 @@
 #define MOVE_STEP    2   /* pixels drawn per frame while a key repeats */
 #define KEY_STEP     5   /* pixels added per arrow key press/repeat */
 #define MOVE_PENDING 10  /* max stored distance waiting for the next frame */
-#define GAME_VERSION "0.8.4"
+#define GAME_VERSION "0.8.5"
 
 static const char *HUD_TEXT = "M=TEHTAVAT I=INVENTAARIO K=KIRJAUS ESC=VALIKKO";
 static char hud_shown[64] = "";
@@ -876,8 +876,8 @@ int main(int argc, char *argv[])
             /* Arrow keys queue a short movement. The movement is
                drawn in small steps on each frame, so the character
                glides instead of jumping on every key repeat. */
-            nx = move_dx;
-            ny = move_dy;
+            nx = 0;
+            ny = 0;
             if (key == KEY_UP)
                 ny = -1;
             else if (key == KEY_DOWN)
@@ -888,10 +888,6 @@ int main(int argc, char *argv[])
                 nx = 1;
             else
                 continue;
-            if (ny != 0)
-                nx = 0;
-            else if (nx != 0)
-                ny = 0;
             if (nx != move_dx || ny != move_dy) {
                 move_dx = nx;
                 move_dy = ny;
