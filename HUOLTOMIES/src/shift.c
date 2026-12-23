@@ -11,8 +11,8 @@
 #define PUMP_RESTART_MIN 120      /* time to the next stop after a restart */
 #define NO_MORE_STOP     30000    /* fits in 16-bit int */
 
-static unsigned long start_real;
-static int manual_min;
+static unsigned long last_real;
+static int time_fast;
 static int elapsed_min;
 static int next_pump_stop;
 static int log_opt[SHIFT_TASK_COUNT];
@@ -33,23 +33,28 @@ static const char *task_titles[SHIFT_TASK_COUNT] = {
     "1. PATTERI ON KYLMA (ASUNTO 12)",
     "2. PATTERIT VIILEITA (ASUNTO 7)",
     "3. KOLINAA SEINAN TAKANA (ASUNTO 9)",
-    "4. PATTERIT OVAT KYLMIA (ASUNTO 5)"
+    "4. PATTERIT OVAT KYLMIA (ASUNTO 5)",
+    "5. PATTERIT OVAT HAALEITA (ASUNTO 8)",
+    "6. LAMMIN VESI ON KYLMAA (ASUNTO 3)"
 };
 
 /* Phone reports: arrival time (minutes from 22:00), the resident's
    initial urgency, place and the resident's own words. */
-static const int report_min[SHIFT_TASK_COUNT] = { 0, 10, 30, 60 };
+static const int report_min[SHIFT_TASK_COUNT] = { 0, 10, 30, 60, 90, 120 };
 static const int report_urg[SHIFT_TASK_COUNT] = {
-    SHIFT_URG_NORMAL, SHIFT_URG_NORMAL, SHIFT_URG_NOW, SHIFT_URG_URGENT
+    SHIFT_URG_NORMAL, SHIFT_URG_NORMAL, SHIFT_URG_NOW, SHIFT_URG_URGENT,
+    SHIFT_URG_URGENT, SHIFT_URG_NOW
 };
 static const char *report_places[SHIFT_TASK_COUNT] = {
-    "ASUNTO 12", "ASUNTO 7", "ASUNTO 9", "ASUNTO 5"
+    "ASUNTO 12", "ASUNTO 7", "ASUNTO 9", "ASUNTO 5", "ASUNTO 8", "ASUNTO 3"
 };
 static const char *report_lines[SHIFT_TASK_COUNT][2] = {
     { "OLOHUONEEN PATTERI ON KYLMA.", "MUUT HUONEET OVAT LAMPIA." },
     { "PATTERIT TUNTUVAT VIILEILTA.", "LAMPINTA VETTA TULEE NORMAAALISTI." },
     { "KOVA KOLINA SEINAN TAKAA!", "KOHTA HAJOAA KAIKKI!" },
-    { "KAIKKI PATTERIT OVAT KYLMIA.", "NE OLIVAT LAMPIMIA VIELA ALKUILLASTA." }
+    { "KAIKKI PATTERIT OVAT KYLMIA.", "NE OLIVAT LAMPIMIA VIELA ALKUILLASTA." },
+    { "ULKONA ON KOVA PAKKANEN.", "PATTERIT OVAT VAIN HAALEITA." },
+    { "SUIHKUSSA TULEE VAIN KYLMAA VETTA.", "LAMMINVETTA EI TULE OLLENKAAN." }
 };
 static const char *urgency_texts[4] = {
     "VALITON", "KIIREELLINEN", "NORMAALI", "EI KIIREELLINEN"
@@ -63,15 +68,22 @@ static const char *status_texts[6] = {
 /* One suitable professional per task. Prices, work times and the
    call-out time are game balance, not real-life cost estimates. */
 static const char *pro_names[SHIFT_TASK_COUNT] = {
-    "LVI-ASENTAJA", "LVI-ASENTAJA", "LVI-ASENTAJA", "AUTOMAATIOASENTAJA"
+    "LVI-ASENTAJA", "LVI-ASENTAJA", "LVI-ASENTAJA", "AUTOMAATIOASENTAJA",
+    "AUTOMAATIOASENTAJA", "AUTOMAATIOASENTAJA"
 };
-static const int pro_base_prices[SHIFT_TASK_COUNT] = { 150, 190, 250, 160 };
-static const int pro_work_mins[SHIFT_TASK_COUNT] = { 60, 120, 150, 60 };
+static const int pro_base_prices[SHIFT_TASK_COUNT] = {
+    150, 190, 250, 160, 140, 110
+};
+static const int pro_work_mins[SHIFT_TASK_COUNT] = {
+    60, 120, 150, 60, 60, 45
+};
 static const char *pro_event_lines[SHIFT_TASK_COUNT][2] = {
     { "PATTERIVENTTIILI AVATTU.", "PATTERI LAMPENEE." },
     { "PAINE LISATTY JA VUOTO ETSITTY.", "PAINE ON NORMAALI." },
     { "PUMPPU KORJATTU.", "AANI ON TASAINEN." },
-    { "MENOVEDEN LAMPOTILA-ANTURI VAIHDETTU.", "SAATO TOIMII JALLEEN." }
+    { "MENOVEDEN LAMPOTILA-ANTURI VAIHDETTU.", "SAATO TOIMII JALLEEN." },
+    { "ULKOLAMPOTILA-ANTURI VAIHDETTU.", "SAATOKAYRA TOIMII JALLEEN." },
+    { "KAYTTOVEDEN LAMPOTILA-ANTURI VAIHDETTU.", "LAMMINVESI LAMPENEE." }
 };
 
 static void minute_clock_text(int elapsed, char *buf)
@@ -107,6 +119,10 @@ static void complete_order(int task)
         next_pump_stop = NO_MORE_STOP;
     } else if (task == 3) {
         heating_set_supply_sensor_fault(0);
+    } else if (task == 4) {
+        heating_set_outdoor_sensor_fault(0);
+    } else if (task == 5) {
+        heating_set_dhw_sensor_fault(0);
     }
 }
 
@@ -131,16 +147,19 @@ void shift_init(void)
 {
     int i;
 
-    /* Four faults at the start of the shift:
+    /* Six faults at the start of the shift:
        radiator valve closed (from heating_init), low network pressure,
-       a noisy circulation pump and a faulty supply temperature sensor. */
+       a noisy circulation pump, a faulty supply temperature sensor, a
+       faulty outdoor temperature sensor and a faulty hot water sensor. */
     heating_init();
     heating_set_pressure_fault(1);
     heating_set_pump_noise(1);
     heating_set_supply_sensor_fault(1);
+    heating_set_outdoor_sensor_fault(1);
+    heating_set_dhw_sensor_fault(1);
 
-    start_real = (unsigned long)time(0);
-    manual_min = 0;
+    last_real = (unsigned long)time(0);
+    time_fast = 0;
     elapsed_min = 0;
     next_pump_stop = PUMP_STOP_MIN;
     budget_spent = 0;
@@ -155,27 +174,56 @@ void shift_init(void)
     }
 }
 
+int shift_time_fast(void)
+{
+    return time_fast;
+}
+
+int shift_time_speed(void)
+{
+    return time_fast ? SHIFT_TIME_FAST : 1;
+}
+
+void shift_toggle_time_fast(void)
+{
+    time_fast = time_fast ? 0 : 1;
+}
+
+/* Advance the clock by real seconds at the current speed. Actions and
+   log entries still add their own game minutes via
+   shift_advance_minutes(). */
+void shift_tick_seconds(int real_seconds)
+{
+    int add;
+
+    if (real_seconds <= 0 || elapsed_min >= SHIFT_END_MIN)
+        return;
+    add = real_seconds * (time_fast ? SHIFT_TIME_FAST : 1);
+    if (add > SHIFT_END_MIN - elapsed_min)
+        add = SHIFT_END_MIN - elapsed_min;
+    elapsed_min += add;
+    update_faults();
+}
+
 void shift_tick(void)
 {
+    unsigned long now;
     unsigned long secs;
-    int target;
 
     if (elapsed_min >= SHIFT_END_MIN)
         return;
-    secs = (unsigned long)time(0) - start_real;
-    target = (int)secs + manual_min;
-    if (target > SHIFT_END_MIN)
-        target = SHIFT_END_MIN;
-    if (target > elapsed_min)
-        elapsed_min = target;
-    update_faults();
+    now = (unsigned long)time(0);
+    secs = now - last_real;
+    if (secs == 0)
+        return;
+    last_real = now;
+    shift_tick_seconds((int)secs);
 }
 
 void shift_advance_minutes(int minutes)
 {
     if (minutes <= 0)
         return;
-    manual_min += minutes;
     elapsed_min += minutes;
     if (elapsed_min > SHIFT_END_MIN)
         elapsed_min = SHIFT_END_MIN;
@@ -355,6 +403,16 @@ const char *shift_log_option_text(int task, int opt)
         if (opt == 0)
             return "MENOVEDEN LAMPOTILA-ANTURI NAYTTAA VIRHEELLISESTI.";
         return "AUTOMAATIO NAYTTAA MENOVETTA 45 C, MITTARI 22 C. ANTURI VIALLINEN. TILAA AUTOMAATIOASENTAJA.";
+    }
+    if (task == 4) {
+        if (opt == 0)
+            return "ULKOLAMPOTILA-ANTURI NAYTTAA +10 C.";
+        return "ULKOLAMPO +10 C, PATTERIT HAALEITA. ULKOLAMPOTILA-ANTURI VIALLINEN. TILAA AUTOMAATIOASENTAJA.";
+    }
+    if (task == 5) {
+        if (opt == 0)
+            return "LAMMIN KAYTTOVESI ON KYLMAA.";
+        return "KAYTTOVESI 22 C, AUTOMAATIO 58 C. ANTURI VIALLINEN. TILAA AUTOMAATIOASENTAJA.";
     }
     if (opt == 0)
         return "PUMPPU PITAA KOLINAA.";
@@ -628,6 +686,10 @@ int shift_note_count(void)
         ++n;
     if (heating_supply_sensor_fault())
         ++n;
+    if (heating_outdoor_sensor_fault())
+        ++n;
+    if (heating_dhw_sensor_fault())
+        ++n;
     if (budget_spent > 0)
         ++n;
     return n;
@@ -680,6 +742,16 @@ const char *shift_note_text(int index)
     if (heating_supply_sensor_fault()) {
         if (index == n)
             return "MENOVEDEN LAMPOTILA-ANTURI NAYTTAA VIRHEELLISESTI.";
+        ++n;
+    }
+    if (heating_outdoor_sensor_fault()) {
+        if (index == n)
+            return "ULKOLAMPOTILA-ANTURI NAYTTAA VIRHEELLISESTI.";
+        ++n;
+    }
+    if (heating_dhw_sensor_fault()) {
+        if (index == n)
+            return "KAYTTOVEDEN LAMPOTILA-ANTURI NAYTTAA VIRHEELLISESTI.";
         ++n;
     }
     if (budget_spent > 0 && index == n) {

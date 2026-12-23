@@ -763,6 +763,69 @@ ovat muistiossa [Anturiviat](anturiviat.md).
   (24 kuvaa). L-näppäintä mittarinäkymässä ei voitu testata
   automaattisesti.
 
+## Toteutettu: lisää anturivikoja (0.13.0)
+
+Tila: toteutettu 2026-12-23 (versio 0.13.0). Suunnitelma ja päätökset
+ovat muistiossa [Anturiviat](anturiviat.md).
+
+- heating.c/heating.h: ulkolämpötila-anturin vika
+  (heating_set_outdoor_sensor_fault, heating_outdoor_sensor_fault):
+  anturi jumissa +10 °C:ssa (OUTDOOR_SENSOR_STUCK). Automaatio valitsee
+  säätökäyrän mitatusta ulkolämpötilasta: tavoite 30 °C (terveellä
+  anturilla 42 °C). Todellinen meno 30 °C, paluu 26 °C, venttiili 15 %,
+  teho 50 kW, virtaus 1.1 m3/h, patterin pinta 28 °C. Matala paine +
+  ulkoanturivika: meno 26 °C, paluu 24 °C, venttiili 24 %, teho 30 kW,
+  virtaus 0.6 m3/h. Menoanturivika + ulkoanturivika: tavoite 30 °C,
+  auto 45 °C, venttiili 0 %, meno 22 °C.
+- heating.c/heating.h: käyttöveden lämpötila-anturin vika
+  (heating_set_dhw_sensor_fault, heating_dhw_sensor_fault): anturi
+  jumissa tavoitearvossa 58 °C:ssa. Todellinen käyttövesi
+  (heating_dhw_temp) on 22 °C ja automaation lukema
+  (heating_auto_dhw_temp) 58 °C. heating_init nollaa molemmat viat.
+- meter_view.c: KAYTTOVESI-laatikon LAMPOTILA-rivi näyttää automaation
+  lukemaa heating_auto_dhw_temp; kiekkomittari näyttää todellista
+  lämpötilaa.
+- shift.c/shift.h: kuusi tehtävää (SHIFT_TASK_COUNT 6), budjetti
+  1000 EUR. Tehtävä 5: "5. PATTERIT OVAT HAALEITA (ASUNTO 8)",
+  ilmoitus 23:30, KIIREELLINEN, AUTOMAATIOASENTAJA 140 € / 60 min.
+  Tehtävä 6: "6. LAMMIN VESI ON KYLMAA (ASUNTO 3)", ilmoitus 00:00,
+  VALITON, AUTOMAATIOASENTAJA 110 € / 45 min. Valmistuminen kutsuu
+  heating_set_outdoor_sensor_fault(0) / heating_set_dhw_sensor_fault(0).
+  Kirjaustekstit, pro-tapahtumien rivit ja kaksi uutta huomioriviä.
+- shift_view.c ja main.c: kuuden tehtävän asettelut (tehtävälista M,
+  huoltokirja, yhteenveto enintään 12 huomiolla). Uudet kuvat
+  SHOT25-SHOT28.
+- Testattu: Open Watcom -käännös 0 varoitusta, TEST OK, SHOTS OK
+  (28 kuvaa). Kuvat SHOT2, SHOT10, SHOT12, SHOT15, SHOT18, SHOT24 ja
+  SHOT25-SHOT28 tarkistettu. L-näppäintä ja pelaamista ei voitu
+  testata automaattisesti.
+
+## Toteutettu: testinopeutus (0.14.0)
+
+Tila: toteutettu 2026-12-23 (versio 0.14.0).
+
+- input.c/input.h: input_shift_down() lukee BIOSin näppäimistön
+  shift-tilan (INT 16h AH=02h; AL:n bitit 0–1 = oikea/vasen Shift).
+- main.c: FAST_FACTOR 4. queue_move lisää liikejonoon 20 px
+  (enintään 40 px) ja move_frame_step liikuttaa 8 px ruudussa
+  normaalin 5/10/2 px sijaan. F kytkee nopean ajan päälle/pois ja
+  piirtää HUD:n uudelleen; nopean ajan merkintä "F = NOPEA AIKA x8"
+  alapalkissa (x=76, y=452, skaala 1). ESC-valikon ohjeet piirtää
+  draw_menu, jota käyttävät myös kuvat.
+- shift.c/shift.h: SHIFT_TIME_FAST 8, time_fast, last_real.
+  shift_tick_seconds lisää peliminuutteja real_seconds * (1 tai 8)
+  ja rajaa vuoron loppuun; shift_tick laskee time(0)-erotuksen.
+  shift_toggle_time_fast, shift_time_fast, shift_time_speed.
+  shift_advance_minutes lisää edelleen omat peliminuutit.
+  shift_init nollaa nopean ajan ja last_real-ajan.
+- Testit: "TEST fast=1" (liikejonon askelten koot, nopea kello
+  1x/8x, manuaaliset minuutit, vuoron loppuun rajaaminen, tilan
+  nollaus). Uudet kuvat SHOT29 (HUD-merkintä) ja SHOT30 (valikko);
+  kuvia yhteensä 30.
+- Testattu: Open Watcom 0 varoitusta, TEST OK, SHOTS OK (30 kuvaa).
+  Kuvat SHOT29 ja SHOT30 tarkistettiin. Näppäinten toimintaa oikeassa
+  pelisilmukassa ei voitu testata automaattisesti.
+
 ## Terminologia
 
 - Pelissä käytetään vakiintuneita ammattitermejä, ei puhekieltä.
@@ -980,3 +1043,14 @@ ovat muistiossa [Anturiviat](anturiviat.md).
   AUTOMAATIOASENTAJA, budjetti 750 EUR ja kosketusmittaus
   mittarinäkymässä. Testattu DOSBox-Stagingissa: TEST OK, SHOTS OK
   (24 kuvaa).
+- 2026-12-23: Versio 0.13.0 (lisää anturivikoja, vaihe 2):
+  ulkolämpötila-anturin vika (jumissa +10 °C, säätökäyrä 30 °C),
+  käyttöveden lämpötila-anturin vika (jumissa 58 °C, todellinen
+  22 °C), tehtävät 5 ja 6, AUTOMAATIOASENTAJA 140 € / 60 min ja
+  110 € / 45 min, budjetti 1000 EUR sekä kuuden tehtävän asettelut.
+  Testattu DOSBox-Stagingissa: TEST OK, SHOTS OK (28 kuvaa).
+- 2026-12-23: Versio 0.14.0 (testinopeutus): Shift + nuoli liikuttaa
+  hahmoa 4x nopeammin, F kytkee 8x nopean ajan (HUD-merkintä ja
+  valikon ohjeet). Uudet kuvat SHOT29 ja SHOT30 (yhteensä 30 kuvaa).
+  Testattu DOSBox-Stagingissa: TEST OK (uusi rivi "TEST fast=1"),
+  SHOTS OK (30 kuvaa).

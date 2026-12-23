@@ -4,7 +4,7 @@
 /* Night shift logic: clock, faults, timed progression, maintenance
    log and shift summary. Kept separate from graphics. */
 
-#define SHIFT_TASK_COUNT 4
+#define SHIFT_TASK_COUNT 6
 
 /* Urgency classes of a phone report (the resident's initial estimate). */
 #define SHIFT_URG_NOW    0   /* valiton */
@@ -24,7 +24,7 @@
    The price is paid from the maintenance budget (huoltobudjetti). A
    proper handover log gives the base price; without fault isolation a
    search fee is added. The work happens in the background. */
-#define SHIFT_BUDGET_START   750   /* EUR, game balance */
+#define SHIFT_BUDGET_START   1000  /* EUR, game balance */
 #define SHIFT_PRO_ARRIVE_MIN 60    /* night call-out time */
 #define SHIFT_PRO_SEARCH_FEE 50    /* EUR without fault isolation */
 
@@ -43,6 +43,14 @@ int shift_minutes_elapsed(void);
 int shift_minutes_left(void);
 int shift_is_over(void);
 void shift_clock_text(char *buf);   /* "HH:MM", buf at least 6 bytes */
+
+/* Fast clock for testing: F toggles between normal speed and 8x. */
+#define SHIFT_TIME_FAST 8
+int shift_time_fast(void);          /* 1 if fast clock is on */
+int shift_time_speed(void);         /* 1 or SHIFT_TIME_FAST */
+void shift_toggle_time_fast(void);
+/* Advance the clock by real seconds at the current speed. */
+void shift_tick_seconds(int real_seconds);
 
 /* Tasks. */
 int shift_task_count(void);

@@ -1,7 +1,9 @@
 # Anturiviat ja mittausten ristiintarkistus – suunnitelma
 
-Tila: toteutettu 2026-12-23 (versio 0.12.0, vaihe 1). Käyttäjä
-hyväksyi suunnitelman sellaisenaan 2026-12-23.
+Tila: vaihe 1 toteutettu 2026-12-23 (versio 0.12.0) ja vaihe 2
+toteutettu 2026-12-23 (versio 0.13.0). Käyttäjä hyväksyi vaiheen 1
+suunnitelman sellaisenaan ja pyysi 2026-12-23 suunnittelemaan ja
+toteuttamaan lisää vikoja (vaihe 2).
 
 Lähtökohta: [Jatkokehitys](jatkokehitys.md) kohta 3. Pelissä erotetaan
 kolme kerrosta: todellinen tila, järjestelmän ilmoittama tila ja pelaajan
@@ -188,7 +190,128 @@ numero, automaation pitää ohjata venttiiliä mitatun arvon perusteella.
   `muistiot/tekniikka.md`, `muistiot/jatkokehitys.md`,
   `SEURAAVA_AGENTTI.md`.
 
-## Vaihe 2 (myöhemmin, 0.13.x): paine- ja paluuvesianturin viat
+## Vaihe 2: ulkolämpötila- ja käyttövesianturin viat (0.13.0)
+
+### Uudet viat ja tehtävät 5 ja 6
+
+- Ulkolämpötila-anturin vika (indeksi 4): anturi on jumissa +10
+  °C:ssa (OUTDOOR_SENSOR_STUCK). Todellinen ulkolämpötila on -5 °C.
+  Automaatio valitsee säätökäyrän mitatusta ulkolämpötilasta:
+  tavoite = 22 + (20 - mitattu ulkolämpötila) * 4 / 5, joten tavoite
+  on 30 °C (terveellä anturilla 42 °C). Patterit jäävät haaleiksi.
+- Puhelinilmoitus kello 23:30 asunnosta 8 (90 min vuoron alusta):
+  "ULKONA ON KOVA PAKKANEN." / "PATTERIT OVAT VAIN HAALEITA."
+  Kiireellisyys KIIREELLINEN. Tehtävän nimi "5. PATTERIT OVAT
+  HAALEITA (ASUNTO 8)".
+- Käyttöveden lämpötila-anturin vika (indeksi 5): anturi on jumissa
+  tavoitearvossa 58 °C:ssa. Automaatio luulee käyttöveden olevan
+  lämmintä eikä lämmitä sitä, joten todellinen käyttövesi on 22 °C.
+  heating_dhw_temp() = 22, heating_auto_dhw_temp() = 58.
+- Puhelinilmoitus kello 00:00 asunnosta 3 (120 min vuoron alusta):
+  "SUIHKUSSA TULEE VAIN KYLMAA VETTA." / "LAMMINVETTA EI TULE
+  OLLENKAAN." Kiireellisyys VALITON. Tehtävän nimi "6. LAMMIN VESI
+  ON KYLMAA (ASUNTO 3)".
+- Kumpaakaan vikaa ei voi korjata itse: kirjaus ja/tai
+  AUTOMAATIOASENTAJA.
+
+### Mitä pelaaja näkee
+
+| Kohde | Ulkoanturivika | Käyttövesianturivika |
+| --- | --- | --- |
+| Automaation ULKOLAMPO | 10 C (väärä) | -5 C |
+| Automaation TAVOITE | 30 C (väärä, säätökäyrä) | 42 C |
+| Todellinen meno/paluu | 30 C / 26 C | 42 C / 38 C |
+| Automaation VENTTIILI | 15 % | 9 % |
+| Patterin pinta (asunto 12) | 28 C | 40 C |
+| Automaation KAYTTOVESI LAMPOTILA | 58 C | 58 C (väärä) |
+| Käyttöveden kiekkomittari | 58 C | 22 C (todellinen) |
+
+- Ulkoanturivian huomaa vertaamalla automaation ULKOLAMPO 10 C ja
+  TAVOITE 30 C -lukemia ulkona olevaan pakkaseen (-5 C) ja
+  analogisiin mittareihin (meno 30 C, paluu 26 C). Matala paine
+  pahentaa tilannetta: meno 26 C, paluu 24 C, venttiili 24 %, teho
+  30 kW.
+- Käyttövesianturivian huomaa ristiriidasta mittarinäkymässä:
+  KAYTTOVESI-laatikon LAMPOTILA-rivi (automaation anturalukema)
+  näyttää 58 C, mutta kiekkomittari näyttää todellista 22 C:tä.
+- Huomautus: menoanturivika ja ulkoanturivika voivat olla yhtä aikaa
+  voimassa (vuoron alussa): tavoite on silloin 30 C, automaatio
+  näyttää menovedeksi 45 C ja venttiili on 0 % (meno 22 C).
+  Kosketusmittarilla putket ovat 22 C.
+- Käyttövesianturin vika ei muuta lämmitysverkon tilaa.
+
+### Simulaatio ja tehtävät
+
+- heating_set_outdoor_sensor_fault(int on) /
+  heating_outdoor_sensor_fault(); heating_set_dhw_sensor_fault /
+  heating_dhw_sensor_fault(); heating_auto_dhw_temp(); heating_init
+  nollaa molemmat viat.
+- heating_update laskee auto_outdoor_temp-arvon ennen säätökäyrää ja
+  käyttää sitä tavoitteen laskentaan. dhw_temp asetetaan ennen
+  update_true_state-kutsuja: dhw_temp = dhw_sensor_fault ?
+  ROOM_TEMP : dhw_target_temp.
+- SHIFT_TASK_COUNT = 6, budjetti 1000 EUR. Ilmoitusajat {0, 10, 30,
+  60, 90, 120} min, kiireellisyydet {NORMAALI, NORMAALI, VALITON,
+  KIIREELLINEN, KIIREELLINEN, VALITON}, perushinnat {150, 190, 250,
+  160, 140, 110} = 1000 EUR, työajat {60, 120, 150, 60, 60, 45} min.
+- Tehtävä 5: AUTOMAATIOASENTAJA 140 EUR / 60 min. Lyhyt kirjaus:
+  "ULKOLAMPOTILA-ANTURI NAYTTAA +10 C." (ei kelpaa). Tarkka:
+  "ULKOLAMPO +10 C, PATTERIT HAALEITA. ULKOLAMPOTILA-ANTURI
+  VIALLINEN. TILAA AUTOMAATIOASENTAJA." (kelpaa). Valmistuminen:
+  heating_set_outdoor_sensor_fault(0). Tapahtuma:
+  "ULKOLAMPOTILA-ANTURI VAIHDETTU." / "SAATOKAYRA TOIMII
+  JALLEEN."
+- Tehtävä 6: AUTOMAATIOASENTAJA 110 EUR / 45 min. Lyhyt kirjaus:
+  "LAMMIN KAYTTOVESI ON KYLMAA." (ei kelpaa). Tarkka: "KAYTTOVESI
+  22 C, AUTOMAATIO 58 C. ANTURI VIALLINEN. TILAA
+  AUTOMAATIOASENTAJA." (kelpaa). Valmistuminen:
+  heating_set_dhw_sensor_fault(0). Tapahtuma: "KAYTTOVEDEN
+  LAMPOTILA-ANTURI VAIHDETTU." / "LAMMINVESI LAMPENEE."
+- Huomiot: "ULKOLAMPOTILA-ANTURI NAYTTAA VIRHEELLISESTI." ja
+  "KAYTTOVEDEN LAMPOTILA-ANTURI NAYTTAA VIRHEELLISESTI."
+- Vuoron alussa kuusi vikaa: patteriventtiili kiinni, paine 7,
+  pumpun kolina, menoanturi 45, ulkoanturi 10, käyttövesianturi 58.
+
+### Asettelut ja kuvat
+
+- Tehtävälista (M): paneeli (16, 12, 608, 400), rivit
+  y = 52 + i*55 (otsikko skaala 2, tila y+19, asukkaan kuvaus y+31),
+  "AVOIMIA TYO" y = 372, vihje y = 392.
+- Huoltokirja: rivit y = 80 + i*52 (tila y+18, kirjaus y+29,
+  tilausrivi y+40).
+- Yhteenveto: TEHTAVAT-paneeli (16, 42, 608, 222), rivit
+  y = 82 + i*28 (tila y+16); HUOMIOT-paneeli (16, 268, 608, 166),
+  huomiot y = 308 + i*10, enintään 12; arvio y = 438,
+  "ENTER = LOPETA VUORO" y = 460.
+- Uudet kuvat: SHOT25 (mittarinäkymä ulkoanturivian aikana), SHOT26
+  (mittarinäkymä käyttövesianturivian aikana), SHOT27
+  (puhelinilmoitus tehtävästä 5), SHOT28 (huoltokirja kuudella
+  tehtävällä). SHOT15 päivitettiin: kaikki kuusi ilmoitusta ovat
+  saapuneet. Kuvia yhteensä 28.
+
+### Testaus (0.13.0)
+
+- Open Watcom: 13 moduulia, 0 varoitusta ja 0 virhettä.
+- HUOLTO.EXE test: TEST OK. Uusi rivi "TEST sensors2=1 task56=1".
+  Testit kattavat: ulkoanturivika yksin (auto 10 C, tavoite 30 C,
+  meno 30 C, paluu 26 C, venttiili 15 %, teho 50 kW, virtaus 1.1
+  m3/h, patteri 28 C, putket 30/26 C), ulkoanturivika + matala paine
+  (meno 26, paluu 24, venttiili 24 %, teho 30 kW, virtaus 0.6 m3/h),
+  ulkoanturivika + menoanturivika (auto 45, meno 22, venttiili 0 %),
+  käyttövesianturivika (todellinen 22, auto 58), tehtävien 5 ja 6
+  ilmoitukset (23:30 ja 00:00), kirjaustekstit, hinnat (140/190 ja
+  110/160 EUR), tilaus ja valmistuminen, huomiot, budjetti 1000 EUR
+  ja kuuden tehtävän tilaaminen perushinnoilla
+  (150+190+250+160+140+110 = 1000 EUR). Vanhat testit päivitettiin
+  kuudelle tehtävälle ja budjetille 1000 EUR.
+- HUOLTO.EXE shots: SHOTS OK, 28 kuvaa. Tarkistetut kuvat: SHOT2,
+  SHOT10, SHOT12, SHOT15, SHOT18, SHOT24 ja SHOT25–SHOT28.
+- Pelimoodi käynnistyi DOSBox-Stagingissa 8 s ilman kaatumista.
+- Testaamatta: L-näppäin mittarinäkymän oikeassa pelisilmukassa ja
+  koko pelin pelaaminen (liikkuminen, paneelit, kirjaus, tilaus).
+  Ne pitää kokeilla pelaamalla.
+
+## Vaihe 3 (myöhemmin): paine- ja paluuvesianturin viat
 
 Alustavia ideoita, tarkennetaan omana suunnitelmanaan:
 
@@ -206,7 +329,7 @@ Alustavia ideoita, tarkennetaan omana suunnitelmanaan:
 - Päätetään erikseen, muutetaanko nykyistä painetehtävää (2) vai
   lisätäänkö uusi vika.
 
-## Vaihe 3 (myöhemmin): johdotus- ja monimutkaisemmat viat
+## Vaihe 4 (myöhemmin): johdotus- ja monimutkaisemmat viat
 
 - Johdotuskatkos tai oikosulku: anturi antaa ääriarvon tai
   virheilmoituksen (esimerkiksi "ANTURIVIKA"), ja automaatio voi mennä
@@ -216,7 +339,7 @@ Alustavia ideoita, tarkennetaan omana suunnitelmanaan:
 - Nämä vaativat enemmän tilaa näytöltä ja uusia toimintoja;
   suunnitellaan myöhemmin.
 
-## Päätökset (käyttäjä vahvisti 2026-12-23)
+## Päätökset (2026-12-23)
 
 1. Uusi 4. tehtävä hyväksyttiin (ilmoitus klo 23:00, asunto 5).
 2. Huoltobudjetti nostettiin 600 EUR -> 750 EUR.
@@ -224,6 +347,13 @@ Alustavia ideoita, tarkennetaan omana suunnitelmanaan:
 4. Mittarinäkymässä saa mitata meno- ja paluuputken kosketusmittarilla
    L:llä.
 5. Anturin lukema 45 C ja venttiilin sulkeutuminen hyväksyttiin.
+6. Vaihe 2 päätettiin agentin toimesta käyttäjän pyynnöstä
+   "suunnittele ja toteuta lisää vikoja": ulkoanturi jumissa +10 C,
+   käyttövesianturi jumissa 58 C, tehtävät 5 ja 6 (ilmoitukset 23:30
+   ja 00:00), AUTOMAATIOASENTAJA 140 EUR / 60 min ja 110 EUR /
+   45 min, budjetti 1000 EUR, kuuden tehtävän asettelut ja enintään
+   12 huomiota yhteenvedossa. Paineanturin ja paluuvesianturin viat
+   jäivät ideoiksi; paineanturivialle ei ole hyvää asukasilmoitusta.
 
 ## Toteutus ja testaus (0.12.0)
 
@@ -253,3 +383,6 @@ Alustavia ideoita, tarkennetaan omana suunnitelmanaan:
   jälkeen. Odottaa vastauksia avoimiin kysymyksiin.
 - 2026-12-23: Käyttäjä hyväksyi suunnitelman sellaisenaan. Versio
   0.12.0 toteutettu ja testattu (TEST OK, SHOTS OK, 24 kuvaa).
+- 2026-12-23: Vaihe 2 (0.13.0) toteutettu ja testattu (TEST OK,
+  SHOTS OK, 28 kuvaa): ulkolämpötila- ja käyttövesianturin viat,
+  tehtävät 5 ja 6, budjetti 1000 EUR ja kuuden tehtävän asettelut.
