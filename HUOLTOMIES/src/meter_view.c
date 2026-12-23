@@ -4,6 +4,7 @@
 #include "font.h"
 #include "ui.h"
 #include "heating.h"
+#include "world.h"
 
 /* Colors (VGA default palette). */
 #define C_BLACK   0
@@ -301,24 +302,45 @@ static void draw_dhw(void)
     font_draw_text(PANEL_X3 + 16, 328, buf, C_WHITE, 2);
 }
 
-void meter_view_draw(void)
+/* Bottom line: contact measurement result or its hint on the left,
+   close hint on the right. */
+static void draw_footer(const char *result)
+{
+    if (result[0] != 0)
+        font_draw_text(16, 456, result, C_YELLOW, 1);
+    else if (world_has_thermometer())
+        font_draw_text(16, 456, "L = MITTAA KOSKETUSMITTARILLA", C_GRAY, 1);
+    font_draw_text(VGA_WIDTH - 16 - font_text_width("ESC = SULJE", 1),
+                   456, "ESC = SULJE", C_GRAY, 1);
+}
+
+void meter_view_draw_with_result(const char *result)
 {
     video_clear(C_BLACK);
     text_centered(VGA_WIDTH / 2, 8, "LAMMONJAKOKESKUS", C_YELLOW, 2);
     draw_primary();
     draw_secondary();
     draw_dhw();
-    text_centered(VGA_WIDTH / 2, 456, "ESC = SULJE", C_GRAY, 2);
+    draw_footer(result);
+}
+
+void meter_view_draw(void)
+{
+    meter_view_draw_with_result("");
 }
 
 void meter_view_show(void)
 {
     int key;
+    const char *result;
 
-    meter_view_draw();
+    result = "";
     for (;;) {
+        meter_view_draw_with_result(result);
         key = ui_wait_key();
         if (key == KEY_ESC || key == KEY_ENTER)
             return;
+        if ((key & 0xFF) == 'l' || (key & 0xFF) == 'L')
+            result = world_measure_pipes();
     }
 }

@@ -1,10 +1,10 @@
 #ifndef SHIFT_H
 #define SHIFT_H
 
-/* Night shift logic: clock, three faults, timed progression, maintenance
+/* Night shift logic: clock, faults, timed progression, maintenance
    log and shift summary. Kept separate from graphics. */
 
-#define SHIFT_TASK_COUNT 3
+#define SHIFT_TASK_COUNT 4
 
 /* Urgency classes of a phone report (the resident's initial estimate). */
 #define SHIFT_URG_NOW    0   /* valiton */
@@ -24,7 +24,7 @@
    The price is paid from the maintenance budget (huoltobudjetti). A
    proper handover log gives the base price; without fault isolation a
    search fee is added. The work happens in the background. */
-#define SHIFT_BUDGET_START   600   /* EUR, game balance */
+#define SHIFT_BUDGET_START   750   /* EUR, game balance */
 #define SHIFT_PRO_ARRIVE_MIN 60    /* night call-out time */
 #define SHIFT_PRO_SEARCH_FEE 50    /* EUR without fault isolation */
 

@@ -7,8 +7,8 @@ toteutettu:
 
 1. Äänten viilaus
 2. Useampi yö ja tallennus
-3. Anturiviat ja mittausten ristiintarkistus (valittu; suunnitelma:
-   [Anturiviat](anturiviat.md))
+3. Anturiviat ja mittausten ristiintarkistus (vaihe 1 toteutettu
+   0.12.0:ssa; ks. [Anturiviat](anturiviat.md))
 
 Järjestys on ehdotus, ei päätös. Jokaisesta vaiheesta sovitaan
 käyttäjän kanssa ennen toteutusta.
@@ -67,9 +67,12 @@ yhdelle yövuorolle, sitten useampi yö ja öiden välinen siirtymä.
 
 ## 3. Anturiviat ja mittausten ristiintarkistus
 
-Tila: valittu kehityssuunnaksi. Vaiheen 1 (versio 0.12.0) suunnitelma
-on muistiossa [Anturiviat](anturiviat.md). Suunnitelma odottaa
-käyttäjän vahvistusta ennen toteutusta.
+Tila: vaihe 1 (versio 0.12.0) on toteutettu: menoveden
+lämpötila-anturin vika, tehtävä 4, AUTOMAATIOASENTAJA, budjetti
+750 EUR ja kosketusmittaus mittarinäkymässä. Suunnitelma ja
+toteutuksen kuvaus ovat muistiossa [Anturiviat](anturiviat.md).
+Vaiheet 2 ja 3 (paine- ja paluuvesianturin viat sekä johdotus- ja
+monimutkaisemmat viat) ovat vielä ideoita.
 
 Tavoite: anturien, mittareiden ja automaation virhetilanteet sekä
 mittaustietojen ristiintarkistus.
@@ -187,3 +190,7 @@ pelaajan pitää kävellä mittarilta toiselle.
 - 2026-12-23: Käyttäjä valitsi kehityssuunnaksi 3 (anturiviat ja
   mittausten ristiintarkistus). Vaiheen 1 suunnitelma (0.12.0)
   kirjoitettu muistioon anturiviat.md; odottaa vahvistusta.
+- 2026-12-23: Käyttäjä hyväksyi suunnitelman. Vaihe 1 toteutettu
+  versiona 0.12.0 (anturivika, tehtävä 4, AUTOMAATIOASENTAJA,
+  budjetti 750 EUR, kosketusmittaus mittarinäkymässä). Vaiheet 2 ja 3
+  jäivät ideoiksi.

@@ -60,3 +60,7 @@ pelattava.
 - 2026-12-23: Versio 0.11.0: pienet viimeistelyt. Huoneen nimi näkyy
   peliruudun yläreunassa, ja työkalukärryn lämpömittarilla voi mitata
   patterin ja pumpun pintalämpötilan esineen paneelista (L).
+- 2026-12-23: Versio 0.12.0: anturiviat ja mittausten
+  ristiintarkistus. Menoveden lämpötila-anturin vika, automaation
+  säätö mitatusta menovedestä, neljäs tehtävä (AUTOMAATIOASENTAJA),
+  huoltobudjetti 750 EUR ja kosketusmittaus mittarinäkymässä.

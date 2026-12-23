@@ -229,8 +229,8 @@ vahvistusta:
   150 €, verkon paine 190 €, pumppu 250 € (pelin tasapainotusta).
   Tarkka luovutuskirjaus (tai korjatun patterin lyhyt kirjaus) ennen
   tilausta pitää perushinnan; ilman vianrajausta lisätään 50 €
-  selvityslisä. Huoltobudjetti on 600 € ja hinta maksetaan
-  tilattaessa. Asentaja saapuu noin 60 min kuluttua; ennen saapumista
+  selvityslisä. Huoltobudjetti on 600 € (nostettu 750 €:oon
+  versiossa 0.12.0) ja hinta maksetaan tilattaessa. Asentaja saapuu noin 60 min kuluttua; ennen saapumista
   tilauksen voi perua (C) ilman kuluja. Asentajan saapumista ei
   tarvitse odottaa: työ valmistuu taustalla ja peli ilmoittaa siitä.
   Asentajan työ korjaa vian (paine palautuu tai pumppu korjataan).
@@ -255,6 +255,17 @@ vahvistusta:
   paluuveden keskilämpötila (40 °C); pumpun runko seuraa paluuvettä
   (38 °C, pumppu seisoo -> 22 °C). Mittaaminen on ilmaista eikä vie
   aikaa.
+- Anturiviat ja mittausten ristiintarkistus (0.12.0): automaatio
+  säätää säätöventtiiliä mitatun menoveden perusteella, joten
+  anturivika vaikuttaa todelliseen tilaan. Menoveden lämpötila-anturi
+  voi olla jumissa 45 °C:ssa: automaatio sulkee venttiilin ja verkko
+  jäähtyy 22 °C:een, vaikka automaatio näyttää 45 °C. Analogiset
+  mittarit ja kosketusmittari näyttävät todellisen tilan.
+  Huoltokirjassa on nyt neljä tehtävää: asunto 5 ilmoittaa kello
+  23:00 kylmistä pattereista, ja vian korjaa AUTOMAATIOASENTAJA
+  (160 €, 60 min). Huoltobudjetti on 750 €. Mittarinäkymässä L
+  mittaa kosketusmittarilla meno- ja paluuputken. Tarkemmat tiedot:
+  [Anturiviat](muistiot/anturiviat.md).
 
 ## Avoin idea: työkaverit
 
@@ -270,11 +281,11 @@ Tulevat kehityssuunnat on koottu muistioon
 [Jatkokehitys](muistiot/jatkokehitys.md): äänten viilaus, useampi yö ja
 tallennus sekä anturiviat ja mittausten ristiintarkistus.
 
-Kehityssuunnaksi on valittu 3: anturiviat ja mittausten
-ristiintarkistus. Suunnitelma (vaihe 1, versio 0.12.0) on muistiossa
-[Anturiviat](muistiot/anturiviat.md). Se odottaa käyttäjän
-vahvistusta: uusi tehtävä 4, huoltobudjetti 750 EUR,
-automaatioasentaja sekä kosketusmittaus mittarinäkymässä.
+Kehityssuunta 3 (anturiviat ja mittausten ristiintarkistus) on
+aloitettu: vaihe 1 toteutettiin versiossa 0.12.0 (ks.
+[Anturiviat](muistiot/anturiviat.md)). Vaiheet 2 ja 3 (paine- ja
+paluuvesianturin viat, johdotus- ja monimutkaisemmat viat) ovat
+vielä ideoita.
 
 Peli ja tekniikka:
 
@@ -507,3 +518,9 @@ Pelisuunnittelu:
   ristiintarkistus. Suunnitelma (vaihe 1, versio 0.12.0) kirjattu
   muistioon anturiviat.md. Suunnitelma odottaa käyttäjän vahvistusta;
   ei vielä toteutettu.
+- 2026-12-23: Käyttäjä hyväksyi anturiviat-suunnitelman sellaisenaan.
+  Versio 0.12.0 toteutettu: automaation säätö mitatusta menovedestä,
+  menoveden lämpötila-anturin vika, neljäs tehtävä (AUTOMAATIO-
+  ASENTAJA, 160 €, 60 min), huoltobudjetti 750 € ja kosketusmittaus
+  mittarinäkymässä. Testattu DOSBox-Stagingissa: TEST OK ja
+  SHOTS OK (24 kuvaa).

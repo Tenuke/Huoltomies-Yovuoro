@@ -1,7 +1,7 @@
 # Anturiviat ja mittausten ristiintarkistus – suunnitelma
 
-Tila: ehdotus, kirjoitettu 2026-12-23. Odottaa käyttäjän vahvistusta.
-Ei vielä toteutettu. Tavoiteversio 0.12.0 (vaihe 1).
+Tila: toteutettu 2026-12-23 (versio 0.12.0, vaihe 1). Käyttäjä
+hyväksyi suunnitelman sellaisenaan 2026-12-23.
 
 Lähtökohta: [Jatkokehitys](jatkokehitys.md) kohta 3. Pelissä erotetaan
 kolme kerrosta: todellinen tila, järjestelmän ilmoittama tila ja pelaajan
@@ -113,8 +113,9 @@ numero, automaation pitää ohjata venttiiliä mitatun arvon perusteella.
   - LYHYT KIRJAUS (1 min): "MENOVEDEN LAMPOTILA-ANTURI NAYTTAA
     VIRHEELLISESTI." (ei kelpaa vianrajaukseksi)
   - TARKKA LUOVUTUSKIRJAUS (3 min): "AUTOMAATIO NAYTTAA MENOVETTA 45 C,
-    MITTARI 22 C. VENTTIILI 0 %. ANTURI VIALLINEN. TILAA
-    AUTOMAATIOASENTAJA." (kelpaa)
+    MITTARI 22 C. ANTURI VIALLINEN. TILAA AUTOMAATIOASENTAJA."
+    (kelpaa; teksti lyhennettiin, jotta se mahtuu huoltokirjaan
+    yhdelle riville)
 - Ammattilainen: AUTOMAATIOASENTAJA. Perushinta 160 EUR, työ 60 min,
   saapuu 60 min kuluttua kuten muutkin. Ilman tarkkaa kirjausta
   +50 EUR selvityslisä.
@@ -215,18 +216,40 @@ Alustavia ideoita, tarkennetaan omana suunnitelmanaan:
 - Nämä vaativat enemmän tilaa näytöltä ja uusia toimintoja;
   suunnitellaan myöhemmin.
 
-## Avoimet kysymykset (päätettävä ennen 0.12.0:n toteutusta)
+## Päätökset (käyttäjä vahvisti 2026-12-23)
 
-1. Hyväksytäänkö uusi 4. tehtävä (ilmoitus klo 23:00, asunto 5)?
-2. Nostetaanko huoltobudjetti 600 EUR -> 750 EUR?
-3. Onko AUTOMAATIOASENTAJA, 160 EUR ja 60 min hyvä?
-4. Saako mittarinäkymässä mitata meno- ja paluuputken
-   kosketusmittarilla L:llä?
-5. Onko anturin lukema 45 C ja venttiilin sulkeutuminen (talo
-   jäähtyy) hyvä vikakuvaus?
+1. Uusi 4. tehtävä hyväksyttiin (ilmoitus klo 23:00, asunto 5).
+2. Huoltobudjetti nostettiin 600 EUR -> 750 EUR.
+3. AUTOMAATIOASENTAJA, 160 EUR ja 60 min hyväksyttiin.
+4. Mittarinäkymässä saa mitata meno- ja paluuputken kosketusmittarilla
+   L:llä.
+5. Anturin lukema 45 C ja venttiilin sulkeutuminen hyväksyttiin.
+
+## Toteutus ja testaus (0.12.0)
+
+- Toteutettu suunnitelman mukaan: heating.c/heating.h, shift.c/shift.h,
+  shift_view.c, world.c/world.h, meter_view.c/meter_view.h, main.c.
+- Kirjauksen teksti on lyhennetty muotoon "AUTOMAATIO NAYTTAA
+  MENOVETTA 45 C, MITTARI 22 C. ANTURI VIALLINEN. TILAA
+  AUTOMAATIOASENTAJA." (mahtuu yhdelle riville).
+- Inventaariopaneeliin lisättiin rivi "L = MITTAA MYOS
+  MITTARINAKYMASSA."
+- Testattu: Open Watcom -käännös 13 moduulia, 0 varoitusta ja
+  0 virhettä. DOSBox-Staging: TEST OK (uusi rivi "TEST sensor=1
+  pipes=1 task4=1") ja SHOTS OK (24 kuvaa). Tarkistetut kuvat:
+  SHOT21 (automaatio 45 C vs mittari 22 C, venttiili 0 %), SHOT22
+  (mittaustulos), SHOT23 (ilmoitus tehtävästä 4), SHOT24
+  (huoltokirja neljällä tehtävällä), SHOT15 (tehtävälista), SHOT12 ja
+  SHOT18 (yhteenveto), SHOT3 (inventaario), SHOT7 ja SHOT8
+  (mittarinäkymä).
+- Testaamatta: L-näppäin mittarinäkymän oikeassa pelisilmukassa ja
+  koko pelin pelaaminen (liikkuminen, paneelit, kirjaus, tilaus).
+  Ne pitää kokeilla pelaamalla.
 
 ## Muutosloki
 
 - 2026-12-23: Suunnitelma kirjoitettu kehityssuunnan 3 pohjalta.
   Vaihe 1 (0.12.0) valmis toteutettavaksi käyttäjän vahvistuksen
   jälkeen. Odottaa vastauksia avoimiin kysymyksiin.
+- 2026-12-23: Käyttäjä hyväksyi suunnitelman sellaisenaan. Versio
+  0.12.0 toteutettu ja testattu (TEST OK, SHOTS OK, 24 kuvaa).

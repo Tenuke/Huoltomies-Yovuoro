@@ -29,6 +29,10 @@ int heating_radiator_valve_open(void);
 int heating_radiator_temp(void);     /* C, radiator surface */
 int heating_pump_temp(void);         /* C, pump body */
 
+/* Supply temperature sensor fault (automation sensor layer). When on,
+   the sensor is stuck at 45 C and the automation acts on that value. */
+int heating_supply_sensor_fault(void);
+
 /* True state: district heating (primary side). */
 int heating_primary_supply_temp(void);      /* C, kaukolammon tulo */
 int heating_primary_return_temp(void);      /* C, kaukolammon paluu */
@@ -64,5 +68,6 @@ void heating_set_pump_stopped(int on);
 void heating_set_pump_noise(int on);
 void heating_set_pressure_fault(int on);
 void heating_set_valve_stuck(int on);
+void heating_set_supply_sensor_fault(int on);
 
 #endif

@@ -17,7 +17,7 @@
 #define MOVE_STEP    2   /* pixels drawn per frame while a key repeats */
 #define KEY_STEP     5   /* pixels added per arrow key press/repeat */
 #define MOVE_PENDING 10  /* max stored distance waiting for the next frame */
-#define GAME_VERSION "0.11.0"
+#define GAME_VERSION "0.12.0"
 
 static const char *HUD_TEXT = "M=TEHTAVAT I=INVENTAARIO K=KIRJAUS ESC=VALIKKO";
 static char hud_shown[64] = "";
@@ -127,7 +127,7 @@ static void draw_tasks_panel(void)
     char clk[8];
     unsigned char color;
 
-    ui_panel(16, 40, 608, 326, "TEHTAVAT");
+    ui_panel(16, 24, 608, 380, "TEHTAVAT");
     n = shift_active_count();
     open = 0;
     for (i = 0; i < n; ++i) {
@@ -143,22 +143,22 @@ static void draw_tasks_panel(void)
             color = UI_TITLE;
         else
             ++open;
-        ui_text(36, 84 + i * 76, shift_task_title(task), color);
+        ui_text(36, 68 + i * 70, shift_task_title(task), color);
         urg = shift_task_urgency(task);
         font_draw_text(604 - font_text_width(shift_urgency_text(urg), 1),
-                       88 + i * 76, shift_urgency_text(urg),
+                       72 + i * 70, shift_urgency_text(urg),
                        (unsigned char)shift_urgency_color(urg), 1);
         shift_report_time_text(task, clk);
         sprintf(buf, "TILA: %s   ILMOITUS KLO %s",
                 shift_task_status_text(task), clk);
-        font_draw_text(48, 106 + i * 76, buf, UI_HINT, 1);
+        font_draw_text(48, 90 + i * 70, buf, UI_HINT, 1);
         sprintf(buf, "%s: %s", shift_report_place(task),
                 shift_report_line(task, 0));
-        font_draw_text(48, 120 + i * 76, buf, UI_TEXT, 1);
+        font_draw_text(48, 104 + i * 70, buf, UI_TEXT, 1);
     }
     sprintf(buf, "AVOIMIA TYO: %d", open);
-    ui_text(36, 296, buf, UI_TITLE);
-    ui_text(36, 324, "ESC = SULJE  K = KIRJAUS", UI_HINT);
+    ui_text(36, 340, buf, UI_TITLE);
+    ui_text(36, 368, "ESC = SULJE  K = KIRJAUS", UI_HINT);
 }
 
 static void draw_inventory_panel(void)
@@ -176,6 +176,7 @@ static void draw_inventory_panel(void)
     if (world_has_thermometer()) {
         ui_text(36, 148, "KAYTA ESINEEN PANEELISSA:", UI_HINT);
         ui_text(36, 172, "L = MITTAA LAMPOTILA.", UI_HINT);
+        ui_text(36, 196, "L = MITTAA MYOS MITTARINAKYMASSA.", UI_HINT);
     }
     ui_text(36, 244, "ESC = SULJE", UI_HINT);
 }
@@ -352,6 +353,7 @@ static void run_test(void)
     int log_minutes, reports_ok;
     int pro_price_ok, pro_order_ok, pro_done_ok, pro_cancel_ok;
     int pro_budget_ok, pro_pump_ok, pro_rad_ok, pro_note_ok;
+    int sensor_ok, pipes_ok, task4_ok, sensor_note;
     const char *restart_label;
     const char *restart_text;
     char clk[8];
@@ -388,7 +390,8 @@ static void run_test(void)
                  world_object_can_measure(6) &&
                  !world_object_can_measure(obj) &&
                  !world_object_can_measure(world_object_at(17, 2)) &&
-                 world_measure_object(world_object_at(17, 1))[0] == 0);
+                 world_measure_object(world_object_at(17, 1))[0] == 0 &&
+                 world_measure_pipes()[0] == 0);
     picked1 = world_use_object(obj);
     count1 = world_inventory_count();
     thermo_ok = thermo_ok && world_has_thermometer() == 1 &&
@@ -555,7 +558,10 @@ static void run_test(void)
                heating_auto_pump_running() == 0);
     heating_set_pump_stopped(0);
 
-    /* Low network pressure: alarm and weaker heat transfer. */
+    /* Low network pressure: alarm and weaker heat transfer. The
+       automation opens the valve to compensate (9 -> 33 %), but the
+       pressure still limits the transfer to 60 %. */
+    heating_init();
     heating_set_pressure_fault(1);
     press_ok = (heating_pressure_dbar() == 7 &&
                 heating_auto_pressure_dbar() == 7 &&
@@ -564,8 +570,57 @@ static void run_test(void)
                 heating_return_temp() == 32 &&
                 heating_primary_return_temp() == 61 &&
                 heating_energy_power_kw() == 30 &&
-                heating_primary_flow_dl_h() == 6);
+                heating_primary_flow_dl_h() == 6 &&
+                heating_valve_position() == 33 &&
+                heating_auto_supply_temp() == 34 &&
+                heating_auto_valve_position() == 33 &&
+                strcmp(world_measure_pipes(),
+                       "MITTAUS: MENOVESI 34 C PALUUVESI 32 C") == 0);
     heating_set_pressure_fault(0);
+
+    /* Supply temperature sensor fault: the sensor is stuck at 45 C.
+       The automation closes the valve, so the true supply and return
+       cool to 22 C while the automation still shows 45 C. */
+    heating_init();
+    pipes_ok = (strcmp(world_measure_pipes(),
+                       "MITTAUS: MENOVESI 42 C PALUUVESI 38 C") == 0);
+    heating_set_pressure_fault(1);
+    heating_set_supply_sensor_fault(1);
+    sensor_ok = (heating_supply_sensor_fault() == 1 &&
+                 heating_auto_supply_temp() == 45 &&
+                 heating_auto_supply_target() == 42 &&
+                 heating_supply_temp() == 22 &&
+                 heating_return_temp() == 22 &&
+                 heating_pressure_dbar() == 7 &&
+                 heating_auto_pressure_alarm() == 1 &&
+                 heating_valve_position() == 0 &&
+                 heating_auto_valve_position() == 0 &&
+                 heating_auto_return_temp() == 22 &&
+                 heating_energy_power_kw() == 0 &&
+                 heating_primary_flow_dl_h() == 0 &&
+                 heating_primary_return_temp() == 85 &&
+                 heating_radiator_temp() == 22 &&
+                 heating_pump_temp() == 22 &&
+                 strcmp(world_measure_pipes(),
+                        "MITTAUS: MENOVESI 22 C PALUUVESI 22 C") == 0);
+    /* Fixing the sensor restores the measured value; low pressure still
+       limits the supply to 34 C and the valve opens to 33 %. */
+    heating_set_supply_sensor_fault(0);
+    sensor_ok = sensor_ok &&
+                heating_supply_sensor_fault() == 0 &&
+                heating_auto_supply_temp() == 34 &&
+                heating_supply_temp() == 34 &&
+                heating_return_temp() == 32 &&
+                heating_valve_position() == 33 &&
+                heating_auto_valve_position() == 33 &&
+                heating_energy_power_kw() == 30;
+    heating_set_pressure_fault(0);
+    sensor_ok = sensor_ok &&
+                heating_auto_supply_temp() == 42 &&
+                heating_auto_return_temp() == 38 &&
+                heating_valve_position() == 9 &&
+                heating_energy_power_kw() == 50;
+    heating_init();
 
     /* Control valve stuck: no heat transfer. */
     heating_set_valve_stuck(1);
@@ -582,7 +637,7 @@ static void run_test(void)
                 heating_pump_running() == 1 &&
                 heating_auto_pressure_alarm() == 0);
 
-    /* Shift start: clock 22:00 and the three faults active. */
+    /* Shift start: clock 22:00 and the four faults active. */
     shift_init();
     shift_clock_text(clk);
     shift_open = (shift_minutes_elapsed() == 0 &&
@@ -592,10 +647,15 @@ static void run_test(void)
                   heating_pump_running() == 1 &&
                   heating_pump_noise() == 1 &&
                   !heating_radiator_heats() &&
-                  shift_task_count() == 3 &&
+                  heating_supply_sensor_fault() == 1 &&
+                  heating_auto_supply_temp() == 45 &&
+                  heating_supply_temp() == 22 &&
+                  heating_valve_position() == 0 &&
+                  shift_task_count() == 4 &&
                   shift_task_status(0) == SHIFT_TASK_OPEN &&
                   shift_task_status(1) == SHIFT_TASK_OPEN &&
-                  shift_task_status(2) == SHIFT_TASK_OPEN);
+                  shift_task_status(2) == SHIFT_TASK_OPEN &&
+                  shift_task_status(3) == SHIFT_TASK_OPEN);
 
     /* Phone reports arrive during the shift and carry the resident's
        initial urgency (not the true severity of the fault). */
@@ -604,12 +664,15 @@ static void run_test(void)
                   shift_active_task(0) == 0 &&
                   shift_task_arrived(0) == 1 &&
                   shift_task_arrived(1) == 0 &&
+                  shift_task_arrived(3) == 0 &&
                   shift_pending_report() == 0 &&
                   shift_task_urgency(0) == SHIFT_URG_NORMAL &&
                   shift_task_urgency(1) == SHIFT_URG_NORMAL &&
                   shift_task_urgency(2) == SHIFT_URG_NOW &&
+                  shift_task_urgency(3) == SHIFT_URG_URGENT &&
                   strcmp(shift_urgency_text(SHIFT_URG_NOW), "VALITON") == 0 &&
                   strcmp(shift_report_place(1), "ASUNTO 7") == 0 &&
+                  strcmp(shift_report_place(3), "ASUNTO 5") == 0 &&
                   shift_report_line(2, 0)[0] != 0 &&
                   shift_urgency_color(SHIFT_URG_NOW) !=
                       shift_urgency_color(SHIFT_URG_NORMAL));
@@ -631,15 +694,30 @@ static void run_test(void)
                  shift_task_arrived(2) == 1;
     shift_ack_report(2);
     reports_ok = reports_ok && shift_pending_report() == -1;
+    shift_advance_minutes(29);
+    reports_ok = reports_ok && shift_active_count() == 3 &&
+                 shift_task_arrived(3) == 0;
+    shift_advance_minutes(1);
+    shift_report_time_text(3, clk);
+    reports_ok = reports_ok && shift_active_count() == 4 &&
+                 shift_active_task(3) == 3 &&
+                 shift_pending_report() == 3 &&
+                 strcmp(clk, "23:00") == 0 &&
+                 strcmp(shift_report_line(3, 0),
+                        "KAIKKI PATTERIT OVAT KYLMIA.") == 0;
+    shift_ack_report(3);
+    reports_ok = reports_ok && shift_pending_report() == -1;
 
-    /* Noisy pump stops on its own at 02:00. */
+    /* Noisy pump stops on its own at 02:00. The faulty supply sensor
+       still shows 45 C. */
     shift_init();
     shift_advance_minutes(239);
     pump_again_run = heating_pump_running();
     shift_advance_minutes(1);
     pump_fail = (pump_again_run == 1 && heating_pump_running() == 0 &&
                  heating_supply_temp() == 22 &&
-                 heating_auto_supply_temp() == 22);
+                 heating_auto_supply_temp() == 45 &&
+                 heating_auto_pump_running() == 0);
 
     /* Pump panel restarts it; it stops again after 120 minutes. */
     shift_init();
@@ -666,7 +744,14 @@ static void run_test(void)
                    shift_log_option_minutes(1, 0) == 1 &&
                    shift_log_option_minutes(1, 1) == 3 &&
                    shift_log_option_good(1, 0) == 0 &&
-                   shift_log_option_good(1, 1) == 1);
+                   shift_log_option_good(1, 1) == 1 &&
+                   shift_log_option_count(3) == 2 &&
+                   shift_log_option_minutes(3, 0) == 1 &&
+                   shift_log_option_minutes(3, 1) == 3 &&
+                   shift_log_option_good(3, 0) == 0 &&
+                   shift_log_option_good(3, 1) == 1 &&
+                   shift_log_option_text(3, 0)[0] != 0 &&
+                   shift_log_option_text(3, 1)[0] != 0);
     shift_log_task(1, 1);
     log_minutes = shift_minutes_elapsed();
     log_ok = (log_minutes == 3 &&
@@ -679,7 +764,7 @@ static void run_test(void)
     log2_ok = (shift_task_status(0) == SHIFT_TASK_DONE &&
                shift_task_status(2) == SHIFT_TASK_LOGGED &&
                shift_minutes_elapsed() == 9 &&
-               shift_note_count() == 3);
+               shift_note_count() == 5);
 
     /* Professionals: price with and without fault isolation. */
     shift_init();
@@ -689,13 +774,18 @@ static void run_test(void)
     pro_price_ok = (shift_pro_base_price(1) == 190 &&
                     shift_pro_price_now(1) == 240 &&
                     shift_pro_price_now(2) == 300 &&
+                    shift_pro_base_price(3) == 160 &&
+                    shift_pro_price_now(3) == 210 &&
+                    strcmp(shift_pro_name(3), "AUTOMAATIOASENTAJA") == 0 &&
+                    shift_pro_work_minutes(3) == 60 &&
                     shift_pro_has_good_log(1) == 0 &&
-                    shift_budget_start() == 600 &&
-                    shift_budget_left() == 600 &&
+                    shift_budget_start() == 750 &&
+                    shift_budget_left() == 750 &&
                     shift_budget_spent() == 0 &&
                     shift_order_state(1) == SHIFT_ORDER_NONE &&
                     shift_order_can_order(0) == 1 &&
-                    shift_order_can_order(2) == 0);
+                    shift_order_can_order(2) == 0 &&
+                    shift_order_can_order(3) == 0);
 
     /* Ordering: budget is charged, task is TILATTU, cannot cancel after
        arrival, and the pressure is repaired when the work is done. */
@@ -710,7 +800,7 @@ static void run_test(void)
     pro_order_ok = (shift_order_do(1) == 1 &&
                     shift_order_price(1) == 190 &&
                     shift_budget_spent() == 190 &&
-                    shift_budget_left() == 410 &&
+                    shift_budget_left() == 560 &&
                     shift_order_state(1) == SHIFT_ORDER_ACTIVE &&
                     shift_task_status(1) == SHIFT_TASK_ORDERED &&
                     shift_order_can_order(1) == 0 &&
@@ -734,6 +824,9 @@ static void run_test(void)
                   shift_order_state(1) == SHIFT_ORDER_DONE &&
                   heating_pressure_dbar() == 14 &&
                   heating_auto_pressure_alarm() == 0 &&
+                  heating_supply_sensor_fault() == 1 &&
+                  heating_auto_supply_temp() == 45 &&
+                  heating_supply_temp() == 22 &&
                   shift_task_status(1) == SHIFT_TASK_PRO &&
                   shift_pending_pro_event() == 1 &&
                   shift_pro_event_line(1, 0)[0] != 0;
@@ -749,24 +842,26 @@ static void run_test(void)
     shift_advance_minutes(30);
     pro_cancel_ok = pro_cancel_ok && shift_order_cancel(1) == 1 &&
                     shift_budget_spent() == 0 &&
-                    shift_budget_left() == 600 &&
+                    shift_budget_left() == 750 &&
                     shift_order_state(1) == SHIFT_ORDER_NONE &&
                     shift_task_status(1) == SHIFT_TASK_OPEN &&
                     shift_order_do(1) == 1 &&
                     shift_budget_spent() == 240;
 
-    /* Budget limit: without fault isolation the three orders cost
-       200 + 240 + 300 = 740 EUR, more than the 600 EUR budget. */
+    /* Budget limit: without fault isolation the four orders cost
+       200 + 240 + 300 + 260 = 1000 EUR, more than the 750 EUR budget. */
     shift_init();
-    shift_advance_minutes(30);
+    shift_advance_minutes(60);
     pro_budget_ok = (shift_order_do(0) == 1 &&
                      shift_order_price(0) == 200 &&
                      shift_order_do(1) == 1 &&
                      shift_order_price(1) == 240 &&
-                     shift_budget_left() == 160 &&
-                     shift_order_can_order(2) == 0 &&
-                     shift_order_do(2) == 0 &&
-                     shift_budget_spent() == 440);
+                     shift_order_do(2) == 1 &&
+                     shift_order_price(2) == 300 &&
+                     shift_budget_left() == 10 &&
+                     shift_order_can_order(3) == 0 &&
+                     shift_order_do(3) == 0 &&
+                     shift_budget_spent() == 740);
 
     /* Professional repairs the pump: noise stops, pump keeps running
        past 02:00 and does not stop again. */
@@ -783,11 +878,13 @@ static void run_test(void)
     shift_advance_minutes(209);      /* elapsed 242, before finish */
     pro_pump_ok = pro_pump_ok && shift_order_state(2) == SHIFT_ORDER_ACTIVE;
     shift_advance_minutes(1);        /* elapsed 243, 02:03 */
-    /* Network pressure is still low, so supply is 34 C (60 % transfer). */
+    /* The pump is repaired, but the supply sensor is still faulty, so
+       the automation keeps the valve closed and supply is 22 C. */
     pro_pump_ok = pro_pump_ok && shift_order_state(2) == SHIFT_ORDER_DONE &&
                   heating_pump_noise() == 0 &&
                   heating_pump_running() == 1 &&
-                  heating_supply_temp() == 34 &&
+                  heating_supply_temp() == 22 &&
+                  heating_auto_supply_temp() == 45 &&
                   shift_task_status(2) == SHIFT_TASK_PRO;
     shift_advance_minutes(60);
     pro_pump_ok = pro_pump_ok && heating_pump_running() == 1 &&
@@ -823,6 +920,68 @@ static void run_test(void)
             pro_note_ok = pro_note_ok + 1;
     }
     pro_note_ok = (pro_note_ok == 2);
+
+    /* Task 4: supply temperature sensor fault. The report arrives at
+       23:00, a proper handover log keeps the base price, and the
+       ordered AUTOMAATIOASENTAJA replaces the sensor. */
+    shift_init();
+    shift_advance_minutes(60);
+    shift_ack_report(0);
+    shift_ack_report(1);
+    shift_ack_report(2);
+    shift_ack_report(3);
+    sensor_note = 0;
+    for (i = 0; i < shift_note_count(); ++i)
+        if (strstr(shift_note_text(i), "LAMPOTILA-ANTURI") != 0)
+            sensor_note = 1;
+    task4_ok = (shift_task_count() == 4 &&
+                shift_active_count() == 4 &&
+                strcmp(shift_task_title(3),
+                       "4. PATTERIT OVAT KYLMIA (ASUNTO 5)") == 0 &&
+                heating_supply_sensor_fault() == 1 &&
+                heating_auto_supply_temp() == 45 &&
+                heating_supply_temp() == 22 &&
+                shift_task_status(3) == SHIFT_TASK_OPEN &&
+                shift_pro_base_price(3) == 160 &&
+                shift_pro_price_now(3) == 210 &&
+                shift_pro_work_minutes(3) == 60 &&
+                strcmp(shift_pro_name(3), "AUTOMAATIOASENTAJA") == 0 &&
+                sensor_note == 1);
+    shift_log_task(3, 0);
+    task4_ok = task4_ok &&
+               shift_task_status(3) == SHIFT_TASK_LOGGED &&
+               shift_log_option_good(3, 0) == 0 &&
+               shift_log_option_good(3, 1) == 1;
+    shift_log_task(3, 1);
+    task4_ok = task4_ok &&
+               shift_task_status(3) == SHIFT_TASK_HANDED &&
+               shift_pro_has_good_log(3) == 1 &&
+               shift_pro_price_now(3) == 160 &&
+               shift_order_do(3) == 1 &&
+               shift_order_price(3) == 160 &&
+               shift_budget_spent() == 160 &&
+               shift_budget_left() == 590 &&
+               shift_task_status(3) == SHIFT_TASK_ORDERED &&
+               heating_supply_sensor_fault() == 1;
+    shift_advance_minutes(120);
+    sensor_note = 0;
+    for (i = 0; i < shift_note_count(); ++i)
+        if (strstr(shift_note_text(i), "LAMPOTILA-ANTURI") != 0)
+            sensor_note = 1;
+    task4_ok = task4_ok &&
+               shift_order_state(3) == SHIFT_ORDER_DONE &&
+               shift_task_status(3) == SHIFT_TASK_PRO &&
+               heating_supply_sensor_fault() == 0 &&
+               heating_auto_supply_temp() == 34 &&
+               heating_supply_temp() == 34 &&
+               heating_valve_position() == 33 &&
+               heating_return_temp() == 32 &&
+               sensor_note == 0 &&
+               shift_pending_pro_event() == 3 &&
+               strcmp(shift_pro_event_line(3, 0),
+                      "MENOVEDEN LAMPOTILA-ANTURI VAIHDETTU.") == 0;
+    shift_ack_pro_event(3);
+    task4_ok = task4_ok && shift_pending_pro_event() == -1;
 
     /* Test image: heat distribution room, player facing the door. */
     map_set_room(ROOM_HEAT);
@@ -881,6 +1040,8 @@ static void run_test(void)
            pro_price_ok, pro_order_ok, pro_done_ok, pro_cancel_ok);
     printf("TEST pro budget=%d pump=%d radiator=%d notes=%d (want 1)\n",
            pro_budget_ok, pro_pump_ok, pro_rad_ok, pro_note_ok);
+    printf("TEST sensor=%d pipes=%d task4=%d (want 1 1 1)\n",
+           sensor_ok, pipes_ok, task4_ok);
     if (x_wall == 520 && y_wall == 328 && y_block == 72 &&
         front == 0 && picked1 == 1 && count1 == 1 &&
         picked2 == 0 && count2 == 1 && thermo_ok && measure_ok &&
@@ -893,7 +1054,7 @@ static void run_test(void)
         log_opts_ok && log_minutes == 3 && log_ok && log2_ok &&
         reports_ok && pro_price_ok && pro_order_ok && pro_done_ok &&
         pro_cancel_ok && pro_budget_ok && pro_pump_ok && pro_rad_ok &&
-        pro_note_ok)
+        pro_note_ok && sensor_ok && pipes_ok && task4_ok)
         printf("TEST OK\n");
     else
         printf("TEST FAIL\n");
@@ -981,7 +1142,8 @@ static void run_shots(void)
     report_view_draw(2);
     video_save_raw("SHOT14.RAW");
 
-    /* Task list with all three reports arrived. */
+    /* Task list with all four reports arrived. */
+    shift_advance_minutes(30);
     draw_room();
     draw_tasks_panel();
     video_save_raw("SHOT15.RAW");
@@ -1014,6 +1176,27 @@ static void run_shots(void)
     player_set_dir(DIR_UP);
     draw_room();
     video_save_raw("SHOT20.RAW");
+
+    /* Sensor fault: the automation shows supply 45 C while the analog
+       meters and the contact thermometer show 22 C. */
+    heating_init();
+    heating_set_pressure_fault(1);
+    heating_set_supply_sensor_fault(1);
+    meter_view_draw();
+    video_save_raw("SHOT21.RAW");
+
+    meter_view_draw_with_result(world_measure_pipes());
+    video_save_raw("SHOT22.RAW");
+    heating_init();
+
+    /* Phone report for task 4 and the maintenance log with four tasks. */
+    shift_init();
+    shift_advance_minutes(60);
+    report_view_draw(3);
+    video_save_raw("SHOT23.RAW");
+
+    log_view_draw(0, 3, 1);
+    video_save_raw("SHOT24.RAW");
 
     map_set_room(ROOM_HEAT);
     video_set_mode(0x03);

@@ -1,21 +1,22 @@
 HUOLTOMIES - YOVUORO
 ====================
 
-Versio 0.11.0: pienet viimeistelyt. Huoneen nimi nakyy nyt
-peliruudun ylareunassa, ja tyokalukarrysta saatavaa lampomittaria
-voi kayttaa tutkimisessa: seisomalla koneen tai patterin edessa ja
-painamalla paneelissa L saat kohteen pintalampotilan. Mukana myos
-AdLib/OPL2-aanet: askeleet, oven aani, pumpun hurina ja kolina seka
-puhelinilmoituksen ja asentajan valmistumisen halytykset kuuluvat
-pelissa. Mukana myos useampi huone ja kaytava: rakennuksessa on
-lammanjakohuone, kaytava ja asunto 12, ja huoneiden valilla
-siirrytaan ovista Enterilla. Mukana myos ammattilaisen tilaaminen,
-huoltobudjetti, vikailmoitukset puhelimitse, kiireellisyysluokat,
-yovuoro kello 22:00-06:00, kolme vikaa, huoltokirja ja vuoron
-yhteenveto. Nayttotila on VGA Mode 12h (640 x 480, 16 varia). Mukana
-liikkuminen, interaktiiviset esineet, tehtavalista, inventaario,
-lampojarjestelman simulaatio ja mittarinakyma. Versiohistoria on
-tiedostossa VERSIOHISTORIA.TXT.
+Versio 0.12.0: anturiviat ja mittausten ristiintarkistus. Menoveden
+lampotila-anturi voi olla viallinen: se nayttaa 45 C, vaikka
+todellinen menovesi on 22 C. Automaatio luottaa anturiin ja sulkee
+saatoventtiilin, joten talo jaahtyy. Analogiset mittarit ja
+kosketusmittari nayttavat todellisen lampotilan, ja ristiriidan
+huomaa vertaamalla automaation nayttoa mittareihin. Uusi neljas
+tehtava tulee puhelimitse kello 23:00 (asunto 5). Vian korjaa
+AUTOMAATIOASENTAJA (160 EUR, 60 min). Huoltobudjetti on nyt 750 EUR.
+Lampomittarilla voi mitata myos meno- ja paluuputken mittarinakymassa
+(L). Mukana myos aiemmat ominaisuudet: huoneen nimi, AdLib/OPL2-aanet,
+useampi huone ja kaytava, ammattilaisen tilaaminen, vikailmoitukset
+puhelimitse, kiireellisyysluokat, yovuoro kello 22:00-06:00,
+huoltokirja ja vuoron yhteenveto. Nayttotila on VGA Mode 12h
+(640 x 480, 16 varia). Mukana liikkuminen, interaktiiviset esineet,
+tehtavalista, inventaario, lampojarjestelman simulaatio ja
+mittarinakyma. Versiohistoria on tiedostossa VERSIOHISTORIA.TXT.
 
 Ohjaus
 ------
@@ -32,7 +33,8 @@ I              : inventaario
 K              : huoltokirja (tehtavan valinta ja kirjaus;
                  tehtavalistassa T = tilaa ammattilainen)
 L              : esineen paneelissa mittaa kohteen lampotilan
-                 lampomittarilla (vaatii LAMPOMITTARIN)
+                 lampomittarilla; mittarinakymassa L mittaa meno- ja
+                 paluuputken lampotilan (vaatii LAMPOMITTARIN)
 Esc            : sulje paneeli, mittarinakyma tai valikko
                  (valikossa JATKA / LOPETA)
 
@@ -73,7 +75,13 @@ lampomittari on inventaariossa, paneelissa naytetaan vihje
 
 Mittaus on ilmaista eika vie peliaikaa. Tulos naytetaan paneelissa.
 
-Kolme vikailmoitusta tulee tehtavalistalle (M).
+Mittarinakymassa (mittaritaulu, rakennusautomaatio tai mittarit) L
+mittaa lampomittarilla menoveden ja paluuveden putkien
+pintalampotilan todellisesta tilasta. Tulos naytetaan alareunassa
+(esimerkiksi "MITTAUS: MENOVESI 22 C PALUUVESI 22 C"). Vihje
+"L = MITTAA KOSKETUSMITTARILLA" nakyy, kun lampomittari on mukana.
+
+Nelja vikailmoitusta tulee tehtavalistalle (M).
 
 Aanet (AdLib / OPL2)
 --------------------
@@ -122,6 +130,14 @@ Mittaustieto
   lampotiloihin.
 - Mittarit nayttavat vain oman lukemansa ja asteikkonsa. Pelaaja
   paattelee itse, onko tilanne kunnossa.
+- Anturivika: automaation anturalukema voi poiketa todellisesta
+  tilasta. Viallinen menoveden lampotila-anturi nayttaa 45 C, vaikka
+  todellinen menovesi olisi 22 C. Automaatio saataa saatoventtiilia
+  anturalukeman perusteella, joten vika naykyy myos todellisessa
+  tilassa: venttiili sulkeutuu ja verkko jaahtyy. Ristiriita selviaa
+  vertaamalla automaation nayttoa, analogisia mittareita ja
+  kosketusmittausta. Kun anturi on kunnossa, anturalukemat vastaavat
+  todellista tilaa.
 
 Simulaation esimerkkilukemat terveessa tilassa:
 - Kaukolammon tulo 85 C, paluu 45 C, paine-ero 0.8 bar.
@@ -144,7 +160,7 @@ Vikailmoitukset ja kiireellisyys
 Asukkaat ilmoittavat vioista puhelimitse. Ilmoitus tulee koko
 ruudulle: asunto, kiireellisyysluokka, asukkaan oma kuvaus ja
 ilmoitusta vastaava tehtava. Enter kuittaa ilmoituksen. Ilmoitukset
-tulevat kello 22:00, 22:10 ja 22:30.
+tulevat kello 22:00, 22:10, 22:30 ja 23:00.
 
 Kiireellisyysluokat ovat VALITON, KIIREELLINEN, NORMAALI ja EI
 KIIREELLINEN. Luokka naytetaan seka tekstina etta varina: VALITON
@@ -171,7 +187,7 @@ Vuoro alkaa klo 22:00 ja paattyy klo 06:00. Yksi reaalisekunti on
 yksi peliminuutti, joten vuoro kestaa noin 8 minuuttia. Kello nakyy
 alapalkin vasemmassa reunassa.
 
-Vuoron alussa on kolme vikaa:
+Vuoron alussa on nelja vikaa:
 
 1. PATTERI (ASUNTO 12) on kylma. Avaa patteriventtiili paneelista
    (Enter). Toimenpide vie 5 minuuttia.
@@ -183,6 +199,19 @@ Vuoron alussa on kolme vikaa:
    pysahtyy itsestaan klo 02:00. Paneelista sen voi kaynnistaa
    uudelleen (KAYNNISTA PUMPPU, 5 min). Se pysahtyy uudelleen
    2 tunnin kuluttua. Kirjaus tai muu tyo ei estä pysahtymista.
+4. MENOVEDEN LAMPOTILA-ANTURI on viallinen. Se nayttaa 45 C, vaikka
+   todellinen menovesi on 22 C. Automaatio luottaa anturiin, sulkee
+   saatoventtiilin (0 %) ja talo jaahtyy. Paneeli ei auta: pelaaja
+   kirjaa havainnon huoltokirjaan ja tilaa AUTOMAATIOASENTAJA.
+   Asukas ilmoittaa asiasta kello 23:00 (ASUNTO 5).
+
+Menoveden lampotila-anturin vian huomaa ristiriidasta: automaation
+naytto nayttaa MENOVESI 45 C ja VENTTIILI 0 %, mutta analogiset
+mittarit nayttavat MENOVESI 22 C ja PALUUVESI 22 C seka tehon
+0 kW. Kosketusmittarilla mitattuna putket ovat 22 C. Paluuvesi
+22 C ja venttiili 0 % kertovat, etta automaatio on sulkenut
+venttiilin vaaran anturalukeman takia. Anturin vaihtaa
+AUTOMAATIOASENTAJA.
 
 Huoltokirja (K): valitse tehtava nuolinappaimilla ja paina Enter.
 Valitse kirjaus:
@@ -199,10 +228,10 @@ Ammattilaisen tilaaminen
 ------------------------
 
 Huoltokirjan tehtavalistassa T avaa ammattilaisen tilausnakyman
-valitulle tehtavalle. Tehtavalle on yksi sopiva ammattilainen
-(LVI-asentaja). Tilauksen hinta maksetaan huoltobudjetista, jonka
-koko on 600 EUR. Budjettia naytetaan tilausnakymassa ja
-vuoron yhteenvedossa.
+valitulle tehtavalle. Tehtavalle on yksi sopiva ammattilainen:
+LVI-asentaja tai automaatioasentaja. Tilauksen hinta maksetaan
+huoltobudjetista, jonka koko on 750 EUR. Budjettia naytetaan
+tilausnakymassa ja vuoron yhteenvedossa.
 
 - Patteri (asunto 12): 150 EUR, tyo 60 min. Turha, koska pelaaja voi
   avata venttiilin itse 5 minuutissa.
@@ -210,6 +239,13 @@ vuoron yhteenvedossa.
   lisaa vetta ja etsii vuodon. Paine palaa normaaliksi.
 - Kiertovesipumppu (asunto 9): 250 EUR, tyo 150 min. Asentaja
   korjaa pumpun. Kolina loppuu eika pumppu enaa pysahdy.
+- Menoveden lampotila-anturi (asunto 5): 160 EUR, tyo 60 min.
+  AUTOMAATIOASENTAJA vaihtaa anturin. Saato toimii jalleen ja verkko
+  lampenee.
+
+Perushinnat yhteensa 150 + 190 + 250 + 160 = 750 EUR. Kaikki nelja
+tehtavaa voi tilata, kun kirjaukset ovat kunnossa. Yksi puutteellinen
+kirjaus nostaa hintaa 50 EUR, jolloin kaikkia tehtavia ei voi tilata.
 
 Vianrajaus:
 - Tarkka luovutuskirjaus (tai korjatun patterin lyhyt kirjaus)
@@ -284,31 +320,36 @@ tunnistuksen, tavaroiden poimimisen, mittaritaulun avaamisen,
 huoneet ja ovet (huonekohtaiset kohteet, ovien kohdehuoneet ja
 saapumispaikat, oven tormaysen ja siirtymisen huoneesta toiseen)
 ja lammanjakokeskuksen simulaation (terve tila, pysahtynyt pumppu,
-matala paine, jumittunut saatoventtiili). Lisaksi se tarkistaa
-yovuoron aloitustilan (kello 22:00 ja kolme vikaa), pumpun
-pysahtymisen klo 02:00, uudelleenkaynnistyksen ja uuden
-pysahtymisen, vuoron paattymisen klo 06:00 seka kirjausten
-ajankayton, tehtavien tilat ja vikailmoitukset (saapumisajat,
-kiireellisyydet ja kuittaus) seka ammattilaisen tilaamisen (hinta
-vianrajauksella ja ilman, budjetti, peruutus ennen saapumista,
-korjaukset, ilmoitus ja yhteenvedon huomiot), lampomittarin
-(saanti, mitattavat kohteet, patterin mittaus ennen ja jalkeen
-venttiilin avaamisen seka pumpun mittaus kaydessa ja seistessa) seka
+matala paine, jumittunut saatoventtiili ja viallinen menoveden
+lampotila-anturi). Lisaksi se tarkistaa yovuoron aloitustilan
+(kello 22:00 ja nelja vikaa), pumpun pysahtymisen klo 02:00,
+uudelleenkaynnistyksen ja uuden pysahtymisen, vuoron paattymisen
+klo 06:00 seka kirjausten ajankayton, tehtavien tilat ja
+vikailmoitukset (saapumisajat, kiireellisyydet, asunto 5:n
+ilmoitus klo 23:00 ja kuittaus) seka ammattilaisen tilaamisen
+(hinta vianrajauksella ja ilman, budjetti 750 EUR, peruutus ennen
+saapumista, korjaukset, ilmoitus ja yhteenvedon huomiot),
+lampomittarin (saanti, mitattavat kohteet, patterin mittaus ennen ja
+jalkeen venttiilin avaamisen, pumpun mittaus kaydessa ja seistessa
+seka meno- ja paluuputken mittaus mittarinakymassa) seka
 aani-moduulin savutestin (OPL2-kirjoitukset eivat jumita). Tulostaa
 TEST OK tai
 TEST FAIL ja kirjoittaa kuvan tiedostoon TESTIMG.RAW (640x480 tavua).
 
     HUOLTO.EXE shots
 
-Piirtaa kaksikymmenta nayttokuvaa tiedostoihin SHOT1.RAW -
-SHOT20.RAW: lammanjakohuone, tehtavalista, inventaario, pumpun
+Piirtaa kaksikymmentanelja nayttokuvaa tiedostoihin SHOT1.RAW -
+SHOT24.RAW: lammanjakohuone, tehtavalista, inventaario, pumpun
 paneeli, patterin paneeli asunnossa 12 ennen korjausta ja korjauksen
 jalkeen, mittarinakyma terveessa tilassa, mittarinakyma matalalla
 paineella, mittarinakyma pysahtyneella pumpulla, huoltokirjan
 tehtavalista, kirjausvaihtoehdot, vuoron yhteenveto, kaksi
-puhelinilmoitusta, tehtavalista kolmen ilmoituksen jalkeen,
+puhelinilmoitusta, tehtavalista neljan ilmoituksen jalkeen,
 ammattilaisen tilausnakyma ilman vianrajausta, ASENTAJA KAYNYT
 -ilmoitus, vuoron yhteenveto ammattilaiskulujen jalkeen, kaytava
-(SHOT19) ja asunto 12 (SHOT20). Huonekuvissa nakyy huoneen nimi.
-SHOT3 (inventaario) ja SHOT4 (pumpun paneeli) nayttavat
-lampomittarin kaytto-ohjeen.
+(SHOT19), asunto 12 (SHOT20), mittarinakyma anturivian aikana
+(SHOT21: automaatio nayttaa menovedeksi 45 C, mittarit 22 C),
+mittarinakyma kosketusmittauksen tuloksella (SHOT22), puhelinilmoitus
+tehtavasta 4 (SHOT23) ja huoltokirja neljalla tehtavalla (SHOT24).
+Huonekuvissa nakyy huoneen nimi. SHOT3 (inventaario) ja SHOT4
+(pumpun paneeli) nayttavat lampomittarin kaytto-ohjeen.
