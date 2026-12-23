@@ -524,3 +524,7 @@ Pelisuunnittelu:
   ASENTAJA, 160 €, 60 min), huoltobudjetti 750 € ja kosketusmittaus
   mittarinäkymässä. Testattu DOSBox-Stagingissa: TEST OK ja
   SHOTS OK (24 kuvaa).
+- 2026-12-23: Käyttäjä hyväksyi 0.12.0:n ja pyysi yhdistämään
+  commitit päähaaraan. Haara yhdistettiin `main`-haaraan
+  (merge-commit 8837bbc); PR #4 suljettiin. Päähaarassa ovat nyt
+  versiot 0.1.0–0.12.0.

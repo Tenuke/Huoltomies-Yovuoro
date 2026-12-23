@@ -1,8 +1,7 @@
 # Ohjeet seuraavalle agentille – Huoltomies – Yövuoro
 
-Tila: 2026-12-23, versio 0.12.0 (haarassa
-freebuff/07f49c24e966222862f0575a, PR #4 avoinna). Lue ensin AGENTS.md
-ja PROJEKTI.md.
+Tila: 2026-12-23, versio 0.12.0 (`main`-haarassa). Lue ensin
+AGENTS.md ja PROJEKTI.md.
 
 ## Tilanne nyt
 
@@ -55,12 +54,11 @@ ja PROJEKTI.md.
   anturin 45 C:een; heating_supply_sensor_fault() kertoo tilan.
   Automaatio sulkee venttiilin (0 %) ja todellinen meno/paluu ovat
   22 C. Tehtävän 4 valmistuminen (AUTOMAATIOASENTAJA) poistaa vian.
-- Päähaarassa `main` ovat versiot 0.1.0–0.11.0 (0.11.0 merge-commit
-  317ffe4, PR #3 suljettu). Versio 0.12.0 on haarassa
-  freebuff/07f49c24e966222862f0575a; PR #4:
-  https://github.com/Tenuke/Huoltomies-Yovuoro/pull/4
-  Pidä PR #4 avoinna, pushaa commitit heti samaan haaraan. Yhdistä
-  päähaaraan vasta, kun käyttäjä on tyytyväinen ja vahvistaa.
+- Päähaarassa `main` ovat nyt kaikki versiot 0.1.0–0.12.0. Versio
+  0.12.0 yhdistettiin 2026-12-23 (merge-commit 8837bbc, PR #4
+  suljettu). Uusi kehitystyö aloitetaan uudesta haarasta `main`-haaran
+  päälle, commitit pushattaan heti ja pull request avataan ensimmäisen
+  pushin jälkeen.
 
 ## Valmis: anturiviat ja mittausten ristiintarkistus (0.12.0)
 
@@ -82,8 +80,7 @@ ja PROJEKTI.md.
 
 ## Seuraava vaihe: sovi käyttäjän kanssa
 
-Kun käyttäjä on tyytyväinen 0.12.0:aan, kysy varmistus PR #4:n
-yhdistämisestä päähaaraan. Sen jälkeen mahdollisia suuntia ovat:
+Uutta vaihetta ei ole vielä sovittu. Mahdollisia suuntia ovat:
 
 1. Anturiviat vaihe 2 (0.13.x): painemittarin tai automaation
    paineanturin vika, paluuveden lämpötila-anturi. Tarkennetaan omana
@@ -112,9 +109,10 @@ muistioihin ennen toteutusta.
 - Commitit suomeksi ilman ääkkösiä, loppuun:
   `🤖 Generated with Freebuff`
   `Co-Authored-By: Freebuff <noreply@freebuff.com>`
-- Pushaa heti (cloud_git). Tämän vaiheen PR on #4; älä avaa uutta pull
-  requestia, vaan pushaa samaan haaraan. Kun uusi vaihe aloitetaan
-  päähaarasta, avaa uusi PR ensimmäisen pushin jälkeen.
+- Pushaa heti (cloud_git). Uusi vaihe aloitetaan uudesta haarasta
+  `main`-haaran päälle ja uusi pull request avataan ensimmäisen
+  pushin jälkeen. Pidä PR avoinna, kunnes käyttäjä on tyytyväinen,
+  ja kysy sitten varmistus päähaaraan yhdistämisestä.
 - Vastaa käyttäjälle lyhyesti ja selkeästi suomeksi. Käyttäjä osaa
   koodata vain vähän ja testaa pelaamalla.
 - Älä käytä `npx convex`- tai muita pilvipalveluita; tämä on
