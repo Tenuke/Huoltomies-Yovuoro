@@ -13,7 +13,10 @@
 #include "shift_view.h"
 
 #define PLAYER_SPEED 4
-#define GAME_VERSION "0.7.0"
+#define MOVE_STEP    2   /* pixels drawn per frame while a key repeats */
+#define KEY_STEP     5   /* pixels added per arrow key press/repeat */
+#define MOVE_PENDING 10  /* max stored distance waiting for the next frame */
+#define GAME_VERSION "0.8.5"
 
 static const char *HUD_TEXT = "M=TEHTAVAT I=INVENTAARIO K=KIRJAUS ESC=VALIKKO";
 static char hud_shown[64] = "";
@@ -74,6 +77,7 @@ static void draw_clock(void)
 static void draw_room(void)
 {
     map_draw();
+    player_forget();
     player_draw();
     draw_hud(1);
 }
@@ -92,8 +96,11 @@ static void draw_tasks_panel(void)
         task = shift_active_task(i);
         st = shift_task_status(task);
         color = UI_TEXT;
-        if (st == SHIFT_TASK_DONE || st == SHIFT_TASK_HANDED)
+        if (st == SHIFT_TASK_DONE || st == SHIFT_TASK_HANDED ||
+            st == SHIFT_TASK_PRO)
             color = 10;
+        else if (st == SHIFT_TASK_ORDERED)
+            color = 11;
         else if (st == SHIFT_TASK_LOGGED)
             color = UI_TITLE;
         else
@@ -234,6 +241,21 @@ static int check_reports(void)
     return shown;
 }
 
+/* Show a popup for each finished professional job. Returns 1 if any
+   popup was shown. */
+static int check_pro_events(void)
+{
+    int task, shown;
+
+    shown = 0;
+    while ((task = shift_pending_pro_event()) >= 0) {
+        shift_ack_pro_event(task);
+        pro_event_view_show(task);
+        shown = 1;
+    }
+    return shown;
+}
+
 /* Returns 1 if the player chose to quit. */
 static int run_menu(void)
 {
@@ -269,6 +291,8 @@ static void run_test(void)
     int shift_open, pump_fail, pump_restart_ok, pump_again_run;
     int pump_again_stop, over_ok, log_opts_ok, log_ok, log2_ok;
     int log_minutes, reports_ok;
+    int pro_price_ok, pro_order_ok, pro_done_ok, pro_cancel_ok;
+    int pro_budget_ok, pro_pump_ok, pro_rad_ok, pro_note_ok;
     const char *restart_label;
     const char *restart_text;
     char clk[8];
@@ -477,6 +501,149 @@ static void run_test(void)
                shift_minutes_elapsed() == 9 &&
                shift_note_count() == 3);
 
+    /* Professionals: price with and without fault isolation. */
+    shift_init();
+    shift_advance_minutes(10);       /* task 2 report has arrived */
+    shift_ack_report(0);
+    shift_ack_report(1);
+    pro_price_ok = (shift_pro_base_price(1) == 190 &&
+                    shift_pro_price_now(1) == 240 &&
+                    shift_pro_price_now(2) == 300 &&
+                    shift_pro_has_good_log(1) == 0 &&
+                    shift_budget_start() == 600 &&
+                    shift_budget_left() == 600 &&
+                    shift_budget_spent() == 0 &&
+                    shift_order_state(1) == SHIFT_ORDER_NONE &&
+                    shift_order_can_order(0) == 1 &&
+                    shift_order_can_order(2) == 0);
+
+    /* Ordering: budget is charged, task is TILATTU, cannot cancel after
+       arrival, and the pressure is repaired when the work is done. */
+    shift_init();
+    shift_advance_minutes(10);
+    shift_ack_report(0);
+    shift_ack_report(1);
+    shift_log_task(1, 1);            /* proper handover log */
+    pro_price_ok = pro_price_ok &&
+                   shift_pro_has_good_log(1) == 1 &&
+                   shift_pro_price_now(1) == 190;
+    pro_order_ok = (shift_order_do(1) == 1 &&
+                    shift_order_price(1) == 190 &&
+                    shift_budget_spent() == 190 &&
+                    shift_budget_left() == 410 &&
+                    shift_order_state(1) == SHIFT_ORDER_ACTIVE &&
+                    shift_task_status(1) == SHIFT_TASK_ORDERED &&
+                    shift_order_can_order(1) == 0 &&
+                    shift_order_can_cancel(1) == 1 &&
+                    shift_order_do(1) == 0 &&
+                    shift_order_finish_minute(1) == 13 + 60 + 120);
+    shift_advance_minutes(59);
+    pro_cancel_ok = (shift_order_arrived(1) == 0 &&
+                     heating_pressure_dbar() == 7 &&
+                     shift_order_can_cancel(1) == 1);
+    shift_advance_minutes(1);
+    pro_cancel_ok = pro_cancel_ok && shift_order_arrived(1) == 1 &&
+                    shift_order_can_cancel(1) == 0 &&
+                    shift_order_cancel(1) == 0 &&
+                    shift_budget_spent() == 190;
+    shift_advance_minutes(119);
+    pro_done_ok = (shift_order_state(1) == SHIFT_ORDER_ACTIVE &&
+                   heating_pressure_dbar() == 7);
+    shift_advance_minutes(1);
+    pro_done_ok = pro_done_ok &&
+                  shift_order_state(1) == SHIFT_ORDER_DONE &&
+                  heating_pressure_dbar() == 14 &&
+                  heating_auto_pressure_alarm() == 0 &&
+                  shift_task_status(1) == SHIFT_TASK_PRO &&
+                  shift_pending_pro_event() == 1 &&
+                  shift_pro_event_line(1, 0)[0] != 0;
+    shift_ack_pro_event(1);
+    pro_done_ok = pro_done_ok && shift_pending_pro_event() == -1;
+
+    /* Cancel before arrival refunds the budget. */
+    shift_init();
+    shift_advance_minutes(10);
+    shift_ack_report(0);
+    shift_ack_report(1);
+    pro_cancel_ok = pro_cancel_ok && shift_order_do(1) == 1;
+    shift_advance_minutes(30);
+    pro_cancel_ok = pro_cancel_ok && shift_order_cancel(1) == 1 &&
+                    shift_budget_spent() == 0 &&
+                    shift_budget_left() == 600 &&
+                    shift_order_state(1) == SHIFT_ORDER_NONE &&
+                    shift_task_status(1) == SHIFT_TASK_OPEN &&
+                    shift_order_do(1) == 1 &&
+                    shift_budget_spent() == 240;
+
+    /* Budget limit: without fault isolation the three orders cost
+       200 + 240 + 300 = 740 EUR, more than the 600 EUR budget. */
+    shift_init();
+    shift_advance_minutes(30);
+    pro_budget_ok = (shift_order_do(0) == 1 &&
+                     shift_order_price(0) == 200 &&
+                     shift_order_do(1) == 1 &&
+                     shift_order_price(1) == 240 &&
+                     shift_budget_left() == 160 &&
+                     shift_order_can_order(2) == 0 &&
+                     shift_order_do(2) == 0 &&
+                     shift_budget_spent() == 440);
+
+    /* Professional repairs the pump: noise stops, pump keeps running
+       past 02:00 and does not stop again. */
+    shift_init();
+    shift_advance_minutes(30);
+    shift_ack_report(0);
+    shift_ack_report(1);
+    shift_ack_report(2);
+    shift_log_task(2, 1);            /* elapsed 33, good log */
+    pro_pump_ok = (shift_pro_price_now(2) == 250 &&
+                   shift_order_do(2) == 1 &&
+                   shift_order_price(2) == 250 &&
+                   shift_order_finish_minute(2) == 33 + 60 + 150);
+    shift_advance_minutes(209);      /* elapsed 242, before finish */
+    pro_pump_ok = pro_pump_ok && shift_order_state(2) == SHIFT_ORDER_ACTIVE;
+    shift_advance_minutes(1);        /* elapsed 243, 02:03 */
+    /* Network pressure is still low, so supply is 34 C (60 % transfer). */
+    pro_pump_ok = pro_pump_ok && shift_order_state(2) == SHIFT_ORDER_DONE &&
+                  heating_pump_noise() == 0 &&
+                  heating_pump_running() == 1 &&
+                  heating_supply_temp() == 34 &&
+                  shift_task_status(2) == SHIFT_TASK_PRO;
+    shift_advance_minutes(60);
+    pro_pump_ok = pro_pump_ok && heating_pump_running() == 1 &&
+                  shift_order_state(2) == SHIFT_ORDER_DONE;
+
+    /* Professional repairs the radiator in apartment 12. */
+    shift_init();
+    pro_rad_ok = (shift_order_do(0) == 1 &&
+                  shift_order_price(0) == 200 &&
+                  !heating_radiator_heats());
+    shift_advance_minutes(60);
+    pro_rad_ok = pro_rad_ok && !heating_radiator_heats() &&
+                 shift_task_status(0) == SHIFT_TASK_ORDERED;
+    shift_advance_minutes(60);
+    pro_rad_ok = pro_rad_ok && heating_radiator_heats() &&
+                 shift_task_status(0) == SHIFT_TASK_PRO &&
+                 shift_order_state(0) == SHIFT_ORDER_DONE &&
+                 shift_order_can_order(0) == 0;
+
+    /* Summary notes mention an unfinished order and the costs. */
+    shift_init();
+    shift_advance_minutes(30);
+    shift_log_task(2, 1);
+    shift_order_do(2);
+    pro_note_ok = 0;
+    for (i = 0; i < shift_note_count(); ++i) {
+        if (strstr(shift_note_text(i), "ASENTAJA TILATTU") != 0 &&
+            shift_task_status(2) == SHIFT_TASK_ORDERED)
+            pro_note_ok = 1;
+    }
+    for (i = 0; i < shift_note_count(); ++i) {
+        if (strstr(shift_note_text(i), "250 EUR") != 0)
+            pro_note_ok = pro_note_ok + 1;
+    }
+    pro_note_ok = (pro_note_ok == 2);
+
     draw_room();
     video_save_raw("TESTIMG.RAW");
 
@@ -509,6 +676,10 @@ static void run_test(void)
     printf("TEST log opts=%d minutes=%d ok=%d ok2=%d (want 1 3 1 1)\n",
            log_opts_ok, log_minutes, log_ok, log2_ok);
     printf("TEST reports ok=%d (want 1)\n", reports_ok);
+    printf("TEST pro price=%d order=%d done=%d cancel=%d\n",
+           pro_price_ok, pro_order_ok, pro_done_ok, pro_cancel_ok);
+    printf("TEST pro budget=%d pump=%d radiator=%d notes=%d (want 1)\n",
+           pro_budget_ok, pro_pump_ok, pro_rad_ok, pro_note_ok);
     if (x_wall == 520 && y_wall == 328 && y_block == 72 &&
         front == 0 && picked1 == 1 && count1 == 1 &&
         picked2 == 0 && count2 == 1 && board_ok &&
@@ -517,7 +688,9 @@ static void run_test(void)
         shift_open && pump_fail && pump_restart_ok &&
         pump_again_run == 1 && pump_again_stop && over_ok &&
         log_opts_ok && log_minutes == 3 && log_ok && log2_ok &&
-        reports_ok)
+        reports_ok && pro_price_ok && pro_order_ok && pro_done_ok &&
+        pro_cancel_ok && pro_budget_ok && pro_pump_ok && pro_rad_ok &&
+        pro_note_ok)
         printf("TEST OK\n");
     else
         printf("TEST FAIL\n");
@@ -601,6 +774,21 @@ static void run_shots(void)
     draw_room();
     draw_tasks_panel();
     video_save_raw("SHOT15.RAW");
+
+    /* Order screen without fault isolation (search fee added). */
+    order_view_draw(1);
+    video_save_raw("SHOT16.RAW");
+
+    /* Pump repaired by an ordered professional: popup and summary. */
+    shift_init();
+    shift_advance_minutes(30);
+    shift_log_task(2, 1);
+    shift_order_do(2);
+    shift_advance_minutes(210);
+    pro_event_view_draw(2);
+    video_save_raw("SHOT17.RAW");
+    summary_view_draw();
+    video_save_raw("SHOT18.RAW");
     shift_init();
 
     video_set_mode(0x03);
@@ -611,6 +799,9 @@ int main(int argc, char *argv[])
 {
     int key, old_x, old_y;
     int running = 1;
+    int pending = 0;
+    int move_dx = 0, move_dy = 0;
+    int step, moved, dx, dy, nx, ny;
 
     if (argc > 1 && strcmp(argv[1], "test") == 0) {
         video_set_mode(0x12);
@@ -623,6 +814,7 @@ int main(int argc, char *argv[])
     }
 
     video_set_mode(0x12);
+    input_init();
     shift_init();
     player_init(2, 2);
     draw_room();
@@ -636,59 +828,95 @@ int main(int argc, char *argv[])
         }
         if (check_reports())
             draw_room();
+        if (check_pro_events())
+            draw_room();
         draw_clock();
         key = input_read_key();
-        if (key == 0)
-            continue;
-
-        if (key == KEY_ESC) {
-            if (run_menu())
-                running = 0;
-            else
-                draw_room();
-            continue;
-        }
-        if ((key & 0xFF) == 'm' || (key & 0xFF) == 'M') {
-            show_tasks_panel();
-            draw_room();
-            continue;
-        }
-        if ((key & 0xFF) == 'i' || (key & 0xFF) == 'I') {
-            show_inventory_panel();
-            draw_room();
-            continue;
-        }
-        if ((key & 0xFF) == 'k' || (key & 0xFF) == 'K') {
-            show_log_view();
-            draw_room();
-            continue;
-        }
-        if (key == KEY_ENTER) {
-            int obj = front_object();
-
-            if (obj >= 0) {
-                if (world_object_opens_meter_view(obj))
-                    meter_view_show();
+        if (key != 0) {
+            if (key == KEY_ESC) {
+                pending = 0;
+                if (run_menu())
+                    running = 0;
                 else
-                    show_object_panel(obj);
-                draw_room();
+                    draw_room();
+                continue;
             }
-            continue;
+            if ((key & 0xFF) == 'm' || (key & 0xFF) == 'M') {
+                pending = 0;
+                show_tasks_panel();
+                draw_room();
+                continue;
+            }
+            if ((key & 0xFF) == 'i' || (key & 0xFF) == 'I') {
+                pending = 0;
+                show_inventory_panel();
+                draw_room();
+                continue;
+            }
+            if ((key & 0xFF) == 'k' || (key & 0xFF) == 'K') {
+                pending = 0;
+                show_log_view();
+                draw_room();
+                continue;
+            }
+            if (key == KEY_ENTER) {
+                int obj = front_object();
+
+                pending = 0;
+                if (obj >= 0) {
+                    if (world_object_opens_meter_view(obj))
+                        meter_view_show();
+                    else
+                        show_object_panel(obj);
+                    draw_room();
+                }
+                continue;
+            }
+
+            /* Arrow keys queue a short movement. The movement is
+               drawn in small steps on each frame, so the character
+               glides instead of jumping on every key repeat. */
+            nx = 0;
+            ny = 0;
+            if (key == KEY_UP)
+                ny = -1;
+            else if (key == KEY_DOWN)
+                ny = 1;
+            else if (key == KEY_LEFT)
+                nx = -1;
+            else if (key == KEY_RIGHT)
+                nx = 1;
+            else
+                continue;
+            if (nx != move_dx || ny != move_dy) {
+                move_dx = nx;
+                move_dy = ny;
+                pending = 0;
+            }
+            pending += KEY_STEP;
+            if (pending > MOVE_PENDING)
+                pending = MOVE_PENDING;
         }
 
+        if (pending <= 0)
+            continue;
+        step = (pending < MOVE_STEP) ? pending : MOVE_STEP;
         old_x = player_x();
         old_y = player_y();
-        if (key == KEY_UP)
-            player_move(0, -PLAYER_SPEED);
-        else if (key == KEY_DOWN)
-            player_move(0, PLAYER_SPEED);
-        else if (key == KEY_LEFT)
-            player_move(-PLAYER_SPEED, 0);
-        else if (key == KEY_RIGHT)
-            player_move(PLAYER_SPEED, 0);
+        player_move(move_dx * step, move_dy * step);
+        dx = player_x() - old_x;
+        if (dx < 0)
+            dx = -dx;
+        dy = player_y() - old_y;
+        if (dy < 0)
+            dy = -dy;
+        moved = dx + dy;
+        if (moved == 0)
+            pending = 0;
+        else
+            pending -= moved;
 
         if (player_x() != old_x || player_y() != old_y) {
-            map_redraw_area(old_x, old_y, PLAYER_SIZE, PLAYER_SIZE);
             player_draw();
             draw_hud(0);
         }

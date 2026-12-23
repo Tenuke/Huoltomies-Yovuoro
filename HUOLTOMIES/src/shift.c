@@ -18,6 +18,14 @@ static int next_pump_stop;
 static int log_opt[SHIFT_TASK_COUNT];
 static int report_acked[SHIFT_TASK_COUNT];
 
+/* Professionals: order state, schedule, charged price and budget. */
+static int budget_spent;
+static int order_state[SHIFT_TASK_COUNT];
+static int order_arrive[SHIFT_TASK_COUNT];
+static int order_finish[SHIFT_TASK_COUNT];
+static int order_price[SHIFT_TASK_COUNT];
+static int pro_event_pending[SHIFT_TASK_COUNT];
+
 static char text_buf[96];
 
 /* Task titles come from the resident's report, not from the fault. */
@@ -46,17 +54,71 @@ static const char *urgency_texts[4] = {
 };
 static const int urgency_colors[4] = { 12, 14, 15, 7 };
 
-static const char *status_texts[4] = {
-    "AVOIN", "VALMIS", "KIRJATTU", "LUOVUTETTU"
+static const char *status_texts[6] = {
+    "AVOIN", "VALMIS", "KIRJATTU", "LUOVUTETTU", "TILATTU", "HOIDETTU"
 };
+
+/* One suitable professional per task. Prices, work times and the
+   call-out time are game balance, not real-life cost estimates. */
+static const char *pro_names[SHIFT_TASK_COUNT] = {
+    "LVI-ASENTAJA", "LVI-ASENTAJA", "LVI-ASENTAJA"
+};
+static const int pro_base_prices[SHIFT_TASK_COUNT] = { 150, 190, 250 };
+static const int pro_work_mins[SHIFT_TASK_COUNT] = { 60, 120, 150 };
+static const char *pro_event_lines[SHIFT_TASK_COUNT][2] = {
+    { "PATTERIVENTTIILI AVATTU.", "PATTERI LAMPENEE." },
+    { "PAINE LISATTY JA VUOTO ETSITTY.", "PAINE ON NORMAALI." },
+    { "PUMPPU KORJATTU.", "AANI ON TASAINEN." }
+};
+
+static void minute_clock_text(int elapsed, char *buf)
+{
+    int total;
+
+    total = SHIFT_START_MIN + elapsed;
+    if (total >= 24 * 60)
+        total -= 24 * 60;
+    sprintf(buf, "%02d:%02d", total / 60, total % 60);
+}
+
+/* A proper handover log isolates the fault and keeps the base price. */
+static int task_good_log(int task)
+{
+    if (task < 0 || task >= SHIFT_TASK_COUNT)
+        return 0;
+    return log_opt[task] >= 0 && shift_log_option_good(task, log_opt[task]);
+}
+
+/* The professional has finished the job: repair the fault. */
+static void complete_order(int task)
+{
+    order_state[task] = SHIFT_ORDER_DONE;
+    pro_event_pending[task] = 1;
+    if (task == 0) {
+        heating_open_radiator_valve();
+    } else if (task == 1) {
+        heating_set_pressure_fault(0);
+    } else if (task == 2) {
+        heating_set_pump_noise(0);
+        heating_set_pump_stopped(0);
+        next_pump_stop = NO_MORE_STOP;
+    }
+}
 
 /* Stop the noisy pump once its time has come. The fault progresses by
    itself; logging or other work does not stop it. */
 static void update_faults(void)
 {
+    int i;
+
     if (elapsed_min >= next_pump_stop && heating_pump_running()) {
         heating_set_pump_stopped(1);
         next_pump_stop = NO_MORE_STOP;
+    }
+    for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
+        if (order_state[i] == SHIFT_ORDER_ACTIVE &&
+            elapsed_min >= order_finish[i])
+            complete_order(i);
     }
 }
 
@@ -75,9 +137,15 @@ void shift_init(void)
     manual_min = 0;
     elapsed_min = 0;
     next_pump_stop = PUMP_STOP_MIN;
+    budget_spent = 0;
     for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
         log_opt[i] = -1;
         report_acked[i] = 0;
+        order_state[i] = SHIFT_ORDER_NONE;
+        order_arrive[i] = -1;
+        order_finish[i] = -1;
+        order_price[i] = 0;
+        pro_event_pending[i] = 0;
     }
 }
 
@@ -332,8 +400,12 @@ int shift_task_status(int task)
 {
     if (task < 0 || task >= SHIFT_TASK_COUNT)
         return SHIFT_TASK_OPEN;
+    if (order_state[task] == SHIFT_ORDER_DONE)
+        return SHIFT_TASK_PRO;
     if (task == 0 && heating_radiator_heats())
         return SHIFT_TASK_DONE;
+    if (order_state[task] == SHIFT_ORDER_ACTIVE)
+        return SHIFT_TASK_ORDERED;
     if (log_opt[task] < 0)
         return SHIFT_TASK_OPEN;
     return shift_log_option_good(task, log_opt[task]) ?
@@ -350,6 +422,184 @@ void shift_notify_pump_restarted(void)
     next_pump_stop = elapsed_min + PUMP_RESTART_MIN;
 }
 
+const char *shift_pro_name(int task)
+{
+    if (task < 0 || task >= SHIFT_TASK_COUNT)
+        return "";
+    return pro_names[task];
+}
+
+int shift_pro_base_price(int task)
+{
+    if (task < 0 || task >= SHIFT_TASK_COUNT)
+        return 0;
+    return pro_base_prices[task];
+}
+
+int shift_pro_work_minutes(int task)
+{
+    if (task < 0 || task >= SHIFT_TASK_COUNT)
+        return 0;
+    return pro_work_mins[task];
+}
+
+int shift_pro_has_good_log(int task)
+{
+    return task_good_log(task);
+}
+
+int shift_pro_price_now(int task)
+{
+    if (task < 0 || task >= SHIFT_TASK_COUNT)
+        return 0;
+    if (task_good_log(task))
+        return pro_base_prices[task];
+    return pro_base_prices[task] + SHIFT_PRO_SEARCH_FEE;
+}
+
+int shift_pro_arrive_minutes(void)
+{
+    return SHIFT_PRO_ARRIVE_MIN;
+}
+
+int shift_order_state(int task)
+{
+    if (task < 0 || task >= SHIFT_TASK_COUNT)
+        return SHIFT_ORDER_NONE;
+    return order_state[task];
+}
+
+int shift_order_price(int task)
+{
+    if (task < 0 || task >= SHIFT_TASK_COUNT)
+        return 0;
+    if (order_state[task] != SHIFT_ORDER_NONE)
+        return order_price[task];
+    return shift_pro_price_now(task);
+}
+
+int shift_order_arrived(int task)
+{
+    if (task < 0 || task >= SHIFT_TASK_COUNT)
+        return 0;
+    return order_state[task] == SHIFT_ORDER_ACTIVE &&
+           elapsed_min >= order_arrive[task];
+}
+
+int shift_order_finish_minute(int task)
+{
+    if (task < 0 || task >= SHIFT_TASK_COUNT ||
+        order_state[task] != SHIFT_ORDER_ACTIVE)
+        return -1;
+    return order_finish[task];
+}
+
+void shift_order_arrive_time_text(int task, char *buf)
+{
+    if (task < 0 || task >= SHIFT_TASK_COUNT ||
+        order_state[task] == SHIFT_ORDER_NONE) {
+        strcpy(buf, "--:--");
+        return;
+    }
+    minute_clock_text(order_arrive[task], buf);
+}
+
+void shift_order_finish_time_text(int task, char *buf)
+{
+    if (task < 0 || task >= SHIFT_TASK_COUNT ||
+        order_state[task] == SHIFT_ORDER_NONE) {
+        strcpy(buf, "--:--");
+        return;
+    }
+    minute_clock_text(order_finish[task], buf);
+}
+
+int shift_budget_start(void)
+{
+    return SHIFT_BUDGET_START;
+}
+
+int shift_budget_spent(void)
+{
+    return budget_spent;
+}
+
+int shift_budget_left(void)
+{
+    return SHIFT_BUDGET_START - budget_spent;
+}
+
+int shift_order_can_order(int task)
+{
+    if (task < 0 || task >= SHIFT_TASK_COUNT)
+        return 0;
+    if (order_state[task] != SHIFT_ORDER_NONE)
+        return 0;
+    if (!shift_task_arrived(task))
+        return 0;
+    if (task == 0 && heating_radiator_heats())
+        return 0;
+    if (shift_pro_price_now(task) > shift_budget_left())
+        return 0;
+    return 1;
+}
+
+int shift_order_do(int task)
+{
+    if (!shift_order_can_order(task))
+        return 0;
+    order_price[task] = shift_pro_price_now(task);
+    budget_spent += order_price[task];
+    order_arrive[task] = elapsed_min + SHIFT_PRO_ARRIVE_MIN;
+    order_finish[task] = order_arrive[task] + pro_work_mins[task];
+    order_state[task] = SHIFT_ORDER_ACTIVE;
+    return 1;
+}
+
+int shift_order_can_cancel(int task)
+{
+    if (task < 0 || task >= SHIFT_TASK_COUNT)
+        return 0;
+    return order_state[task] == SHIFT_ORDER_ACTIVE &&
+           elapsed_min < order_arrive[task];
+}
+
+int shift_order_cancel(int task)
+{
+    if (!shift_order_can_cancel(task))
+        return 0;
+    budget_spent -= order_price[task];
+    order_price[task] = 0;
+    order_state[task] = SHIFT_ORDER_NONE;
+    order_arrive[task] = -1;
+    order_finish[task] = -1;
+    return 1;
+}
+
+int shift_pending_pro_event(void)
+{
+    int i;
+
+    for (i = 0; i < SHIFT_TASK_COUNT; ++i)
+        if (pro_event_pending[i])
+            return i;
+    return -1;
+}
+
+void shift_ack_pro_event(int task)
+{
+    if (task < 0 || task >= SHIFT_TASK_COUNT)
+        return;
+    pro_event_pending[task] = 0;
+}
+
+const char *shift_pro_event_line(int task, int line)
+{
+    if (task < 0 || task >= SHIFT_TASK_COUNT || line < 0 || line > 1)
+        return "";
+    return pro_event_lines[task][line];
+}
+
 int shift_note_count(void)
 {
     int i, n;
@@ -359,9 +609,13 @@ int shift_note_count(void)
         if (shift_task_status(i) == SHIFT_TASK_OPEN ||
             shift_task_status(i) == SHIFT_TASK_LOGGED)
             ++n;
+        if (order_state[i] == SHIFT_ORDER_ACTIVE)
+            ++n;
     }
     ++n;    /* pump condition */
     if (heating_pressure_dbar() < HEATING_PRESSURE_MIN_DBAR)
+        ++n;
+    if (budget_spent > 0)
         ++n;
     return n;
 }
@@ -388,6 +642,14 @@ const char *shift_note_text(int index)
             }
             ++n;
         }
+        if (order_state[i] == SHIFT_ORDER_ACTIVE) {
+            if (index == n) {
+                sprintf(text_buf,
+                        "TEHTAVA %d: ASENTAJA TILATTU, TYO KESKEN.", i + 1);
+                return text_buf;
+            }
+            ++n;
+        }
     }
     if (index == n) {
         if (!heating_pump_running())
@@ -400,18 +662,26 @@ const char *shift_note_text(int index)
     if (heating_pressure_dbar() < HEATING_PRESSURE_MIN_DBAR) {
         if (index == n)
             return "VERKON PAINE ON ALHAALLA. LAMMONSIIRTO ON HEIKENTYNYT.";
+        ++n;
+    }
+    if (budget_spent > 0 && index == n) {
+        sprintf(text_buf,
+                "AMMATTILAISKULUT %d EUR, BUDJETTIA JALJELLA %d EUR.",
+                budget_spent, SHIFT_BUDGET_START - budget_spent);
+        return text_buf;
     }
     return 0;
 }
 
 const char *shift_grade_text(void)
 {
-    int i, handled;
+    int i, handled, st;
 
     handled = 0;
     for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
-        if (shift_task_status(i) == SHIFT_TASK_DONE ||
-            shift_task_status(i) == SHIFT_TASK_HANDED)
+        st = shift_task_status(i);
+        if (st == SHIFT_TASK_DONE || st == SHIFT_TASK_HANDED ||
+            st == SHIFT_TASK_ORDERED || st == SHIFT_TASK_PRO)
             ++handled;
     }
     if (handled == SHIFT_TASK_COUNT && heating_pump_running())

@@ -91,3 +91,8 @@ Nämä työkaluideat on hyväksytty. Niitä voi muokata myöhemmin.
   ilmaista, ammattilainen maksaa huoltobudjetista.
 - 2026-12-22: Kustannuslähteet ja sääntö pätevyysrajoista kirjattu.
   Mielivaltaiset pistemenetykset kielletty.
+- 2026-12-23: Versiossa 0.8.0 huoltobudjetti otettu käyttöön:
+  600 € vuorolle. Ammattilaisen hinta maksetaan tilattaessa ja
+  peruutuksesta ennen saapumista maksu palautetaan. Ilman
+  vianrajausta hintaan lisätään 50 € selvityslisä. Summat ovat
+  pelitasapainotusta.

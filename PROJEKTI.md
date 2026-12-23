@@ -175,6 +175,19 @@ vahvistusta:
   opetuskäyttöön.
 - Agentti toimii apusuunnittelijana: se saa käyttää kaikkea omaa
   tietoaan ja hakea tarvittaessa uutta tietoa mm. internetistä.
+- Käyttäjä ei ymmärrä GitHubin käytöstä koodin kehityksessä käytännössä
+  mitään. Agentin tehtävä on käyttää GitHubia ja versioiden hallintaa
+  hyvien tapojen mukaan käyttäjän puolesta (commitit, haarat, pull
+  requestit, tagit). Ohje on tiedostossa [AGENTS.md](AGENTS.md).
+- Commitit puskataan GitHubiin heti niiden tekemisen jälkeen, ja
+  pull request avataan heti ensimmäisen pushin jälkeen. Myöhemmät
+  commitit samaan haaraan näkyvät samassa pull requestissa.
+  Käyttäjä ei osaa itse tarkistaa koodimuutoksia; hän testaa uutta
+  versiota pelaamalla ja antaa palautetta ja korjausehdotuksia.
+  Pull request on siis paikka, josta uutta versiota testataan, ja se
+  pidetään avoinna kunnes käyttäjä on tyytyväinen. Muutokset ja
+  testaus kerrotaan selkeästi suomeksi pull requestissa ja
+  loppuvastauksessa.
 - Mittaustiedon lähde ja näyttötapa ovat erillisiä asioita kaikilla
   suureilla (lämpötila, paine, virtaus, sähkövirta, pinnankorkeus,
   käyntiaika jne.). Laite näyttää vain oman tilansa (käy/seisoo, ääni,
@@ -209,6 +222,20 @@ vahvistusta:
   ilmoituksen jälkeen, ja tehtävän nimi tulee ilmoituksesta.
   Tehtävälista (M) ja huoltokirja (K) näyttävät kiireellisyyden,
   ilmoitusajan ja asukkaan kuvauksen.
+- Ammattilaiset (0.8.0): huoltokirjan tehtävälistasta painetaan T,
+  joka avaa valitun tehtävän tilausnäkymän. Jokaiselle tehtävälle on
+  yksi sopiva ammattilainen (LVI-asentaja) ja perushinta: patteri
+  150 €, verkon paine 190 €, pumppu 250 € (pelin tasapainotusta).
+  Tarkka luovutuskirjaus (tai korjatun patterin lyhyt kirjaus) ennen
+  tilausta pitää perushinnan; ilman vianrajausta lisätään 50 €
+  selvityslisä. Huoltobudjetti on 600 € ja hinta maksetaan
+  tilattaessa. Asentaja saapuu noin 60 min kuluttua; ennen saapumista
+  tilauksen voi perua (C) ilman kuluja. Asentajan saapumista ei
+  tarvitse odottaa: työ valmistuu taustalla ja peli ilmoittaa siitä.
+  Asentajan työ korjaa vian (paine palautuu tai pumppu korjataan).
+  Tehtävän tila on silloin TILATTU tai HOIDETTU. Tilatut ja hoidetut
+  tehtävät lasketaan hoidetuiksi vuoron yhteenvedossa, joka näyttää
+  myös ammattilaiskulut ja jäljellä olevan budjetin.
 
 ## Avoin idea: työkaverit
 
@@ -235,8 +262,7 @@ Pelisuunnittelu:
 - Miten resurssit vaikuttavat toisiinsa? Miten yövuoron tulos siirtyy
   seuraaviin öihin?
 - Miten puutteellinen kirjaus näkyy pelissä konkreettisesti?
-- Miten paljon ammattilaisen hinta nousee ilman vianrajausta?
-- Kuinka nopeasti ammattilainen tulee yöllä? Voiko tilauksen perua?
+  (0.8.0: puutteellinen kirjaus nostaa ammattilaisen hintaa 50 €.)
 - Miten useat yöt toimivat: onko yksi talo ja monta yötä, vai
   useita taloja?
 - Vaikuttaako yövuoron tulos seuraaviin öihin?
@@ -364,3 +390,57 @@ Pelisuunnittelu:
   puhelimitse, kiireellisyysluokat tekstinä ja värinä, ilmoitusnäkymä
   ja tehtävänimet ilmoituksen mukaan. Testattu DOSBox-Stagingissa:
   TEST OK, SHOTS OK (15 kuvaa).
+- 2026-12-23: Versio 0.8.0 (vaihe 7) toteutettu: ammattilaisen
+  tilaaminen (T huoltokirjassa), huoltobudjetti 600 €, vianrajauksen
+  vaikutus hintaan (+50 € ilman tarkkaa luovutuskirjausta),
+  peruutus ennen saapumista, asentajan työ taustalla ja ilmoitus
+  valmistumisesta, uudet tilat TILATTU ja HOIDETTU sekä
+  ammattilaiskulut yhteenvetoon. Testattu DOSBox-Stagingissa:
+  Open Watcom -käännös ilman virheitä, TEST OK, SHOTS OK (18 kuvaa).
+  Kuvat SHOT10, SHOT16, SHOT17 ja SHOT18 tarkistettu.
+- 2026-12-23: Kirjattu AGENTS.md:hen ja PROJEKTI.md:hen, että käyttäjä
+  ei ymmärrä GitHubin käytöstä koodin kehityksessä käytännössä mitään.
+  Agentin tehtävä on käyttää GitHubia ja versioiden hallintaa hyvien
+  tapojen mukaan käyttäjän puolesta.
+- 2026-12-23: Päätetty: commitit puskataan GitHubiin heti niiden
+  tekemisen jälkeen, jotta ne eivät jää vain agentin työtilaan.
+  Pushattu haara: freebuff/99157db78283311773ef0e78 (PR #1).
+- 2026-12-23: Päätetty: pull request avataan heti ensimmäisen pushin
+  jälkeen, ja myöhemmät commitit näkyvät samassa pull requestissa.
+  Käyttäjä osaa testata uutta versiota pelaamalla ja antaa palautetta
+  ja korjausehdotuksia. Pull request pidetään avoinna, kunnes käyttäjä
+  on tyytyväinen; korjaukset tehdään samaan haaraan ja samaan pull
+  requestiin. Muutokset ja testaus kerrotaan selkeästi suomeksi.
+- 2026-12-23: Versio 0.8.1 (korjaus pelaajapalautteen mukaan):
+  spriten piirto VGA:n kirjoitustilassa 2 (nopea, ei vilkkumista),
+  näppäimistön toisto nopeaksi (250 ms, 30 merkkiä/s) ja liikkuminen
+  tasaiseksi 2 pikselin askelin joka ruudunpäivityksellä.
+  Testattu DOSBox-Stagingissa: TEST OK, SHOTS OK (18 kuvaa).
+- 2026-12-23: Versio 0.8.2 (korjaus pelaajapalautteen mukaan):
+  lämmönjakohuoneen / mittariston piirto nopeutui. write_masked_byte
+  lukee vanhan tavun piirisalvoihin (volatile) ja kirjoittaa
+  set/reset-värillä ja bittimaskilla; sprite käyttää samaa
+  funktiota, joten sen läpinäkyvät pikselit ovat nyt oikein.
+  Testattu DOSBox-Stagingissa: TEST OK, SHOTS OK (18 kuvaa),
+  mittarinäkymä pikselilleen sama kuin ennen. shots -only kesti
+  6,2–6,5 s (ennen 8,4–11,1 s).
+- 2026-12-23: Versio 0.8.3 (korjaus pelaajapalautteen mukaan):
+  hahmon liike. Sprite piirretään tavu kerrallaan värikohtaisilla
+  maskeilla. Hahmon tausta tallennetaan muistiin ja palautetaan
+  liikkuessa, joten laattoja ei enää piirretä uudelleen kesken
+  liikkeen. Liikeaskel: KEY_STEP 5, MOVE_PENDING 10, MOVE_STEP 2.
+  Testattu: TEST OK, SHOTS OK, kuvat samat kuin 0.8.2:ssa,
+  liiketesti (kuva liikkeen jälkeen sama kuin tuore piirto).
+- 2026-12-23: Versio 0.8.4: hahmon piirto liikkeessä yhdellä
+  kirjoituksella. Vanhan ja uuden spriten alue rakennetaan muistissa
+  (puhdas tausta + uusi sprite) ja kirjoitetaan kerralla, joten
+  hahmon alaosa ei enää katoa välissä. player_erase -> player_forget.
+  Testattu: TEST OK, SHOTS OK (kuvat samat kuin 0.8.2), liiketesti OK.
+- 2026-12-23: Versio 0.8.5: suuntabugi korjattu. Pystysuunnan
+  jälkeen sivunappain ei toiminut, koska vanha move_dy nollasi uuden
+  sivusuunnan. Nyt nuolinappain asettaa suunnan suoraan.
+  Testattu: TEST OK, SHOTS OK.
+- 2026-12-23: Seuraava vaihe kirjattu: vaihe 8 (useampi huone ja
+  käytävä: lämmönjakohuone + käytävä + asunto 12, ovet ja
+  siirtyminen). Ohjeet uudelle agentille tiedostossa
+  SEURAAVA_AGENTTI.md. Tavoiteversio 0.9.0.

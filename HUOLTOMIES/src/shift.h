@@ -13,10 +13,24 @@
 #define SHIFT_URG_LOW    3   /* ei kiireellinen */
 
 /* Task states. */
-#define SHIFT_TASK_OPEN   0   /* nothing done, no log entry */
-#define SHIFT_TASK_DONE   1   /* fixed by the player */
-#define SHIFT_TASK_LOGGED 2   /* short log entry only */
-#define SHIFT_TASK_HANDED 3   /* careful handover entry */
+#define SHIFT_TASK_OPEN    0   /* nothing done, no log entry */
+#define SHIFT_TASK_DONE    1   /* fixed by the player */
+#define SHIFT_TASK_LOGGED  2   /* short log entry only */
+#define SHIFT_TASK_HANDED  3   /* careful handover entry */
+#define SHIFT_TASK_ORDERED 4   /* professional ordered, work in progress */
+#define SHIFT_TASK_PRO     5   /* fixed by an ordered professional */
+
+/* Professionals (ammattilaiset). The order goes to one task at a time.
+   The price is paid from the maintenance budget (huoltobudjetti). A
+   proper handover log gives the base price; without fault isolation a
+   search fee is added. The work happens in the background. */
+#define SHIFT_BUDGET_START   600   /* EUR, game balance */
+#define SHIFT_PRO_ARRIVE_MIN 60    /* night call-out time */
+#define SHIFT_PRO_SEARCH_FEE 50    /* EUR without fault isolation */
+
+#define SHIFT_ORDER_NONE   0   /* no professional ordered */
+#define SHIFT_ORDER_ACTIVE 1   /* ordered, on the way or working */
+#define SHIFT_ORDER_DONE   2   /* work finished, fault repaired */
 
 void shift_init(void);
 
@@ -60,6 +74,30 @@ int shift_log_option_good(int task, int opt);
 void shift_log_task(int task, int opt);
 int shift_task_logged(int task);
 const char *shift_task_log_text(int task);
+
+/* Professionals. */
+const char *shift_pro_name(int task);
+int shift_pro_base_price(int task);      /* price with a proper log entry */
+int shift_pro_price_now(int task);       /* price if ordered now */
+int shift_pro_work_minutes(int task);
+int shift_pro_has_good_log(int task);    /* fault isolated in log */
+int shift_pro_arrive_minutes(void);
+int shift_order_state(int task);         /* NONE / ACTIVE / DONE */
+int shift_order_price(int task);         /* charged or quoted price */
+int shift_order_arrived(int task);       /* professional at the site */
+int shift_order_can_order(int task);
+int shift_order_do(int task);            /* 1 if ordered, budget charged */
+int shift_order_can_cancel(int task);    /* only before arrival */
+int shift_order_cancel(int task);        /* 1 if cancelled, refunded */
+int shift_order_finish_minute(int task); /* elapsed minutes, -1 if none */
+void shift_order_arrive_time_text(int task, char *buf); /* "HH:MM" */
+void shift_order_finish_time_text(int task, char *buf); /* "HH:MM" */
+int shift_budget_start(void);
+int shift_budget_spent(void);
+int shift_budget_left(void);
+int shift_pending_pro_event(void);       /* task done, popup not seen */
+void shift_ack_pro_event(int task);
+const char *shift_pro_event_line(int task, int line); /* 0, 1 or "" */
 
 /* Called when the player restarts the pump from its panel. */
 void shift_notify_pump_restarted(void);

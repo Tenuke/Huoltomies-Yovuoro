@@ -508,6 +508,51 @@ Tila: toteutettu 2026-12-23 (versio 0.7.0).
 - main.c: tehtäväpaneeli, ilmoitusten näyttö pelisilmukassa, testit
   ja kuvatesti (15 kuvaa).
 
+## Toteutettu: vaihe 7 – ammattilaisen tilaaminen ja huoltobudjetti (0.8.0)
+
+Tila: toteutettu 2026-12-23 (versio 0.8.0).
+
+### Ammattilaiset
+
+- Jokaisella tehtävällä on yksi sopiva ammattilainen (LVI-asentaja).
+  Perushinnat: patteri 150 € (työ 60 min), verkon paine 190 €
+  (työ 120 min), pumppu 250 € (työ 150 min). Luvut ovat
+  pelitasapainotusta.
+- Vianrajaus: tarkka luovutuskirjaus (tai korjatun patterin lyhyt
+  kirjaus) ennen tilausta pitää perushinnan. Ilman sitä hinta on
+  perushinta + 50 € selvityslisä.
+- Huoltobudjetti on 600 €. Hinta vähennetään tilattaessa. Jos budjetti
+  ei riitä, tilausta ei voi tehdä (BUDJETTI EI RIITA).
+- Asentaja saapuu 60 min kuluttua tilauksesta ja valmistuu työn
+  keston jälkeen. Tilauksen voi perua ennen saapumista (C); maksu
+  palautetaan. Saapumisen jälkeen peruutus ei ole mahdollinen.
+- Pelaajan ei tarvitse odottaa: työ valmistuu taustalla
+  shift_tick/update_faults-kutsussa ja peli näyttää ASENTAJA KAYNYT
+  -ilmoituksen (kuten puhelinilmoitus).
+- Valmistuminen korjaa vian: patteriventtiili avataan,
+  heating_set_pressure_fault(0) (paine lisätty ja vuoto etsitty) tai
+  heating_set_pump_noise(0) + heating_set_pump_stopped(0) ja
+  next_pump_stop = NO_MORE_STOP (pumppu korjattu).
+
+### Tehtävien tilat ja yhteenveto
+
+- Uudet tilat: TILATTU (asentaja tilattu, työ kesken) ja HOIDETTU
+  (asentaja korjasi vian). Tilat näytetään väreinä ja tekstinä.
+- Yhteenveto kelpuuttaa tilatut ja hoidetut tehtävät hoidetuiksi
+  (oikea apu on onnistuminen). Huomioihin tulee kesken oleva tilaus,
+  ammattilaiskulut ja jäljellä oleva budjetti.
+
+### Moduulit
+
+- shift.c/shift.h: ammattilaisten tiedot, tilauksen tila, aikataulu,
+  hinnat, budjetti, peruutus, valmistuminen, ilmoitus ja huomiot.
+- shift_view.c/shift_view.h: order_view_draw/order_view_show
+  (tilausnäkymä, avataan T:llä huoltokirjan tehtävälistasta),
+  pro_event_view_draw/pro_event_view_show (ASENTAJA KAYNYT) sekä
+  asentajatiedot huoltokirjan tehtävälistassa.
+- main.c: ammattilaisilmoitukset pelisilmukassa, tehtävälistan
+  värit, testit ja kuvatesti (18 kuvaa).
+
 ## Terminologia
 
 - Pelissä käytetään vakiintuneita ammattitermejä, ei puhekieltä.
@@ -641,3 +686,47 @@ Tila: toteutettu 2026-12-23 (versio 0.7.0).
   kello 22:00, 22:10 ja 22:30, kiireellisyysluokat tekstinä ja värinä,
   puhelinilmoitusnäkymä ja tehtävänimet ilmoituksen mukaan. Testattu
   DOSBox-Stagingissa: TEST OK, SHOTS OK (15 kuvaa).
+- 2026-12-23: Versio 0.8.1: liikkumisen ja piirron korjaus.
+  video_draw_sprite käyttää VGA:n kirjoitustilaa 2 (write mode 2)
+  ja kirjoittaa tavun kerran kutakin väriä kohden. input_init()
+  asettaa näppäimistön toiston lyhyeksi ja nopeaksi. Hahmo liikkuu
+  2 pikselin askelin joka ruudunpäivityksellä (KEY_STEP 4,
+  MOVE_STEP 2, MOVE_PENDING 4). Testattu DOSBox-Stagingissa:
+  TEST OK, SHOTS OK (18 kuvaa).
+- 2026-12-23: Versio 0.8.0 (vaihe 7): ammattilaisen tilaaminen
+  (T huoltokirjassa), huoltobudjetti 600 €, +50 € selvityslisä ilman
+  vianrajausta, peruutus ennen saapumista, asentajan työ taustalla,
+  ASENTAJA KAYNYT -ilmoitus, tilat TILATTU ja HOIDETTU sekä
+  ammattilaiskulut yhteenvetoon. Testattu DOSBox-Stagingissa:
+  Open Watcom -käännös ilman virheitä, TEST OK, SHOTS OK (18 kuvaa).
+  Kuvat SHOT10, SHOT16, SHOT17 ja SHOT18 tarkistettu.
+- 2026-12-23: Versio 0.8.2: piirron nopeutus (lämmönjakohuone /
+  mittaristo). write_masked_byte lukee vanhan tavun VGA:n
+  piirisalvoihin volatile-muuttujan kautta ja kirjoittaa yhdellä
+  kirjoituksella set/reset-värillä ja bittimaskilla (GC 8).
+  write mode 2 ei toimi DOSBox-Stagingissa ilman piirisalvoja:
+  maskin ulkopuoliset pikselit saavat piirisalvojen vanhan arvon,
+  joten sprite korjattiin takaisin write_masked_byte-pohjaiseksi.
+  Testattu DOSBox-Stagingissa: TEST OK, SHOTS OK (18 kuvaa),
+  SHOT7 (mittarinäkymä) pikselilleen sama kuin ennen. shots -only
+  kesti 6,2–6,5 s (ennen 8,4–11,1 s).
+- 2026-12-23: Versio 0.8.3: hahmon liike ja piirto. Sprite
+  piirretään tavu kerrallaan värikohtaisilla bittimaskeilla.
+  video_save_block/video_restore_block tallentavat ja palauttavat
+  hahmon taustan (4 tasoa x 24 riviä x 4 tavua), joten liikkeen
+  aikana ei piirretä laattoja uudelleen. KEY_STEP 5, MOVE_PENDING 10,
+  MOVE_STEP 2. Testattu: TEST OK, SHOTS OK (18 kuvaa, samat kuin
+  0.8.2), liiketesti OK. 600 liikekuvaa: 1366 ms (vanha tapa 2271 ms).
+- 2026-12-23: Versio 0.8.4: hahmon alaosa katosi liikkeessä, koska
+  vanha kuva pyyhittiin taustaan ja uusi piirrettiin vasta sitten.
+  Nyt player_draw rakentaa vanhan ja uuden spriten unionialueen
+  muistiin (puhdas tausta + uusi sprite) ja kirjoittaa sen kerralla
+  taso kerrallaan. player_erase poistettu; draw_room kutsuu
+  player_forget-funktiota ennen map_draw-piirtoa. Testattu: TEST OK,
+  SHOTS OK (18 kuvaa, samat kuin 0.8.2), liiketesti OK.
+- 2026-12-23: Versio 0.8.5: suuntabugi. Nuolinappain asettaa nyt
+  suunnan suoraan (nx=0, ny=0 ennen kasittelya), joten pystysuunnan
+  jalkeen sivusuunta toimii. Testattu: TEST OK, SHOTS OK.
+- 2026-12-23: Seuraava vaihe (0.9.0) suunniteltu: useampi huone
+  (lämmönjakohuone, käytävä, asunto 12) ja ovien kautta siirtyminen.
+  Ohjeet uudelle agentille: SEURAAVA_AGENTTI.md.

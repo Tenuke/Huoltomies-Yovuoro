@@ -16,6 +16,167 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.8.5 - 2026-12-23
+------------------
+
+Korjaus liikkumiseen (pelaajapalaute: ylos tai alas liikkumisen
+jalkeen hahmo ei enaa liiku sivusuunnassa).
+
+- main.c: suunnan kasittely korjattu. Vanha koodi otti uuden
+  suunnan vanhan suunnan paalle, jolloin pystysuunnan jalkeen jaanyt
+  move_dy nollasi uuden sivusuunnan. Nyt jokainen nuolinappain
+  asettaa suunnan suoraan (sivunappain nollaa pystysuunnan ja
+  painvastoin), joten viimeksi painettu suunta toimii aina.
+
+Testattu: Open Watcom -kaannos ilman varoituksia. DOSBox-Stagingilla
+TEST OK ja SHOTS OK (18 kuvaa). Suuntalogiikka tarkistettu
+kaantamalla ja koodia lukemalla; liikkumista ei voitu kokeilla
+pelaamalla.
+
+0.8.4 - 2026-12-23
+------------------
+
+Korjaus hahmon piirtoon liikkuessa (pelaajapalaute: hahmon alaosa
+katoaa yha liikkuessa).
+
+- player.c: hahmon piirto tehdään nyt yhdellä kirjoituksella ilman
+  valissa olevaa tyhjaa kuvaa. Vanhan ja uuden spriten kattama alue
+  rakennetaan muistissa: puhdas tausta (vanhan spriten alta tallennettu
+  tausta ja sen ulkopuolelta ruudulta luettu tausta) ja sen paalle
+  uuden spriten pikselit. Koko alue kirjoitetaan ruudulle kertaalleen,
+  joten hahmo ei ehdi kadota valissa.
+- player.c/player.h: player_erase poistettu, tilalle player_forget,
+  jota draw_room kutsuu ennen koko huoneen uudelleenpiirtoa.
+- video_save_block ja video_restore_block sailyvat ennallaan.
+
+Testattu: Open Watcom -kaannos ilman varoituksia. DOSBox-Stagingilla
+TEST OK ja SHOTS OK (18 kuvaa), kaikki kuvat pikselilleen samat kuin
+versiossa 0.8.2. Liiketesti: hahmo liikutettiin eri suuntiin ja
+parittomilla askelilla; jokaisen vaiheen jalkeen liikkeessa piirretty
+kuva oli pikselilleen sama kuin tuoreeltaan piirretty huone hahmon
+kanssa. Liiketta ei voitu kokeilla pelaamalla.
+
+0.8.3 - 2026-12-23
+------------------
+
+Korjaus hahmon liikkeeseen (pelaajapalaute: hahmo liikkuu yha
+hitaasti ja siita katoaa liikkuessa osa).
+
+- video.c: video_draw_sprite piirtaa hahmon tavu kerrallaan. Jokaiselle
+  tavulle kootaan varikohtaiset bittimaskit ja jokainen vari
+  kirjoitetaan yhdella write_masked_byte-kutsulla. Aiemmin jokainen
+  pikseli piirrettiin erikseen.
+- video.c: write_masked_byte asettaa rekisterit suoraan (ei turhaa
+  bittimaskin 0xFF-valivalintaa).
+- video.c/player.c: uudet funktiot video_save_block ja
+  video_restore_block. Hahmon tausta tallennetaan muistiin, kun hahmo
+  piirretaan, ja palautetaan, kun hahmo liikkuu. Liikkeen aikana ei
+  enaa piirreta hahmon alta laattoja uudelleen (map_redraw_area), joten
+  hahmo ei katkea eika osa siita katoa.
+- main.c: liikeaskel suuremmaksi: KEY_STEP 5, MOVE_PENDING 10 ja
+  MOVE_STEP 2. Nappaimen pohjassa ollessa hahmo liikkuu 2 pikselia
+  joka ruudunpaivityksella (noin 140 pikselia sekunnissa 70 Hz:n
+  naytolla).
+
+Testattu: Open Watcom -kaannos ilman varoituksia. DOSBox-Stagingilla
+TEST OK ja SHOTS OK (18 kuvaa), kaikki kuvat pikselilleen samat kuin
+versiossa 0.8.2. Erillinen liiketesti: hahmo liikutettiin oikealle,
+alas, vasemmalle, ylos ja parittomilla askelilla, ja jokaisen
+vaiheen jalkeen kuva oli pikselilleen sama kuin tuoreeltaan piirretty
+huone. Nopeusmittaus (600 liikekuvaa): vanha tapa 2271 ms ja uusi
+tapa 1366 ms (sisaltaa DOSBoxin kaynnistyksen). Liiketta ei voitu
+kokeilla pelaamalla.
+
+0.8.2 - 2026-12-23
+------------------
+
+Korjaus piirron nopeuteen (pelaajapalaute: lammanjakohuoneen /
+mittariston piirto on hidas).
+
+- video.c: write_masked_byte kirjoittaa nyt yhdella luvulla ja
+  yhdella kirjoituksella. Ensin luetaan vanha tavu VGA:n piirisalvoihin
+  (latch), sitten kirjoitetaan set/reset-värilla ja bittimaskilla
+  (GC 8). Lukeminen tapahtuu volatile-muuttujan kautta, jotta
+  kaantaja ei voi poistaa sita. Talla tavalla maskin ulkopuoliset
+  pikselit sailyttavat vanhan värinsa. Vanha toteutus luki ja
+  kirjoitti nelja tasoa erikseen jokaiselle pikselille.
+- video.c: video_draw_sprite piirtaa hahmon uudelleen
+  write_masked_byte-funktiolla. Nain myos spriten lapinakyvat
+  pikselit saavat oikean taustavärin (0.8.1:n write mode 2 -versio
+  jatti niihin vanhoja piirisalvojen arvoja).
+- Mittariston ja lammanjakohuoneen piirto (viivat, ympyrat,
+  taytetyt ympyrat, teksti) kayttaa samaa funktiota, joten se
+  nopeutuu ilman erillisia muutoksia meter_view.c:hen.
+
+Testattu: Open Watcom -kaannos ilman virheita. DOSBox-Stagingilla
+TEST OK ja SHOTS OK (18 kuvaa). SHOT1-SHOT18 vertailtu vanhaan
+kuviin: mittarinakyma (SHOT7) ja muut kuvat ovat pikselilleen
+samoja lukuun ottamatta spriten lapinakyvia pikseleita, jotka
+nayttavat nyt lattian värin. Nopeus: HUOLTO.EXE shots -only kesti
+vanhalla 0.8.1:lla 8,4-11,1 s ja uudella 6,2-6,5 s (sisaltaa
+DOSBoxin kaynnistyksen).
+
+0.8.1 - 2026-12-23
+------------------
+
+Korjaus liikkumiseen ja piirtoon (pelaajapalaute).
+
+- video.c: spriten piirto uusiksi. Hahmo piirretaan VGA:n
+  kirjoitustilassa 2 (write mode 2) tavu kerrallaan: yksi kirjoitus
+  menee kaikkiin neljaan tasoon, ja bittimaski valitsee pikselit.
+  Jokainen tavu kirjoitetaan kerran kutakin siihen kuuluvaa varia
+  kohden. Aiemmin jokainen pikseli luettiin ja kirjoitettiin taso
+  kerrallaan, mika oli hidasta ja aiheutti vilkkumista liikkeessa.
+- input.c/input.h: input_init() asettaa nappaimiston toiston
+  lyhyeksi (250 ms) ja nopeaksi (30 merkia/s), jotta nuolinappaimen
+  pitaminen liikuttaa hahmoa tasaisesti.
+- main.c: liikkuminen muutettu tasaiseksi. Nuolinappain lisaa
+  liiketta 4 pikselia painallusta kohden (MOVE_PENDING), ja liike
+  piirretaan 2 pikselin askelissa joka ruudunpaivityksella (MOVE_STEP).
+  Nopeus sailyy samana, mutta hahmo liukuu eika hyppele.
+
+Testattu: Open Watcom -kaannos ilman virheita. DOSBox-Stagingilla
+TEST OK ja SHOTS OK (18 kuvaa). Kuvat SHOT1 ja SHOT4 tarkistettu:
+hahmo piirtyy oikein. Tasaista liiketta ei voitu kokeilla
+automaattisesti; se kaannettiin vain pelaamalla.
+
+0.8.0 - 2026-12-23
+------------------
+
+Ammattilaisen tilaaminen, huoltobudjetti ja vianrajaus (kehitysvaihe 7).
+
+- shift.c/shift.h: ammattilaistilaukset. Jokaiselle tehtavalle on yksi
+  sopiva ammattilainen (LVI-asentaja) ja perushinta: patteri 150 EUR
+  (tyo 60 min), lammitysverkon paine 190 EUR (tyo 120 min) ja
+  kiertovesipumppu 250 EUR (tyo 150 min). Asentaja saapuu noin 60 min
+  kuluttua tilauksesta.
+- Vianrajaus: tarkka luovutuskirjaus (tai korjatun patterin lyhyt
+  kirjaus) ennen tilausta pitää perushinnan. Ilman kunnollista
+  kirjausta hintaan lisataan 50 EUR selvityslisa.
+- Huoltobudjetti: 600 EUR (pelitasapainotusta). Hinta maksetaan
+  tilattaessa. Tilauksen voi perua ennen asentajan saapumista (C),
+  jolloin maksu palautetaan. Asentajan saapumista ei tarvitse odottaa;
+  tyo valmistuu taustalla ja peli ilmoittaa siita.
+- Asentajan tyo korjaa vian: patteriventtiili avataan, verkon paine
+  palautetaan normaaliksi (paine lisataan ja vuoto etsitaan) tai
+  pumppu korjataan (kolina loppuu eika pumppu enaa pysahdy).
+- Tehtavien tilat: uudet TILATTU (asentaja tilattu, tyo kesken) ja
+  HOIDETTU (asentaja korjasi vian). Yhteenveto kelpuuttaa tilatut ja
+  hoidetut tehtavat hoidetuiksi ja kertoo ammattilaiskulut ja
+  jaljella olevan budjetin.
+- shift_view.c/shift_view.h: tilausnakyma (order_view_draw/show)
+  huoltokirjan tehtavalistasta napeilla T, ASENTAJA KAYNYT -ilmoitus
+  (pro_event_view_draw/show) seka huoltokirjan tehtavarivien
+  asentajatiedot.
+- main.c: ammattilaisilmoitus naytetaan pelisilmukassa kuten
+  puhelinilmoitus. Testi tarkistaa hinnat vianrajauksella ja ilman,
+  budjetin, peruutuksen, asentajan korjaamat viat ja huomiot.
+  Kuvatesti piirtaa 18 kuvaa (SHOT16-SHOT18 uusia).
+
+Testattu: Open Watcom -kaannos ilman virheita (0 warnings, 0 errors).
+DOSBox-Stagingissa TEST OK ja SHOTS OK (18 kuvaa). Nayttokuvat
+SHOT10, SHOT16, SHOT17 ja SHOT18 tarkistettu.
+
 0.7.0 - 2026-12-23
 ------------------
 

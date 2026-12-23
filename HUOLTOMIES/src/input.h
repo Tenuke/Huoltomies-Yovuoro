@@ -9,6 +9,9 @@
 #define KEY_LEFT 0x4B00
 #define KEY_RIGHT 0x4D00
 
+/* Set a short key repeat delay and a fast repeat rate (BIOS typematic). */
+void input_init(void);
+
 /* Returns one key code, or 0 if no key is waiting. */
 int input_read_key(void);
 

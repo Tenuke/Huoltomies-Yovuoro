@@ -86,34 +86,28 @@ static void fill_bytes(unsigned char __far *p, int count, unsigned char color)
     fill_end();
 }
 
-/* Change only the pixels selected by mask in one byte. The byte is read
-   plane by plane, changed in software and written back plane by plane.
-   This does not depend on the VGA latches. */
+/* Write the pixels selected by mask in one byte with one color.
+   Uses write mode 0 with set/reset: the color goes to the four planes
+   through the set/reset register, and the bit mask (GC 8) selects the
+   pixels. A read before the write loads the VGA latches with the old
+   byte, so the pixels outside the mask keep their old values. The
+   read goes through a volatile variable, so the compiler cannot drop
+   it. This is much faster than reading and writing the four planes
+   separately. */
+static volatile unsigned char latch_sink;
+
 static void write_masked_byte(unsigned char __far *p, unsigned char mask,
                               unsigned char color)
 {
-    unsigned char oldb[4];
-    unsigned char newb;
-    int plane;
-
-    for (plane = 0; plane < 4; ++plane) {
-        gc_write(4, plane);
-        oldb[plane] = *p;
-    }
-    gc_write(7, 0x0F);          /* color don't care */
-    gc_write(1, 0x00);          /* set/reset off */
+    latch_sink = *p;            /* load the latches with the old byte */
+    gc_write(0, color & 0x0F);
+    gc_write(1, 0x0F);          /* enable set/reset on all planes */
     gc_write(3, 0x00);
-    gc_write(5, 0x00);          /* write mode 0 */
+    gc_write(5, 0x00);          /* write mode 0, read mode 0 */
     gc_write(6, 0x05);
-    for (plane = 0; plane < 4; ++plane) {
-        if (color & (1 << plane))
-            newb = oldb[plane] | mask;
-        else
-            newb = oldb[plane] & (unsigned char)~mask;
-        sc_write(2, 1 << plane);
-        *p = newb;
-    }
     sc_write(2, 0x0F);
+    gc_write(8, mask);          /* bit mask: only these pixels */
+    *p = 0xFF;
 }
 
 void video_clear(unsigned char color)
@@ -268,27 +262,118 @@ void video_fill_circle(int cx, int cy, int r, unsigned char color)
 void video_draw_sprite(int x, int y, const unsigned char *sprite,
                        int w, int h, unsigned char transparent)
 {
-    int sx, sy, px, py;
-    unsigned char color;
+    int sy, bx, px, py, color, i;
+    int x0, x1, bx0, bx1;
+    unsigned char masks[16];
+    unsigned char __far *p;
 
     if (w <= 0 || h <= 0)
         return;
+    x0 = x;
+    x1 = x + w;
+    if (x0 < 0)
+        x0 = 0;
+    if (x1 > VGA_WIDTH)
+        x1 = VGA_WIDTH;
+    if (x0 >= x1)
+        return;
+    bx0 = x0 >> 3;
+    bx1 = (x1 - 1) >> 3;
+
+    /* Draw one byte at a time: collect which pixels of the byte
+       belong to each color, then write each color with one masked
+       write. write_masked_byte reads the byte first, so the colors
+       already written and the transparent pixels stay untouched. */
     for (sy = 0; sy < h; ++sy) {
         py = y + sy;
         if (py < 0 || py >= VGA_HEIGHT)
             continue;
-        for (sx = 0; sx < w; ++sx) {
-            color = sprite[sy * w + sx];
-            if (color == transparent)
-                continue;
-            px = x + sx;
-            if (px < 0 || px >= VGA_WIDTH)
-                continue;
-            write_masked_byte(VGA + py * VGA_STRIDE + (px >> 3),
-                              (unsigned char)(0x80 >> (px & 7)), color);
+        p = VGA + py * VGA_STRIDE;
+        for (bx = bx0; bx <= bx1; ++bx) {
+            for (i = 0; i < 16; ++i)
+                masks[i] = 0;
+            for (px = bx * 8; px < bx * 8 + 8; ++px) {
+                if (px < x0 || px >= x1)
+                    continue;
+                color = sprite[sy * w + (px - x)];
+                if (color == transparent)
+                    continue;
+                masks[color & 0x0F] |=
+                    (unsigned char)(0x80 >> (px & 7));
+            }
+            for (color = 0; color < 16; ++color) {
+                if (masks[color] == 0)
+                    continue;
+                write_masked_byte(p + bx, masks[color],
+                                  (unsigned char)color);
+            }
         }
     }
 }
+
+/* Save and restore a byte-aligned block of the screen through the four
+   VGA planes. Used to erase the player quickly: the background under
+   the sprite is saved when the sprite is drawn and restored when the
+   player moves, so the tiles do not need to be drawn again. */
+void video_save_block(int x, int y, int w, int h, unsigned char *buf)
+{
+    int plane, row, i, bx0, bytes;
+    unsigned char __far *p;
+
+    if (w <= 0 || h <= 0)
+        return;
+    bx0 = x >> 3;
+    bytes = ((x + w - 1) >> 3) - bx0 + 1;
+    gc_write(0, 0x00);
+    gc_write(1, 0x00);
+    gc_write(3, 0x00);
+    gc_write(5, 0x00);
+    gc_write(6, 0x05);
+    gc_write(7, 0x0F);          /* read map select: 1 for each plane */
+    gc_write(8, 0xFF);
+    sc_write(2, 0x0F);
+    for (plane = 0; plane < 4; ++plane) {
+        gc_write(4, plane);
+        p = VGA + y * VGA_STRIDE + bx0;
+        for (row = 0; row < h; ++row) {
+            for (i = 0; i < bytes; ++i)
+                buf[(plane * h + row) * bytes + i] = p[i];
+            p += VGA_STRIDE;
+        }
+    }
+    gc_write(4, 0);
+}
+
+void video_restore_block(int x, int y, int w, int h,
+                         const unsigned char *buf)
+{
+    int plane, row, i, bx0, bytes;
+    unsigned char __far *p;
+
+    if (w <= 0 || h <= 0)
+        return;
+    bx0 = x >> 3;
+    bytes = ((x + w - 1) >> 3) - bx0 + 1;
+    gc_write(0, 0x00);
+    gc_write(1, 0x00);
+    gc_write(3, 0x00);
+    gc_write(5, 0x00);
+    gc_write(6, 0x05);
+    gc_write(8, 0xFF);
+    for (plane = 0; plane < 4; ++plane) {
+        sc_write(2, 1 << plane);
+        p = VGA + y * VGA_STRIDE + bx0;
+        for (row = 0; row < h; ++row) {
+            for (i = 0; i < bytes; ++i)
+                p[i] = buf[(plane * h + row) * bytes + i];
+            p += VGA_STRIDE;
+        }
+    }
+    sc_write(2, 0x0F);
+    gc_write(1, 0x00);
+    gc_write(8, 0xFF);
+}
+
 
 /* Wait for the start of a vertical retrace. */
 void video_wait_vsync(void)

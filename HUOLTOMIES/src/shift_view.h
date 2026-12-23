@@ -14,6 +14,14 @@ void log_view_show(void);
 void report_view_draw(int task);
 void report_view_show(int task);
 
+/* Ordering a professional for a task (T in the log view). */
+void order_view_draw(int task);
+void order_view_show(int task);
+
+/* Popup when an ordered professional has finished the work. */
+void pro_event_view_draw(int task);
+void pro_event_view_show(int task);
+
 void summary_view_draw(void);
 void summary_view_show(void);
 

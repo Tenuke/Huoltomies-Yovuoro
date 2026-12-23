@@ -43,3 +43,7 @@ pelattava.
   noin 8 minuuttia (kello 22:00–06:00).
 - 2026-12-23: Versio 0.7.0 (vaihe 6): vikailmoitukset puhelimitse ja
   kiireellisyysluokat. Tehtävät syntyvät asukkaiden ilmoituksista.
+- 2026-12-23: Versio 0.8.0 (vaihe 7): ammattilaisen tilaaminen ja
+  huoltobudjetti. Pelaaja voi tilata LVI-asentajan tehtävälle,
+  rajata vian kirjauksella hinnan pitämiseksi tai perua tilauksen
+  ennen asentajan saapumista.
