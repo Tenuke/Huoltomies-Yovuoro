@@ -229,8 +229,9 @@ vahvistusta:
   150 €, verkon paine 190 €, pumppu 250 € (pelin tasapainotusta).
   Tarkka luovutuskirjaus (tai korjatun patterin lyhyt kirjaus) ennen
   tilausta pitää perushinnan; ilman vianrajausta lisätään 50 €
-  selvityslisä. Huoltobudjetti on 600 € (nostettu 750 €:oon
-  versiossa 0.12.0) ja hinta maksetaan tilattaessa. Asentaja saapuu noin 60 min kuluttua; ennen saapumista
+  selvityslisä. Huoltobudjetti on 1000 € (nostettu 750 €:oon
+  versiossa 0.12.0 ja 1000 €:oon versiossa 0.13.0) ja hinta
+  maksetaan tilattaessa. Asentaja saapuu noin 60 min kuluttua; ennen saapumista
   tilauksen voi perua (C) ilman kuluja. Asentajan saapumista ei
   tarvitse odottaa: työ valmistuu taustalla ja peli ilmoittaa siitä.
   Asentajan työ korjaa vian (paine palautuu tai pumppu korjataan).
@@ -266,6 +267,17 @@ vahvistusta:
   (160 €, 60 min). Huoltobudjetti on 750 €. Mittarinäkymässä L
   mittaa kosketusmittarilla meno- ja paluuputken. Tarkemmat tiedot:
   [Anturiviat](muistiot/anturiviat.md).
+- Lisää anturivikoja (0.13.0): ulkolämpötila-anturi voi jumittua
+  +10 °C:een, jolloin automaatio laskee säätökäyrän väärästä
+  lukemasta ja patterit jäävät haaleiksi (meno 30 °C, paluu 26 °C,
+  venttiili 15 %). Käyttöveden lämpötila-anturi voi jumittua
+  tavoitearvoon 58 °C:een, jolloin todellinen käyttövesi on 22 °C ja
+  automaation näyttö väittää 58 °C. Huoltokirjassa on nyt kuusi
+  tehtävää: asunto 8 ilmoittaa kello 23:30 haaleista pattereista ja
+  asunto 3 kello 00:00 kylmästä vedestä. Molemmat korjaa
+  AUTOMAATIOASENTAJA (140 € / 60 min ja 110 € / 45 min).
+  Huoltobudjetti on 1000 €. Tarkemmat tiedot:
+  [Anturiviat](muistiot/anturiviat.md).
 
 ## Avoin idea: työkaverit
 
@@ -282,10 +294,11 @@ Tulevat kehityssuunnat on koottu muistioon
 tallennus sekä anturiviat ja mittausten ristiintarkistus.
 
 Kehityssuunta 3 (anturiviat ja mittausten ristiintarkistus) on
-aloitettu: vaihe 1 toteutettiin versiossa 0.12.0 (ks.
-[Anturiviat](muistiot/anturiviat.md)). Vaiheet 2 ja 3 (paine- ja
-paluuvesianturin viat, johdotus- ja monimutkaisemmat viat) ovat
-vielä ideoita.
+aloitettu: vaihe 1 toteutettiin versiossa 0.12.0 ja vaihe 2
+versiossa 0.13.0 (ks. [Anturiviat](muistiot/anturiviat.md)).
+Paine- ja paluuvesianturin viat sekä johdotus- ja monimutkaisemmat
+viat ovat vielä ideoita. Paineanturivialle ei ole toistaiseksi hyvää
+asukasilmoitusta.
 
 Peli ja tekniikka:
 
@@ -528,3 +541,11 @@ Pelisuunnittelu:
   commitit päähaaraan. Haara yhdistettiin `main`-haaraan
   (merge-commit 8837bbc); PR #4 suljettiin. Päähaarassa ovat nyt
   versiot 0.1.0–0.12.0.
+- 2026-12-23: Käyttäjä pyysi suunnittelemaan ja toteuttamaan lisää
+  vikoja. Versio 0.13.0 toteutettu: ulkolämpötila-anturin vika
+  (anturi jumissa +10 °C, säätökäyrän tavoite 30 °C, patterit
+  haaleita) ja käyttöveden lämpötila-anturin vika (anturi jumissa
+  58 °C, todellinen käyttövesi 22 °C), tehtävät 5 ja 6
+  (AUTOMAATIOASENTAJA 140 € / 60 min ja 110 € / 45 min), budjetti
+  1000 € ja kuuden tehtävän asettelut. Testattu DOSBox-Stagingissa:
+  TEST OK ja SHOTS OK (28 kuvaa).

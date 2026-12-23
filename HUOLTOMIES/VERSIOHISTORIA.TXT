@@ -16,6 +16,57 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.13.0 - 2026-12-23
+-------------------
+
+Lisaa anturivikoja (kehityssuunta 3, vaihe 2).
+
+- heating.c/heating.h: uusi vika ulkolampotila-anturi jumissa +10
+  C:ssa (heating_set_outdoor_sensor_fault,
+  heating_outdoor_sensor_fault). Automaatio valitsee saatokayran
+  mitatusta ulkolampotilasta: tavoite on 30 C (terveella anturilla
+  -5 C -> 42 C). Todellinen meno on 30 C, paluu 26 C, teho 50 kW,
+  virtaus 1.1 m3/h ja venttiili 15 %. Patterin pinta on 28 C.
+  Matalalla paineella meno on 26 C, paluu 24 C, venttiili 24 % ja
+  teho 30 kW.
+- heating.c/heating.h: uusi vika kayttoveden lampotila-anturi
+  jumissa tavoitearvossa 58 C:ssa (heating_set_dhw_sensor_fault,
+  heating_dhw_sensor_fault). Todellinen kayttovesi on silloin 22 C
+  (heating_dhw_temp), mutta automaatio nayttaa 58 C
+  (heating_auto_dhw_temp). heating_init nollaa molemmat viat.
+- meter_view.c: KAYTTOVESI-laatikon LAMPOTILA-rivi nayttaa
+  automaation anturalukemaa (heating_auto_dhw_temp); kiekkomittari
+  nayttaa edelleen todellista lampotilaa.
+- shift.c/shift.h: kaksi uutta tehtavaa. Tehtava 5 (indeksi 4)
+  "5. PATTERIT OVAT HAALEITA (ASUNTO 8)": ilmoitus klo 23:30,
+  KIIREELLINEN, rivit "ULKONA ON KOVA PAKKANEN." / "PATTERIT OVAT
+  VAIN HAALEITA.". Tehtava 6 (indeksi 5) "6. LAMMIN VESI ON KYLMAA
+  (ASUNTO 3)": ilmoitus klo 00:00, VALITON, rivit "SUIHKUSSA TULEE
+  VAIN KYLMAA VETTA." / "LAMMINVETTA EI TULE OLLENKAAN.".
+  Molemmat korjaa AUTOMAATIOASENTAJA: 140 EUR / 60 min ja
+  110 EUR / 45 min. Valmistuminen poistaa vian. Huoltobudjetti
+  nostettiin 1000 EUR:oon (perushinnat 150 + 190 + 250 + 160 + 140
+  + 110 = 1000 EUR). Kirjaustekstit ja kaksi uutta huomiorivia.
+  Vuoron alussa on nyt kuusi vikaa.
+- shift_view.c ja main.c: tehtavien 5 ja 6 ilmoitusajat, kuuden
+  tehtavan asettelut tehtavalistaan (M), huoltokirjaan ja
+  yhteenvetoon (enintaan 12 huomiota). Uudet kuvat SHOT25-SHOT28
+  (yhteensa 28 kuvaa). HUOLTO.EXE:n versio 0.13.0.
+
+Testattu: Open Watcom -kaannos ilman varoituksia (13 moduulia).
+DOSBox-Stagingilla TEST OK ja SHOTS OK (28 kuvaa). Testi tarkistaa
+muun muassa ulkolampotila-anturin vian (auto 10 C, tavoite 30 C,
+meno 30 C, paluu 26 C, venttiili 15 %, patteri 28 C), yhdistelman
+matalan paineen kanssa (meno 26 C, paluu 24 C, venttiili 24 %),
+kayttoveden anturivian (todellinen 22 C, automaatio 58 C), tehtavien
+5 ja 6 ilmoitukset (klo 23:30 ja 00:00), kirjaukset, ammattilaisen
+(140/190 EUR ja 110/160 EUR), korjaukset, budjetin 1000 EUR ja
+kuuden tehtavan tilaamisen perushinnoilla. Kuvat SHOT2, SHOT10,
+SHOT12, SHOT15, SHOT18, SHOT24 ja SHOT25-SHOT28 tarkistettiin.
+L-nappaimen toimintaa mittarinakymassa ja pelaamista oikeassa
+pelisilmukassa ei voi kokeilla automaattisesti; ne pitaa kokeilla
+pelaamalla.
+
 0.12.0 - 2026-12-23
 -------------------
 

@@ -63,7 +63,7 @@ void log_view_draw(int screen, int task, int sel)
         ui_panel(16, 44, 608, 360, "TEHTAVAT JA KIRJAUKSET");
         for (i = 0; i < shift_active_count(); ++i) {
             row = shift_active_task(i);
-            y = 84 + i * 84;
+            y = 80 + i * 52;
             color = (sel == i) ? C_YELLOW : C_WHITE;
             font_draw_text(28, y, ">", (sel == i) ? C_YELLOW : C_BLUE, 2);
             font_draw_text(48, y, shift_task_title(row),
@@ -73,10 +73,10 @@ void log_view_draw(int screen, int task, int sel)
                            y + 4, shift_urgency_text(urg),
                            (unsigned char)shift_urgency_color(urg), 1);
             sprintf(buf, "TILA: %s", shift_task_status_text(row));
-            font_draw_text(48, y + 24, buf,
+            font_draw_text(48, y + 18, buf,
                            status_color(shift_task_status(row)), 1);
             if (shift_task_logged(row))
-                font_draw_text(60, y + 40, shift_task_log_text(row), C_GRAY, 1);
+                font_draw_text(60, y + 29, shift_task_log_text(row), C_GRAY, 1);
             if (shift_order_state(row) == SHIFT_ORDER_ACTIVE) {
                 if (shift_order_arrived(row)) {
                     shift_order_finish_time_text(row, clk);
@@ -85,11 +85,11 @@ void log_view_draw(int screen, int task, int sel)
                     shift_order_arrive_time_text(row, clk);
                     sprintf(buf, "ASENTAJA TILATTU, SAAPUU KLO %s", clk);
                 }
-                font_draw_text(60, y + 56, buf, C_LCYAN, 1);
+                font_draw_text(60, y + 40, buf, C_LCYAN, 1);
             } else if (shift_order_state(row) == SHIFT_ORDER_DONE) {
                 sprintf(buf, "ASENTAJA KAYNYT, LASKU %d EUR",
                         shift_order_price(row));
-                font_draw_text(60, y + 56, buf, C_GRAY, 1);
+                font_draw_text(60, y + 40, buf, C_GRAY, 1);
             }
         }
         text_centered(VGA_WIDTH / 2, 440,
@@ -335,23 +335,23 @@ void summary_view_draw(void)
     text_centered(VGA_WIDTH / 2, 8, "YOVUORON YHTEENVETO", C_YELLOW, 2);
     text_centered(VGA_WIDTH / 2, 30, "TYOVUORO KLO 22:00 - 06:00", C_GRAY, 1);
 
-    ui_panel(16, 48, 608, 176, "TEHTAVAT");
+    ui_panel(16, 42, 608, 222, "TEHTAVAT");
     for (i = 0; i < shift_task_count(); ++i) {
-        y = 88 + i * 34;
+        y = 82 + i * 28;
         font_draw_text(36, y, shift_task_title(i), C_WHITE, 2);
-        font_draw_text(48, y + 19, shift_task_status_text(i),
+        font_draw_text(48, y + 16, shift_task_status_text(i),
                        status_color(shift_task_status(i)), 1);
     }
 
-    ui_panel(16, 228, 608, 150, "HUOMIOT");
+    ui_panel(16, 268, 608, 166, "HUOMIOT");
     n = shift_note_count();
-    for (i = 0; i < n && i < 8; ++i) {
-        y = 270 + i * 14;
+    for (i = 0; i < n && i < 12; ++i) {
+        y = 308 + i * 10;
         font_draw_text(36, y, shift_note_text(i), C_WHITE, 1);
     }
 
-    text_centered(VGA_WIDTH / 2, 392, shift_grade_text(), C_YELLOW, 2);
-    text_centered(VGA_WIDTH / 2, 444, "ENTER = LOPETA VUORO", C_GRAY, 2);
+    text_centered(VGA_WIDTH / 2, 438, shift_grade_text(), C_YELLOW, 2);
+    text_centered(VGA_WIDTH / 2, 460, "ENTER = LOPETA VUORO", C_GRAY, 2);
 }
 
 void summary_view_show(void)

@@ -296,7 +296,7 @@ static void draw_dhw(void)
     text_centered(PANEL_X3 + 102, 236, "KAYTTOVESI", C_GRAY, 1);
 
     draw_box(PANEL_X3 + 8, 278, 188, 88, "KAYTTOVESI");
-    sprintf(buf, "LAMPOTILA %d C", heating_dhw_temp());
+    sprintf(buf, "LAMPOTILA %d C", heating_auto_dhw_temp());
     font_draw_text(PANEL_X3 + 16, 304, buf, C_WHITE, 2);
     sprintf(buf, "TAVOITE %d C", heating_dhw_target_temp());
     font_draw_text(PANEL_X3 + 16, 328, buf, C_WHITE, 2);

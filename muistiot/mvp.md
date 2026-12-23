@@ -64,3 +64,9 @@ pelattava.
   ristiintarkistus. Menoveden lämpötila-anturin vika, automaation
   säätö mitatusta menovedestä, neljäs tehtävä (AUTOMAATIOASENTAJA),
   huoltobudjetti 750 EUR ja kosketusmittaus mittarinäkymässä.
+- 2026-12-23: Versio 0.13.0: lisää anturivikoja. Ulkolämpötila-anturi
+  jumissa +10 °C:ssa (säätökäyrä laskee tavoitteen 30 °C:een,
+  patterit haaleita) ja käyttöveden lämpötila-anturi jumissa 58
+  °C:ssa (todellinen käyttövesi 22 °C). Tehtävät 5 ja 6
+  (AUTOMAATIOASENTAJA 140 € / 60 min ja 110 € / 45 min),
+  huoltobudjetti 1000 EUR ja kuuden tehtävän asettelut.

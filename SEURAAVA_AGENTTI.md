@@ -1,22 +1,23 @@
 # Ohjeet seuraavalle agentille – Huoltomies – Yövuoro
 
-Tila: 2026-12-23, versio 0.12.0 (`main`-haarassa). Lue ensin
-AGENTS.md ja PROJEKTI.md.
+Tila: 2026-12-23, versio 0.13.0 (valmis, PR avoinna; `main`-haarassa
+on 0.12.0). Lue ensin AGENTS.md ja PROJEKTI.md.
 
 ## Tilanne nyt
 
 - Peli kääntyy Open Watcomilla (`make WATCOM=...`, ks. README.TXT).
 - Toimii: liikkuminen, törmäykset, tutkiminen (Enter), tehtävälista (M),
-  inventaario (I), huoltokirja (K), neljä vikaa ja neljä tehtävää,
+  inventaario (I), huoltokirja (K), kuusi vikaa ja kuusi tehtävää,
   yövuoron kello 22:00–06:00, vikailmoitukset puhelimitse (klo 23:00
-  asunto 5) ja kiireellisyysluokat, ammattilaisen tilaaminen ja
-  huoltobudjetti (750 €), vuoron yhteenveto, lämmönjakohuoneen
-  mittarinäkymä, useampi huone (lämmönjakohuone, käytävä ja asunto
-  12), ovet huoneiden välillä, AdLib/OPL2-äänet, huoneen nimi
-  peliruudun yläreunassa, lämpömittarin käyttö tutkimisessa (L
-  esineen paneelissa) ja mittarinäkymässä (L mittaa meno- ja
-  paluuputken) sekä menoveden lämpötila-anturin vika
-  (automaatio säätää venttiiliä mitatusta menovedestä).
+  asunto 5, 23:30 asunto 8 ja 00:00 asunto 3) ja kiireellisyysluokat,
+  ammattilaisen tilaaminen ja huoltobudjetti (1000 €), vuoron
+  yhteenveto, lämmönjakohuoneen mittarinäkymä, useampi huone
+  (lämmönjakohuone, käytävä ja asunto 12), ovet huoneiden välillä,
+  AdLib/OPL2-äänet, huoneen nimi peliruudun yläreunassa, lämpömittarin
+  käyttö tutkimisessa (L esineen paneelissa) ja mittarinäkymässä
+  (L mittaa meno- ja paluuputken) sekä kolme anturivikaa: menoveden
+  (jumissa 45 C), ulkolämpötilan (jumissa +10 C) ja käyttöveden
+  (jumissa 58 C) lämpötila-anturit.
 - Peli on kolmessa huoneessa (20 x 12 ruutua kukin). Hahmo liikkuu
   2 pikselin askelin.
 - Hahmon piirto: `player_draw` (player.c) rakentaa vanhan ja uuden
@@ -50,41 +51,55 @@ AGENTS.md ja PROJEKTI.md.
   vaikuttaa lämmönsiirtoon (9 % = täysi osuus). Terveen tilan luvut:
   42/38/1.4 bar/50 kW/1.1 m3/h, venttiili 9 %. Matala paine: venttiili
   33 %, siirto 60 % (meno 34, paluu 32).
-- Anturivika: heating_set_supply_sensor_fault(1) jumittaa menoveden
-  anturin 45 C:een; heating_supply_sensor_fault() kertoo tilan.
-  Automaatio sulkee venttiilin (0 %) ja todellinen meno/paluu ovat
-  22 C. Tehtävän 4 valmistuminen (AUTOMAATIOASENTAJA) poistaa vian.
-- Päähaarassa `main` ovat nyt kaikki versiot 0.1.0–0.12.0. Versio
-  0.12.0 yhdistettiin 2026-12-23 (merge-commit 8837bbc, PR #4
-  suljettu). Uusi kehitystyö aloitetaan uudesta haarasta `main`-haaran
-  päälle, commitit pushattaan heti ja pull request avataan ensimmäisen
-  pushin jälkeen.
+- Anturiviat (heating.c):
+  - menoveden anturi jumissa 45 C (`heating_set_supply_sensor_fault`):
+    venttiili 0 %, todellinen meno/paluu 22 C;
+  - ulkolämpötila-anturi jumissa +10 C
+    (`heating_set_outdoor_sensor_fault`, OUTDOOR_SENSOR_STUCK):
+    säätökäyrä laskee tavoitteen 30 C:een, todellinen meno 30 °C,
+    paluu 26 °C, venttiili 15 %, patterin pinta 28 °C; matalalla
+    paineella meno 26 °C, paluu 24 °C, venttiili 24 %, teho 30 kW;
+    yhdessä menoanturivian kanssa tavoite 30 °C, auto 45 °C, venttiili
+    0 %, meno 22 °C;
+  - käyttöveden anturi jumissa tavoitearvossa 58 C
+    (`heating_set_dhw_sensor_fault`): todellinen `heating_dhw_temp()`
+    22 °C, automaation `heating_auto_dhw_temp()` 58 °C. Mittarinäkymän
+    KAYTTOVESI-laatikon LAMPOTILA-rivi näyttää automaation lukemaa,
+    kiekkomittari todellista.
+  - `heating_init()` nollaa kaikki viat.
+- Päähaarassa `main` ovat kaikki versiot 0.1.0–0.12.0. Versio 0.13.0 on
+  työhaarassa ja avoimessa pull requestissa; yhdistä `main`-haaraan vain
+  käyttäjän vahvistuksella.
 
-## Valmis: anturiviat ja mittausten ristiintarkistus (0.12.0)
+## Valmis: lisää anturivikoja (0.13.0)
 
-- Menoveden lämpötila-anturi jumissa 45 C:ssa: automaation näyttö
-  MENOVESI 45 C, VENTTIILI 0 %; analogiset mittarit MENOVESI 22 C,
-  PALUUVESI 22 C, 0 kW; kosketusmittarilla putket 22 C.
-- Tehtävä 4 (indeksi 3): "4. PATTERIT OVAT KYLMIA (ASUNTO 5)",
-  ilmoitus klo 23:00, KIIREELLINEN. AUTOMAATIOASENTAJA 160 EUR /
-  60 min (+50 EUR ilman tarkkaa kirjausta). Huoltobudjetti 750 EUR
-  (perushinnat 150 + 190 + 250 + 160 = 750 EUR).
+- Tehtävä 5 (indeksi 4): "5. PATTERIT OVAT HAALEITA (ASUNTO 8)",
+  ilmoitus klo 23:30, KIIREELLINEN. AUTOMAATIOASENTAJA 140 EUR /
+  60 min (+50 EUR ilman tarkkaa kirjausta).
+- Tehtävä 6 (indeksi 5): "6. LAMMIN VESI ON KYLMAA (ASUNTO 3)",
+  ilmoitus klo 00:00, VALITON. AUTOMAATIOASENTAJA 110 EUR / 45 min
+  (+50 EUR ilman tarkkaa kirjausta).
+- Huoltobudjetti 1000 EUR (perushinnat 150 + 190 + 250 + 160 + 140 +
+  110 = 1000 EUR). Kuusi vikaa vuoron alussa.
 - Kirjaukset: lyhyt 1 min ei kelpaa vianrajaukseksi, tarkka
-  luovutuskirjaus 3 min kelpaa. Huomiot: uusi rivi, jos anturivika on
-  voimassa.
-- Testit: TEST OK (uusi rivi "TEST sensor=1 pipes=1 task4=1"), SHOTS OK
-  (24 kuvaa). Tarkistetut kuvat: SHOT2, SHOT3, SHOT7, SHOT8, SHOT10,
-  SHOT12, SHOT15, SHOT18 ja SHOT21–SHOT24.
+  luovutuskirjaus 3 min kelpaa. Uudet huomiot: ulkolämpötila-anturi ja
+  käyttöveden lämpötila-anturi. Yhteenvedossa näytetään enintään
+  12 huomiota.
+- Asettelut: tehtävälista (M) 6 riviä, huoltokirja 6 riviä,
+  yhteenveto 6 tehtävää ja 12 huomiota.
+- Testit: TEST OK (uusi rivi "TEST sensors2=1 task56=1"), SHOTS OK
+  (28 kuvaa). Tarkistetut kuvat: SHOT2, SHOT10, SHOT12, SHOT15, SHOT18,
+  SHOT24 ja SHOT25–SHOT28.
 - L-näppäintä mittarinäkymässä ja koko pelin pelaamista ei voi testata
   automaattisesti; pyydä käyttäjää kokeilemaan pelaamalla.
 
 ## Seuraava vaihe: sovi käyttäjän kanssa
 
-Uutta vaihetta ei ole vielä sovittu. Mahdollisia suuntia ovat:
+Mahdollisia suuntia ovat:
 
-1. Anturiviat vaihe 2 (0.13.x): painemittarin tai automaation
-   paineanturin vika, paluuveden lämpötila-anturi. Tarkennetaan omana
-   suunnitelmanaan (ks. muistiot/anturiviat.md, vaihe 2).
+1. Anturiviat vaihe 3: paluuveden lämpötila-anturi tai paineanturin
+   vika (paineanturivialle ei ole vielä hyvää asukasilmoitusta).
+   Tarkennetaan omana suunnitelmanaan (ks. muistiot/anturiviat.md).
 2. Äänten viilaus (muistiot/jatkokehitys.md).
 3. Useampi yö ja tallennus (muistiot/jatkokehitys.md).
 
@@ -99,7 +114,7 @@ muistioihin ennen toteutusta.
   ja muistiot/tekniikka.md (muutosloki).
 - Testaa: `make WATCOM=...` ilman varoituksia, DOSBox-Stagingilla
   `HUOLTO.EXE test` (TEST OK) ja `HUOLTO.EXE shots` (SHOTS OK,
-  24 kuvaa).
+  28 kuvaa).
 - Liikkumista, ovien käyttöä, mittarinäkymän L-näppäintä, paneelien
   toimintoja ja ääniä ei voi testata automaattisesti kunnolla; kerro se
   rehellisesti ja pyydä käyttäjää kokeilemaan pelaamalla.
@@ -109,10 +124,8 @@ muistioihin ennen toteutusta.
 - Commitit suomeksi ilman ääkkösiä, loppuun:
   `🤖 Generated with Freebuff`
   `Co-Authored-By: Freebuff <noreply@freebuff.com>`
-- Pushaa heti (cloud_git). Uusi vaihe aloitetaan uudesta haarasta
-  `main`-haaran päälle ja uusi pull request avataan ensimmäisen
-  pushin jälkeen. Pidä PR avoinna, kunnes käyttäjä on tyytyväinen,
-  ja kysy sitten varmistus päähaaraan yhdistämisestä.
+- Pushaa heti (cloud_git). Pidä PR avoinna, kunnes käyttäjä on
+  tyytyväinen, ja kysy sitten varmistus päähaaraan yhdistämisestä.
 - Vastaa käyttäjälle lyhyesti ja selkeästi suomeksi. Käyttäjä osaa
   koodata vain vähän ja testaa pelaamalla.
 - Älä käytä `npx convex`- tai muita pilvipalveluita; tämä on

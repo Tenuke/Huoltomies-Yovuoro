@@ -33,6 +33,16 @@ int heating_pump_temp(void);         /* C, pump body */
    the sensor is stuck at 45 C and the automation acts on that value. */
 int heating_supply_sensor_fault(void);
 
+/* Outdoor temperature sensor fault (automation sensor layer). When on,
+   the sensor is stuck at +10 C and the automation lowers the heating
+   curve target. */
+int heating_outdoor_sensor_fault(void);
+
+/* Domestic hot water temperature sensor fault (automation sensor
+   layer). When on, the sensor shows the target 58 C while the real
+   water is 22 C. */
+int heating_dhw_sensor_fault(void);
+
 /* True state: district heating (primary side). */
 int heating_primary_supply_temp(void);      /* C, kaukolammon tulo */
 int heating_primary_return_temp(void);      /* C, kaukolammon paluu */
@@ -53,6 +63,7 @@ int heating_auto_return_temp(void);
 int heating_auto_pressure_dbar(void);
 int heating_auto_outdoor_temp(void);
 int heating_auto_supply_target(void);  /* C, saatokayran tavoite */
+int heating_auto_dhw_temp(void);       /* C, kayttoveden anturilukema */
 int heating_auto_valve_position(void); /* % */
 int heating_auto_pump_running(void);   /* pumpun kayntitieto */
 int heating_auto_pressure_alarm(void); /* 1 = painehalytys */
@@ -69,5 +80,7 @@ void heating_set_pump_noise(int on);
 void heating_set_pressure_fault(int on);
 void heating_set_valve_stuck(int on);
 void heating_set_supply_sensor_fault(int on);
+void heating_set_outdoor_sensor_fault(int on);
+void heating_set_dhw_sensor_fault(int on);
 
 #endif

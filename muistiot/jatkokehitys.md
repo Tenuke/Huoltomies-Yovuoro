@@ -7,8 +7,9 @@ toteutettu:
 
 1. Äänten viilaus
 2. Useampi yö ja tallennus
-3. Anturiviat ja mittausten ristiintarkistus (vaihe 1 toteutettu
-   0.12.0:ssa; ks. [Anturiviat](anturiviat.md))
+3. Anturiviat ja mittausten ristiintarkistus (vaiheet 1 ja 2
+   toteutettu 0.12.0:ssa ja 0.13.0:ssa; ks.
+   [Anturiviat](anturiviat.md))
 
 Järjestys on ehdotus, ei päätös. Jokaisesta vaiheesta sovitaan
 käyttäjän kanssa ennen toteutusta.
@@ -67,12 +68,13 @@ yhdelle yövuorolle, sitten useampi yö ja öiden välinen siirtymä.
 
 ## 3. Anturiviat ja mittausten ristiintarkistus
 
-Tila: vaihe 1 (versio 0.12.0) on toteutettu: menoveden
-lämpötila-anturin vika, tehtävä 4, AUTOMAATIOASENTAJA, budjetti
-750 EUR ja kosketusmittaus mittarinäkymässä. Suunnitelma ja
-toteutuksen kuvaus ovat muistiossa [Anturiviat](anturiviat.md).
-Vaiheet 2 ja 3 (paine- ja paluuvesianturin viat sekä johdotus- ja
-monimutkaisemmat viat) ovat vielä ideoita.
+Tila: vaiheet 1 (0.12.0) ja 2 (0.13.0) on toteutettu: menoveden,
+ulkolämpötilan ja käyttöveden lämpötila-anturien viat, tehtävät 4–6,
+AUTOMAATIOASENTAJA, budjetti 1000 EUR ja kosketusmittaus
+mittarinäkymässä. Suunnitelma ja toteutuksen kuvaus ovat muistiossa
+[Anturiviat](anturiviat.md). Paine- ja paluuvesianturin viat sekä
+johdotus- ja monimutkaisemmat viat ovat vielä ideoita;
+paineanturivialle ei ole toistaiseksi hyvää asukasilmoitusta.
 
 Tavoite: anturien, mittareiden ja automaation virhetilanteet sekä
 mittaustietojen ristiintarkistus.
@@ -194,3 +196,9 @@ pelaajan pitää kävellä mittarilta toiselle.
   versiona 0.12.0 (anturivika, tehtävä 4, AUTOMAATIOASENTAJA,
   budjetti 750 EUR, kosketusmittaus mittarinäkymässä). Vaiheet 2 ja 3
   jäivät ideoiksi.
+- 2026-12-23: Käyttäjä pyysi suunnittelemaan ja toteuttamaan lisää
+  vikoja. Vaihe 2 (0.13.0) toteutettu: ulkolämpötila-anturin vika ja
+  käyttöveden lämpötila-anturin vika, tehtävät 5 ja 6,
+  AUTOMAATIOASENTAJA 140 € / 60 min ja 110 € / 45 min, budjetti
+  1000 EUR. Jäljelle jäivät paine- ja paluuvesianturin viat sekä
+  johdotus- ja monimutkaisemmat viat.
