@@ -1086,12 +1086,16 @@ Tila: toteutettu 2026-12-23 (versio 0.14.0).
   (tiilitalon julkisivu, sisäänkäynnit A ja B, lumiset polut, puut,
   lumiukko). Uudet ruututyypit ja asuntojen pohjaratkaisut A, B ja C
   peilikuvineen. Ovitaulussa 46 linkkiä, asuntojen ovissa numerot
-  1–12. world.c:ssä 21 kohdetta: muiden asuntojen patterit
-  PATTERI (ASUNTO n), ILMANVAIHTOKONE ja SAHKOPAAKESKUS. Uusi
-  funktio heating_network_radiator_temp() (meno- ja paluuveden
-  keskilämpötila). Portaiden piirtoa parannettiin katselmoinnin
-  jälkeen: neljä askelmaa ruutua kohti ja kaiteet vain portaan
-  ulkoreunoihin. Testattu DOSBox-Stagingissa: Open Watcom -käännös
+  1–12. world.c:ssä 22 kohdetta: muiden asuntojen patterit
+  PATTERI (ASUNTO n), ILMANVAIHTOKONE, SAHKOPAAKESKUS ja VARASTON
+  HYLLYT. Saman tilan kaikki koneet, kaapit ja hyllyt avaavat saman
+  kohteen paneelin. Uusi funktio heating_network_radiator_temp()
+  (meno- ja paluuveden keskilämpötila). Portaiden piirtoa
+  parannettiin katselmoinnin jälkeen: neljä askelmaa ruutua kohti ja
+  kaiteet vain portaan ulkoreunoihin. Parkettilattia muutettiin
+  pitkiksi laudoiksi. Testattiin myös kävelyreitit kaikkiin
+  kellaritiloihin ja porrashuoneiden kerroksiin. Testattu
+  DOSBox-Stagingissa: Open Watcom -käännös
   ilman varoituksia, TEST OK (uusi rivi rooms/doors/walk/objects/
   tiles) ja SHOTS OK (43 kuvaa). Kuvat SHOT1, SHOT19, SHOT20 ja
   SHOT31–SHOT43 tarkistettiin. Tallennuksen ja usean yön suunnitelma

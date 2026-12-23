@@ -636,17 +636,17 @@ static void draw_wall_for(int x, int y, int style)
 
 static void draw_floor_wood(int x, int y)
 {
+    int row, col;
+
+    /* Long staggered parquet boards instead of brick-like blocks. */
+    col = x / TILE_SIZE;
     video_fill_rect(x, y, TILE_SIZE, TILE_SIZE, 6);
-    video_fill_rect(x, y + 7, TILE_SIZE, 1, 8);
-    video_fill_rect(x, y + 15, TILE_SIZE, 1, 8);
-    video_fill_rect(x, y + 23, TILE_SIZE, 1, 8);
-    video_fill_rect(x, y + 31, TILE_SIZE, 1, 8);
-    video_fill_rect(x + 15, y, 1, 7, 8);
-    video_fill_rect(x + 7, y + 8, 1, 7, 8);
-    video_fill_rect(x + 23, y + 8, 1, 7, 8);
-    video_fill_rect(x + 15, y + 16, 1, 7, 8);
-    video_fill_rect(x + 7, y + 24, 1, 7, 8);
-    video_fill_rect(x + 23, y + 24, 1, 7, 8);
+    for (row = 0; row < 4; ++row) {
+        video_fill_rect(x, y + row * 8, TILE_SIZE, 1, 12);
+        video_fill_rect(x, y + row * 8 + 7, TILE_SIZE, 1, 8);
+        if (((col + row * 5) & 3) == 0)
+            video_fill_rect(x + 15, y + row * 8, 1, 7, 8);
+    }
 }
 
 static void draw_floor_linoleum(int x, int y)

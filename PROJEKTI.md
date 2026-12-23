@@ -295,10 +295,11 @@ vahvistusta:
   muiden asuntojen patterit (PATTERI (ASUNTO n)) ovat tarkasteltavia
   kohteita, joiden paneeli kertoo tilan (LAMMIN / HAALEA / KYLMAA) ja
   jotka voi mitata lämpömittarilla. Ilmanvaihtokonehuoneessa on
-  ILMANVAIHTOKONE ja sähköpääkeskuksessa SAHKOPAAKESKUS; kummassakaan
-  ei ole toimenpiteitä. Pihalla on talon julkisivu, sisäänkäynnit A ja
-  B, lumiset polut, puut ja lumiukko. Uudet kuvat SHOT31–SHOT43
-  (yhteensä 43).
+  ILMANVAIHTOKONE ja sähköpääkeskuksessa SAHKOPAAKESKUS sekä
+  varastossa VARASTON HYLLYT; kaikki saman tilan koneet, kaapit ja
+  hyllyt avaavat saman paneelin, eikä niissä ole toimenpiteitä.
+  Pihalla on talon julkisivu, sisäänkäynnit A ja B, lumiset polut,
+  puut ja lumiukko. Uudet kuvat SHOT31–SHOT43 (yhteensä 43).
 - Tallennus ja useampi yö (suunnitelma 0.16.0–0.17.0, päätökset
   2026-12-23): kolme yötä samassa talossa; huoltobudjetti 1000 €/yö ja
   säästö siirtyy seuraavalle yölle; tallennus automaattisesti yön
@@ -615,8 +616,9 @@ Pelisuunnittelu:
   (24 huonetta), piha ja julkisivu, porrashuoneet A ja B (3 kerrosta),
   12 asuntoa kolmella pohjaratkaisulla peilikuvineen, kellari,
   ilmanvaihtokonehuone, sähköpääkeskus ja varasto, 46 ovilinkkiä,
-  numeroidut asuntojen ovet, muiden asuntojen patterit, IV-kone ja
-  sähköpääkeskus kohteina. Testattu DOSBox-Stagingissa: Open Watcom
+  numeroidut asuntojen ovet, muiden asuntojen patterit, IV-kone,
+  sähköpääkeskus ja varaston hyllyt kohteina (22 kohdetta). Testattu
+  DOSBox-Stagingissa: Open Watcom
   -käännös ilman varoituksia, TEST OK (uusi rivi rooms/doors/walk/
   objects/tiles) ja SHOTS OK (43 kuvaa). Tallennuksen ja usean yön
   suunnitelma siirretty versioihin 0.16.0 ja 0.17.0.

@@ -13,8 +13,9 @@ kertoo, ovatko ne lampimia, haaleita vai kylmia, ja L-nappain mittaa
 niiden lampotilan. Ilmanvaihtokonehuoneessa on ILMANVAIHTOKONE ja
 sahkopaakeskuksessa SAHKOPAAKESKUS. Pihalla on talon julkisivu,
 lumiset polut, kaksi puuta ja lumiukko, ja sisaan paasee
-sisaankayntien A ja B kautta. Porrashuoneista on portaat kerroksiin
-ja kellariin. Kaytava on korvattu porrashuoneilla. Mukana myos aiemmat
+sisaankayntien A ja B kautta. Porrashuoneissa on portaat kerroksiin,
+ja porrashuoneesta A 1. kerroksesta paasee kellariin. Kaytava on
+korvattu porrashuoneilla. Mukana myos aiemmat
 ominaisuudet: huoneen nimi, AdLib/OPL2-aanet, useampi huone,
 ammattilaisen tilaaminen, vikailmoitukset puhelimitse,
 kiireellisyysluokat, yovuoro kello 22:00-06:00, huoltokirja ja vuoron
@@ -58,7 +59,7 @@ huonetta:
   porrashuoneeseen B 1. kerrokseen.
 - PORRASH. A 1.-3. KRS ja PORRASH. B 1.-3. KRS: porrashuoneet, joissa
   on portaat, ovet kerrosten valilla, asuntojen ovet (numero 1-12) ja
-  ikkunat. 1. kerroksen porrashuoneesta paasee kellariin.
+  ikkunat. Porrashuoneesta A 1. kerrokseen (A1) paasee kellariin.
 - ASUNTO 1-12: kaksitoista asuntoa. Pohjaratkaisuja on kolmea tyyppia
   (A, B ja C) ja niista on peilikuvat, joten asunnot nayttavat
   hieman eri kohdista taloa samalta perusratkaisulta. Asunnoissa on
@@ -75,11 +76,13 @@ huonetta:
   PALUUVEDEN LAMPOMITTARI, PAINEMITTARI ja alimpana MITTARITAULU.
   Vasemmassa alakulmassa on TYOKALUKARRY, josta saa LAMPOMITTARIN
   inventaarioon. Ovi kellariin on alaseinan vasemmassa laidassa.
-- ILMANVAIHTOKONEHUONE: ilmanvaihtokoneet ja niiden tutkiminen
-  (ILMANVAIHTOKONE). Ei toimenpiteita eika mittarinakymaa.
-- SAHKOPAAKESKUS: sahkopaakeskuksen kaapit (SAHKOPAAKESKUS). Ei
-  toimenpiteita eika mittarinakymaa.
-- VARASTO: varastohyllyt.
+- ILMANVAIHTOKONEHUONE: ilmanvaihtokoneet. Jokainen kone avaa saman
+  paneelin (ILMANVAIHTOKONE). Ei toimenpiteita eika mittarinakymaa.
+- SAHKOPAAKESKUS: sahkopaakeskuksen kaapit. Jokainen kaappi avaa
+  saman paneelin (SAHKOPAAKESKUS). Ei toimenpiteita eika
+  mittarinakymaa.
+- VARASTO: varastohyllyt. Hyllyn edessa Enter avaa paneelin
+  VARASTON HYLLYT. Ei toimenpiteita eika mittarinakymaa.
 
 Ovi on seinassa oleva ovi. Seiso oven edessa ja paina Enter, niin
 hahmo siirtyy toiseen huoneeseen oven luo. Alapalkki kertoo oven
@@ -394,9 +397,10 @@ Testi kayttaa hahmon seiniin ja esteisiin, tarkistaa esineen
 tunnistuksen, tavaroiden poimimisen, mittaritaulun avaamisen,
 koko talon (24 huonetta, kaikki 46 ovilinkkia, ovien kohdehuoneet
 ja saapumispaikat, huonekohtaiset kohteet, ruutujen tormaykset ja
-kavelyreitit pihalta porrashuoneisiin, asuntoihin, kellariin,
-lammanjakohuoneeseen, ilmanvaihtokonehuoneeseen, sahkopaakeskukseen
-ja varastoon, muiden asuntojen patterit ja niiden tilat, 21 kohdetta)
+kavelyreitit pihalta porrashuoneisiin A ja B, asuntoihin 1, 6, 11
+ja 12, kellariin, lammanjakohuoneeseen, ilmanvaihtokonehuoneeseen,
+sahkopaakeskukseen ja varastoon, muiden asuntojen patterit ja niiden
+tilat, 22 kohdetta, myos kaikki saman tilan koneet, kaapit ja hyllyt)
 seka lammanjakokeskuksen simulaation (terve tila, pysahtynyt pumppu,
 matala paine, jumittunut saatoventtiili seka viallinen menoveden,
 ulkolampotilan ja kayttoveden lampotila-anturi). Lisaksi se

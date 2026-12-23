@@ -16,6 +16,7 @@
 #define OBJ_RADIATOR_OTHER 8
 #define OBJ_IV       9
 #define OBJ_ELECTRIC 10
+#define OBJ_STORAGE  11
 
 typedef struct {
     int room;
@@ -47,7 +48,8 @@ static WorldObject objects[WORLD_OBJECT_COUNT] = {
     { ROOM_APT10, 2, 1, OBJ_RADIATOR_OTHER, "PATTERI (ASUNTO 10)", 0 },
     { ROOM_APT11, 18, 7, OBJ_RADIATOR_OTHER, "PATTERI (ASUNTO 11)", 0 },
     { ROOM_VENT, 8, 3, OBJ_IV, "ILMANVAIHTOKONE", 0 },
-    { ROOM_ELECTRIC, 5, 2, OBJ_ELECTRIC, "SAHKOPAAKESKUS", 0 }
+    { ROOM_ELECTRIC, 5, 2, OBJ_ELECTRIC, "SAHKOPAAKESKUS", 0 },
+    { ROOM_STORAGE, 3, 2, OBJ_STORAGE, "VARASTON HYLLYT", 0 }
 };
 
 static const char *inventory[WORLD_MAX_ITEMS];
@@ -66,6 +68,14 @@ int world_object_at(int col, int row)
         if (objects[i].room == room &&
             objects[i].col == col && objects[i].row == row)
             return i;
+    /* Every identical unit in a technical room or storage is part of
+       the same system, so all of them open the same object panel. */
+    if (room == ROOM_VENT && map_tile(col, row) == TILE_MACHINE)
+        return 19;
+    if (room == ROOM_ELECTRIC && map_tile(col, row) == TILE_MACHINE)
+        return 20;
+    if (room == ROOM_STORAGE && map_tile(col, row) == TILE_SHELF)
+        return 21;
     return -1;
 }
 
@@ -132,6 +142,12 @@ static const char *build_line(int index, int line)
     case OBJ_ELECTRIC:
         if (line == 0)
             return "PAASYOTTEET PAALLA. JANNITE 230 V.";
+        if (line == 1)
+            return "EI HAVAINTOJA. EI TOIMENPITEITA.";
+        return "";
+    case OBJ_STORAGE:
+        if (line == 0)
+            return "HYLLYT OVAT JARJESTYKSESSA.";
         if (line == 1)
             return "EI HAVAINTOJA. EI TOIMENPITEITA.";
         return "";

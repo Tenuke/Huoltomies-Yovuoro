@@ -48,7 +48,7 @@
 #define ROOM_KELLARI     19  /* kellarikaytava */
 #define ROOM_HEAT        20  /* lammonjakohuone */
 #define ROOM_VENT        21  /* ilmanvaihtokonehuone */
-#define ROOM_ELECTRIC    22  /* sahkopaaekeskus */
+#define ROOM_ELECTRIC    22  /* sahkopaakeskus */
 #define ROOM_STORAGE     23  /* varasto */
 #define ROOM_COUNT       24
 

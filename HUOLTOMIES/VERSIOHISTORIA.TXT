@@ -46,25 +46,33 @@ ja 0.17.0.
   SAHKOPAAKESKUS ja VARASTO. LAMMONJAKOHUONEEN ovi siirrettiin
   alaseinan keskelta vasempaan laitaan (2,11) ja tyokalukarry
   ruutuun (4,10).
-- world.c/world.h: 21 kohdetta. Kohteet 0-7 ennallaan (karry nyt
-  (4,10)), 8-18 muiden asuntojen patterit PATTERI (ASUNTO n) ja 19-20
-  ILMANVAIHTOKONE (VENT) ja SAHKOPAAKESKUS (ELECTRIC). Muun patterin
-  paneeli nayttaa tilan (PATTERI ON LAMMIN / HAALEA / KYLMAA) ja
-  huomautuksen (EI TOIMENPITEITA / TARKISTA LAMMITYSVERKKO).
-  Patteri mitataan L:lla kuten asunnon 12 patteri; toimenpiteita ei
-  ole. IV-kone ja sahkopaakeskus nayttavat tilatietonsa ilman
-  toimenpiteita.
+- world.c/world.h: 22 kohdetta. Kohteet 0-7 ennallaan (karry nyt
+  (4,10)), 8-18 muiden asuntojen patterit PATTERI (ASUNTO n), 19-21
+  ILMANVAIHTOKONE (VENT), SAHKOPAAKESKUS (ELECTRIC) ja VARASTON
+  HYLLYT (STORAGE). Muun patterin paneeli nayttaa tilan (PATTERI ON
+  LAMMIN / HAALEA / KYLMAA) ja huomautuksen (EI TOIMENPITEITA /
+  TARKISTA LAMMITYSVERKKO). Patteri mitataan L:lla kuten asunnon 12
+  patteri; toimenpiteita ei ole. IV-konehuoneen kaikki koneet,
+  sahkopaakeskuksen kaikki kaapit ja varaston kaikki hyllyt avaavat
+  saman kohteen paneelin, joten yksikaan nakyva kone, kaappi tai
+  hylly ei ole kuollut kulissi. Kohdetta ei voi mitata eika niille
+  ole toimenpiteita.
+- map.c: asuntojen parkettilattia piirretaan pitkina lautoina, jotta
+  se ei nayta tiiliseinalta.
 - heating.c/heating.h: heating_network_radiator_temp() palauttaa
   muiden asuntojen patterilampotilan (meno- ja paluuveden
   keskilampotila: terve 40 C, ulkoanturivika 28 C, pumppu seisoo
   22 C). heating_radiator_temp() ennallaan.
 - main.c: HUOLTO.EXE:n versio 0.15.0. Testi tarkistaa 24 huonetta,
-  pohjaratkaisut, 46 ovilinkkia, ruutujen tormaykset, 21 kohdetta,
-  muiden patterien tilat ja kavelyreitit pihan, porrashuoneiden,
-  asuntojen, kellarin ja teknisten tilojen lapi. Uudet kuvat
-  SHOT31-SHOT43 (piha, porrashuone B, asunnot 1-4 ja 6, muun patterin
-  paneeli, kellari, IV-konehuone, sahkopaakeskus, varasto); SHOT19 on
-  nyt porrashuone A 1. kerros. Yhteensa 43 kuvaa.
+  pohjaratkaisut, 46 ovilinkkia, ruutujen tormaykset, 22 kohdetta,
+  muiden patterien tilat ja kavelyreitit pihalta porrashuoneisiin A
+  ja B (kerrokset A2, A3, B2 ja B3), asuntoihin 1, 6, 11 ja 12,
+  kellariin, lammanjakohuoneeseen, ilmanvaihtokonehuoneeseen,
+  sahkopaakeskukseen ja varastoon. Uudet kuvat SHOT31-SHOT43 (piha,
+  porrashuone B, asunnot 1-4 ja 6, muun patterin paneeli, kellari,
+  IV-konehuone, sahkopaakeskus, varasto); SHOT19 on nyt porrashuone
+  A 1. kerros ja SHOT43 nayttaa varaston hyllykohteen. Yhteensa 43
+  kuvaa.
 
 Testattu: Open Watcom -kaannos ilman varoituksia (13 moduulia).
 DOSBox-Stagingilla TEST OK (uusi rivi "TEST rooms=1 doors=1 walk=1

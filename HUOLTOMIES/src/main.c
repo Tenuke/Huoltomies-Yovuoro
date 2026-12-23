@@ -607,17 +607,25 @@ static void run_test(void)
                map_tile(17, 11) == TILE_DOOR && map_is_solid(17, 11) &&
                map_tile(8, 3) == TILE_MACHINE && map_is_solid(8, 3) &&
                world_object_at(8, 3) == 19 &&
+               world_object_at(6, 2) == 19 &&
+               world_object_at(11, 3) == 19 &&
                world_object_at(17, 1) == -1;
     map_set_room(ROOM_ELECTRIC);
     rooms_ok = rooms_ok &&
                map_tile(19, 6) == TILE_DOOR && map_is_solid(19, 6) &&
                map_tile(5, 2) == TILE_MACHINE && map_is_solid(5, 2) &&
-               world_object_at(5, 2) == 20;
+               world_object_at(5, 2) == 20 &&
+               world_object_at(2, 2) == 20 &&
+               world_object_at(17, 2) == 20 &&
+               world_object_at(5, 1) == -1;
     map_set_room(ROOM_STORAGE);
     rooms_ok = rooms_ok &&
                map_tile(0, 6) == TILE_DOOR && map_is_solid(0, 6) &&
                map_tile(3, 2) == TILE_SHELF && map_is_solid(3, 2) &&
-               world_object_at(5, 2) == -1;
+               world_object_at(3, 2) == 21 &&
+               world_object_at(5, 2) == 21 &&
+               world_object_at(3, 8) == 21 &&
+               world_object_at(9, 4) == -1;
 
     /* Walking on rugs, tile floors and stairs; furniture blocks. */
     map_set_room(ROOM_APT12);
@@ -646,21 +654,27 @@ static void run_test(void)
     map_set_room(ROOM_HEAT);
     objects_ok = (world_object_name(19)[0] != 0 &&
                   world_object_name(20)[0] != 0 &&
+                  world_object_name(21)[0] != 0 &&
                   world_object_opens_meter_view(19) == 0 &&
                   world_object_opens_meter_view(20) == 0 &&
+                  world_object_opens_meter_view(21) == 0 &&
                   world_object_action_label(8) == 0 &&
                   world_object_action_label(19) == 0 &&
                   world_object_action_label(20) == 0 &&
+                  world_object_action_label(21) == 0 &&
                   world_object_line(19, 0)[0] != 0 &&
                   world_object_line(19, 1)[0] != 0 &&
                   world_object_line(20, 0)[0] != 0 &&
                   world_object_line(20, 1)[0] != 0 &&
+                  world_object_line(21, 0)[0] != 0 &&
+                  world_object_line(21, 1)[0] != 0 &&
                   heating_network_radiator_temp() == 40 &&
                   strcmp(world_measure_object(8),
                          "PATTERIN PINTA: 40 C") == 0 &&
                   strcmp(world_measure_object(18),
                          "PATTERIN PINTA: 40 C") == 0 &&
-                  world_measure_object(19)[0] == 0);
+                  world_measure_object(19)[0] == 0 &&
+                  world_measure_object(21)[0] == 0);
     map_set_room(ROOM_APT1);
     objects_ok = objects_ok &&
                  strcmp(world_object_name(world_object_at(2, 1)),
@@ -810,6 +824,99 @@ static void run_test(void)
     door_walk_ok = door_walk_ok && enter_door() == 1 &&
                    map_room() == ROOM_APT12 &&
                    player_x() / TILE_SIZE == 9 &&
+                   player_y() / TILE_SIZE == 10 &&
+                   player_dir() == DIR_UP;
+    /* Kellarista IV-konehuoneeseen, sahkopaakeskukseen ja varastoon. */
+    map_set_room(ROOM_KELLARI);
+    player_init(17, 1);
+    player_set_dir(DIR_UP);
+    door_walk_ok = door_walk_ok && enter_door() == 1 &&
+                   map_room() == ROOM_VENT &&
+                   player_x() / TILE_SIZE == 17 &&
+                   player_y() / TILE_SIZE == 10 &&
+                   player_dir() == DIR_UP;
+    player_set_dir(DIR_DOWN);
+    door_walk_ok = door_walk_ok && enter_door() == 1 &&
+                   map_room() == ROOM_KELLARI &&
+                   player_x() / TILE_SIZE == 17 &&
+                   player_y() / TILE_SIZE == 1 &&
+                   player_dir() == DIR_DOWN;
+    player_init(1, 6);
+    player_set_dir(DIR_LEFT);
+    door_walk_ok = door_walk_ok && enter_door() == 1 &&
+                   map_room() == ROOM_ELECTRIC &&
+                   player_x() / TILE_SIZE == 18 &&
+                   player_y() / TILE_SIZE == 6 &&
+                   player_dir() == DIR_LEFT;
+    player_set_dir(DIR_RIGHT);
+    door_walk_ok = door_walk_ok && enter_door() == 1 &&
+                   map_room() == ROOM_KELLARI &&
+                   player_x() / TILE_SIZE == 1 &&
+                   player_y() / TILE_SIZE == 6 &&
+                   player_dir() == DIR_RIGHT;
+    player_init(18, 6);
+    player_set_dir(DIR_RIGHT);
+    door_walk_ok = door_walk_ok && enter_door() == 1 &&
+                   map_room() == ROOM_STORAGE &&
+                   player_x() / TILE_SIZE == 1 &&
+                   player_y() / TILE_SIZE == 6 &&
+                   player_dir() == DIR_RIGHT;
+    player_set_dir(DIR_LEFT);
+    door_walk_ok = door_walk_ok && enter_door() == 1 &&
+                   map_room() == ROOM_KELLARI &&
+                   player_x() / TILE_SIZE == 18 &&
+                   player_y() / TILE_SIZE == 6 &&
+                   player_dir() == DIR_LEFT;
+    /* Porrashuoneet A ja B: kerrokset seka asunnot 6 ja 11. */
+    map_set_room(ROOM_STAIR_A1);
+    player_init(18, 4);
+    player_set_dir(DIR_RIGHT);
+    door_walk_ok = door_walk_ok && enter_door() == 1 &&
+                   map_room() == ROOM_STAIR_A2 &&
+                   player_x() / TILE_SIZE == 1 &&
+                   player_y() / TILE_SIZE == 4 &&
+                   player_dir() == DIR_RIGHT;
+    player_init(18, 4);
+    player_set_dir(DIR_RIGHT);
+    door_walk_ok = door_walk_ok && enter_door() == 1 &&
+                   map_room() == ROOM_STAIR_A3 &&
+                   player_x() / TILE_SIZE == 1 &&
+                   player_y() / TILE_SIZE == 4 &&
+                   player_dir() == DIR_RIGHT;
+    player_init(15, 10);
+    player_set_dir(DIR_DOWN);
+    door_walk_ok = door_walk_ok && enter_door() == 1 &&
+                   map_room() == ROOM_APT6 &&
+                   player_x() / TILE_SIZE == 10 &&
+                   player_y() / TILE_SIZE == 10 &&
+                   player_dir() == DIR_UP;
+    map_set_room(ROOM_PIHA);
+    player_init(14, 6);
+    player_set_dir(DIR_UP);
+    door_walk_ok = door_walk_ok && enter_door() == 1 &&
+                   map_room() == ROOM_STAIR_B1 &&
+                   player_x() / TILE_SIZE == 9 &&
+                   player_y() / TILE_SIZE == 10 &&
+                   player_dir() == DIR_UP;
+    player_init(18, 4);
+    player_set_dir(DIR_RIGHT);
+    door_walk_ok = door_walk_ok && enter_door() == 1 &&
+                   map_room() == ROOM_STAIR_B2 &&
+                   player_x() / TILE_SIZE == 1 &&
+                   player_y() / TILE_SIZE == 4 &&
+                   player_dir() == DIR_RIGHT;
+    player_init(18, 4);
+    player_set_dir(DIR_RIGHT);
+    door_walk_ok = door_walk_ok && enter_door() == 1 &&
+                   map_room() == ROOM_STAIR_B3 &&
+                   player_x() / TILE_SIZE == 1 &&
+                   player_y() / TILE_SIZE == 4 &&
+                   player_dir() == DIR_RIGHT;
+    player_init(4, 10);
+    player_set_dir(DIR_DOWN);
+    door_walk_ok = door_walk_ok && enter_door() == 1 &&
+                   map_room() == ROOM_APT11 &&
+                   player_x() / TILE_SIZE == 10 &&
                    player_y() / TILE_SIZE == 10 &&
                    player_dir() == DIR_UP;
     map_set_room(ROOM_HEAT);
@@ -1972,8 +2079,8 @@ static void run_shots(void)
     video_save_raw("SHOT42.RAW");
 
     map_set_room(ROOM_STORAGE);
-    player_init(2, 6);
-    player_set_dir(DIR_LEFT);
+    player_init(4, 3);
+    player_set_dir(DIR_UP);
     draw_room();
     video_save_raw("SHOT43.RAW");
 

@@ -41,10 +41,11 @@ toteutusta. Lue ensin AGENTS.md ja PROJEKTI.md.
   huoneeseen oven luo; alapalkki kertoo, minne ovi johtaa. Ovet ja
   niiden kohdehuoneet ovat taulukossa map.c:ssä (46 linkkiä, kaikki
   kaksisuuntaisia). Asuntojen ovissa näkyy asunnon numero 1–12.
-- Kohdetieto: world.c:ssä on 21 kohdetta. Kohteet 0–7 ovat entiset
+- Kohdetieto: world.c:ssä on 22 kohdetta. Kohteet 0–7 ovat entiset
   (työkalukärry on nyt (4,10)), 8–18 muiden asuntojen patterit
-  PATTERI (ASUNTO n), 19 ILMANVAIHTOKONE (VENT) ja 20 SAHKOPAAKESKUS
-  (ELECTRIC). Muiden patterien lämpötila tulee funktiosta
+  PATTERI (ASUNTO n), 19 ILMANVAIHTOKONE (VENT), 20 SAHKOPAAKESKUS
+  (ELECTRIC) ja 21 VARASTON HYLLYT (STORAGE). Saman tilan kaikki
+  koneet, kaapit ja hyllyt palauttavat saman kohteen. Muiden patterien lämpötila tulee funktiosta
   heating_network_radiator_temp() (meno- ja paluuveden
   keskilämpötila). Piha piirretään map.c:n draw_outside_tile-
   funktiolla ruutu kerrallaan.
@@ -145,10 +146,12 @@ toteutusta. Lue ensin AGENTS.md ja PROJEKTI.md.
   ja porrashuone A1:n. Ovitaulussa on 46 linkkiä (kaikki
   kaksisuuntaisia). LAMMONJAKOHUONEEN ovi on nyt (2,11) ja
   työkalukärry (4,10).
-- world.c/world.h: 21 kohdetta. Kohteet 8–18 ovat muiden asuntojen
+- world.c/world.h: 22 kohdetta. Kohteet 8–18 ovat muiden asuntojen
   pattereita PATTERI (ASUNTO n) (paneeli: PATTERI ON LAMMIN / HAALEA /
   KYLMAA ja EI TOIMENPITEITA / TARKISTA LAMMITYSVERKKO, mitattavissa
-  L:llä), 19 ILMANVAIHTOKONE (VENT) ja 20 SAHKOPAAKESKUS (ELECTRIC).
+  L:llä), 19 ILMANVAIHTOKONE (VENT), 20 SAHKOPAAKESKUS (ELECTRIC) ja
+  21 VARASTON HYLLYT (STORAGE). Saman tilan kaikki koneet, kaapit ja
+  hyllyt palauttavat saman kohteen (world_object_at).
   heating_network_radiator_temp() antaa muiden patterien lämpötilan
   (meno- ja paluuveden keskilämpötila, terveessä tilassa 40 C).
 - Testit: TEST OK (uusi rivi "TEST rooms=1 doors=1 walk=1 objects=1

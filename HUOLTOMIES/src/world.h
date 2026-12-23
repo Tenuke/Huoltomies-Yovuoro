@@ -1,7 +1,7 @@
 #ifndef WORLD_H
 #define WORLD_H
 
-#define WORLD_OBJECT_COUNT 21
+#define WORLD_OBJECT_COUNT 22
 #define WORLD_MAX_ITEMS    8
 
 /* Object in the current room at (col, row), or -1. */
