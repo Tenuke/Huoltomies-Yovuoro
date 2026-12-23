@@ -1,6 +1,20 @@
 #include <i86.h>
 #include "input.h"
 
+void input_init(void)
+{
+    union REGS r;
+
+    /* INT 16h AH=03h AL=05h: set typematic delay (BH) and rate (BL).
+       BH = 0 -> 250 ms delay, BL = 0 -> 30 chars/s. This makes
+       held arrow keys repeat often, so movement stays steady. */
+    r.h.ah = 0x03;
+    r.h.al = 0x05;
+    r.h.bh = 0x00;
+    r.h.bl = 0x00;
+    int86(0x16, &r, &r);
+}
+
 int input_read_key(void)
 {
     union REGS r;

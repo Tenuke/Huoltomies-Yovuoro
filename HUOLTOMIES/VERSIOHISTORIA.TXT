@@ -16,6 +16,30 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.8.1 - 2026-12-23
+------------------
+
+Korjaus liikkumiseen ja piirtoon (pelaajapalaute).
+
+- video.c: spriten piirto uusiksi. Hahmo piirretaan VGA:n
+  kirjoitustilassa 2 (write mode 2) tavu kerrallaan: yksi kirjoitus
+  menee kaikkiin neljaan tasoon, ja bittimaski valitsee pikselit.
+  Jokainen tavu kirjoitetaan kerran kutakin siihen kuuluvaa varia
+  kohden. Aiemmin jokainen pikseli luettiin ja kirjoitettiin taso
+  kerrallaan, mika oli hidasta ja aiheutti vilkkumista liikkeessa.
+- input.c/input.h: input_init() asettaa nappaimiston toiston
+  lyhyeksi (250 ms) ja nopeaksi (30 merkia/s), jotta nuolinappaimen
+  pitaminen liikuttaa hahmoa tasaisesti.
+- main.c: liikkuminen muutettu tasaiseksi. Nuolinappain lisaa
+  liiketta 4 pikselia painallusta kohden (MOVE_PENDING), ja liike
+  piirretaan 2 pikselin askelissa joka ruudunpaivityksella (MOVE_STEP).
+  Nopeus sailyy samana, mutta hahmo liukuu eika hyppele.
+
+Testattu: Open Watcom -kaannos ilman virheita. DOSBox-Stagingilla
+TEST OK ja SHOTS OK (18 kuvaa). Kuvat SHOT1 ja SHOT4 tarkistettu:
+hahmo piirtyy oikein. Tasaista liiketta ei voitu kokeilla
+automaattisesti; se kaannettiin vain pelaamalla.
+
 0.8.0 - 2026-12-23
 ------------------
 

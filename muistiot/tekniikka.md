@@ -686,6 +686,13 @@ Tila: toteutettu 2026-12-23 (versio 0.8.0).
   kello 22:00, 22:10 ja 22:30, kiireellisyysluokat tekstinä ja värinä,
   puhelinilmoitusnäkymä ja tehtävänimet ilmoituksen mukaan. Testattu
   DOSBox-Stagingissa: TEST OK, SHOTS OK (15 kuvaa).
+- 2026-12-23: Versio 0.8.1: liikkumisen ja piirron korjaus.
+  video_draw_sprite käyttää VGA:n kirjoitustilaa 2 (write mode 2)
+  ja kirjoittaa tavun kerran kutakin väriä kohden. input_init()
+  asettaa näppäimistön toiston lyhyeksi ja nopeaksi. Hahmo liikkuu
+  2 pikselin askelin joka ruudunpäivityksellä (KEY_STEP 4,
+  MOVE_STEP 2, MOVE_PENDING 4). Testattu DOSBox-Stagingissa:
+  TEST OK, SHOTS OK (18 kuvaa).
 - 2026-12-23: Versio 0.8.0 (vaihe 7): ammattilaisen tilaaminen
   (T huoltokirjassa), huoltobudjetti 600 €, +50 € selvityslisä ilman
   vianrajausta, peruutus ennen saapumista, asentajan työ taustalla,

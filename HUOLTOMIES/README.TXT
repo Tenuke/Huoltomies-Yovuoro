@@ -1,7 +1,7 @@
 HUOLTOMIES - YOVUORO
 ====================
 
-Versio 0.8.0: ammattilaisen tilaaminen, huoltobudjetti ja
+Versio 0.8.1: ammattilaisen tilaaminen, huoltobudjetti ja
 vianrajauksen vaikutus hintaan. Mukana myos vikailmoitukset
 puhelimitse, kiireellisyysluokat, yovuoro kello 22:00-06:00, kolme
 vikaa, huoltokirja ja vuoron yhteenveto. Nayttotila on VGA Mode 12h
@@ -76,6 +76,9 @@ Silloin patteri alkaa lammeta ja tehtava 1 merkitaan valmiiksi.
 
 Alareunan sininen palkki nayttaa kellon ja komennot. Kun seisot
 esineen edessa, palkki nayttaa myos Enter-komennon.
+
+Liikkuminen on tasaista: nuolinappaimen pitaminen liikuttaa hahmoa
+pienin askelin ja hahmo piirretaan nopeasti ilman valkkumista.
 
 Vikailmoitukset ja kiireellisyys
 --------------------------------

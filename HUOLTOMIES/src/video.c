@@ -268,26 +268,66 @@ void video_fill_circle(int cx, int cy, int r, unsigned char color)
 void video_draw_sprite(int x, int y, const unsigned char *sprite,
                        int w, int h, unsigned char transparent)
 {
-    int sx, sy, px, py;
-    unsigned char color;
+    int sy, bx, px, x0, x1, bx0, bx1;
+    int color, i;
+    unsigned char masks[16];
+    unsigned char __far *p;
 
     if (w <= 0 || h <= 0)
         return;
+
+    /* Clip horizontally to the screen. */
+    x0 = x;
+    x1 = x + w;
+    if (x0 < 0)
+        x0 = 0;
+    if (x1 > VGA_WIDTH)
+        x1 = VGA_WIDTH;
+    if (x0 >= x1)
+        return;
+    bx0 = x0 >> 3;
+    bx1 = (x1 - 1) >> 3;
+
+    /* Write mode 2: a CPU write goes to all four planes at once
+       (bit 0 = plane 0 ... bit 3 = plane 3), and the bit mask
+       selects the pixels. Each byte of a sprite row is written
+       once per color that appears in it. This is much faster than
+       reading and writing the planes for every pixel. */
+    gc_write(0, 0x00);          /* set/reset off */
+    gc_write(1, 0x00);
+    gc_write(3, 0x00);          /* replace, no rotate */
+    gc_write(5, 0x02);          /* write mode 2 */
+    gc_write(6, 0x05);          /* graphics mode, A000:0000 */
+    sc_write(2, 0x0F);          /* map mask: all planes */
+
     for (sy = 0; sy < h; ++sy) {
-        py = y + sy;
-        if (py < 0 || py >= VGA_HEIGHT)
+        if (y + sy < 0 || y + sy >= VGA_HEIGHT)
             continue;
-        for (sx = 0; sx < w; ++sx) {
-            color = sprite[sy * w + sx];
-            if (color == transparent)
-                continue;
-            px = x + sx;
-            if (px < 0 || px >= VGA_WIDTH)
-                continue;
-            write_masked_byte(VGA + py * VGA_STRIDE + (px >> 3),
-                              (unsigned char)(0x80 >> (px & 7)), color);
+        p = VGA + (y + sy) * VGA_STRIDE;
+        for (bx = bx0; bx <= bx1; ++bx) {
+            for (i = 0; i < 16; ++i)
+                masks[i] = 0;
+            for (px = bx * 8; px < bx * 8 + 8; ++px) {
+                if (px < x0 || px >= x1)
+                    continue;
+                color = sprite[sy * w + (px - x)];
+                if (color == transparent)
+                    continue;
+                masks[color & 0x0F] |=
+                    (unsigned char)(0x80 >> (px & 7));
+            }
+            for (color = 0; color < 16; ++color) {
+                if (masks[color] == 0)
+                    continue;
+                gc_write(8, masks[color]);
+                p[bx] = (unsigned char)color;
+            }
         }
     }
+
+    gc_write(5, 0x00);
+    gc_write(8, 0xFF);
+    gc_write(1, 0x00);
 }
 
 /* Wait for the start of a vertical retrace. */

@@ -411,3 +411,8 @@ Pelisuunnittelu:
   ja korjausehdotuksia. Pull request pidetään avoinna, kunnes käyttäjä
   on tyytyväinen; korjaukset tehdään samaan haaraan ja samaan pull
   requestiin. Muutokset ja testaus kerrotaan selkeästi suomeksi.
+- 2026-12-23: Versio 0.8.1 (korjaus pelaajapalautteen mukaan):
+  spriten piirto VGA:n kirjoitustilassa 2 (nopea, ei vilkkumista),
+  näppäimistön toisto nopeaksi (250 ms, 30 merkkiä/s) ja liikkuminen
+  tasaiseksi 2 pikselin askelin joka ruudunpäivityksellä.
+  Testattu DOSBox-Stagingissa: TEST OK, SHOTS OK (18 kuvaa).

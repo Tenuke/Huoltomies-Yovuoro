@@ -13,7 +13,10 @@
 #include "shift_view.h"
 
 #define PLAYER_SPEED 4
-#define GAME_VERSION "0.8.0"
+#define MOVE_STEP    2   /* pixels drawn per frame while a key repeats */
+#define KEY_STEP     4   /* pixels added per arrow key press/repeat */
+#define MOVE_PENDING 4   /* max stored distance waiting for the next frame */
+#define GAME_VERSION "0.8.1"
 
 static const char *HUD_TEXT = "M=TEHTAVAT I=INVENTAARIO K=KIRJAUS ESC=VALIKKO";
 static char hud_shown[64] = "";
@@ -795,6 +798,9 @@ int main(int argc, char *argv[])
 {
     int key, old_x, old_y;
     int running = 1;
+    int pending = 0;
+    int move_dx = 0, move_dy = 0;
+    int step, moved, dx, dy, nx, ny;
 
     if (argc > 1 && strcmp(argv[1], "test") == 0) {
         video_set_mode(0x12);
@@ -807,6 +813,7 @@ int main(int argc, char *argv[])
     }
 
     video_set_mode(0x12);
+    input_init();
     shift_init();
     player_init(2, 2);
     draw_room();
@@ -824,54 +831,93 @@ int main(int argc, char *argv[])
             draw_room();
         draw_clock();
         key = input_read_key();
-        if (key == 0)
-            continue;
-
-        if (key == KEY_ESC) {
-            if (run_menu())
-                running = 0;
-            else
-                draw_room();
-            continue;
-        }
-        if ((key & 0xFF) == 'm' || (key & 0xFF) == 'M') {
-            show_tasks_panel();
-            draw_room();
-            continue;
-        }
-        if ((key & 0xFF) == 'i' || (key & 0xFF) == 'I') {
-            show_inventory_panel();
-            draw_room();
-            continue;
-        }
-        if ((key & 0xFF) == 'k' || (key & 0xFF) == 'K') {
-            show_log_view();
-            draw_room();
-            continue;
-        }
-        if (key == KEY_ENTER) {
-            int obj = front_object();
-
-            if (obj >= 0) {
-                if (world_object_opens_meter_view(obj))
-                    meter_view_show();
+        if (key != 0) {
+            if (key == KEY_ESC) {
+                pending = 0;
+                if (run_menu())
+                    running = 0;
                 else
-                    show_object_panel(obj);
-                draw_room();
+                    draw_room();
+                continue;
             }
-            continue;
+            if ((key & 0xFF) == 'm' || (key & 0xFF) == 'M') {
+                pending = 0;
+                show_tasks_panel();
+                draw_room();
+                continue;
+            }
+            if ((key & 0xFF) == 'i' || (key & 0xFF) == 'I') {
+                pending = 0;
+                show_inventory_panel();
+                draw_room();
+                continue;
+            }
+            if ((key & 0xFF) == 'k' || (key & 0xFF) == 'K') {
+                pending = 0;
+                show_log_view();
+                draw_room();
+                continue;
+            }
+            if (key == KEY_ENTER) {
+                int obj = front_object();
+
+                pending = 0;
+                if (obj >= 0) {
+                    if (world_object_opens_meter_view(obj))
+                        meter_view_show();
+                    else
+                        show_object_panel(obj);
+                    draw_room();
+                }
+                continue;
+            }
+
+            /* Arrow keys queue a short movement. The movement is
+               drawn in small steps on each frame, so the character
+               glides instead of jumping on every key repeat. */
+            nx = move_dx;
+            ny = move_dy;
+            if (key == KEY_UP)
+                ny = -1;
+            else if (key == KEY_DOWN)
+                ny = 1;
+            else if (key == KEY_LEFT)
+                nx = -1;
+            else if (key == KEY_RIGHT)
+                nx = 1;
+            else
+                continue;
+            if (ny != 0)
+                nx = 0;
+            else if (nx != 0)
+                ny = 0;
+            if (nx != move_dx || ny != move_dy) {
+                move_dx = nx;
+                move_dy = ny;
+                pending = 0;
+            }
+            pending += KEY_STEP;
+            if (pending > MOVE_PENDING)
+                pending = MOVE_PENDING;
         }
 
+        if (pending <= 0)
+            continue;
+        step = (pending < MOVE_STEP) ? pending : MOVE_STEP;
         old_x = player_x();
         old_y = player_y();
-        if (key == KEY_UP)
-            player_move(0, -PLAYER_SPEED);
-        else if (key == KEY_DOWN)
-            player_move(0, PLAYER_SPEED);
-        else if (key == KEY_LEFT)
-            player_move(-PLAYER_SPEED, 0);
-        else if (key == KEY_RIGHT)
-            player_move(PLAYER_SPEED, 0);
+        player_move(move_dx * step, move_dy * step);
+        dx = player_x() - old_x;
+        if (dx < 0)
+            dx = -dx;
+        dy = player_y() - old_y;
+        if (dy < 0)
+            dy = -dy;
+        moved = dx + dy;
+        if (moved == 0)
+            pending = 0;
+        else
+            pending -= moved;
 
         if (player_x() != old_x || player_y() != old_y) {
             map_redraw_area(old_x, old_y, PLAYER_SIZE, PLAYER_SIZE);
