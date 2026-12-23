@@ -1,7 +1,7 @@
 HUOLTOMIES - YOVUORO
 ====================
 
-Versio 0.6.0: yovuoro kello 22:00-06:00, kolme vikaa, huoltokirja
+Versio 0.6.1: yovuoro kello 22:00-06:00, kolme vikaa, huoltokirja
 ja vuoron yhteenveto. Nayttotila on VGA Mode 12h (640 x 480,
 16 varia). Mukana liikkuminen, interaktiiviset esineet, tehtavalista,
 inventaario, lampojarjestelman simulaatio ja mittarinakyma.
@@ -15,7 +15,7 @@ Enter          : tutki esine, jonka edessa seisot
                  (paneelissa: tee korjaustoimenpide, jos sellainen on;
                   mittaritaulu, rakennusautomaatio ja mittarit avaavat
                   yhteisen mittarinakyman)
-M              : tehtavalista ja tehtavien tilat
+M              : tehtavalista ja tehtavien tilat (K avaa huoltokirjan)
 I              : inventaario
 K              : huoltokirja (tehtavan valinta ja kirjaus)
 Esc            : sulje paneeli, mittarinakyma tai valikko

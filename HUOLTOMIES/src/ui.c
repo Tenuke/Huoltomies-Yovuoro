@@ -26,6 +26,21 @@ void ui_draw_hud(const char *clock, const char *text)
     font_draw_text(76, y + (96 - 14) / 2, text, 15, 2);
 }
 
+void ui_draw_hud_clock(const char *old_clock, const char *clock)
+{
+    int y = VGA_HEIGHT - 96 + (96 - 14) / 2;
+    int i, x;
+
+    for (i = 0; clock[i] != 0 || old_clock[i] != 0; ++i) {
+        if (clock[i] == old_clock[i])
+            continue;
+        x = 8 + i * 12;
+        video_fill_rect(x, y, 12, 14, 1);
+        if (clock[i] != 0)
+            font_draw_char(x, y, clock[i], 14, 2);
+    }
+}
+
 void ui_text(int x, int y, const char *text, unsigned char color)
 {
     font_draw_text(x, y, text, color, 2);

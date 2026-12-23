@@ -16,6 +16,21 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.6.1 - 2026-12-23
+------------------
+
+Korjaus versioon 0.6.0. Piirto-ongelmat ja huoltokirjan avaus.
+
+- Alapalkin vilkkuminen poistettu: kello paivitetaan nyt piirtamalla
+  vain muuttuneet numerot (ui_draw_hud_clock). Koko alapalkkia ei enaa
+  tyhjenneta ja piirreta uudelleen joka peliminuutilla.
+- Kello paivittyy nyt myos silloin, kun pelaaja seisoo paikallaan.
+  Aiemmin kello paivittyi vain liikkuessa.
+- Tehtavalistan vihje "K = KIRJAUS" toimii nyt: K avaa huoltokirjan
+  myos tehtavalistasta.
+- Testattu: Open Watcom -kaannos ilman virheita. DOSBox-Stagingilla
+  TEST OK ja SHOTS OK.
+
 0.6.0 - 2026-12-23
 ------------------
 

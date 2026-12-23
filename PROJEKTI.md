@@ -348,3 +348,7 @@ Pelisuunnittelu:
   22:00–06:00, kolme vikaa ja pumpun aikapohjainen pysähtyminen,
   huoltokirja (lyhyt kirjaus 1 min / luovutuskirjaus 3 min) ja
   vuoron yhteenveto. Testattu DOSBox-Stagingissa: TEST OK, SHOTS OK.
+- 2026-12-23: Versio 0.6.1: piirto-ongelmien korjaus. Kello piirretään
+  alapalkkiin vain muuttuneilta numeroilta (ei koko palkin tyhjennystä
+  ja uudelleenpiirtoa joka minuutilla), kello päivittyy myös
+  paikallaan seisten ja tehtävälistan K = KIRJAUS avaa huoltokirjan.

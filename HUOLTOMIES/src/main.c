@@ -13,7 +13,7 @@
 #include "shift_view.h"
 
 #define PLAYER_SPEED 4
-#define GAME_VERSION "0.6.0"
+#define GAME_VERSION "0.6.1"
 
 static const char *HUD_TEXT = "M=TEHTAVAT I=INVENTAARIO K=KIRJAUS ESC=VALIKKO";
 static char hud_shown[64] = "";
@@ -38,7 +38,8 @@ static int front_object(void)
     return world_object_at(col, row);
 }
 
-/* Redraw the bottom bar only when its text or the clock changes. */
+/* Redraw the bottom bar only when its hint text changes, unless forced.
+   The clock is updated separately, one changed digit at a time. */
 static void draw_hud(int force)
 {
     char buf[64];
@@ -50,12 +51,23 @@ static void draw_hud(int force)
         sprintf(buf, "ENTER = TUTKI: %s", world_object_name(idx));
     else
         strcpy(buf, HUD_TEXT);
-    shift_clock_text(clk);
-    if (!force && strcmp(buf, hud_shown) == 0 &&
-        strcmp(clk, hud_clock_shown) == 0)
+    if (!force && strcmp(buf, hud_shown) == 0)
         return;
+    shift_clock_text(clk);
     ui_draw_hud(clk, buf);
     strcpy(hud_shown, buf);
+    strcpy(hud_clock_shown, clk);
+}
+
+/* Update the clock on the bottom bar without clearing the whole bar. */
+static void draw_clock(void)
+{
+    char clk[8];
+
+    shift_clock_text(clk);
+    if (strcmp(clk, hud_clock_shown) == 0)
+        return;
+    ui_draw_hud_clock(hud_clock_shown, clk);
     strcpy(hud_clock_shown, clk);
 }
 
@@ -169,8 +181,19 @@ static void show_object_panel(int index)
 
 static void show_tasks_panel(void)
 {
-    draw_tasks_panel();
-    wait_close_key();
+    int key;
+
+    for (;;) {
+        draw_tasks_panel();
+        key = ui_wait_key();
+        if (key == KEY_ESC || key == KEY_ENTER)
+            return;
+        if ((key & 0xFF) == 'k' || (key & 0xFF) == 'K') {
+            log_view_show();
+            if (shift_is_over())
+                return;
+        }
+    }
 }
 
 static void show_log_view(void)
@@ -531,6 +554,7 @@ int main(int argc, char *argv[])
             summary_view_show();
             break;
         }
+        draw_clock();
         key = input_read_key();
         if (key == 0)
             continue;

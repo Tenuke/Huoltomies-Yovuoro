@@ -594,3 +594,7 @@ Tila: toteutettu 2026-12-23 (versio 0.6.0).
   kolme vikaa ja pumpun aikapohjainen pysähtyminen, huoltokirja
   (lyhyt kirjaus 1 min / luovutuskirjaus 3 min) ja vuoron yhteenveto.
   Luvut ovat pelitasapainotusta.
+- 2026-12-23: Versio 0.6.1: alapalkin kello piirretään vain
+  muuttuneilta numeroilta (ui_draw_hud_clock), joten koko palkkia ei
+  enää väläytetä joka peliminuutilla. Kello päivittyy myös paikallaan
+  seisten. Tehtävälistan K = KIRJAUS avaa huoltokirjan.
