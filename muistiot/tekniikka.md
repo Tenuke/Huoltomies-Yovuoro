@@ -896,11 +896,15 @@ Tila: toteutettu 2026-12-23 (versio 0.14.0).
   [Useampi yö ja tallennus](useampi-yo.md): tallennus tiedostoon
   HUOLTO.SAV pelin kansioon, uusi moduuli save.c/save.h sekä
   tilannekuvat shift-, heating-, world- ja player-moduuleihin.
+  Käyttäjän valinnat on kirjattu (3 yötä, 1000 €/yö siirtyvällä
+  säästöllä, automaattinen + manuaalinen tallennus, uusia vikoja
+  öille 2–3, ei väsymystä); uusien vikojen ehdotus U1–U4 odottaa
+  vahvistusta.
 
 ## Avoimet kysymykset (tekniikka)
 
-- Mihin tallennus tehdään? (ehdotus: HUOLTO.SAV pelin kansioon, ks.
-  useampi-yo.md; odottaa valintoja)
+- Tallennuspaikka: HUOLTO.SAV pelin kansioon (suunnitelma, ks.
+  useampi-yo.md).
 - Kuka tekee grafiikan ja äänet?
 - Miten peli jaetaan? (ladattava tiedosto GitHubissa)
 
@@ -1069,3 +1073,9 @@ Tila: toteutettu 2026-12-23 (versio 0.14.0).
   kirjoitettu muistioon useampi-yo.md: 0.15.0 tallennus ja lataus,
   0.16.0 usean yön kampanja. Odottaa käyttäjän valintoja; ei vielä
   toteutettu.
+- 2026-12-23: Käyttäjän valinnat kirjattu (3 yötä, 1000 €/yö
+  siirtyvällä säästöllä, automaattinen + manuaalinen tallennus, uusia
+  vikoja öille 2–3, ei väsymystä). Suunnitelmaan päivitetty
+  tallennusmuoto (DEFS-rivi, yhdeksän HEAT-arvoa), tehtäväpaikkojen
+  yömallipohjat ja uusien vikojen ehdotus U1–U4; odottaa uusien
+  vikojen vahvistusta.

@@ -1,9 +1,10 @@
 # Ohjeet seuraavalle agentille – Huoltomies – Yövuoro
 
 Tila: 2026-12-23, versio 0.14.0 (`main`-haarassa). Seuraava vaihe
-(0.15.0–0.16.0: tallennus ja useampi yö) on suunniteltu ja odottaa
-käyttäjän valintoja (muistiot/useampi-yo.md). Lue ensin AGENTS.md ja
-PROJEKTI.md.
+(0.15.0–0.16.0: tallennus ja useampi yö) on suunniteltu, ja käyttäjän
+valinnat on kirjattu (muistiot/useampi-yo.md). Öiden 2–3 uusien
+vikojen ehdotus odottaa käyttäjän vahvistusta ennen toteutusta. Lue
+ensin AGENTS.md ja PROJEKTI.md.
 
 ## Tilanne nyt
 
@@ -119,25 +120,31 @@ PROJEKTI.md.
 ## Seuraava vaihe: tallennus ja useampi yö (0.15.0–0.16.0)
 
 Käyttäjä valitsi seuraavaksi vaiheeksi tallennuksen ja usean yön.
-Suunnitelma on tiedostossa muistiot/useampi-yo.md. Se odottaa
-käyttäjän valintoja ennen toteutusta. Suunnitelman pääkohdat:
+Suunnitelma on tiedostossa muistiot/useampi-yo.md. Käyttäjän valinnat
+(2026-12-23): kolme yötä, 1000 €/yö siirtyvällä säästöllä,
+automaattinen tallennus yön alussa + TALLENNA PELI Esc-valikosta,
+uusia vikoja öille 2 ja 3 sekä väsymys pois. Suunnitelman pääkohdat:
 
 - 0.15.0 Tallennus ja lataus: tiedosto HUOLTO.SAV (yksi tallennus),
   aloitusvalikko (UUSI PELI / JATKA PELIA / LOPETA), Esc-valikkoon
   TALLENNA PELI ja automaattinen tallennus yön alussa. Uusi moduuli
   save.c/save.h sekä tilannekuvat shift-, heating-, world- ja
-  player-moduuleihin.
+  player-moduuleihin. Tallennus sisältää myös DEFS-rivin
+  (tehtäväpaikkojen vikatyypit 0–9) ja yhdeksän HEAT-arvoa.
 - 0.16.0 Useampi yö: kolme yötä samassa talossa, yönumero ja
   yhteenveto, budjetin ja hoitamattomien tehtävien siirto
   seuraavalle yölle, yön päättäminen shift_finish_night()- ja
   yönvaihto shift_next_night()-funktioilla, loppuyhteenveto ja
-  tallennuksen poisto kampanjan lopussa.
-- Valinnat, jotka käyttäjältä pitää kysyä ennen toteutusta: yömäärä,
-  budjettimalli, tallennuksen ajoitus, öiden 2–3 vikasisältö ja
-  väsymyksen pois jättäminen.
+  tallennuksen poisto kampanjan lopussa. Öillä 2 ja 3 on uudet
+  tehtäväpaikkakohtaiset mallipohjat ja neljä uutta vikaa (U1–U4,
+  ks. suunnitelma).
+- Uusien vikojen ehdotus (U1 säätöventtiili jumissa, U2 paluuveden
+  anturi 45 C, U3 ulkoanturi -25 C, U4 käyttövesianturi 22 C /
+  vesi 75 C) odottaa käyttäjän vahvistusta. Jos käyttäjä muuttaa
+  ehdotusta, päivitä suunnitelma ennen toteutusta.
 
-Kun käyttäjä on vastannut, kirjaa päätökset PROJEKTI.md:hen ja
-muistioon useampi-yo.md ja toteuta ensin 0.15.0. Testaa, committaa ja
+Kun käyttäjä on vahvistanut uusien vikojen ehdotuksen, toteuta ensin
+0.15.0. Testaa (make, HUOLTO.EXE test, HUOLTO.EXE shots), committaa ja
 pushaa samaan työhaaraan (freebuff/07f49c24e966222862f0575a).
 PR #6 on avoinna:
 https://github.com/Tenuke/Huoltomies-Yovuoro/pull/6

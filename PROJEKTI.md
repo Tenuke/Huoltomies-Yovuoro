@@ -31,7 +31,7 @@ käyttäjältä ensin varmistus.
 - [Ammattilaiset](muistiot/ammattilaiset.md) – ammattilaisten hinnat, kestot ja vianrajaus.
 - [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin: äänten viilaus, useampi yö ja tallennus sekä anturiviat ja mittausten ristiintarkistus.
 - [Anturiviat](muistiot/anturiviat.md) – kehityssuunta 3: anturiviat ja mittausten ristiintarkistus (vaiheet 1 ja 2 toteutettu versioissa 0.12.0 ja 0.13.0).
-- [Useampi yö ja tallennus](muistiot/useampi-yo.md) – suunnitelma seuraavasta vaiheesta: tallennus ja lataus (0.15.0) sekä usean yön kampanja (0.16.0). Odottaa käyttäjän valintoja.
+- [Useampi yö ja tallennus](muistiot/useampi-yo.md) – suunnitelma seuraavasta vaiheesta: tallennus ja lataus (0.15.0) sekä usean yön kampanja (0.16.0). Käyttäjän valinnat kirjattu 2026-12-23; öiden 2–3 uudet viat (U1–U4) odottavat vahvistusta.
 
 ## Päätökset
 
@@ -284,6 +284,12 @@ vahvistusta:
   päälle ja pois; kello kuluu silloin kahdeksan kertaa nopeammin ja
   alapalkkiin tulee merkintä "F = NOPEA AIKA x8". Valikossa on
   ohjeet molemmista. Uudet kuvat SHOT29 ja SHOT30 (yhteensä 30).
+- Tallennus ja useampi yö (suunnitelma 0.15.0–0.16.0, päätökset
+  2026-12-23): kolme yötä samassa talossa; huoltobudjetti 1000 €/yö ja
+  säästö siirtyy seuraavalle yölle; tallennus automaattisesti yön
+  alussa ja TALLENNA PELI Esc-valikosta tiedostoon HUOLTO.SAV; öinä 2
+  ja 3 on uusia vikoja (ehdotus U1–U4 odottaa vahvistusta); väsymys
+  (kunto) jätetään pois. Ks. [Useampi yö ja tallennus](muistiot/useampi-yo.md).
 
 ## Avoin idea: työkaverit
 
@@ -308,30 +314,32 @@ asukasilmoitusta.
 
 Seuraava vaihe on tallennus ja useampi yö. Suunnitelma (0.15.0
 tallennus ja lataus, 0.16.0 usean yön kampanja) on muistiossa
-[Useampi yö ja tallennus](muistiot/useampi-yo.md). Se odottaa
-käyttäjän valintoja yömäärästä, budjetista, tallennuksen
-ajoituksesta ja öiden vikasisällöstä.
+[Useampi yö ja tallennus](muistiot/useampi-yo.md). Käyttäjä valitsi:
+kolme yötä, 1000 €/yö siirtyvällä säästöllä, automaattinen tallennus
+yön alussa + TALLENNA PELI Esc-valikosta, uusia vikoja öille 2 ja 3
+sekä väsymys pois. Uusien vikojen ehdotus (U1–U4) odottaa
+vahvistusta ennen toteutusta.
 
 Peli ja tekniikka:
 
-- Mihin tallennus tehdään? (suunnitelma: HUOLTO.SAV pelin kansioon,
-  ks. useampi-yo.md; odottaa valintoja)
+- Tallennuspaikka: HUOLTO.SAV pelin kansioon (suunnitelma, ks.
+  useampi-yo.md).
 - Kuka tekee grafiikan ja äänet?
 - Miten peli jaetaan? (ladattava tiedosto GitHubissa)
 
 Pelisuunnittelu:
 
 - Miten korjaaminen toimii käyttöliittymässä?
-- Jääkö pelaajan väsymys (kunto) peliin vai poistuuko se? Päätös
-  jätettiin myöhemmäksi. Agentin ehdotus: jätetään aluksi pois.
+- Pelaajan väsymys (kunto) jätetään pois (päätetty 2026-12-23).
 - Mitä vikoja milläkin työkalulla voi tutkia? Tarkentuu myöhemmin.
 - Miten resurssit vaikuttavat toisiinsa? Miten yövuoron tulos siirtyy
   seuraaviin öihin?
 - Miten puutteellinen kirjaus näkyy pelissä konkreettisesti?
   (0.8.0: puutteellinen kirjaus nostaa ammattilaisen hintaa 50 €.)
-- Miten useat yöt toimivat: onko yksi talo ja monta yötä, vai
-  useita taloja?
-- Vaikuttaako yövuoron tulos seuraaviin öihin?
+- Useat yöt: kolme yötä samassa talossa (päätetty 2026-12-23).
+- Yövuoron tulos siirtyy seuraavaan yöhön: budjetin säästö ja
+  hoitamattomat tehtävät jatkuvat; korjatut viat palaavat uusina
+  (päätetty 2026-12-23).
 - Toteutetaanko työkaverit ja miten? Delegointi on mahdollinen idea.
   Avoinna: mitä resurssia delegointi kuluttaisi?
 - Tarkistetaan pelin termilista, kun peli on valmis. Osa termeistä
@@ -579,3 +587,8 @@ Pelisuunnittelu:
   usean yön. Suunnitelma (0.15.0 tallennus ja lataus, 0.16.0 useampi
   yö) kirjattu muistioon useampi-yo.md. Odottaa käyttäjän valintoja
   ennen toteutusta.
+- 2026-12-23: Käyttäjän valinnat tallennuksen ja usean yön
+  suunnitelmaan kirjattu: 3 yötä, 1000 €/yö siirtyvällä säästöllä,
+  automaattinen tallennus yön alussa + TALLENNA PELI Esc-valikosta,
+  uusia vikoja öille 2 ja 3, ei väsymystä. Uusien vikojen ehdotus
+  U1–U4 lisätty suunnitelmaan; odottaa vahvistusta ennen toteutusta.

@@ -43,27 +43,28 @@ Avoin kysymys: kuka tekee äänet ja millä työkaluilla?
 ## 2. Useampi yö ja tallennus
 
 Tila: suunniteltu 2026-12-23 (versiot 0.15.0 ja 0.16.0). Suunnitelma
-on muistiossa [Useampi yö ja tallennus](useampi-yo.md). Se odottaa
-käyttäjän valintoja ennen toteutusta.
+on muistiossa [Useampi yö ja tallennus](useampi-yo.md). Käyttäjän
+valinnat on kirjattu; öiden 2–3 uusien vikojen ehdotus (U1–U4)
+odottaa vahvistusta ennen toteutusta.
 
 Lähtökohta: pelin tavoite on selvitä useampi yö. Nyt pelissä on yksi
 yövuoro (kello 22:00–06:00), eikä peliä voi tallentaa.
 
-Avoimia kysymyksiä:
+Päätetyt asiat (2026-12-23):
 
-- Onko yksi talo ja monta yötä vai useita taloja?
-- Vaikuttaako yövuoron tulos seuraaviin öihin? Esimerkiksi
-  huoltobudjetin jäljellä oleva raha, korjaamattomat viat,
-  rakennuksen kunto ja asukastyytyväisyys.
-- Mitä tallennetaan ja milloin? Tallennetaanko aina vuoron päättyessä
-  vai myös kesken vuoron?
-- Mihin tallennus tehdään? Esimerkiksi tiedosto kiintolevylle
-  (esim. HUOLTO.SAV). Tallennuspaikka on avoin.
-- Kuinka monta yötä pelissä on? Onko pelillä loppu vai jatkuuko se?
-- Miten väsymys (kunto) liittyy useisiin öihin? Päätös on jätetty
-  auki; agentin ehdotus on, että väsymys jätetään aluksi pois.
-- Miten tallennuksen lataaminen näkyy valikossa? (JATKA / LOPETA ->
-  esim. UUSI PELI / JATKA PELIÄ / LOPETA)
+- Yksi talo ja kolme yötä (Yö 1/3–3/3). Pelillä on loppu
+  (loppuyhteenveto).
+- Yövuoron tulos siirtyy seuraavaan yöhön: huoltobudjetin säästö ja
+  hoitamattomat tehtävät jatkuvat; korjatut viat palaavat uusina
+  ilmoituksina.
+- Tallennus: automaattinen tallennus jokaisen yön alussa ja
+  TALLENNA PELI Esc-valikosta. Myös kesken yön voi tallentaa.
+- Tallennuspaikka: yksi tiedosto HUOLTO.SAV pelin kansioon.
+- Öinä 2 ja 3 on uusia vikoja. Ehdotus U1–U4 on muistiossa
+  useampi-yo.md ja odottaa vahvistusta.
+- Väsymys (kunto) jätetään pois.
+- Aloitusvalikko: UUSI PELI / JATKA PELIÄ / LOPETA (JATKA PELIÄ
+  näytetään vain, jos tallennus on olemassa).
 
 Toteutus olisi hyvä tehdä vaiheittain: ensin tallennus ja lataus
 yhdelle yövuorolle, sitten useampi yö ja öiden välinen siirtymä.
@@ -208,3 +209,7 @@ pelaajan pitää kävellä mittarilta toiselle.
   usean yön. Suunnitelma (0.15.0 tallennus ja lataus, 0.16.0 useampi
   yö) kirjoitettu muistioon useampi-yo.md; odottaa käyttäjän
   valintoja.
+- 2026-12-23: Käyttäjän valinnat kirjattu: 3 yötä, 1000 €/yö
+  siirtyvällä säästöllä, automaattinen + manuaalinen tallennus, uusia
+  vikoja öille 2–3 (ehdotus U1–U4 odottaa vahvistusta), ei
+  väsymystä.
