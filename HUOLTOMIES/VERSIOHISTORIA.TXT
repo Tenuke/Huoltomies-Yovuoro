@@ -16,6 +16,63 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.15.0 - 2026-12-23
+-------------------
+
+Koko talo: piha, porrashuoneet, 12 asuntoa ja kellaritilat.
+Tallennuksen ja usean yon suunnitelma siirrettiin versioihin 0.16.0
+ja 0.17.0.
+
+- map.h/map.c: rakennus uusiksi, 24 huonetta: PIHA (0), PORRASH. A
+  1.-3. KRS (1-3), PORRASH. B 1.-3. KRS (4-6), ASUNTO 1-12 (7-18),
+  KELLARI (19), LAMMONJAKOHUONE (20), ILMANVAIHTOKONEHUONE (21),
+  SAHKOPAAKESKUS (22) ja VARASTO (23). Vanha KAYTAVA poistettu.
+  Uudet ruututyypit: ikkuna, portaat, sanky, sohva, keittotaso,
+  poyta, kylpyhuone, kaappi, kasvi, laatta, matto ja tyokalujen
+  ruutu. Asunnoissa on kolmea pohjaratkaisua (A, B ja C)
+  peilikuvineen: eteinen, olohuone, keittio, makuuhuone ja
+  kylpyhuone kalusteineen, mattoineen, ikkunoineen ja pattereineen.
+  Porrashuoneissa on portaat, kerrosten valiset ovet ja numeroidut
+  asuntojen ovet (1-12). Kellarissa ja teknisissa tiloissa on
+  tiiliseinat ja betonilattiat; ilmanvaihto- ja sahkotiloissa on omat
+  kone- ja kaappiruudut.
+- PIHA piirretaan ruutu kerrallaan (draw_outside_tile):
+  kolmikerroksinen tiilitalo, luminen katto, valaistut ja pimeat
+  ikkunat, sisaankaynnit A ja B, lumiset polut, kaksi puuta ja
+  lumiukko. Pihalta paasee sisaankaynnista A ja B porrashuoneisiin.
+- map.c: ovitaulussa 46 linkkia (kaikki kaksisuuntaisia): piha ja
+  porrashuoneet A1/B1, kerrokset A1-A2-A3 ja B1-B2-B3, asuntojen
+  ovet, A1 ja kellari seka kellari ja LAMMONJAKOHUONE, VENT,
+  SAHKOPAAKESKUS ja VARASTO. LAMMONJAKOHUONEEN ovi siirrettiin
+  alaseinan keskelta vasempaan laitaan (2,11) ja tyokalukarry
+  ruutuun (4,10).
+- world.c/world.h: 21 kohdetta. Kohteet 0-7 ennallaan (karry nyt
+  (4,10)), 8-18 muiden asuntojen patterit PATTERI (ASUNTO n) ja 19-20
+  ILMANVAIHTOKONE (VENT) ja SAHKOPAAKESKUS (ELECTRIC). Muun patterin
+  paneeli nayttaa tilan (PATTERI ON LAMMIN / HAALEA / KYLMAA) ja
+  huomautuksen (EI TOIMENPITEITA / TARKISTA LAMMITYSVERKKO).
+  Patteri mitataan L:lla kuten asunnon 12 patteri; toimenpiteita ei
+  ole. IV-kone ja sahkopaakeskus nayttavat tilatietonsa ilman
+  toimenpiteita.
+- heating.c/heating.h: heating_network_radiator_temp() palauttaa
+  muiden asuntojen patterilampotilan (meno- ja paluuveden
+  keskilampotila: terve 40 C, ulkoanturivika 28 C, pumppu seisoo
+  22 C). heating_radiator_temp() ennallaan.
+- main.c: HUOLTO.EXE:n versio 0.15.0. Testi tarkistaa 24 huonetta,
+  pohjaratkaisut, 46 ovilinkkia, ruutujen tormaykset, 21 kohdetta,
+  muiden patterien tilat ja kavelyreitit pihan, porrashuoneiden,
+  asuntojen, kellarin ja teknisten tilojen lapi. Uudet kuvat
+  SHOT31-SHOT43 (piha, porrashuone B, asunnot 1-4 ja 6, muun patterin
+  paneeli, kellari, IV-konehuone, sahkopaakeskus, varasto); SHOT19 on
+  nyt porrashuone A 1. kerros. Yhteensa 43 kuvaa.
+
+Testattu: Open Watcom -kaannos ilman varoituksia (13 moduulia).
+DOSBox-Stagingilla TEST OK (uusi rivi "TEST rooms=1 doors=1 walk=1
+objects=1 tiles=1") ja SHOTS OK (43 kuvaa). Kuvat SHOT1, SHOT19,
+SHOT20 ja SHOT31-SHOT43 tarkistettiin. Pelaamista oikeassa
+pelisilmukassa (kavely, ovet, tutkiminen) ei voi kokeilla
+automaattisesti; se pitaa kokeilla pelaamalla.
+
 0.14.0 - 2026-12-23
 -------------------
 

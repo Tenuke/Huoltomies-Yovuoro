@@ -42,10 +42,11 @@ Avoin kysymys: kuka tekee äänet ja millä työkaluilla?
 
 ## 2. Useampi yö ja tallennus
 
-Tila: suunniteltu 2026-12-23 (versiot 0.15.0 ja 0.16.0). Suunnitelma
-on muistiossa [Useampi yö ja tallennus](useampi-yo.md). Käyttäjän
-valinnat on kirjattu; öiden 2–3 uusien vikojen ehdotus (U1–U4)
-odottaa vahvistusta ennen toteutusta.
+Tila: suunniteltu 2026-12-23; versiot 0.16.0 ja 0.17.0 (versio 0.15.0
+käytettiin koko talon rakentamiseen). Suunnitelma on muistiossa
+[Useampi yö ja tallennus](useampi-yo.md). Käyttäjän valinnat on
+kirjattu; öiden 2–3 uusien vikojen ehdotus (U1–U4) odottaa
+vahvistusta ennen toteutusta.
 
 Lähtökohta: pelin tavoite on selvitä useampi yö. Nyt pelissä on yksi
 yövuoro (kello 22:00–06:00), eikä peliä voi tallentaa.
@@ -213,3 +214,5 @@ pelaajan pitää kävellä mittarilta toiselle.
   siirtyvällä säästöllä, automaattinen + manuaalinen tallennus, uusia
   vikoja öille 2–3 (ehdotus U1–U4 odottaa vahvistusta), ei
   väsymystä.
+- 2026-12-23: Versio 0.15.0 käytettiin koko talon rakentamiseen;
+  tallennus ja useampi yö siirrettiin versioihin 0.16.0 ja 0.17.0.

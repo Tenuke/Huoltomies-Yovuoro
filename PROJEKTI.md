@@ -31,7 +31,7 @@ käyttäjältä ensin varmistus.
 - [Ammattilaiset](muistiot/ammattilaiset.md) – ammattilaisten hinnat, kestot ja vianrajaus.
 - [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin: äänten viilaus, useampi yö ja tallennus sekä anturiviat ja mittausten ristiintarkistus.
 - [Anturiviat](muistiot/anturiviat.md) – kehityssuunta 3: anturiviat ja mittausten ristiintarkistus (vaiheet 1 ja 2 toteutettu versioissa 0.12.0 ja 0.13.0).
-- [Useampi yö ja tallennus](muistiot/useampi-yo.md) – suunnitelma seuraavasta vaiheesta: tallennus ja lataus (0.15.0) sekä usean yön kampanja (0.16.0). Käyttäjän valinnat kirjattu 2026-12-23; öiden 2–3 uudet viat (U1–U4) odottavat vahvistusta.
+- [Useampi yö ja tallennus](muistiot/useampi-yo.md) – suunnitelma seuraavasta vaiheesta: tallennus ja lataus (0.16.0) sekä usean yön kampanja (0.17.0). Versio 0.15.0 toteutti koko talon. Käyttäjän valinnat kirjattu 2026-12-23; öiden 2–3 uudet viat (U1–U4) odottavat vahvistusta.
 
 ## Päätökset
 
@@ -284,12 +284,29 @@ vahvistusta:
   päälle ja pois; kello kuluu silloin kahdeksan kertaa nopeammin ja
   alapalkkiin tulee merkintä "F = NOPEA AIKA x8". Valikossa on
   ohjeet molemmista. Uudet kuvat SHOT29 ja SHOT30 (yhteensä 30).
-- Tallennus ja useampi yö (suunnitelma 0.15.0–0.16.0, päätökset
+- Koko talo (0.15.0): käyttäjän palautteen mukaan asunnot ja muut
+  tilat puuttuivat eikä talo näyttänyt talolta. Rakennuksessa on nyt
+  24 huonetta: piha ja kolmikerroksisen tiilitalon julkisivu, kaksi
+  porrashuonetta (A ja B, kerrokset 1–3), 12 asuntoa (kolme
+  pohjaratkaisua A, B ja C peilikuvineen), kellari,
+  lämmönjakohuone, ilmanvaihtokonehuone, sähköpääkeskus ja varasto.
+  Käytävä poistettiin ja korvattiin porrashuoneilla. Asuntojen ovissa
+  on numerot 1–12. Asunnossa 12 on edelleen tehtävän 1 patteri;
+  muiden asuntojen patterit (PATTERI (ASUNTO n)) ovat tarkasteltavia
+  kohteita, joiden paneeli kertoo tilan (LAMMIN / HAALEA / KYLMAA) ja
+  jotka voi mitata lämpömittarilla. Ilmanvaihtokonehuoneessa on
+  ILMANVAIHTOKONE ja sähköpääkeskuksessa SAHKOPAAKESKUS; kummassakaan
+  ei ole toimenpiteitä. Pihalla on talon julkisivu, sisäänkäynnit A ja
+  B, lumiset polut, puut ja lumiukko. Uudet kuvat SHOT31–SHOT43
+  (yhteensä 43).
+- Tallennus ja useampi yö (suunnitelma 0.16.0–0.17.0, päätökset
   2026-12-23): kolme yötä samassa talossa; huoltobudjetti 1000 €/yö ja
   säästö siirtyy seuraavalle yölle; tallennus automaattisesti yön
   alussa ja TALLENNA PELI Esc-valikosta tiedostoon HUOLTO.SAV; öinä 2
   ja 3 on uusia vikoja (ehdotus U1–U4 odottaa vahvistusta); väsymys
-  (kunto) jätetään pois. Ks. [Useampi yö ja tallennus](muistiot/useampi-yo.md).
+  (kunto) jätetään pois. Versio 0.15.0 käytettiin koko talon
+  rakentamiseen, joten tallennus on 0.16.0 ja usean yön kampanja
+  0.17.0. Ks. [Useampi yö ja tallennus](muistiot/useampi-yo.md).
 
 ## Avoin idea: työkaverit
 
@@ -312,9 +329,10 @@ Paine- ja paluuvesianturin viat sekä johdotus- ja monimutkaisemmat
 viat ovat vielä ideoita. Paineanturivialle ei ole toistaiseksi hyvää
 asukasilmoitusta.
 
-Seuraava vaihe on tallennus ja useampi yö. Suunnitelma (0.15.0
-tallennus ja lataus, 0.16.0 usean yön kampanja) on muistiossa
-[Useampi yö ja tallennus](muistiot/useampi-yo.md). Käyttäjä valitsi:
+Seuraava vaihe on tallennus ja useampi yö. Suunnitelma (0.16.0
+tallennus ja lataus, 0.17.0 usean yön kampanja) on muistiossa
+[Useampi yö ja tallennus](muistiot/useampi-yo.md). Versio 0.15.0
+käytettiin koko talon rakentamiseen. Käyttäjä valitsi:
 kolme yötä, 1000 €/yö siirtyvällä säästöllä, automaattinen tallennus
 yön alussa + TALLENNA PELI Esc-valikosta, uusia vikoja öille 2 ja 3
 sekä väsymys pois. Uusien vikojen ehdotus (U1–U4) odottaa
@@ -592,3 +610,13 @@ Pelisuunnittelu:
   automaattinen tallennus yön alussa + TALLENNA PELI Esc-valikosta,
   uusia vikoja öille 2 ja 3, ei väsymystä. Uusien vikojen ehdotus
   U1–U4 lisätty suunnitelmaan; odottaa vahvistusta ennen toteutusta.
+- 2026-12-23: Käyttäjä palautti, että asunnot ja muut tilat puuttuvat
+  yhä eikä talo näytä talolta. Versio 0.15.0 toteutettu: koko talo
+  (24 huonetta), piha ja julkisivu, porrashuoneet A ja B (3 kerrosta),
+  12 asuntoa kolmella pohjaratkaisulla peilikuvineen, kellari,
+  ilmanvaihtokonehuone, sähköpääkeskus ja varasto, 46 ovilinkkiä,
+  numeroidut asuntojen ovet, muiden asuntojen patterit, IV-kone ja
+  sähköpääkeskus kohteina. Testattu DOSBox-Stagingissa: Open Watcom
+  -käännös ilman varoituksia, TEST OK (uusi rivi rooms/doors/walk/
+  objects/tiles) ja SHOTS OK (43 kuvaa). Tallennuksen ja usean yön
+  suunnitelma siirretty versioihin 0.16.0 ja 0.17.0.

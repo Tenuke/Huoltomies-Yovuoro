@@ -1,34 +1,27 @@
 HUOLTOMIES - YOVUORO
 ====================
 
-Versio 0.14.0: testinopeutus. Shift + nuolinappain liikuttaa hahmoa
-nelinkertaisella nopeudella. F-nappain kytkee paalle ja pois nopean
-aian (8x): kello kuluu kahdeksan kertaa nopeammin, ja alapalkkiin
-tulee merkinta "F = NOPEA AIKA x8". Nopea aika helpottaa pelin
-testaamista: koko yovuoro kestaa silloin noin minuutin. Ohjeet
-loytyvat myos ESC-valikosta. Mukana myos aiemmat ominaisuudet.
-
-Versio 0.13.0: lisaa anturivikoja. Menoveden lampotila-anturin lisaksi
-viallisia voivat olla ulkolampotila-anturi ja kayttoveden
-lampotila-anturi. Ulkolampotila-anturi jumittuu +10 C:een: automaatio
-laskee saatokayran vaarasta lukemasta, saataa menoveden tavoitteeksi
-30 C ja patterit jaavat haaleiksi, vaikka ulkona on pakkanen (-5 C).
-Kayttoveden lampotila-anturi jumittuu tavoitearvoon 58 C:een:
-automaatio luulee veden olevan lamminna, sulkee kayttoveden venttiilin
-ja hanasta tulee vain kylmaa vetta (22 C). Analogiset mittarit ja
-kosketusmittari nayttavat todellisen tilan. Uudet tehtavat 5 ja 6
-tulevat puhelimitse kello 23:30 (asunto 8) ja 00:00 (asunto 3). Viat
-korjaa AUTOMAATIOASENTAJA (140 EUR / 60 min ja 110 EUR / 45 min).
-Huoltobudjetti on nyt 1000 EUR, ja kuusi tehtavaa voi tilata
-perushinnoilla, kun kirjaukset ovat kunnossa. Menoveden
-lampotila-anturin vika ja mittarinakyman kosketusmittaus (L) ovat
-mukana kuten ennenkin. Mukana myos aiemmat ominaisuudet: huoneen nimi,
-AdLib/OPL2-aanet, useampi huone ja kaytava, ammattilaisen tilaaminen,
-vikailmoitukset puhelimitse, kiireellisyysluokat, yovuoro kello
-22:00-06:00, huoltokirja ja vuoron yhteenveto. Nayttotila on VGA Mode 12h
-(640 x 480, 16 varia). Mukana liikkuminen, interaktiiviset esineet,
-tehtavalista, inventaario, lampojarjestelman simulaatio ja
-mittarinakyma. Versiohistoria on tiedostossa VERSIOHISTORIA.TXT.
+Versio 0.15.0: koko talo. Peliin on rakennettu 24 huonetta: piha ja
+kolmikerroksisen tiilitalon julkisivu, kaksi porrashuonetta (A ja B,
+kerrokset 1-3), 12 asuntoa (ovissa asunnon numero 1-12), kellari,
+lammanjakohuone, ilmanvaihtokonehuone, sahkopaakeskus ja varasto.
+Asunnoissa on kolmea pohjaratkaisua (A, B ja C) peilikuvineen:
+eteinen, olohuone, keittio, makuuhuone ja kylpyhuone seka kalusteet,
+matot, ikkunat ja patterit. Asunnon 12 patteri on edelleen tehtava 1.
+Muiden asuntojen patterit ovat tarkasteltavia kohteita: paneeli
+kertoo, ovatko ne lampimia, haaleita vai kylmia, ja L-nappain mittaa
+niiden lampotilan. Ilmanvaihtokonehuoneessa on ILMANVAIHTOKONE ja
+sahkopaakeskuksessa SAHKOPAAKESKUS. Pihalla on talon julkisivu,
+lumiset polut, kaksi puuta ja lumiukko, ja sisaan paasee
+sisaankayntien A ja B kautta. Porrashuoneista on portaat kerroksiin
+ja kellariin. Kaytava on korvattu porrashuoneilla. Mukana myos aiemmat
+ominaisuudet: huoneen nimi, AdLib/OPL2-aanet, useampi huone,
+ammattilaisen tilaaminen, vikailmoitukset puhelimitse,
+kiireellisyysluokat, yovuoro kello 22:00-06:00, huoltokirja ja vuoron
+yhteenveto. Nayttotila on VGA Mode 12h (640 x 480, 16 varia). Mukana
+liikkuminen, interaktiiviset esineet, tehtavalista, inventaario,
+lampojarjestelman simulaatio, mittarinakyma, anturiviat ja
+testinopeutus. Versiohistoria on tiedostossa VERSIOHISTORIA.TXT.
 
 Ohjaus
 ------
@@ -56,23 +49,42 @@ Esc            : sulje paneeli, mittarinakyma tai valikko
 Huoneet ja ovet
 ---------------
 
-Huoneen nimi nakyy peliruudun ylareunan keskella. Rakennuksessa on
-kolme huonetta:
+Huoneen nimi nakyy peliruudun ylareunan keskella. Talossa on 24
+huonetta:
 
-- LAMMONJAKOHUONE: oikeassa reunassa KIERTOVESIPUMPPU,
-  RAKENNUSAUTOMATIO, MENOVEDEN LAMPOMITTARI, PALUUVEDEN
-  LAMPOMITTARI, PAINEMITTARI ja alimpana MITTARITAULU. Seiso vieressa
-  ja paina Enter. Vasemmassa alakulmassa on vihrea TYOKALUKARRY, josta
-  saa LAMPOMITTARIN inventaarioon (kaytto: katso kohta Lampomittari
-  tutkimisessa). Alaseinan keskella on ovi kaytavaan.
-- KAYTAVA: kaytava, jonka alaseinassa on kaksi ovea. Vasen ovi
-  johtaa lammanjakohuoneeseen ja oikea ovi asuntoon 12.
-- ASUNTO 12: pieni eteinen ja huone. Vasemmassa ylakulmassa on
-  PATTERI (ASUNTO 12) ja ylaseinassa ovi kaytavaan.
+- PIHA: kolmikerroksisen tiilitalon julkisivu, lumiset polut, kaksi
+  puuta, lumiukko ja kaksi sisaankayntia. Ovi A (vasemmalla) johtaa
+  porrashuoneeseen A 1. kerrokseen ja ovi B (oikealla)
+  porrashuoneeseen B 1. kerrokseen.
+- PORRASH. A 1.-3. KRS ja PORRASH. B 1.-3. KRS: porrashuoneet, joissa
+  on portaat, ovet kerrosten valilla, asuntojen ovet (numero 1-12) ja
+  ikkunat. 1. kerroksen porrashuoneesta paasee kellariin.
+- ASUNTO 1-12: kaksitoista asuntoa. Pohjaratkaisuja on kolmea tyyppia
+  (A, B ja C) ja niista on peilikuvat, joten asunnot nayttavat
+  hieman eri kohdista taloa samalta perusratkaisulta. Asunnoissa on
+  eteinen, olohuone, keittio, makuuhuone ja kylpyhuone seka
+  kalusteet, matot, ikkunat ja patteri. Asunnossa 12 on tehtavan 1
+  PATTERI (ASUNTO 12). Muissa asunnoissa on PATTERI (ASUNTO n),
+  jonka paneeli kertoo patterin tilan (ks. kohta Lampomittari
+  tutkimisessa).
+- KELLARI: kellarikerros, josta on ovet lammanjakohuoneeseen,
+  ilmanvaihtokonehuoneeseen, sahkopaakeskukseen ja varastoon seka
+  porrashuoneeseen A 1. kerrokseen.
+- LAMMONJAKOHUONE: sama kuin ennenkin. Oikeassa reunassa ovat
+  KIERTOVESIPUMPPU, RAKENNUSAUTOMATIO, MENOVEDEN LAMPOMITTARI,
+  PALUUVEDEN LAMPOMITTARI, PAINEMITTARI ja alimpana MITTARITAULU.
+  Vasemmassa alakulmassa on TYOKALUKARRY, josta saa LAMPOMITTARIN
+  inventaarioon. Ovi kellariin on alaseinan vasemmassa laidassa.
+- ILMANVAIHTOKONEHUONE: ilmanvaihtokoneet ja niiden tutkiminen
+  (ILMANVAIHTOKONE). Ei toimenpiteita eika mittarinakymaa.
+- SAHKOPAAKESKUS: sahkopaakeskuksen kaapit (SAHKOPAAKESKUS). Ei
+  toimenpiteita eika mittarinakymaa.
+- VARASTO: varastohyllyt.
 
-Ovi on seinassa oleva ruskea ovi. Seiso oven edessa ja paina Enter,
-niin hahmo siirtyy toiseen huoneeseen oven luo. Alapalkki kertoo oven
-kohdalla, minne ovi johtaa (esim. ENTER = SIIRRY: KAYTAVA).
+Ovi on seinassa oleva ovi. Seiso oven edessa ja paina Enter, niin
+hahmo siirtyy toiseen huoneeseen oven luo. Alapalkki kertoo oven
+kohdalla, minne ovi johtaa (esim. ENTER = SIIRRY: PORRASH. A, 1. KRS).
+Asuntojen ovissa on asunnon numero.
 
 Lampomittari tutkimisessa
 -------------------------
@@ -85,6 +97,13 @@ lampomittari on inventaariossa, paneelissa naytetaan vihje
 - PATTERI: venttiilin ollessa kiinni patterin pinta on 22 C
   (huoneenlampo). Venttiilin ollessa auki pinta on meno- ja
   paluuveden keskilampotila, terveessa tilassa 40 C.
+- PATTERI (ASUNTO n), muut asunnot: pinta on meno- ja paluuveden
+  keskilampotila, terveessa tilassa 40 C. Paneeli kertoo myos
+  sanallisesti: PATTERI ON LAMMIN (vahintaan 35 C), PATTERI ON
+  HAALEA (vahintaan 27 C) tai PATTERI ON KYLMAA. Terveessa tilassa
+  paneelissa lukee myos EI TOIMENPITEITA; kylmalla tai haalealla
+  patterilla paneeli neuvoo TARKISTA LAMMITYSVERKKO. Muiden asuntojen
+  patterille ei voi tehda toimenpiteita.
 - KIERTOVESIPUMPPU: pumpun runko seuraa paluuvetta, terveessa
   tilassa 38 C. Kun pumppu seisoo, runko on 22 C.
 
@@ -373,9 +392,12 @@ Automaattiset testit
 
 Testi kayttaa hahmon seiniin ja esteisiin, tarkistaa esineen
 tunnistuksen, tavaroiden poimimisen, mittaritaulun avaamisen,
-huoneet ja ovet (huonekohtaiset kohteet, ovien kohdehuoneet ja
-saapumispaikat, oven tormaysen ja siirtymisen huoneesta toiseen)
-ja lammanjakokeskuksen simulaation (terve tila, pysahtynyt pumppu,
+koko talon (24 huonetta, kaikki 46 ovilinkkia, ovien kohdehuoneet
+ja saapumispaikat, huonekohtaiset kohteet, ruutujen tormaykset ja
+kavelyreitit pihalta porrashuoneisiin, asuntoihin, kellariin,
+lammanjakohuoneeseen, ilmanvaihtokonehuoneeseen, sahkopaakeskukseen
+ja varastoon, muiden asuntojen patterit ja niiden tilat, 21 kohdetta)
+seka lammanjakokeskuksen simulaation (terve tila, pysahtynyt pumppu,
 matala paine, jumittunut saatoventtiili seka viallinen menoveden,
 ulkolampotilan ja kayttoveden lampotila-anturi). Lisaksi se
 tarkistaa yovuoron aloitustilan (kello 22:00 ja kuusi vikaa),
@@ -396,17 +418,17 @@ TEST FAIL ja kirjoittaa kuvan tiedostoon TESTIMG.RAW (640x480 tavua).
 
     HUOLTO.EXE shots
 
-Piirtaa kolmekymmenta nayttokuvaa tiedostoihin SHOT1.RAW -
-SHOT30.RAW: lammanjakohuone, tehtavalista, inventaario, pumpun
-paneeli, patterin paneeli asunnossa 12 ennen korjausta ja korjauksen
-jalkeen, mittarinakyma terveessa tilassa, mittarinakyma matalalla
-paineella, mittarinakyma pysahtyneella pumpulla, huoltokirjan
+Piirtaa neljakymmentakolme nayttokuvaa tiedostoihin SHOT1.RAW -
+SHOT43.RAW. Kuvat 1-30: lammanjakohuone, tehtavalista, inventaario,
+pumpun paneeli, patterin paneeli asunnossa 12 ennen korjausta ja
+korjauksen jalkeen, mittarinakyma terveessa tilassa, mittarinakyma
+matalalla paineella, mittarinakyma pysahtyneella pumpulla, huoltokirjan
 tehtavalista, kirjausvaihtoehdot, vuoron yhteenveto, kaksi
 puhelinilmoitusta, tehtavalista kuuden ilmoituksen jalkeen,
 ammattilaisen tilausnakyma ilman vianrajausta, ASENTAJA KAYNYT
--ilmoitus, vuoron yhteenveto ammattilaiskulujen jalkeen, kaytava
-(SHOT19), asunto 12 (SHOT20), mittarinakyma anturivian aikana
-(SHOT21: automaatio nayttaa menovedeksi 45 C, mittarit 22 C),
+-ilmoitus, vuoron yhteenveto ammattilaiskulujen jalkeen, porrashuone
+A 1. kerros (SHOT19), asunto 12 (SHOT20), mittarinakyma anturivian
+aikana (SHOT21: automaatio nayttaa menovedeksi 45 C, mittarit 22 C),
 mittarinakyma kosketusmittauksen tuloksella (SHOT22), puhelinilmoitus
 tehtavasta 4 (SHOT23), huoltokirja neljalla tehtavalla klo 23:00
 (SHOT24), mittarinakyma ulkolampotila-anturin vian aikana (SHOT25:
@@ -415,6 +437,10 @@ mittarinakyma kayttoveden lampotila-anturin vian aikana (SHOT26:
 kiekkomittari 22 C, automaation LAMPOTILA 58 C), puhelinilmoitus
 tehtavasta 5 (SHOT27), huoltokirja kuudella tehtavalla (SHOT28),
 peliruutu nopean ajan merkinnalla (SHOT29) ja valikko uusine
-ohjeineen (SHOT30). Huonekuvissa nakyy huoneen nimi. SHOT3
-(inventaario) ja SHOT4 (pumpun paneeli) nayttavat lampomittarin
-kaytto-ohjeen.
+ohjeineen (SHOT30). Uudet kuvat 31-43: piha ja talon julkisivu
+(SHOT31), piha sisaankaynti A:n edessa (SHOT32), porrashuone B
+1. kerros (SHOT33), asunnot 1-4 (SHOT34-SHOT37), asunnon 1 muun
+patterin paneeli (SHOT38), asunto 6 (SHOT39), kellari (SHOT40),
+ilmanvaihtokonehuone (SHOT41), sahkopaakeskus (SHOT42) ja varasto
+(SHOT43). Huonekuvissa nakyy huoneen nimi. SHOT3 (inventaario) ja
+SHOT4 (pumpun paneeli) nayttavat lampomittarin kaytto-ohjeen.

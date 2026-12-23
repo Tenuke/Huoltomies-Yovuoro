@@ -1,10 +1,12 @@
 # Tallennus ja useampi yö – suunnitelma
 
 Tila: suunniteltu 2026-12-23, käyttäjän valinnat kirjattu 2026-12-23.
-Öiden 2–3 uusien vikojen ehdotus (ks. Uudet viat öille 2 ja 3)
-odottaa käyttäjän vahvistusta ennen toteutusta. Toteutus tehdään
-kahdessa versiossa: 0.15.0 (tallennus ja lataus) ja 0.16.0 (useampi
-yö).
+Versio 0.15.0 käytettiin koko talon rakentamiseen (piha, porrashuoneet,
+asunnot ja kellaritilat), joten tallennus ja useampi yö siirrettiin
+versioihin 0.16.0 ja 0.17.0. Öiden 2–3 uusien vikojen ehdotus (ks.
+Uudet viat öille 2 ja 3) odottaa käyttäjän vahvistusta ennen
+toteutusta. Toteutus tehdään kahdessa versiossa: 0.16.0 (tallennus ja
+lataus) ja 0.17.0 (useampi yö).
 
 Lähtökohta: [Jatkokehitys](jatkokehitys.md) kohta 2 ja PROJEKTI.md.
 Pelin tavoite on selvitä useampi yö, mutta nyt pelissä on yksi yövuoro
@@ -42,7 +44,7 @@ Käyttäjä valitsi seuraavat:
   Ehdotus odottaa käyttäjän vahvistusta ennen toteutusta.
 - **Väsymys:** pelaajan väsymys (kunto) jätetään pois.
 
-## Vaihe 0.15.0: tallennus ja lataus
+## Vaihe 0.16.0: tallennus ja lataus
 
 ### Tiedosto ja tallennuspaikka
 
@@ -117,10 +119,10 @@ END
   (vesi kylmää), 2 = jumissa 22 C (vesi liian kuumaa).
 - `WORLD <cart_used> <has_thermometer>`.
 - `PLAYER <room> <x> <y> <dir>`.
-- Versio 1 sisältää jo kaikki 0.16.0:n kentät. Versiossa 0.15.0
+- Versio 1 sisältää jo kaikki 0.17.0:n kentät. Versiossa 0.16.0
   yönumero on 1, vikatyypit ovat `DEFS 0 1 2 3 4 5`,
-  `HANDLED_TOTAL` on 0 ja `carried` on 0. Versiossa 0.16.0 samat
-  kentät ovat käytössä sellaisenaan, ja 0.15.0:n tallennus luetaan
+  `HANDLED_TOTAL` on 0 ja `carried` on 0. Versiossa 0.17.0 samat
+  kentät ovat käytössä sellaisenaan, ja 0.16.0:n tallennus luetaan
   yön 1 tilana.
 - Tarkistukset: otsikko ja versio, `END`-rivi ja arvot sallituilla
   väleillä. `NIGHT` 1–3 (eli 1–`SHIFT_NIGHTS`), `ELAPSED` 0–479,
@@ -177,7 +179,7 @@ Tilannekuvat moduuleihin:
   pelialoituksen sijaan:
   - `UUSI PELI`
   - `JATKA PELIÄ` (näytetään vain, jos `save_valid()` on tosi;
-    0.16.0:ssa perässä yönumero, esim. `JATKA PELIÄ (YO 2/3)`)
+    0.17.0:ssa perässä yönumero, esim. `JATKA PELIÄ (YO 2/3)`)
   - `LOPETA`
 - `UUSI PELI` aloittaa yön 1 alusta: `shift_init()`,
   `world_reset()`, hahmo huoneeseen LAMMONJAKOHUONE ruutuun (2,2) ja
@@ -195,12 +197,12 @@ Tilannekuvat moduuleihin:
     "PELI TALLENNETTU." tai virheen "TALLENNUS EPAONNISTUI.".
     Peli jatkuu valikosta.
   - `LOPETA` poistuu DOSiin. Valikko muistuttaa tallentamisesta.
-- Automaattinen tallennus: uuden pelin alussa ja (0.16.0:ssa)
+- Automaattinen tallennus: uuden pelin alussa ja (0.17.0:ssa)
   jokaisen uuden yön alussa. Jos automaattinen tallennus
   epäonnistuu, näytetään ilmoitus peliruudun päällä: "TALLENNUS
   EPAONNISTUI. TARKISTA LEVY JA KANSIO. ENTER = JATKA". Peli jatkaa
   vasta Enterin jälkeen.
-- Yhteenveto ja pelin päätös toimivat 0.15.0:ssa kuten ennenkin.
+- Yhteenveto ja pelin päätös toimivat 0.16.0:ssa kuten ennenkin.
   Kun ainoa yövuoro päättyy ja yhteenveto suljetaan, tallennus
   poistetaan, koska vuoroa ei voi enää jatkaa.
 - Valikko ei pysäytä kelloa (nykyinen käytös: aika lasketaan DOSin
@@ -220,7 +222,7 @@ Tilannekuvat moduuleihin:
 - `pro_event_pending`- ja `report_acked`-tiedot palautuvat, joten
   kesken jääneet popupit näytetään uudelleen.
 
-## Vaihe 0.16.0: useampi yö
+## Vaihe 0.17.0: useampi yö
 
 ### Kampanja
 
@@ -552,7 +554,7 @@ yössä.
 
 ## Testaus ja kuvat
 
-### 0.15.0
+### 0.16.0
 
 - `HUOLTO.EXE test`: uusi rivi `TEST save=1`. Testit käyttävät
   tiedostoa `HUOLTO.TST` ja poistavat sen lopuksi.
@@ -583,7 +585,7 @@ yössä.
   uudelleen ja jatka tallennuksesta. Varmista, että `HUOLTO.SAV`
   syntyy pelin kansioon.
 
-### 0.16.0
+### 0.17.0
 
 - `HUOLTO.EXE test`: uusi rivi `TEST nights=1` (tai vastaava).
   - Yön päättäminen: yö 1, jossa osa tehtävistä on hoidettu, osa
@@ -641,7 +643,7 @@ yössä.
   - Usean yön tallennus: tallenna yön 2 tila (uudet vikatyypit ja
     esim. U2 päällä), lataa ja varmista yönumero, vikatyypit
     (`DEFS`), siirretyt tehtävät, viat ja budjetti.
-  - 0.15.0:n tallennus (NIGHT 1) luetaan yön 1 tilana.
+  - 0.16.0:n tallennus (NIGHT 1) luetaan yön 1 tilana.
   - Vanhat testit (yön 1 alku, kuusi vikaa, budjetti 1000 €) toimivat
     ennallaan oletusbudjetilla.
 - `HUOLTO.EXE shots`: 32 -> 39 kuvaa. Uudet: SHOT33 yön 2
@@ -692,12 +694,12 @@ uusia vikoja öihin 2 ja 3 sekä väsymys pois.
 
 Avoinna ennen toteutusta: öiden 2–3 uusien vikojen ehdotuksen
 vahvistus (U1–U4 yllä). Kun käyttäjä vahvistaa ehdotuksen tai kertoo
-muutokset, toteutus alkaa 0.15.0:sta.
+muutokset, toteutus alkaa 0.16.0:sta.
 
 ## Muutosloki
 
-- 2026-12-23: Suunnitelma kirjoitettu: 0.15.0 tallennus ja lataus,
-  0.16.0 useampi yö. Odottaa käyttäjän valintoja ennen toteutusta.
+- 2026-12-23: Suunnitelma kirjoitettu: 0.16.0 tallennus ja lataus,
+  0.17.0 useampi yö. Odottaa käyttäjän valintoja ennen toteutusta.
 - 2026-12-23: Käyttäjän valinnat kirjattu (3 yötä, 1000 €/yö
   siirtyvällä säästöllä, automaattinen + manuaalinen tallennus, uusia
   vikoja öille 2 ja 3, ei väsymystä). Suunnitelmaan lisätty
@@ -705,3 +707,6 @@ muutokset, toteutus alkaa 0.15.0:sta.
   vikojen ehdotus U1–U4, DEFS- ja HEAT-rivien päivitys
   tallennusmuotoon sekä päivitetyt testit ja kuvat. Odottaa uusien
   vikojen vahvistusta.
+- 2026-12-23: Versio 0.15.0 käytettiin koko talon rakentamiseen, joten
+  tallennus ja lataus siirrettiin versioon 0.16.0 ja usean yön
+  kampanja versioon 0.17.0. Suunnitelman sisältö pysyy ennallaan.

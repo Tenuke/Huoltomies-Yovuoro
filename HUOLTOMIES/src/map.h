@@ -12,12 +12,45 @@
 #define TILE_RADIATOR 4
 #define TILE_BOARD    5
 #define TILE_DOOR     6
+#define TILE_WINDOW   7
+#define TILE_STAIRS   8
+#define TILE_BED      9
+#define TILE_SOFA     10
+#define TILE_COUNTER  11
+#define TILE_TABLE    12
+#define TILE_BATH     13
+#define TILE_CABINET  14
+#define TILE_PLANT    15
+#define TILE_TILE     16   /* laattalattia, ei este */
+#define TILE_RUG      17   /* matto, ei este */
+#define TILE_CART     18   /* tyokalukarry */
 
 /* Rooms in the building. */
-#define ROOM_HEAT     0   /* lammonjakohuone */
-#define ROOM_CORRIDOR 1   /* kaytava */
-#define ROOM_APT12    2   /* asunto 12 */
-#define ROOM_COUNT    3
+#define ROOM_PIHA        0   /* piha ja talon julkisivu */
+#define ROOM_STAIR_A1    1   /* porrashuone A, 1. krs */
+#define ROOM_STAIR_A2    2   /* porrashuone A, 2. krs */
+#define ROOM_STAIR_A3    3   /* porrashuone A, 3. krs */
+#define ROOM_STAIR_B1    4   /* porrashuone B, 1. krs */
+#define ROOM_STAIR_B2    5   /* porrashuone B, 2. krs */
+#define ROOM_STAIR_B3    6   /* porrashuone B, 3. krs */
+#define ROOM_APT1        7   /* asunto 1 */
+#define ROOM_APT2        8   /* asunto 2 */
+#define ROOM_APT3        9   /* asunto 3 */
+#define ROOM_APT4        10  /* asunto 4 */
+#define ROOM_APT5        11  /* asunto 5 */
+#define ROOM_APT6        12  /* asunto 6 */
+#define ROOM_APT7        13  /* asunto 7 */
+#define ROOM_APT8        14  /* asunto 8 */
+#define ROOM_APT9        15  /* asunto 9 */
+#define ROOM_APT10       16  /* asunto 10 */
+#define ROOM_APT11       17  /* asunto 11 */
+#define ROOM_APT12       18  /* asunto 12 */
+#define ROOM_KELLARI     19  /* kellarikaytava */
+#define ROOM_HEAT        20  /* lammonjakohuone */
+#define ROOM_VENT        21  /* ilmanvaihtokonehuone */
+#define ROOM_ELECTRIC    22  /* sahkopaaekeskus */
+#define ROOM_STORAGE     23  /* varasto */
+#define ROOM_COUNT       24
 
 /* Current room. Drawing and collisions use the current room's map. */
 void map_set_room(int room);

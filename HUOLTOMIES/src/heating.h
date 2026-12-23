@@ -27,6 +27,7 @@ int heating_radiator_valve_open(void);
 /* Player observations with a contact thermometer, read from the true
    state (not from the automation sensor layer). */
 int heating_radiator_temp(void);     /* C, radiator surface */
+int heating_network_radiator_temp(void); /* C, other radiators */
 int heating_pump_temp(void);         /* C, pump body */
 
 /* Supply temperature sensor fault (automation sensor layer). When on,

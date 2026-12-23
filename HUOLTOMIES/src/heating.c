@@ -274,6 +274,14 @@ int heating_radiator_temp(void)
     return (supply_temp + return_temp) / 2;
 }
 
+/* Other radiators in the building follow the mean water temperature of
+   the heating network when the network circulates. A stopped pump or a
+   closed control valve leaves the water at room temperature. */
+int heating_network_radiator_temp(void)
+{
+    return (supply_temp + return_temp) / 2;
+}
+
 int heating_pump_temp(void)
 {
     return return_temp;

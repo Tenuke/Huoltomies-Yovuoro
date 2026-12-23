@@ -1079,3 +1079,20 @@ Tila: toteutettu 2026-12-23 (versio 0.14.0).
   tallennusmuoto (DEFS-rivi, yhdeksän HEAT-arvoa), tehtäväpaikkojen
   yömallipohjat ja uusien vikojen ehdotus U1–U4; odottaa uusien
   vikojen vahvistusta.
+- 2026-12-23: Versio 0.15.0 (koko talo): 24 huonetta (piha,
+  porrashuoneet A ja B 3 kerroksessa, asunnot 1–12, kellari,
+  lämmönjakohuone, ilmanvaihtokonehuone, sähköpääkeskus ja varasto).
+  Piha piirretään ruutu kerrallaan draw_outside_tile-funktiolla
+  (tiilitalon julkisivu, sisäänkäynnit A ja B, lumiset polut, puut,
+  lumiukko). Uudet ruututyypit ja asuntojen pohjaratkaisut A, B ja C
+  peilikuvineen. Ovitaulussa 46 linkkiä, asuntojen ovissa numerot
+  1–12. world.c:ssä 21 kohdetta: muiden asuntojen patterit
+  PATTERI (ASUNTO n), ILMANVAIHTOKONE ja SAHKOPAAKESKUS. Uusi
+  funktio heating_network_radiator_temp() (meno- ja paluuveden
+  keskilämpötila). Portaiden piirtoa parannettiin katselmoinnin
+  jälkeen: neljä askelmaa ruutua kohti ja kaiteet vain portaan
+  ulkoreunoihin. Testattu DOSBox-Stagingissa: Open Watcom -käännös
+  ilman varoituksia, TEST OK (uusi rivi rooms/doors/walk/objects/
+  tiles) ja SHOTS OK (43 kuvaa). Kuvat SHOT1, SHOT19, SHOT20 ja
+  SHOT31–SHOT43 tarkistettiin. Tallennuksen ja usean yön suunnitelma
+  siirrettiin versioihin 0.16.0 ja 0.17.0.
