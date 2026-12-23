@@ -28,6 +28,7 @@ static int pump_stopped;
 static int pump_noise_fault;
 static int pressure_fault;
 static int valve_stuck;
+static int supply_sensor_fault;
 
 /* Sensor layer: values the automation reads and shows.
    Kept separate so sensor faults can be added later. */
@@ -40,22 +41,95 @@ static int auto_valve_position;
 static int auto_pump_running;
 static int auto_pressure_alarm;
 
-#define ROOM_TEMP          22
-#define PRIMARY_RETURN_OK  45
-#define PRIMARY_APPROACH   5
+#define ROOM_TEMP           22
+#define PRIMARY_RETURN_OK   45
+#define PRIMARY_APPROACH    5
+#define VALVE_BASE          9   /* % opening that gives full flow */
+#define VALVE_GAIN          3   /* % per 1 C control error */
+#define SUPPLY_SENSOR_STUCK 45  /* C shown by the faulty sensor */
+
+/* True secondary-side temperatures and energy values for the current
+   valve position and limits. Integer math only. */
+static void update_true_state(void)
+{
+    int delta;
+    int transfer;
+    int capacity;
+    int heat_demand;
+
+    /* Temperature drop over the heating network. Example: -5 C -> 4 C. */
+    delta = 2 + (20 - outdoor_temp) / 10;
+    if (delta < 2)
+        delta = 2;
+
+    /* Heat transfer 0..100 %. No circulation or a stuck valve stops it.
+       Low pressure weakens the flow and the heat transfer. The valve
+       must be open enough: VALVE_BASE % gives full flow. */
+    transfer = 100;
+    if (!pump_running || valve_stuck)
+        transfer = 0;
+    else if (pressure_dbar < HEATING_PRESSURE_MIN_DBAR)
+        transfer = 60;
+    capacity = valve_position * 100 / VALVE_BASE;
+    if (capacity > 100)
+        capacity = 100;
+    if (capacity < 0)
+        capacity = 0;
+    transfer = transfer * capacity / 100;
+
+    heat_demand = (20 - outdoor_temp) * 2;
+    if (heat_demand < 0)
+        heat_demand = 0;
+
+    if (transfer == 0) {
+        supply_temp = ROOM_TEMP;
+        return_temp = ROOM_TEMP;
+        primary_return_temp = primary_supply_temp;
+        energy_power_kw = 0;
+        flow_dl_h = 0;
+    } else {
+        supply_temp = ROOM_TEMP +
+                      (supply_target - ROOM_TEMP) * transfer / 100;
+        return_temp = supply_temp - delta * transfer / 100;
+        primary_return_temp = primary_supply_temp -
+            (primary_supply_temp - PRIMARY_RETURN_OK) * transfer / 100;
+        energy_power_kw = heat_demand * transfer / 100;
+        flow_dl_h = 11 * transfer / 100;
+    }
+
+    /* Example consumption counter: 1 kWh per 600 s at 50 kW would need a
+       clock, so the counter is kept as a state value until phase 5. */
+}
+
+/* Read the automation sensor layer. Only the supply temperature sensor
+   can be faulty; a faulty sensor is stuck at SUPPLY_SENSOR_STUCK. */
+static void update_sensors(void)
+{
+    auto_supply_temp = supply_sensor_fault ? SUPPLY_SENSOR_STUCK
+                                           : supply_temp;
+    auto_return_temp = return_temp;
+    auto_pressure_dbar = pressure_dbar;
+    auto_outdoor_temp = outdoor_temp;
+    auto_supply_target = supply_target;
+    auto_valve_position = valve_position;
+    auto_pump_running = pump_running;
+    auto_pressure_alarm =
+        (auto_pressure_dbar < HEATING_PRESSURE_MIN_DBAR) ? 1 : 0;
+}
 
 /* Recompute all derived values from the true state. Integer math only.
    The system is modelled as one heat transfer chain:
      outdoor temp -> heating curve -> supply target -> valve position
-     -> heat transfer -> temperatures, power and flow. */
+     -> heat transfer -> temperatures, power and flow.
+   The automation controls the valve from the measured supply temperature
+   (sensor layer), so a sensor fault makes the control act on wrong data. */
 static void heating_update(void)
 {
-    int heat_demand;
     int delta;
     int nominal_return;
     int valve_desired;
-    int transfer;
     int denom;
+    int error;
 
     pump_running = pump_stopped ? 0 : 1;
     pump_noise = pump_noise_fault ? 1 : 0;
@@ -87,47 +161,26 @@ static void heating_update(void)
     }
     valve_position = valve_stuck ? 0 : valve_desired;
 
-    /* Heat transfer 0..100 %. No circulation or a stuck valve stops it.
-       Low pressure weakens the flow and the heat transfer. */
-    transfer = 100;
-    if (!pump_running || valve_stuck)
-        transfer = 0;
-    else if (pressure_dbar < HEATING_PRESSURE_MIN_DBAR)
-        transfer = 60;
+    /* First pass: true state with the base valve position, then read
+       the sensors the automation uses. */
+    update_true_state();
+    update_sensors();
 
-    heat_demand = (20 - outdoor_temp) * 2;
-    if (heat_demand < 0)
-        heat_demand = 0;
+    /* Feedback control: the automation corrects the valve position from
+       the measured supply temperature and the target. */
+    if (!valve_stuck) {
+        error = supply_target - auto_supply_temp;
+        valve_desired = VALVE_BASE + VALVE_GAIN * error;
+        if (valve_desired < 0)
+            valve_desired = 0;
+        if (valve_desired > 100)
+            valve_desired = 100;
+        valve_position = valve_desired;
 
-    if (transfer == 0) {
-        supply_temp = ROOM_TEMP;
-        return_temp = ROOM_TEMP;
-        primary_return_temp = primary_supply_temp;
-        energy_power_kw = 0;
-        flow_dl_h = 0;
-    } else {
-        supply_temp = ROOM_TEMP +
-                      (supply_target - ROOM_TEMP) * transfer / 100;
-        return_temp = supply_temp - delta * transfer / 100;
-        primary_return_temp = primary_supply_temp -
-            (primary_supply_temp - PRIMARY_RETURN_OK) * transfer / 100;
-        energy_power_kw = heat_demand * transfer / 100;
-        flow_dl_h = 11 * transfer / 100;
+        /* Second pass: true state and sensors with the final valve. */
+        update_true_state();
+        update_sensors();
     }
-
-    /* Example consumption counter: 1 kWh per 600 s at 50 kW would need a
-       clock, so the counter is kept as a state value until phase 5. */
-
-    /* Automation reads the sensors (true values for now). */
-    auto_supply_temp = supply_temp;
-    auto_return_temp = return_temp;
-    auto_pressure_dbar = pressure_dbar;
-    auto_outdoor_temp = outdoor_temp;
-    auto_supply_target = supply_target;
-    auto_valve_position = valve_position;
-    auto_pump_running = pump_running;
-    auto_pressure_alarm =
-        (auto_pressure_dbar < HEATING_PRESSURE_MIN_DBAR) ? 1 : 0;
 }
 
 void heating_init(void)
@@ -137,6 +190,7 @@ void heating_init(void)
     pump_noise_fault = 0;
     pressure_fault = 0;
     valve_stuck = 0;
+    supply_sensor_fault = 0;
 
     pump_noise = 0;
     supply_temp = 42;
@@ -205,6 +259,11 @@ int heating_radiator_temp(void)
 int heating_pump_temp(void)
 {
     return return_temp;
+}
+
+int heating_supply_sensor_fault(void)
+{
+    return supply_sensor_fault;
 }
 
 int heating_primary_supply_temp(void)
@@ -336,5 +395,11 @@ void heating_set_pressure_fault(int on)
 void heating_set_valve_stuck(int on)
 {
     valve_stuck = on ? 1 : 0;
+    heating_update();
+}
+
+void heating_set_supply_sensor_fault(int on)
+{
+    supply_sensor_fault = on ? 1 : 0;
     heating_update();
 }

@@ -741,6 +741,28 @@ Tila: toteutettu 2026-12-23 (versio 0.11.0).
   ennen ja jälkeen venttiilin avaamisen, pumpun mittaus käydessä ja
   seistessä sekä mittauksen esto ilman lampomittaria.
 
+## Toteutettu: anturiviat ja mittausten ristiintarkistus (0.12.0)
+
+Tila: toteutettu 2026-12-23 (versio 0.12.0). Suunnitelma ja päätökset
+ovat muistiossa [Anturiviat](anturiviat.md).
+
+- heating.c/heating.h: automaatio säätää säätöventtiiliä mitatun
+  menoveden ja tavoitteen perusteella (perusasento 9 %, säätö 3 %/C,
+  rajattu 0–100 %). Venttiilin avaus vaikuttaa lämmönsiirtoon: 9 %
+  antaa täyden osuuden. Terveen tilan lukemat ennallaan.
+- Uusi vika: menoveden lämpötila-anturi jumissa 45 °C:ssa
+  (heating_set_supply_sensor_fault, heating_supply_sensor_fault).
+  Automaatio sulkee venttiilin ja todellinen meno ja paluu ovat 22 °C.
+- shift.c/shift.h: neljäs tehtävä (ASUNTO 5, ilmoitus klo 23:00),
+  AUTOMAATIOASENTAJA 160 € / 60 min, budjetti 750 €, uusi huomio ja
+  kirjaustekstit. Valmistuminen poistaa anturivian.
+- world.c/world.h: world_measure_pipes (meno- ja paluuputken
+  kosketusmittaus true-tilasta). meter_view.c: L-vihje ja tulosrivi.
+- shift_view.c ja main.c: neljän tehtävän asettelut.
+- Testattu: Open Watcom -käännös 0 varoitusta, TEST OK, SHOTS OK
+  (24 kuvaa). L-näppäintä mittarinäkymässä ei voitu testata
+  automaattisesti.
+
 ## Terminologia
 
 - Pelissä käytetään vakiintuneita ammattitermejä, ei puhekieltä.
@@ -801,6 +823,11 @@ Tila: toteutettu 2026-12-23 (versio 0.11.0).
 - Ominaisuutta ei tarvitse toteuttaa ensimmäisessä prototyypissä, mutta
   arkkitehtuurin pitää mahdollistaa se myöhemmin (ks.
   [Jatkokehitys](jatkokehitys.md)).
+- Kehityssuunnan 3 suunnitelma on muistiossa
+  [Anturiviat](anturiviat.md). Siinä anturakerros ohjaa
+  säätöventtiiliä mitatun menoveden perusteella, jotta anturivika
+  vaikuttaa todelliseen tilaan ja ristiriita on havaittavissa
+  analogisista mittareista ja kosketusmittarilla.
 
 ## Avoimet kysymykset (tekniikka)
 
@@ -941,3 +968,15 @@ Tila: toteutettu 2026-12-23 (versio 0.11.0).
   SHOTS OK (20 kuvaa). Kuvat SHOT1, SHOT3, SHOT4, SHOT5, SHOT19 ja
   SHOT20 tarkistettu; L-nappaimen toimintaa ei voitu kokea
   automaattisesti.
+- 2026-12-23: Kehityssuunnan 3 (anturiviat ja mittausten
+  ristiintarkistus) suunnitelma kirjoitettu muistioon anturiviat.md.
+  Vaihe 1 (0.12.0): menoveden lämpötila-anturin vika, automaation
+  säätö mitatusta menovedestä, tehtävä 4, automaatioasentaja ja
+  kosketusmittaus mittarinäkymässä. Odottaa käyttäjän vahvistusta;
+  ei vielä toteutettu.
+- 2026-12-23: Versio 0.12.0 (anturiviat ja mittausten
+  ristiintarkistus, vaihe 1) toteutettu: automaation säätö mitatusta
+  menovedestä, menoveden lämpötila-anturin vika, tehtävä 4,
+  AUTOMAATIOASENTAJA, budjetti 750 EUR ja kosketusmittaus
+  mittarinäkymässä. Testattu DOSBox-Stagingissa: TEST OK, SHOTS OK
+  (24 kuvaa).

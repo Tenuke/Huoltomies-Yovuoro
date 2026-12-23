@@ -32,22 +32,24 @@ static char text_buf[96];
 static const char *task_titles[SHIFT_TASK_COUNT] = {
     "1. PATTERI ON KYLMA (ASUNTO 12)",
     "2. PATTERIT VIILEITA (ASUNTO 7)",
-    "3. KOLINAA SEINAN TAKANA (ASUNTO 9)"
+    "3. KOLINAA SEINAN TAKANA (ASUNTO 9)",
+    "4. PATTERIT OVAT KYLMIA (ASUNTO 5)"
 };
 
 /* Phone reports: arrival time (minutes from 22:00), the resident's
    initial urgency, place and the resident's own words. */
-static const int report_min[SHIFT_TASK_COUNT] = { 0, 10, 30 };
+static const int report_min[SHIFT_TASK_COUNT] = { 0, 10, 30, 60 };
 static const int report_urg[SHIFT_TASK_COUNT] = {
-    SHIFT_URG_NORMAL, SHIFT_URG_NORMAL, SHIFT_URG_NOW
+    SHIFT_URG_NORMAL, SHIFT_URG_NORMAL, SHIFT_URG_NOW, SHIFT_URG_URGENT
 };
 static const char *report_places[SHIFT_TASK_COUNT] = {
-    "ASUNTO 12", "ASUNTO 7", "ASUNTO 9"
+    "ASUNTO 12", "ASUNTO 7", "ASUNTO 9", "ASUNTO 5"
 };
 static const char *report_lines[SHIFT_TASK_COUNT][2] = {
     { "OLOHUONEEN PATTERI ON KYLMA.", "MUUT HUONEET OVAT LAMPIA." },
     { "PATTERIT TUNTUVAT VIILEILTA.", "LAMPINTA VETTA TULEE NORMAAALISTI." },
-    { "KOVA KOLINA SEINAN TAKAA!", "KOHTA HAJOAA KAIKKI!" }
+    { "KOVA KOLINA SEINAN TAKAA!", "KOHTA HAJOAA KAIKKI!" },
+    { "KAIKKI PATTERIT OVAT KYLMIA.", "NE OLIVAT LAMPIMIA VIELA ALKUILLASTA." }
 };
 static const char *urgency_texts[4] = {
     "VALITON", "KIIREELLINEN", "NORMAALI", "EI KIIREELLINEN"
@@ -61,14 +63,15 @@ static const char *status_texts[6] = {
 /* One suitable professional per task. Prices, work times and the
    call-out time are game balance, not real-life cost estimates. */
 static const char *pro_names[SHIFT_TASK_COUNT] = {
-    "LVI-ASENTAJA", "LVI-ASENTAJA", "LVI-ASENTAJA"
+    "LVI-ASENTAJA", "LVI-ASENTAJA", "LVI-ASENTAJA", "AUTOMAATIOASENTAJA"
 };
-static const int pro_base_prices[SHIFT_TASK_COUNT] = { 150, 190, 250 };
-static const int pro_work_mins[SHIFT_TASK_COUNT] = { 60, 120, 150 };
+static const int pro_base_prices[SHIFT_TASK_COUNT] = { 150, 190, 250, 160 };
+static const int pro_work_mins[SHIFT_TASK_COUNT] = { 60, 120, 150, 60 };
 static const char *pro_event_lines[SHIFT_TASK_COUNT][2] = {
     { "PATTERIVENTTIILI AVATTU.", "PATTERI LAMPENEE." },
     { "PAINE LISATTY JA VUOTO ETSITTY.", "PAINE ON NORMAALI." },
-    { "PUMPPU KORJATTU.", "AANI ON TASAINEN." }
+    { "PUMPPU KORJATTU.", "AANI ON TASAINEN." },
+    { "MENOVEDEN LAMPOTILA-ANTURI VAIHDETTU.", "SAATO TOIMII JALLEEN." }
 };
 
 static void minute_clock_text(int elapsed, char *buf)
@@ -102,6 +105,8 @@ static void complete_order(int task)
         heating_set_pump_noise(0);
         heating_set_pump_stopped(0);
         next_pump_stop = NO_MORE_STOP;
+    } else if (task == 3) {
+        heating_set_supply_sensor_fault(0);
     }
 }
 
@@ -126,12 +131,13 @@ void shift_init(void)
 {
     int i;
 
-    /* Three faults at the start of the shift:
-       radiator valve closed (from heating_init), low network pressure
-       and a noisy circulation pump. */
+    /* Four faults at the start of the shift:
+       radiator valve closed (from heating_init), low network pressure,
+       a noisy circulation pump and a faulty supply temperature sensor. */
     heating_init();
     heating_set_pressure_fault(1);
     heating_set_pump_noise(1);
+    heating_set_supply_sensor_fault(1);
 
     start_real = (unsigned long)time(0);
     manual_min = 0;
@@ -344,6 +350,11 @@ const char *shift_log_option_text(int task, int opt)
         if (opt == 0)
             return "VERKON PAINE ALHAALLA.";
         return "PAINE 0.7 BAR, PAINEHALYTYS. EI NAHTAVAA VUOTOA. LISAA VETTA JA ETSI VUOTO.";
+    }
+    if (task == 3) {
+        if (opt == 0)
+            return "MENOVEDEN LAMPOTILA-ANTURI NAYTTAA VIRHEELLISESTI.";
+        return "AUTOMAATIO NAYTTAA MENOVETTA 45 C, MITTARI 22 C. ANTURI VIALLINEN. TILAA AUTOMAATIOASENTAJA.";
     }
     if (opt == 0)
         return "PUMPPU PITAA KOLINAA.";
@@ -615,6 +626,8 @@ int shift_note_count(void)
     ++n;    /* pump condition */
     if (heating_pressure_dbar() < HEATING_PRESSURE_MIN_DBAR)
         ++n;
+    if (heating_supply_sensor_fault())
+        ++n;
     if (budget_spent > 0)
         ++n;
     return n;
@@ -662,6 +675,11 @@ const char *shift_note_text(int index)
     if (heating_pressure_dbar() < HEATING_PRESSURE_MIN_DBAR) {
         if (index == n)
             return "VERKON PAINE ON ALHAALLA. LAMMONSIIRTO ON HEIKENTYNYT.";
+        ++n;
+    }
+    if (heating_supply_sensor_fault()) {
+        if (index == n)
+            return "MENOVEDEN LAMPOTILA-ANTURI NAYTTAA VIRHEELLISESTI.";
         ++n;
     }
     if (budget_spent > 0 && index == n) {

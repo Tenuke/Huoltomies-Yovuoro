@@ -16,6 +16,55 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.12.0 - 2026-12-23
+-------------------
+
+Anturiviat ja mittausten ristiintarkistus (kehityssuunta 3, vaihe 1).
+
+- heating.c/heating.h: saatoautomatiikka saataa nyt saatoventtiilia
+  mitatun menoveden lampotilan ja tavoitteen perusteella (perusasento
+  9 %, saato 3 %/C, rajattu 0-100 %). Venttiilin avaus saataa
+  lamman siirtoa: 9 % antaa tayden osuuden. Terveen tilan lukemat
+  sailyvat ennallaan (meno 42 C, paluu 38 C, 1.4 bar, 50 kW,
+  1.1 m3/h, venttiili 9 %). Matalalla paineella automaatio avaa
+  venttiilin 33 %:iin, mutta paine rajoittaa siirron 60 %:iin
+  (meno 34 C, paluu 32 C).
+- Uusi vika: menoveden lampotila-anturi jumissa 45 C:ssa
+  (heating_set_supply_sensor_fault, heating_supply_sensor_fault).
+  Automaatio luottaa anturiin, sulkee venttiilin (0 %), ja todellinen
+  meno- ja paluuvesi jaanevat 22 C:een. Automaation naytto nayttaa
+  yha MENOVESI 45 C ja VENTTIILI 0 %. Analogiset mittarit nayttavat
+  22 C ja 0 kW.
+- shift.c/shift.h: neljas tehtava 4. PATTERIT OVAT KYLMIA (ASUNTO 5).
+  Puhelinilmoitus tulee kello 23:00, kiireellisyys KIIREELLINEN.
+  Ammattilainen AUTOMAATIOASENTAJA: 160 EUR, tyo 60 min, +50 EUR
+  ilman tarkkaa luovutuskirjausta. Valmistuminen poistaa anturivian
+  (heating_set_supply_sensor_fault(0)). Huoltobudjetti nostettiin
+  750 EUR:oon (perushinnat 150 + 190 + 250 + 160 = 750 EUR).
+  Huomioihin ja yhteenvetoon uusi anturivikaa koskeva rivi.
+- world.c/world.h: world_measure_pipes mittaa kosketusmittarilla
+  meno- ja paluuputken lampotilan todellisesta tilasta (esim.
+  "MITTAUS: MENOVESI 22 C PALUUVESI 22 C"). Vaatii LAMPOMITTARIN.
+- meter_view.c/meter_view.h: mittarinakyman alareunassa on vihje
+  "L = MITTAA KOSKETUSMITTARILLA" (kun lampomittari on mukana) ja
+  L-nappain nayttaa mittaustuloksen. ESC = SULJE siirtyi alareunan
+  oikeaan reunaan.
+- main.c: tehtavalistan, huoltokirjan ja yhteenvedon asettelu
+  neljalle tehtavalle, inventaariopaneeliin kolmas ohjerivi,
+  uudet testit ja kuvat SHOT21-SHOT24 (yhteensa 24 kuvaa).
+  HUOLTO.EXE:n versio 0.12.0.
+
+Testattu: Open Watcom -kaannos ilman varoituksia (13 moduulia).
+DOSBox-Stagingilla TEST OK ja SHOTS OK (24 kuvaa). Testi tarkistaa
+muun muassa anturivian (auto 45 C, todellinen 22 C, venttiili 0 %),
+matalan paineen venttiilin 33 %, anturin korjauksen, putkien
+kosketusmittauksen, tehtavan 4 ilmoituksen klo 23:00, ammattilaisen
+(160/210 EUR) ja budjetin 750 EUR. Kuvat SHOT2, SHOT3, SHOT7,
+SHOT8, SHOT10, SHOT12, SHOT15, SHOT18 ja SHOT21-SHOT24
+tarkistettiin. L-nappaimen toimintaa mittarinakymassa ja pelaamista
+oikeassa pelisilmukassa ei voi kokeilla automaattisesti; ne pitaa
+kokeilla pelaamalla.
+
 0.11.0 - 2026-12-23
 -------------------
 

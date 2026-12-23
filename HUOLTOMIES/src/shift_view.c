@@ -63,7 +63,7 @@ void log_view_draw(int screen, int task, int sel)
         ui_panel(16, 44, 608, 360, "TEHTAVAT JA KIRJAUKSET");
         for (i = 0; i < shift_active_count(); ++i) {
             row = shift_active_task(i);
-            y = 92 + i * 96;
+            y = 84 + i * 84;
             color = (sel == i) ? C_YELLOW : C_WHITE;
             font_draw_text(28, y, ">", (sel == i) ? C_YELLOW : C_BLUE, 2);
             font_draw_text(48, y, shift_task_title(row),
@@ -335,22 +335,22 @@ void summary_view_draw(void)
     text_centered(VGA_WIDTH / 2, 8, "YOVUORON YHTEENVETO", C_YELLOW, 2);
     text_centered(VGA_WIDTH / 2, 30, "TYOVUORO KLO 22:00 - 06:00", C_GRAY, 1);
 
-    ui_panel(16, 48, 608, 164, "TEHTAVAT");
+    ui_panel(16, 48, 608, 176, "TEHTAVAT");
     for (i = 0; i < shift_task_count(); ++i) {
-        y = 94 + i * 38;
+        y = 88 + i * 34;
         font_draw_text(36, y, shift_task_title(i), C_WHITE, 2);
         font_draw_text(48, y + 19, shift_task_status_text(i),
                        status_color(shift_task_status(i)), 1);
     }
 
-    ui_panel(16, 218, 608, 168, "HUOMIOT");
+    ui_panel(16, 228, 608, 150, "HUOMIOT");
     n = shift_note_count();
     for (i = 0; i < n && i < 8; ++i) {
-        y = 260 + i * 14;
+        y = 270 + i * 14;
         font_draw_text(36, y, shift_note_text(i), C_WHITE, 1);
     }
 
-    text_centered(VGA_WIDTH / 2, 400, shift_grade_text(), C_YELLOW, 2);
+    text_centered(VGA_WIDTH / 2, 392, shift_grade_text(), C_YELLOW, 2);
     text_centered(VGA_WIDTH / 2, 444, "ENTER = LOPETA VUORO", C_GRAY, 2);
 }
 

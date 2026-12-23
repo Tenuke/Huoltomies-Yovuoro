@@ -39,6 +39,7 @@ static int inventory_count = 0;
 
 static const char *action_result = "";
 static char measure_result[32];
+static char pipe_result[64];
 
 int world_object_at(int col, int row)
 {
@@ -198,4 +199,14 @@ const char *world_measure_object(int index)
         sprintf(measure_result, "PUMPUN RUNKO: %d C",
                 heating_pump_temp());
     return measure_result;
+}
+
+const char *world_measure_pipes(void)
+{
+    pipe_result[0] = 0;
+    if (!world_has_thermometer())
+        return pipe_result;
+    sprintf(pipe_result, "MITTAUS: MENOVESI %d C PALUUVESI %d C",
+            heating_supply_temp(), heating_return_temp());
+    return pipe_result;
 }

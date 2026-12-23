@@ -35,4 +35,8 @@ int world_object_can_measure(int index);
    measured or the thermometer is not in the inventory. */
 const char *world_measure_object(int index);
 
+/* Measure the supply and return pipes of the heating network with the
+   contact thermometer (true state). Returns "" without the thermometer. */
+const char *world_measure_pipes(void);
+
 #endif
