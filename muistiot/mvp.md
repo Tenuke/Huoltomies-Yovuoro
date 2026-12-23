@@ -38,3 +38,6 @@ pelattava.
 
 - 2026-12-22: Ensimmäisen peliversion tavoitteet ja kolme ensimmäistä
   vikatilannetta kirjattu.
+- 2026-12-23: Versio 0.6.0 (vaihe 5): kolme vikaa, ajan kuluminen,
+  huoltokirja ja vuoron yhteenveto ovat mukana. Yksi yövuoro kestää
+  noin 8 minuuttia (kello 22:00–06:00).

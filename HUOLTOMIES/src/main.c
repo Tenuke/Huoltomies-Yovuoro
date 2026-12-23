@@ -9,12 +9,15 @@
 #include "world.h"
 #include "heating.h"
 #include "meter_view.h"
+#include "shift.h"
+#include "shift_view.h"
 
 #define PLAYER_SPEED 4
-#define GAME_VERSION "0.5.0"
+#define GAME_VERSION "0.6.0"
 
-static const char *HUD_TEXT = "M=TEHTAVAT I=INVENTAARIO ESC=VALIKKO";
+static const char *HUD_TEXT = "M=TEHTAVAT I=INVENTAARIO K=KIRJAUS ESC=VALIKKO";
 static char hud_shown[64] = "";
+static char hud_clock_shown[8] = "";
 
 /* Object in the tile the player is facing, or -1. */
 static int front_object(void)
@@ -35,10 +38,11 @@ static int front_object(void)
     return world_object_at(col, row);
 }
 
-/* Redraw the bottom bar only when its text changes, unless forced. */
+/* Redraw the bottom bar only when its text or the clock changes. */
 static void draw_hud(int force)
 {
     char buf[64];
+    char clk[8];
     int idx;
 
     idx = front_object();
@@ -46,10 +50,13 @@ static void draw_hud(int force)
         sprintf(buf, "ENTER = TUTKI: %s", world_object_name(idx));
     else
         strcpy(buf, HUD_TEXT);
-    if (!force && strcmp(buf, hud_shown) == 0)
+    shift_clock_text(clk);
+    if (!force && strcmp(buf, hud_shown) == 0 &&
+        strcmp(clk, hud_clock_shown) == 0)
         return;
-    ui_draw_hud(buf);
+    ui_draw_hud(clk, buf);
     strcpy(hud_shown, buf);
+    strcpy(hud_clock_shown, clk);
 }
 
 static void draw_room(void)
@@ -61,16 +68,28 @@ static void draw_room(void)
 
 static void draw_tasks_panel(void)
 {
-    int i, n;
+    int i, n, open, st;
     char buf[64];
+    unsigned char color;
 
-    ui_panel(16, 48, 608, 260, "TEHTAVAT");
-    n = world_task_count();
-    for (i = 0; i < n; ++i)
-        ui_text(36, 100 + i * 30, world_task_text(i), UI_TEXT);
-    sprintf(buf, "AVOIMIA TYO: %d", n);
-    ui_text(36, 100 + n * 30 + 8, buf, UI_TITLE);
-    ui_text(36, 276, "ESC = SULJE", UI_HINT);
+    ui_panel(16, 40, 608, 300, "TEHTAVAT");
+    n = shift_task_count();
+    open = 0;
+    for (i = 0; i < n; ++i) {
+        st = shift_task_status(i);
+        color = UI_TEXT;
+        if (st == SHIFT_TASK_DONE || st == SHIFT_TASK_HANDED)
+            color = 10;
+        else if (st == SHIFT_TASK_LOGGED)
+            color = UI_TITLE;
+        else
+            ++open;
+        ui_text(36, 88 + i * 54, shift_task_title(i), color);
+        ui_text(48, 108 + i * 54, shift_task_status_text(i), UI_HINT);
+    }
+    sprintf(buf, "AVOIMIA TYO: %d", open);
+    ui_text(36, 256, buf, UI_TITLE);
+    ui_text(36, 292, "ESC = SULJE  K = KIRJAUS", UI_HINT);
 }
 
 static void draw_inventory_panel(void)
@@ -154,6 +173,11 @@ static void show_tasks_panel(void)
     wait_close_key();
 }
 
+static void show_log_view(void)
+{
+    log_view_show();
+}
+
 static void show_inventory_panel(void)
 {
     draw_inventory_panel();
@@ -192,6 +216,14 @@ static void run_test(void)
     int heat_before, heat_after;
     int normal_ok, pump_ok, press_ok, valve_ok, reset_ok;
     int board_front, board_ok;
+    int shift_open, pump_fail, pump_restart_ok, pump_again_run;
+    int pump_again_stop, over_ok, log_opts_ok, log_ok, log2_ok;
+    int log_minutes;
+    const char *restart_label;
+    const char *restart_text;
+    char clk[8];
+
+    shift_init();
 
     /* Walk right into the machine column. */
     player_init(2, 2);
@@ -298,6 +330,68 @@ static void run_test(void)
                 heating_pump_running() == 1 &&
                 heating_auto_pressure_alarm() == 0);
 
+    /* Shift start: clock 22:00 and the three faults active. */
+    shift_init();
+    shift_clock_text(clk);
+    shift_open = (shift_minutes_elapsed() == 0 &&
+                  strcmp(clk, "22:00") == 0 &&
+                  heating_pressure_dbar() == 7 &&
+                  heating_auto_pressure_alarm() == 1 &&
+                  heating_pump_running() == 1 &&
+                  heating_pump_noise() == 1 &&
+                  !heating_radiator_heats() &&
+                  shift_task_count() == 3 &&
+                  shift_task_status(0) == SHIFT_TASK_OPEN &&
+                  shift_task_status(1) == SHIFT_TASK_OPEN &&
+                  shift_task_status(2) == SHIFT_TASK_OPEN);
+
+    /* Noisy pump stops on its own at 02:00. */
+    shift_init();
+    shift_advance_minutes(239);
+    pump_again_run = heating_pump_running();
+    shift_advance_minutes(1);
+    pump_fail = (pump_again_run == 1 && heating_pump_running() == 0 &&
+                 heating_supply_temp() == 22 &&
+                 heating_auto_supply_temp() == 22);
+
+    /* Pump panel restarts it; it stops again after 120 minutes. */
+    shift_init();
+    shift_advance_minutes(240);
+    restart_label = world_object_action_label(world_object_at(17, 1));
+    restart_text = world_do_action(world_object_at(17, 1));
+    pump_restart_ok = (restart_label != 0 && restart_text[0] != 0 &&
+                       heating_pump_running() == 1 &&
+                       heating_pump_noise() == 1 &&
+                       shift_minutes_elapsed() == 245);
+    shift_advance_minutes(119);
+    pump_again_run = heating_pump_running();
+    shift_advance_minutes(1);
+    pump_again_stop = (pump_again_run == 1 &&
+                       heating_pump_running() == 0);
+    shift_advance_minutes(115);
+    shift_clock_text(clk);
+    over_ok = (shift_is_over() == 1 && shift_minutes_left() == 0 &&
+               strcmp(clk, "06:00") == 0);
+
+    /* Log entries cost time and change the task status. */
+    shift_init();
+    log_opts_ok = (shift_log_option_count(1) == 2 &&
+                   shift_log_option_minutes(1, 0) == 1 &&
+                   shift_log_option_minutes(1, 1) == 3 &&
+                   shift_log_option_good(1, 0) == 0 &&
+                   shift_log_option_good(1, 1) == 1);
+    shift_log_task(1, 1);
+    log_minutes = shift_minutes_elapsed();
+    log_ok = (log_minutes == 3 &&
+              shift_task_status(1) == SHIFT_TASK_HANDED &&
+              shift_task_logged(1) == 1);
+    world_do_action(world_object_at(2, 1));
+    shift_log_task(2, 0);
+    log2_ok = (shift_task_status(0) == SHIFT_TASK_DONE &&
+               shift_task_status(2) == SHIFT_TASK_LOGGED &&
+               shift_minutes_elapsed() == 9 &&
+               shift_note_count() == 3);
+
     draw_room();
     video_save_raw("TESTIMG.RAW");
 
@@ -324,11 +418,19 @@ static void run_test(void)
            board_ok, board_front);
     printf("TEST radiator before=%d after=%d (want 0 1)\n",
            heat_before, heat_after);
+    printf("TEST shift open=%d pump_fail=%d restart=%d again=%d/%d over=%d (want 1 1 1 1/1 1)\n",
+           shift_open, pump_fail, pump_restart_ok, pump_again_run,
+           pump_again_stop, over_ok);
+    printf("TEST log opts=%d minutes=%d ok=%d ok2=%d (want 1 3 1 1)\n",
+           log_opts_ok, log_minutes, log_ok, log2_ok);
     if (x_wall == 520 && y_wall == 328 && y_block == 72 &&
         front == 0 && picked1 == 1 && count1 == 1 &&
         picked2 == 0 && count2 == 1 && board_ok &&
         normal_ok && pump_ok && press_ok && valve_ok && reset_ok &&
-        heat_before == 0 && heat_after == 1)
+        heat_before == 0 && heat_after == 1 &&
+        shift_open && pump_fail && pump_restart_ok &&
+        pump_again_run == 1 && pump_again_stop && over_ok &&
+        log_opts_ok && log_minutes == 3 && log_ok && log2_ok)
         printf("TEST OK\n");
     else
         printf("TEST FAIL\n");
@@ -337,7 +439,7 @@ static void run_test(void)
 static void run_shots(void)
 {
     video_set_mode(0x12);
-    heating_init();
+    shift_init();
 
     player_init(16, 1);
     player_set_dir(DIR_RIGHT);
@@ -383,6 +485,21 @@ static void run_shots(void)
     video_save_raw("SHOT9.RAW");
     heating_init();
 
+    /* Log view and shift summary. */
+    shift_init();
+    world_do_action(world_object_at(2, 1));
+    shift_log_task(0, 1);
+    shift_log_task(1, 1);
+    shift_log_task(2, 0);
+    shift_advance_minutes(240);
+    log_view_draw(0, 1, 1);
+    video_save_raw("SHOT10.RAW");
+    log_view_draw(1, 1, 1);
+    video_save_raw("SHOT11.RAW");
+    summary_view_draw();
+    video_save_raw("SHOT12.RAW");
+    shift_init();
+
     video_set_mode(0x03);
     printf("SHOTS OK\n");
 }
@@ -403,12 +520,17 @@ int main(int argc, char *argv[])
     }
 
     video_set_mode(0x12);
-    heating_init();
+    shift_init();
     player_init(2, 2);
     draw_room();
 
     while (running) {
         video_wait_vsync();
+        shift_tick();
+        if (shift_is_over()) {
+            summary_view_show();
+            break;
+        }
         key = input_read_key();
         if (key == 0)
             continue;
@@ -427,6 +549,11 @@ int main(int argc, char *argv[])
         }
         if ((key & 0xFF) == 'i' || (key & 0xFF) == 'I') {
             show_inventory_panel();
+            draw_room();
+            continue;
+        }
+        if ((key & 0xFF) == 'k' || (key & 0xFF) == 'K') {
+            show_log_view();
             draw_room();
             continue;
         }

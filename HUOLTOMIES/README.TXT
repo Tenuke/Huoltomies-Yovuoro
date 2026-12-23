@@ -1,10 +1,10 @@
 HUOLTOMIES - YOVUORO
 ====================
 
-Versio 0.5.0: kaukolampotalon lammanjakokeskuksen mittaristo ja
-graafinen mittarinakyma. Nayttotila on VGA Mode 12h (640 x 480,
+Versio 0.6.0: yovuoro kello 22:00-06:00, kolme vikaa, huoltokirja
+ja vuoron yhteenveto. Nayttotila on VGA Mode 12h (640 x 480,
 16 varia). Mukana liikkuminen, interaktiiviset esineet, tehtavalista,
-inventaario ja lampojarjestelman simulaatio.
+inventaario, lampojarjestelman simulaatio ja mittarinakyma.
 Versiohistoria on tiedostossa VERSIOHISTORIA.TXT.
 
 Ohjaus
@@ -15,8 +15,9 @@ Enter          : tutki esine, jonka edessa seisot
                  (paneelissa: tee korjaustoimenpide, jos sellainen on;
                   mittaritaulu, rakennusautomaatio ja mittarit avaavat
                   yhteisen mittarinakyman)
-M              : tehtavalista
+M              : tehtavalista ja tehtavien tilat
 I              : inventaario
+K              : huoltokirja (tehtavan valinta ja kirjaus)
 Esc            : sulje paneeli, mittarinakyma tai valikko
                  (valikossa JATKA / LOPETA)
 
@@ -69,8 +70,42 @@ Simulaation esimerkkilukemat terveessa tilassa:
 Patteriventtiili on kiinni. Avaa se patterin paneelista (Enter).
 Silloin patteri alkaa lammeta ja tehtava 1 merkitaan valmiiksi.
 
-Alareunan sininen palkki nayttaa komennot. Kun seisot esineen edessa,
-palkki nayttaa myos Enter-komennon.
+Alareunan sininen palkki nayttaa kellon ja komennot. Kun seisot
+esineen edessa, palkki nayttaa myos Enter-komennon.
+
+Yovuoro, viat ja huoltokirja
+---------------------------
+
+Vuoro alkaa klo 22:00 ja paattyy klo 06:00. Yksi reaalisekunti on
+yksi peliminuutti, joten vuoro kestaa noin 8 minuuttia. Kello nakyy
+alapalkin vasemmassa reunassa.
+
+Vuoron alussa on kolme vikaa:
+
+1. PATTERI (ASUNTO 12) on kylma. Avaa patteriventtiili paneelista
+   (Enter). Toimenpide vie 5 minuuttia.
+2. LAMMITYSVERKON PAINE on laskenut (0.7 bar). Automaatio antaa
+   painehalytyksen. Pelaaja ei voi korjata painetta itse; asia
+   kirjataan huoltokirjaan. Paine alhaalla heikentaa lamman siirtoa
+   koko yon.
+3. KIERTOVESIPUMPPU pitaa poikkeavaa aanta (kolinaa). Pumppu
+   pysahtyy itsestaan klo 02:00. Paneelista sen voi kaynnistaa
+   uudelleen (KAYNNISTA PUMPPU, 5 min). Se pysahtyy uudelleen
+   2 tunnin kuluttua. Kirjaus tai muu tyo ei estä pysahtymista.
+
+Huoltokirja (K): valitse tehtava nuolinappaimilla ja paina Enter.
+Valitse kirjaus:
+- LYHYT KIRJAUS, 1 MIN
+- TARKKA LUOVUTUSKIRJAUS, 3 MIN (havainto, toimenpide ja
+  jatkotoimenpide seuraavalle vuorolle)
+
+Tehtavan tila on AVOIN, VALMIS (korjattu), KIRJATTU (lyhyt kirjaus)
+tai LUOVUTETTU (tarkka luovutuskirjaus). Kirjaaminen ei pysayta
+vian pahenemista.
+
+Kun kello on 06:00, peli nayttaa yhteenvedon: tehtavien tilat,
+huomiot (esim. pysahtynyt pumppu, alhainen paine, puutteellinen
+kirjaus) ja sanallisen arvion. Enter lopettaa vuoron.
 
 Tiedostot
 ---------
@@ -85,6 +120,8 @@ src/ui.c          kayttoliittymapaneelit
 src/world.c       esineet, inventaario ja tehtavat
 src/heating.c     lammanjakokeskuksen simulaatio
 src/meter_view.c  mittarinakyma ja kiekkomittarit
+src/shift.c       yovuoron kello, viat, tehtavien tilat ja kirjaukset
+src/shift_view.c  huoltokirjanakyma ja yhteenvetonakyma
 Makefile          kaannos
 build/            kaannoksen tulos (HUOLTO.EXE)
 
@@ -122,13 +159,18 @@ Automaattiset testit
 Testi kayttaa hahmon seiniin ja esteisiin, tarkistaa esineen
 tunnistuksen, tavaroiden poimimisen, mittaritaulun avaamisen ja
 lammanjakokeskuksen simulaation (terve tila, pysahtynyt pumppu,
-matala paine, jumittunut saatoventtiili). Tulostaa TEST OK tai
-TEST FAIL ja kirjoittaa kuvan tiedostoon TESTIMG.RAW (640x480 tavua).
+matala paine, jumittunut saatoventtiili). Lisaksi se tarkistaa
+yovuoron aloitustilan (kello 22:00 ja kolme vikaa), pumpun
+pysahtymisen klo 02:00, uudelleenkaynnistyksen ja uuden
+pysahtymisen, vuoron paattymisen klo 06:00 seka kirjausten
+ajankayton ja tehtavien tilat. Tulostaa TEST OK tai TEST FAIL ja
+kirjoittaa kuvan tiedostoon TESTIMG.RAW (640x480 tavua).
 
     HUOLTO.EXE shots
 
-Piirtaa yhdeksan nayttokuvaa tiedostoihin SHOT1.RAW - SHOT9.RAW:
+Piirtaa kaksitoista nayttokuvaa tiedostoihin SHOT1.RAW - SHOT12.RAW:
 pelihuone, tehtavalista, inventaario, pumpun paneeli, patterin paneeli
 ennen korjausta ja korjauksen jalkeen, mittarinakyma terveessa
-tilassa, mittarinakyma matalalla paineella ja mittarinakyma pysahtyneella
-pumpulla.
+tilassa, mittarinakyma matalalla paineella, mittarinakyma pysahtyneella
+pumpulla, huoltokirjan tehtavalista, kirjausvaihtoehdot ja vuoron
+yhteenveto.

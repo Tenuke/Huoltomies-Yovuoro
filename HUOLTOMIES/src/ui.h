@@ -12,8 +12,8 @@
 /* Draw a window with a title. */
 void ui_panel(int x, int y, int w, int h, const char *title);
 
-/* Draw the bottom info bar text. */
-void ui_draw_hud(const char *text);
+/* Draw the bottom info bar: clock on the left, hint text after it. */
+void ui_draw_hud(const char *clock, const char *text);
 
 /* Centered text inside a panel area. */
 void ui_text(int x, int y, const char *text, unsigned char color);

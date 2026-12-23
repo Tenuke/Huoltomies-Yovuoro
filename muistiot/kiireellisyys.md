@@ -215,3 +215,7 @@ aika-arvioita.
 - 2026-12-22: Päätetty seuraukset vikatyypeittäin ja neljä
   pahenemisnopeusluokkaa (välitön, nopea, hidas, vakaa). Luvut ovat
   pelitasapainotusta.
+- 2026-12-23: Versiossa 0.6.0 kiireellisyysluokkia ei vielä näytetä
+  tehtävälistassa. Viat ja niiden seuraukset (pumpun pysähtyminen,
+  heikentynyt lämmönsiirto) toimivat taustalla; tarkemmat
+  kiireellisyystekstit tulevat myöhemmin.

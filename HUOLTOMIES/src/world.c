@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include "world.h"
 #include "heating.h"
+#include "shift.h"
 
 #define OBJ_PUMP     0
 #define OBJ_AUTO     1
@@ -30,16 +31,9 @@ static WorldObject objects[WORLD_OBJECT_COUNT] = {
     { 17, 6, OBJ_BOARD,    "MITTARITAULU", 0 }
 };
 
-static const char *tasks[WORLD_TASK_COUNT] = {
-    "1. PATTERI EI LAMPENE (ASUNTO 12)",
-    "2. LAMMITYSVERKON PAINE ON LASKENUT",
-    "3. KIERTOVESIPUMPPU PITAA POIKKEAVAA AANTA"
-};
-
 static const char *inventory[WORLD_MAX_ITEMS];
 static int inventory_count = 0;
 
-static char task_buf[64];
 static const char *action_result = "";
 
 int world_object_at(int col, int row)
@@ -131,6 +125,8 @@ const char *world_object_action_label(int index)
     if (objects[index].kind == OBJ_RADIATOR &&
         !heating_radiator_valve_open())
         return "AVAA PATTERIVENTTIILI";
+    if (objects[index].kind == OBJ_PUMP && !heating_pump_running())
+        return "KAYNNISTA PUMPPU";
     return 0;
 }
 
@@ -140,8 +136,16 @@ const char *world_do_action(int index)
     if (world_object_action_label(index) == 0)
         return action_result;
     if (objects[index].kind == OBJ_RADIATOR) {
-        if (heating_open_radiator_valve())
+        if (heating_open_radiator_valve()) {
+            shift_advance_minutes(5);
             action_result = "VENTTIILI AVATTU. PATTERI ALKAA LAMMETA.";
+        }
+    } else if (objects[index].kind == OBJ_PUMP) {
+        if (heating_restart_pump()) {
+            shift_advance_minutes(5);
+            shift_notify_pump_restarted();
+            action_result = "PUMPPU KAYNNISTYI UUDELLEEN.";
+        }
     }
     return action_result;
 }
@@ -158,18 +162,4 @@ const char *world_inventory_item(int index)
     return inventory[index];
 }
 
-int world_task_count(void)
-{
-    return WORLD_TASK_COUNT;
-}
 
-const char *world_task_text(int index)
-{
-    if (index < 0 || index >= WORLD_TASK_COUNT)
-        return "";
-    if (index == 0 && heating_radiator_heats()) {
-        sprintf(task_buf, "%s - VALMIS", tasks[0]);
-        return task_buf;
-    }
-    return tasks[index];
-}

@@ -184,6 +184,24 @@ vahvistusta:
   ei sama asia kuin järjestelmän todellinen tila.
 - Äänet (AdLib/OPL2) lisätään vasta, kun perusrakenne toimii.
 
+- Yövuoro (0.6.0): kello 22:00–06:00. Yksi peliminuutti vastaa yhtä
+  reaalisekuntia (vuoro kestää noin 8 minuuttia). Kello näkyy alapalkin
+  vasemmassa reunassa.
+- Kolme vikaa ovat voimassa vuoron alussa: patteriventtiili on kiinni
+  (asunto 12), lämmitysverkon paine on laskenut (0.7 bar,
+  painehälytys) ja kiertovesipumppu pitää poikkeavaa ääntä.
+- Pelaaja voi avata patteriventtiilin (5 min). Poikkeavaa ääntä pitävä pumppu pysähtyy itsestään
+  klo 02:00. Pelaaja voi käynnistää pumpun uudelleen pumpun
+  paneelista (5 min); se pysähtyy uudelleen 2 tunnin kuluttua.
+  Verkon painetta ei voi korjata itse; se siirretään kirjauksella.
+- Huoltokirja (K): tehtävän tila on AVOIN, VALMIS, KIRJATTU tai
+  LUOVUTETTU. Kirjaus on joko lyhyt (1 min) tai tarkka
+  luovutuskirjaus seuraavalle vuorolle (3 min). Kirjaaminen ei
+  pysäytä vian pahenemista.
+- Vuoron päätyttyä (klo 06:00) näytetään yhteenveto: tehtävien tilat,
+  huomiot (mm. pysähtynyt pumppu, alhainen paine, puutteellinen
+  kirjaus) ja sanallinen arvio. Erillisiä pistemenetyksiä ei ole.
+
 ## Avoin idea: työkaverit
 
 Työkavereiden mukaantulo on avoin kysymys. On avoinna, toteutetaanko
@@ -326,3 +344,7 @@ Pelisuunnittelu:
   simulaatio (kaukolämpö, lämmitysverkko, käyttövesi) kytkettynä
   mittareihin, kartan mittaritaulu ja graafinen mittarinäkymä.
   Testattu DOSBox-Stagingissa: TEST OK, SHOTS OK. Kuvat tarkistettu.
+- 2026-12-23: Versio 0.6.0 (vaihe 5) toteutettu: yövuoron kello
+  22:00–06:00, kolme vikaa ja pumpun aikapohjainen pysähtyminen,
+  huoltokirja (lyhyt kirjaus 1 min / luovutuskirjaus 3 min) ja
+  vuoron yhteenveto. Testattu DOSBox-Stagingissa: TEST OK, SHOTS OK.

@@ -16,13 +16,14 @@ void ui_panel(int x, int y, int w, int h, const char *title)
     video_fill_rect(x + 8, y + UI_HEADER_H, w - 16, 1, 8);
 }
 
-void ui_draw_hud(const char *text)
+void ui_draw_hud(const char *clock, const char *text)
 {
     int y = VGA_HEIGHT - 96;
 
     video_fill_rect(0, y, VGA_WIDTH, 96, 1);
     video_fill_rect(0, y, VGA_WIDTH, 2, 15);
-    font_draw_text(8, y + (96 - 14) / 2, text, 15, 2);
+    font_draw_text(8, y + (96 - 14) / 2, clock, 14, 2);
+    font_draw_text(76, y + (96 - 14) / 2, text, 15, 2);
 }
 
 void ui_text(int x, int y, const char *text, unsigned char color)

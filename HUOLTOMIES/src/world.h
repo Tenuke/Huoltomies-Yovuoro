@@ -2,7 +2,6 @@
 #define WORLD_H
 
 #define WORLD_OBJECT_COUNT 8
-#define WORLD_TASK_COUNT   3
 #define WORLD_MAX_ITEMS    8
 
 int world_object_at(int col, int row);
@@ -23,8 +22,5 @@ const char *world_do_action(int index);
 
 int world_inventory_count(void);
 const char *world_inventory_item(int index);
-
-int world_task_count(void);
-const char *world_task_text(int index);
 
 #endif

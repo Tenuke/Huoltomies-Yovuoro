@@ -400,6 +400,75 @@ säätöautomatiikan näytöllä, ja se ohjaa menoveden tavoitelämpötilaa.
   Siksi paneelit piirretään vain tarvittaessa, kuten nytkin.
 - Testikuvien koko kasvaa (640 × 480); PNG-muunnin päivitetään.
 
+## Toteutettu: vaihe 5 – yövuoro, viat, kirjaus ja yhteenveto (0.6.0)
+
+Tila: toteutettu 2026-12-23 (versio 0.6.0).
+
+### Yövuoro ja aika
+
+- Vuoro alkaa klo 22:00 ja päättyy klo 06:00 (480 peliminuuttia).
+  Yksi reaalisekunti on yksi peliminuutti, joten vuoro kestää noin
+  8 minuuttia. Aika luetaan DOSin kellosta (time), joten se ei riipu
+  suorittimen nopeudesta.
+- Kello näkyy alapalkin vasemmassa reunassa. Tehtävälista (M) näyttää
+  kunkin tehtävän tilan.
+- shift_tick() päivittää kellon pelisilmukassa. Paneelien ja
+  näkymien aikana kello ja viat jatkavat taustalla, koska aika
+  lasketaan kellosta.
+
+### Kolme vikaa ja niiden kulku
+
+| Vika | Alussa | Pelaajan toimenpide | Aika | Seuraus |
+| --- | --- | --- | --- | --- |
+| 1. Patteri ei lämpene (asunto 12) | venttiili kiinni | AVAA PATTERIVENTTIILI | 5 min | – (vakaa) |
+| 2. Verkon paine laskenut | 0.7 bar, painehälytys | ei korjattavissa itse; kirjaus | – | lämmönsiirto 60 % koko yön |
+| 3. Pumppu pitää kolinaa | käy, kolisee | KAYNNISTA PUMPPU (jos pysähtynyt) | 5 min | pysähtyy klo 02:00; uudelleenkäynnistyksen jälkeen 120 min kuluttua |
+
+- Vian eteneminen on kiinni viasta, ei kirjauksesta. Kirjaus tai muu
+  työ ei pysäytä pumpun pysähtymistä.
+- Pumppu näyttää vain tilansa (käy/seisoo ja ääni). Pysähtymisen
+  huomaa paneelista tai mittareista.
+- heating_restart_pump() käynnistää pysähtyneen pumpun uudelleen.
+
+### Huoltokirja (K)
+
+- Näkymä 1: kolme tehtävää ja tila: AVOIN, VALMIS (korjattu),
+  KIRJATTU (lyhyt kirjaus) tai LUOVUTETTU (tarkka
+  luovutuskirjaus).
+- Näkymä 2: valitun tehtävän kirjausvaihtoehdot:
+  - lyhyt kirjaus, 1 min,
+  - tarkka luovutuskirjaus, 3 min (havainto, toimenpide ja
+    jatkotoimenpide).
+- Kirjausten tekstit on kirjoitettu valmiiksi (ei vapaa tekstinsyöttöä).
+  Patteritehtävässä teksti on eri sen mukaan, onko venttiili jo avattu.
+- Pitkä kirjaus ja lyhyt kirjaus kestävät eri ajan, joten pelaaja
+  valitsee ajan ja kirjauksen laadun välillä.
+- Kirjaus tallentuu tehtävälle; uusi kirjaus korvaa vanhan.
+
+### Yhteenveto
+
+- Kun kello on 06:00, peli näyttää YOVUORON YHTEENVETO -näkymän:
+  tehtävien tilat, HUOMIOT-listan ja sanallisen arvion.
+- Huomiot johdetaan tilasta: avoimet ja puutteellisesti kirjatut
+  tehtävät, pumpun tila (seisoo / kolisee / normaali) ja verkon
+  paine.
+- Arvio: YOVUORO HOIDETTU HYVIN (kaikki tehtävät valmiita tai
+  luovutettuja, pumppu käy), TEHTAVAT HOIDETTU. HUOMIOI JALJELLA
+  OLEVAT VIAT tai OSA TEHTAVISTA JAETTUI AVOIMEEKSI.
+- Uusia pistemenetyksiä ei ole. Enter lopettaa vuoron ja palaa
+  tekstinäyttöön.
+
+### Moduulit
+
+- shift.c/shift.h: kello, vikojen eteneminen, tehtävien tilat,
+  kirjaukset, huomiot ja arvio. Ei grafiikkaa.
+- shift_view.c/shift_view.h: huoltokirjanäkymä ja yhteenvetonäkymä.
+- world.c: pumpun paneelin toimenpide KAYNNISTA PUMPPU; tehtävät
+  siirretty shift.c:hen.
+- ui.c: ui_draw_hud(clock, text) piirtää kellon ja vihjetekstin.
+- main.c: K avaa huoltokirjan, silmukka päivittää kellon ja näyttää
+  yhteenvedon vuoron päätyttyä. Testi ja kuvatesti (12 kuvaa).
+
 ## Terminologia
 
 - Pelissä käytetään vakiintuneita ammattitermejä, ei puhekieltä.
@@ -521,3 +590,7 @@ säätöautomatiikan näytöllä, ja se ohjaa menoveden tavoitelämpötilaa.
   kerrostalo, ei omakotitalo. Suunnitelman sana "kaukolämpötalo"
   korjattu. Huomautettu, että testihuone ja asunnon 12 patteri ovat
   toistaiseksi yhden asunnon edustaja.
+- 2026-12-23: Versio 0.6.0 (vaihe 5) toteutettu: kello 22:00–06:00,
+  kolme vikaa ja pumpun aikapohjainen pysähtyminen, huoltokirja
+  (lyhyt kirjaus 1 min / luovutuskirjaus 3 min) ja vuoron yhteenveto.
+  Luvut ovat pelitasapainotusta.

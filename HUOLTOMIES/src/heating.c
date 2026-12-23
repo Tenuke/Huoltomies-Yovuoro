@@ -288,6 +288,15 @@ int heating_open_radiator_valve(void)
     return 1;
 }
 
+int heating_restart_pump(void)
+{
+    if (!pump_stopped)
+        return 0;
+    pump_stopped = 0;
+    heating_update();
+    return 1;
+}
+
 void heating_set_pump_stopped(int on)
 {
     pump_stopped = on ? 1 : 0;

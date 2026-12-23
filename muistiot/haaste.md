@@ -115,3 +115,7 @@ välitöntä turvallisuustoimenpidettä.
   Välittömän vaaran tehtävää ei voi siirtää pelkällä kirjauksella.
 - 2026-12-22: Päätetty kirjauksen ajankäyttö (1–3 peliminuuttia) ja
   vaikutukset. Kirjaaminen ei pysäytä vian pahenemista.
+- 2026-12-23: Kirjaus ja siirto toteutettu versiossa 0.6.0:
+  huoltokirja (K) avaa tehtävälistan ja kirjausvaihtoehdot (lyhyt
+  1 min / tarkka luovutuskirjaus 3 min). Toteutus on kuvattu
+  tiedostossa [Tekniikka](tekniikka.md).

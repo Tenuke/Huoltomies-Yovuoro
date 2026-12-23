@@ -51,7 +51,10 @@ int heating_auto_pressure_alarm(void); /* 1 = painehalytys */
 /* Player actions. Return 1 if the state changed. */
 int heating_open_radiator_valve(void);
 
-/* Fault settings for tests and for phase 5 (timed faults). */
+/* Restart a stopped pump. Returns 1 if the pump was stopped. */
+int heating_restart_pump(void);
+
+/* Fault settings for tests and timed faults (shift.c). */
 void heating_set_pump_stopped(int on);
 void heating_set_pump_noise(int on);
 void heating_set_pressure_fault(int on);

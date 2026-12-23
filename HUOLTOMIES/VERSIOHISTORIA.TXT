@@ -16,6 +16,39 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.6.0 - 2026-12-23
+------------------
+
+Yovuoro, kolme vikaa, huoltokirja ja vuoron yhteenveto (kehitysvaihe 5).
+
+- shift.c/shift.h: yovuoron kello 22:00-06:00 (1 reaalisekunti =
+  1 peliminuutti, noin 8 min). Vuoron alussa kolme vikaa:
+  patteriventtiili kiinni, verkon paine 0.7 bar (painehalytys) ja
+  kiertovesipumpun kolina. Koliseva pumppu pysahtyy itsestaan klo
+  02:00; uudelleenkaynnistyksen jalkeen se pysahtyy uudelleen 2 tunnin
+  kuluttua. Patteriventtiilin avaus ja pumpun kaynnistys vievat
+  5 minuuttia. Painevian voi vain kirjata.
+- Huoltokirja (K): tehtavalista ja tilat AVOIN / VALMIS / KIRJATTU /
+  LUOVUTETTU. Kirjaus on lyhyt (1 min) tai tarkka luovutuskirjaus
+  (3 min). Kirjaaminen ei pysayta vian pahenemista.
+- shift_view.c/shift_view.h: huoltokirjanakyma ja vuoron
+  yhteenvetonakyma (tehtavien tilat, huomiot ja sanallinen arvio).
+  Yhteenveto tulee nakyviin klo 06:00.
+- heating.c/heating.h: heating_restart_pump() kaynnistaa
+  pysaytetyn pumpun uudelleen.
+- world.c: pumpun paneelin toimenpide KAYNNISTA PUMPPU. Tehtavat
+  siirretty shift.c:hen.
+- ui.c: alapalkissa kello vasemmalla ja vihjeet sen jalkeen.
+- main.c: K avaa huoltokirjan, pelisilmukka paivittaa kellon ja
+  nayttaa yhteenvedon vuoron paatyttya. Testi tarkistaa vuoron
+  alun, pumpun pysahtymisen ja uudelleenkaynnistyksen, kirjaukset ja
+  vuoron paattymisen. Kuvatesti piirtaa 12 kuvaa (myos huoltokirja
+  ja yhteenveto).
+
+Testattu: Open Watcom -kaannos ilman virheita. DOSBox-Stagingilla
+TEST OK ja SHOTS OK. Nayttokuvat SHOT1, SHOT2, SHOT4, SHOT10,
+SHOT11 ja SHOT12 tarkistettu.
+
 0.5.0 - 2026-12-22
 ------------------
 
