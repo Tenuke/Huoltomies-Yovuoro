@@ -1,7 +1,9 @@
 # Ohjeet seuraavalle agentille – Huoltomies – Yövuoro
 
-Tila: 2026-12-23, versio 0.14.0 (`main`-haarassa). Lue ensin AGENTS.md
-ja PROJEKTI.md.
+Tila: 2026-12-23, versio 0.14.0 (`main`-haarassa). Seuraava vaihe
+(0.15.0–0.16.0: tallennus ja useampi yö) on suunniteltu ja odottaa
+käyttäjän valintoja (muistiot/useampi-yo.md). Lue ensin AGENTS.md ja
+PROJEKTI.md.
 
 ## Tilanne nyt
 
@@ -78,9 +80,9 @@ ja PROJEKTI.md.
   valikon (myös kuvaa SHOT30 varten).
 - Päähaarassa `main` ovat nyt kaikki versiot 0.1.0–0.14.0. Versiot
   0.13.0 ja 0.14.0 yhdistettiin 2026-12-23 (merge-commit ace2a77,
-  PR #5 suljettu). Uusi kehitystyö aloitetaan uudesta haarasta
-  `main`-haaran päälle, commitit pushattaan heti ja pull request
-  avataan ensimmäisen pushin jälkeen.
+  PR #5 suljettu). Uusi kehitystyö tehdään työhaarassa `main`-haaran
+  päälle, commitit pushattaan heti ja pull request avataan
+  ensimmäisen pushin jälkeen.
 
 ## Valmis: lisää anturivikoja (0.13.0)
 
@@ -114,18 +116,34 @@ ja PROJEKTI.md.
   ja F) toimivat pelatessa hyvin. Automaattisesti näppäimiä ei voi
   testata.
 
-## Seuraava vaihe: sovi käyttäjän kanssa
+## Seuraava vaihe: tallennus ja useampi yö (0.15.0–0.16.0)
 
-Uutta vaihetta ei ole vielä sovittu. Mahdollisia suuntia ovat:
+Käyttäjä valitsi seuraavaksi vaiheeksi tallennuksen ja usean yön.
+Suunnitelma on tiedostossa muistiot/useampi-yo.md. Se odottaa
+käyttäjän valintoja ennen toteutusta. Suunnitelman pääkohdat:
 
-1. Anturiviat vaihe 3: paluuveden lämpötila-anturi tai paineanturin
-   vika (paineanturivialle ei ole vielä hyvää asukasilmoitusta).
-   Tarkennetaan omana suunnitelmanaan (ks. muistiot/anturiviat.md).
-2. Äänten viilaus (muistiot/jatkokehitys.md).
-3. Useampi yö ja tallennus (muistiot/jatkokehitys.md).
+- 0.15.0 Tallennus ja lataus: tiedosto HUOLTO.SAV (yksi tallennus),
+  aloitusvalikko (UUSI PELI / JATKA PELIA / LOPETA), Esc-valikkoon
+  TALLENNA PELI ja automaattinen tallennus yön alussa. Uusi moduuli
+  save.c/save.h sekä tilannekuvat shift-, heating-, world- ja
+  player-moduuleihin.
+- 0.16.0 Useampi yö: kolme yötä samassa talossa, yönumero ja
+  yhteenveto, budjetin ja hoitamattomien tehtävien siirto
+  seuraavalle yölle, yön päättäminen shift_finish_night()- ja
+  yönvaihto shift_next_night()-funktioilla, loppuyhteenveto ja
+  tallennuksen poisto kampanjan lopussa.
+- Valinnat, jotka käyttäjältä pitää kysyä ennen toteutusta: yömäärä,
+  budjettimalli, tallennuksen ajoitus, öiden 2–3 vikasisältö ja
+  väsymyksen pois jättäminen.
 
-Kun käyttäjä valitsee suunnan, kirjaa suunnitelma PROJEKTI.md:hen ja
-muistioihin ennen toteutusta.
+Kun käyttäjä on vastannut, kirjaa päätökset PROJEKTI.md:hen ja
+muistioon useampi-yo.md ja toteuta ensin 0.15.0. Testaa, committaa ja
+pushaa työhaaraan (freebuff/07f49c24e966222862f0575a). PR #5 on
+yhdistetty, joten avaa uusi pull request ensimmäisen pushin jälkeen.
+Kysy varmistus ennen päähaaraan yhdistämistä.
+
+Muut kehityssuunnat (äänten viilaus ja anturiviat vaihe 3) jäävät
+odottamaan myöhempää vaihetta (muistiot/jatkokehitys.md).
 
 ## Säännöt ja tavat
 

@@ -6,7 +6,8 @@ Tähän muistioon on koottu kehityssuunnat, joita ei ole vielä
 toteutettu:
 
 1. Äänten viilaus
-2. Useampi yö ja tallennus
+2. Useampi yö ja tallennus (valittu seuraavaksi vaiheeksi; suunnitelma:
+   [Useampi yö ja tallennus](useampi-yo.md))
 3. Anturiviat ja mittausten ristiintarkistus (vaiheet 1 ja 2
    toteutettu 0.12.0:ssa ja 0.13.0:ssa; ks.
    [Anturiviat](anturiviat.md))
@@ -41,8 +42,9 @@ Avoin kysymys: kuka tekee äänet ja millä työkaluilla?
 
 ## 2. Useampi yö ja tallennus
 
-Tila: idea, avoimia kysymyksiä (ks. myös PROJEKTI.md:n avoimet
-kysymykset).
+Tila: suunniteltu 2026-12-23 (versiot 0.15.0 ja 0.16.0). Suunnitelma
+on muistiossa [Useampi yö ja tallennus](useampi-yo.md). Se odottaa
+käyttäjän valintoja ennen toteutusta.
 
 Lähtökohta: pelin tavoite on selvitä useampi yö. Nyt pelissä on yksi
 yövuoro (kello 22:00–06:00), eikä peliä voi tallentaa.
@@ -202,3 +204,7 @@ pelaajan pitää kävellä mittarilta toiselle.
   AUTOMAATIOASENTAJA 140 € / 60 min ja 110 € / 45 min, budjetti
   1000 EUR. Jäljelle jäivät paine- ja paluuvesianturin viat sekä
   johdotus- ja monimutkaisemmat viat.
+- 2026-12-23: Käyttäjä valitsi seuraavaksi vaiheeksi tallennuksen ja
+  usean yön. Suunnitelma (0.15.0 tallennus ja lataus, 0.16.0 useampi
+  yö) kirjoitettu muistioon useampi-yo.md; odottaa käyttäjän
+  valintoja.

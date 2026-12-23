@@ -892,10 +892,15 @@ Tila: toteutettu 2026-12-23 (versio 0.14.0).
   säätöventtiiliä mitatun menoveden perusteella, jotta anturivika
   vaikuttaa todelliseen tilaan ja ristiriita on havaittavissa
   analogisista mittareista ja kosketusmittarilla.
+- Tallennuksen ja usean yön suunnitelma on muistiossa
+  [Useampi yö ja tallennus](useampi-yo.md): tallennus tiedostoon
+  HUOLTO.SAV pelin kansioon, uusi moduuli save.c/save.h sekä
+  tilannekuvat shift-, heating-, world- ja player-moduuleihin.
 
 ## Avoimet kysymykset (tekniikka)
 
-- Mihin tallennus tehdään? (esim. tiedosto kiintolevylle)
+- Mihin tallennus tehdään? (ehdotus: HUOLTO.SAV pelin kansioon, ks.
+  useampi-yo.md; odottaa valintoja)
 - Kuka tekee grafiikan ja äänet?
 - Miten peli jaetaan? (ladattava tiedosto GitHubissa)
 
@@ -1060,3 +1065,7 @@ Tila: toteutettu 2026-12-23 (versio 0.14.0).
   0.1.0–0.14.0.
 - 2026-12-23: Käyttäjä testasi 0.14.0:n pelatessa: nopeutukset
   (Shift + nuoli 4x ja F 8x) toimivat hyvin.
+- 2026-12-23: Seuraavan vaiheen (tallennus ja useampi yö) suunnitelma
+  kirjoitettu muistioon useampi-yo.md: 0.15.0 tallennus ja lataus,
+  0.16.0 usean yön kampanja. Odottaa käyttäjän valintoja; ei vielä
+  toteutettu.

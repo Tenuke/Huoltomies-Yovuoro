@@ -30,7 +30,8 @@ käyttäjältä ensin varmistus.
 - [MVP](muistiot/mvp.md) – ensimmäisen pelattavan version tavoitteet.
 - [Ammattilaiset](muistiot/ammattilaiset.md) – ammattilaisten hinnat, kestot ja vianrajaus.
 - [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin: äänten viilaus, useampi yö ja tallennus sekä anturiviat ja mittausten ristiintarkistus.
-- [Anturiviat](muistiot/anturiviat.md) – suunnitelma kehityssuunnasta 3: anturiviat ja mittausten ristiintarkistus (odottaa vahvistusta).
+- [Anturiviat](muistiot/anturiviat.md) – kehityssuunta 3: anturiviat ja mittausten ristiintarkistus (vaiheet 1 ja 2 toteutettu versioissa 0.12.0 ja 0.13.0).
+- [Useampi yö ja tallennus](muistiot/useampi-yo.md) – suunnitelma seuraavasta vaiheesta: tallennus ja lataus (0.15.0) sekä usean yön kampanja (0.16.0). Odottaa käyttäjän valintoja.
 
 ## Päätökset
 
@@ -305,9 +306,16 @@ Paine- ja paluuvesianturin viat sekä johdotus- ja monimutkaisemmat
 viat ovat vielä ideoita. Paineanturivialle ei ole toistaiseksi hyvää
 asukasilmoitusta.
 
+Seuraava vaihe on tallennus ja useampi yö. Suunnitelma (0.15.0
+tallennus ja lataus, 0.16.0 usean yön kampanja) on muistiossa
+[Useampi yö ja tallennus](muistiot/useampi-yo.md). Se odottaa
+käyttäjän valintoja yömäärästä, budjetista, tallennuksen
+ajoituksesta ja öiden vikasisällöstä.
+
 Peli ja tekniikka:
 
-- Mihin tallennus tehdään?
+- Mihin tallennus tehdään? (suunnitelma: HUOLTO.SAV pelin kansioon,
+  ks. useampi-yo.md; odottaa valintoja)
 - Kuka tekee grafiikan ja äänet?
 - Miten peli jaetaan? (ladattava tiedosto GitHubissa)
 
@@ -567,3 +575,7 @@ Pelisuunnittelu:
   versiot 0.1.0–0.14.0.
 - 2026-12-23: Käyttäjä testasi 0.14.0:n pelatessa: nopeutukset
   (Shift + nuoli 4x ja F 8x) toimivat hyvin.
+- 2026-12-23: Käyttäjä valitsi seuraavaksi vaiheeksi tallennuksen ja
+  usean yön. Suunnitelma (0.15.0 tallennus ja lataus, 0.16.0 useampi
+  yö) kirjattu muistioon useampi-yo.md. Odottaa käyttäjän valintoja
+  ennen toteutusta.
