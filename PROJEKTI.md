@@ -182,7 +182,10 @@ vahvistusta:
 - Commitit puskataan GitHubiin heti niiden tekemisen jälkeen, ja
   pull request avataan heti ensimmäisen pushin jälkeen. Myöhemmät
   commitit samaan haaraan näkyvät samassa pull requestissa.
-  Käyttäjä ei osaa itse tarkistaa koodimuutoksia, joten muutokset ja
+  Käyttäjä ei osaa itse tarkistaa koodimuutoksia; hän testaa uutta
+  versiota pelaamalla ja antaa palautetta ja korjausehdotuksia.
+  Pull request on siis paikka, josta uutta versiota testataan, ja se
+  pidetään avoinna kunnes käyttäjä on tyytyväinen. Muutokset ja
   testaus kerrotaan selkeästi suomeksi pull requestissa ja
   loppuvastauksessa.
 - Mittaustiedon lähde ja näyttötapa ovat erillisiä asioita kaikilla
@@ -404,5 +407,7 @@ Pelisuunnittelu:
   Pushattu haara: freebuff/99157db78283311773ef0e78 (PR #1).
 - 2026-12-23: Päätetty: pull request avataan heti ensimmäisen pushin
   jälkeen, ja myöhemmät commitit näkyvät samassa pull requestissa.
-  Koska käyttäjä ei osaa tarkistaa koodimuutoksia, muutokset ja
-  testaus kerrotaan selkeästi suomeksi.
+  Käyttäjä osaa testata uutta versiota pelaamalla ja antaa palautetta
+  ja korjausehdotuksia. Pull request pidetään avoinna, kunnes käyttäjä
+  on tyytyväinen; korjaukset tehdään samaan haaraan ja samaan pull
+  requestiin. Muutokset ja testaus kerrotaan selkeästi suomeksi.

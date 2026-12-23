@@ -20,10 +20,15 @@ myös muistioiden muutoslokit.
   ylläpitää versiotietoja (esim. tagit) kun se on tarpeen. Myöhemmät
   commitit samaan haaraan näkyvät automaattisesti samassa pull
   requestissa.
-- Käyttäjä ei osaa itse tarkistaa koodiin tehtyjä muutoksia. Siksi
-  pull requestin kuvauksessa ja loppuvastauksessa kerrotaan selkeästi
+- Käyttäjä ei osaa itse tarkistaa koodiin tehtyjä muutoksia. Hän osaa
+  testata uutta versiota pelaamalla ja antaa sen jalkeen palautetta ja
+  korjausehdotuksia. Siksi pull request avataan heti: se on paikka,
+  josta uutta versiota voi seurata ja testata. Pull request pidetään
+  avoinna, kunnes käyttäjä on tyytyväinen, ja palautteen korjaukset
+  tehdaan samaan haaraan ja samaan pull requestiin.
+- Pull requestin kuvauksessa ja loppuvastauksessa kerrotaan selkeästi
   suomeksi, mitä muuttui, miten se testattiin ja mitä käyttäjän
-  kannattaa kokeilla.
+  kannattaa kokeilla pelissä.
 - Agentti ei jätä käyttäjälle GitHub-teknisiä askareita, joita tämä ei
   osaa tehdä. Jos jotain täytyy kysyä (esim. julkaistaanko vaihe
   päähaaraan), kysytään yksinkertaisella suomen kielellä ja
