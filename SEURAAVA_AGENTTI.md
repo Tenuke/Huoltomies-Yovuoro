@@ -138,9 +138,11 @@ käyttäjän valintoja ennen toteutusta. Suunnitelman pääkohdat:
 
 Kun käyttäjä on vastannut, kirjaa päätökset PROJEKTI.md:hen ja
 muistioon useampi-yo.md ja toteuta ensin 0.15.0. Testaa, committaa ja
-pushaa työhaaraan (freebuff/07f49c24e966222862f0575a). PR #5 on
-yhdistetty, joten avaa uusi pull request ensimmäisen pushin jälkeen.
-Kysy varmistus ennen päähaaraan yhdistämistä.
+pushaa samaan työhaaraan (freebuff/07f49c24e966222862f0575a).
+PR #6 on avoinna:
+https://github.com/Tenuke/Huoltomies-Yovuoro/pull/6
+Pidä PR #6 avoinna, kunnes käyttäjä on tyytyväinen, ja kysy sitten
+varmistus päähaaraan yhdistämisestä.
 
 Muut kehityssuunnat (äänten viilaus ja anturiviat vaihe 3) jäävät
 odottamaan myöhempää vaihetta (muistiot/jatkokehitys.md).
