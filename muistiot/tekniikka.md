@@ -823,8 +823,9 @@ Tila: toteutettu 2026-12-23 (versio 0.14.0).
   nollaus). Uudet kuvat SHOT29 (HUD-merkintä) ja SHOT30 (valikko);
   kuvia yhteensä 30.
 - Testattu: Open Watcom 0 varoitusta, TEST OK, SHOTS OK (30 kuvaa).
-  Kuvat SHOT29 ja SHOT30 tarkistettiin. Näppäinten toimintaa oikeassa
-  pelisilmukassa ei voitu testata automaattisesti.
+  Kuvat SHOT29 ja SHOT30 tarkistettiin. Käyttäjä testasi 0.14.0:n
+  2026-12-23: nopeutukset (Shift + nuoli ja F) toimivat pelatessa
+  hyvin. Automaattisesti näppäimiä ei voitu testata.
 
 ## Terminologia
 
@@ -1057,3 +1058,5 @@ Tila: toteutettu 2026-12-23 (versio 0.14.0).
 - 2026-12-23: Versiot 0.13.0 ja 0.14.0 yhdistetty `main`-haaraan
   (merge-commit ace2a77, PR #5 suljettu). Päähaarassa ovat nyt versiot
   0.1.0–0.14.0.
+- 2026-12-23: Käyttäjä testasi 0.14.0:n pelatessa: nopeutukset
+  (Shift + nuoli 4x ja F 8x) toimivat hyvin.

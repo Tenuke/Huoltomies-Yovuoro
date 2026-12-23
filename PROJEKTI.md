@@ -565,3 +565,5 @@ Pelisuunnittelu:
   0.13.0:n ja 0.14.0:n päähaaraan. Haara yhdistettiin `main`-haaraan
   (merge-commit ace2a77); PR #5 suljettiin. Päähaarassa ovat nyt
   versiot 0.1.0–0.14.0.
+- 2026-12-23: Käyttäjä testasi 0.14.0:n pelatessa: nopeutukset
+  (Shift + nuoli 4x ja F 8x) toimivat hyvin.

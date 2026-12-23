@@ -110,8 +110,9 @@ ja PROJEKTI.md.
 - F: nopea aika 8x päälle/pois; HUD-merkintä ja valikon ohjeet.
 - Testit: TEST OK (uusi rivi "TEST fast=1"), SHOTS OK (30 kuvaa).
   Kuvat SHOT29 ja SHOT30 tarkistettiin.
-- Shift- ja F-näppäimiä ei voi testata automaattisesti; pyydä
-  käyttäjää kokeilemaan pelaamalla.
+- Käyttäjä testasi 0.14.0:n 2026-12-23: nopeutukset (Shift + nuoli
+  ja F) toimivat pelatessa hyvin. Automaattisesti näppäimiä ei voi
+  testata.
 
 ## Seuraava vaihe: sovi käyttäjän kanssa
 
