@@ -1054,3 +1054,6 @@ Tila: toteutettu 2026-12-23 (versio 0.14.0).
   valikon ohjeet). Uudet kuvat SHOT29 ja SHOT30 (yhteensä 30 kuvaa).
   Testattu DOSBox-Stagingissa: TEST OK (uusi rivi "TEST fast=1"),
   SHOTS OK (30 kuvaa).
+- 2026-12-23: Versiot 0.13.0 ja 0.14.0 yhdistetty `main`-haaraan
+  (merge-commit ace2a77, PR #5 suljettu). Päähaarassa ovat nyt versiot
+  0.1.0–0.14.0.

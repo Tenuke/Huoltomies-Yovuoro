@@ -3,7 +3,8 @@
 Tila: vaihe 1 toteutettu 2026-12-23 (versio 0.12.0) ja vaihe 2
 toteutettu 2026-12-23 (versio 0.13.0). Käyttäjä hyväksyi vaiheen 1
 suunnitelman sellaisenaan ja pyysi 2026-12-23 suunnittelemaan ja
-toteuttamaan lisää vikoja (vaihe 2).
+toteuttamaan lisää vikoja (vaihe 2). Vaihe 2 yhdistettiin
+`main`-haaraan 2026-12-23 (merge-commit ace2a77, PR #5 suljettu).
 
 Lähtökohta: [Jatkokehitys](jatkokehitys.md) kohta 3. Pelissä erotetaan
 kolme kerrosta: todellinen tila, järjestelmän ilmoittama tila ja pelaajan
@@ -386,3 +387,6 @@ Alustavia ideoita, tarkennetaan omana suunnitelmanaan:
 - 2026-12-23: Vaihe 2 (0.13.0) toteutettu ja testattu (TEST OK,
   SHOTS OK, 28 kuvaa): ulkolämpötila- ja käyttövesianturin viat,
   tehtävät 5 ja 6, budjetti 1000 EUR ja kuuden tehtävän asettelut.
+- 2026-12-23: Käyttäjä kokeili uusinta versiota. Versiot 0.13.0 ja
+  0.14.0 yhdistettiin `main`-haaraan (merge-commit ace2a77,
+  PR #5 suljettu).

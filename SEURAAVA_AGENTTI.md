@@ -1,7 +1,7 @@
 # Ohjeet seuraavalle agentille – Huoltomies – Yövuoro
 
-Tila: 2026-12-23, versio 0.14.0 (valmis, PR avoinna; `main`-haarassa
-on 0.12.0). Lue ensin AGENTS.md ja PROJEKTI.md.
+Tila: 2026-12-23, versio 0.14.0 (`main`-haarassa). Lue ensin AGENTS.md
+ja PROJEKTI.md.
 
 ## Tilanne nyt
 
@@ -76,9 +76,11 @@ on 0.12.0). Lue ensin AGENTS.md ja PROJEKTI.md.
   `shift_tick_seconds` hoitavat nopean kellon (SHIFT_TIME_FAST 8);
   `shift_tick` laskee kuluneet reaaliset sekunnit. `draw_menu` piirtää
   valikon (myös kuvaa SHOT30 varten).
-- Päähaarassa `main` ovat kaikki versiot 0.1.0–0.12.0. Versiot 0.13.0
-  ja 0.14.0 ovat työhaarassa ja avoimessa pull requestissa; yhdistä
-  `main`-haaraan vain käyttäjän vahvistuksella.
+- Päähaarassa `main` ovat nyt kaikki versiot 0.1.0–0.14.0. Versiot
+  0.13.0 ja 0.14.0 yhdistettiin 2026-12-23 (merge-commit ace2a77,
+  PR #5 suljettu). Uusi kehitystyö aloitetaan uudesta haarasta
+  `main`-haaran päälle, commitit pushattaan heti ja pull request
+  avataan ensimmäisen pushin jälkeen.
 
 ## Valmis: lisää anturivikoja (0.13.0)
 
@@ -113,7 +115,7 @@ on 0.12.0). Lue ensin AGENTS.md ja PROJEKTI.md.
 
 ## Seuraava vaihe: sovi käyttäjän kanssa
 
-Mahdollisia suuntia ovat:
+Uutta vaihetta ei ole vielä sovittu. Mahdollisia suuntia ovat:
 
 1. Anturiviat vaihe 3: paluuveden lämpötila-anturi tai paineanturin
    vika (paineanturivialle ei ole vielä hyvää asukasilmoitusta).

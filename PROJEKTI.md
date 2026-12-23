@@ -561,3 +561,7 @@ Pelisuunnittelu:
   shift_toggle_time_fast), HUD-merkintä, valikon ohjeet ja kuvat
   SHOT29–SHOT30. Testattu DOSBox-Stagingissa: TEST OK (uusi rivi
   "TEST fast=1") ja SHOTS OK (30 kuvaa).
+- 2026-12-23: Käyttäjä kokeili uusinta versiota ja pyysi yhdistämään
+  0.13.0:n ja 0.14.0:n päähaaraan. Haara yhdistettiin `main`-haaraan
+  (merge-commit ace2a77); PR #5 suljettiin. Päähaarassa ovat nyt
+  versiot 0.1.0–0.14.0.
