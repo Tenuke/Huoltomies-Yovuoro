@@ -639,17 +639,26 @@ Tila: toteutettu 2026-12-23 (versio 0.10.0).
 
 ### Kanavat ja äänet
 
-| Kanava | Käyttö | Taajuus ja vaimeneminen |
-| --- | --- | --- |
-| 0 | askel | 96 / 78 Hz vuorotellen, nopea vaimeneminen; uusi askel noin 0.25 s välein |
-| 1 | oven matala tumahdus | 62 Hz, vaimenee noin 0.2–0.3 s |
-| 2 | oven salvan klikahdus | 480 Hz, nopea vaimeneminen |
-| 3 | hälytyksen 1. sävel | 880 Hz |
-| 4 | hälytyksen 2. sävel | 659 Hz, soitetaan 14 ruudun kuluttua |
-| 5 | pumpun hurina | 64 Hz, jatkuva (EGT = 1) |
-| 6 | pumpun kolina | 68 / 86 Hz vuorotellen, FM-moduloitu ja feedback; noin 1.1 s välein |
-| 7 | kilahdus | 1047 Hz |
-| 8 | pumpun hurinan 2. sävel | 128 Hz, hiljaisempi |
+| Kanava | Käyttö | Taajuus ja vaimeneminen | Kantajan TL |
+| --- | --- | --- | --- |
+| 0 | askel | 96 / 78 Hz vuorotellen, nopea vaimeneminen (DR 12); uusi askel noin 0.25 s välein | 10 |
+| 1 | oven matala tumahdus | 62 Hz, vaimenee noin 0.2–0.3 s | 4 |
+| 2 | oven salvan klikahdus | 480 Hz, nopea vaimeneminen | 10 |
+| 3 | hälytyksen 1. sävel | 880 Hz, vaimeneminen DR 9 | 0 |
+| 4 | hälytyksen 2. sävel | 659 Hz, soitetaan 14 ruudun kuluttua, DR 9 | 0 |
+| 5 | pumpun hurina | 64 Hz, jatkuva (EGT = 1) | 14 |
+| 6 | pumpun kolina | 68 / 86 Hz vuorotellen, FM-moduloitu ja feedback; noin 1.1 s välein | 8 / 10 |
+| 7 | kilahdus | 1047 Hz | 2 |
+| 8 | pumpun hurinan 2. sävel | 128 Hz, hiljaisempi | 28 |
+
+- TL on OPL2:n operaattorin voimakkuus: 0 = kovin, 63 = hiljaisin,
+  askel 0.75 dB. Kantajan TL on yllä olevassa taulukossa.
+  Kertakäyttöäänissa moduloiva operaattori on mykkä (TL 63);
+  kolinassa moduloivan operaattorin TL on 10 (0.10.1).
+- 0.10.0:ssa kantajien TL-arvot olivat 18–50 (13.5–37.5 dB
+  vaimennus), joten äänet jäivät hyvin hiljaisiksi. 0.10.1:ssä
+  pelaajapalautteen mukaan TL-arvot pienennettiin taulukon
+  mukaisiksi (noin 3–13 kertaa kovemmat äänet).
 
 - OPL2:n operaattoripaikat: kanavan moduloiva operaattori on
   offsetissa (ch / 3) * 8 + (ch % 3) ja kantoaalto +3.
@@ -886,3 +895,8 @@ Tila: toteutettu 2026-12-23 (versio 0.10.0).
   valmistumisen kilahdus. OPL2-rekisterikirjoitukset tarkistettiin
   erillisellä testiajolla; TEST OK ja SHOTS OK (20 kuvaa)
   DOSBox-Stagingissa. Ääniä ei voitu kuunnella tässä ympäristössä.
+- 2026-12-23: Versio 0.10.1 (korjaus pelaajapalautteen mukaan):
+  äänet olivat todella hiljaiset. OPL2-TL-arvoja pienennettiin
+  (kantajat 0–28, kolinan moduloiva 10), joten äänet ovat noin 3–13
+  kertaa kovemmat. TEST OK, SHOTS OK (20 kuvaa), OPL2-rekisterit ja
+  TL-arvot tarkistettiin erillisellä testiajolla. Ääniä ei kuunneltu.

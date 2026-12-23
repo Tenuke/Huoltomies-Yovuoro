@@ -55,3 +55,5 @@ pelattava.
   (askeleet, oven ääni, pumpun hurina ja kolina,
   puhelinilmoituksen hälytys ja asentajan valmistumisen kilahdus).
   Taustamusiikkia ei ole.
+- 2026-12-23: Versio 0.10.1: äänten voimakkuutta nostettiin
+  (OPL2-TL-arvot pienemmiksi) pelaajapalautteen mukaan.

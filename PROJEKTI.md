@@ -244,7 +244,8 @@ vahvistusta:
   (portit 0x388/0x389), ei äänitiedostoja eikä DMA:ta. Ääniä ovat
   askeleet, oven ääni, pumpun hurina ja kolina (vain
   lämmönjakohuoneessa) sekä hälytykset puhelinilmoituksesta ja
-  asentajan valmistumisesta. Taustamusiikkia ei ole.
+  asentajan valmistumisesta. Taustamusiikkia ei ole. Äänten voimakkuutta
+  nostettiin 0.10.1:ssä (OPL2-TL-arvot pienemmiksi).
 
 ## Avoin idea: työkaverit
 
@@ -468,3 +469,9 @@ Pelisuunnittelu:
   -käännös ilman varoituksia, TEST OK, SHOTS OK (20 kuvaa) ja
   OPL2-rekisterikirjoitusten tarkistus erillisellä testiajolla.
   Ääniä ei voitu kuunnella tässä ympäristössä.
+- 2026-12-23: Versio 0.10.1 (korjaus pelaajapalautteen mukaan): äänet
+  kuuluivat mutta olivat todella hiljaiset. audio.c:n OPL2-TL-arvot
+  (kantajaoperaattorien vaimennus) pienennettiin, joten äänet ovat
+  noin 3–13 kertaa kovemmat. Testattu DOSBox-Stagingissa: TEST OK,
+  SHOTS OK (20 kuvaa) ja OPL2-rekisteritarkistus (myös TL-arvot).
+  Ääniä ei kuunneltu kehitysympäristössä.

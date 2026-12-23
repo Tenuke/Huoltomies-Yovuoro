@@ -1,7 +1,7 @@
 HUOLTOMIES - YOVUORO
 ====================
 
-Versio 0.10.0: AdLib/OPL2-aanet. Askeleet, oven aani, pumpun hurina
+Versio 0.10.1: AdLib/OPL2-aanet. Askeleet, oven aani, pumpun hurina
 ja kolina seka puhelinilmoituksen ja asentajan valmistumisen
 halytykset kuuluvat nyt pelissa. Mukana myos useampi huone ja
 kaytava: rakennuksessa on lammanjakohuone, kaytava ja asunto 12, ja

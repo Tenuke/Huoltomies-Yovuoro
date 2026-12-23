@@ -1,6 +1,6 @@
 # Ohjeet seuraavalle agentille – Huoltomies – Yövuoro
 
-Tila: 2026-12-23, versio 0.10.0. Lue ensin AGENTS.md ja PROJEKTI.md.
+Tila: 2026-12-23, versio 0.10.1. Lue ensin AGENTS.md ja PROJEKTI.md.
 
 ## Tilanne nyt
 
@@ -39,6 +39,9 @@ Tila: 2026-12-23, versio 0.10.0. Lue ensin AGENTS.md ja PROJEKTI.md.
   lämmönjakohuoneessa, puhelinilmoituksen kaksisävelinen hälytys
   (880 Hz -> 659 Hz) ja asentajan valmistumisen kilahdus (1047 Hz).
 - Taustamusiikkia ei ole.
+- 0.10.1 (pelaajapalaute): äänet olivat todella hiljaiset, joten
+  OPL2:n TL-arvot (kantajaoperaattorien voimakkuus) pienennettiin.
+  Äänet ovat nyt noin 3–13 kertaa kovemmat kuin 0.10.0:ssa.
 - HUOLTO.EXE testissä on äänien savutesti; OPL2-rekisterit tarkistettiin
   erillisellä testiajolla. Ääniä ei voitu kuunnella kehitysympäristössä,
   joten käyttäjän palaute äänistä on tärkeää.

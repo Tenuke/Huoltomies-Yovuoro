@@ -16,6 +16,31 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.10.1 - 2026-12-23
+-------------------
+
+Korjaus aanten voimakkuuteen (pelaajapalaute: aanet toimivat, mutta
+ovat todella hiljaiset).
+
+- audio.c: OPL2:n operaattorien total level (TL: 0 = kovin,
+  63 = hiljaisin, 0.75 dB askel) pienennettiin. Ennen
+  kantajaoperaattorien TL oli 18-50 (13.5-37.5 dB vaimennus), nyt
+  0-28 (0-21 dB). Muutokset:
+  - askeleet: TL 32 -> 10, vaimeneminen hieman hitaampi (DR 13 -> 12)
+  - oven tumahdus: TL 22 -> 4
+  - oven salvan klikahdus: TL 40 -> 10
+  - pumpun kolina: moduloiva 22 -> 10, kantaja 22/24 -> 8/10
+  - pumpun hurina: 64 Hz TL 42 -> 14, 128 Hz TL 50 -> 28
+  - halytys (molemmat savelt): TL 18 -> 0, vaimeneminen hitaampi
+    (DR 10 -> 9)
+  - kilahdus: TL 20 -> 2
+- HUOLTO.EXE:n versio 0.10.1.
+
+Testattu: Open Watcom -kaannos ilman varoituksia. DOSBox-Stagingilla
+TEST OK ja SHOTS OK (20 kuvaa). OPL2-rekisterit tarkistettiin
+erillisella testiajolla (myos uudet TL-arvot). Aania ei voitu
+kuunnella tassa ymparistossa; voimakkuus pitaa kokeilla pelaamalla.
+
 0.10.0 - 2026-12-23
 -------------------
 

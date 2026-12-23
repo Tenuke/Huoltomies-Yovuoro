@@ -26,6 +26,9 @@
 
 static int audio_ready = 0;
 
+/* Carrier total levels (TL) are kept low so that the sounds are clearly
+   audible: TL 0 is the loudest, 63 is silent and each step is 0.75 dB. */
+
 /* Last value written to register 0xB0+ch, so key-off keeps the pitch. */
 static unsigned char ch_b0[CHANNELS];
 
@@ -132,8 +135,8 @@ static void play_knock(int high)
     int ch = CH_KNOCK;
 
     key_off(ch);
-    set_op(ch, 0, 3, 0, 0x16, 15, 12, 15, 15, 0);
-    set_op(ch, 1, 1, 0, high ? 0x18 : 0x16, 15, 11, 15, 15, 0);
+    set_op(ch, 0, 3, 0, 0x0A, 15, 12, 15, 15, 0);
+    set_op(ch, 1, 1, 0, high ? 0x0A : 0x08, 15, 11, 15, 15, 0);
     opl_write(0xC0 + ch, (unsigned char)(5 << 1));
     set_freq(ch, high ? 86 : 68, 1);
 }
@@ -145,11 +148,11 @@ static void pump_hum(int on)
         key_off(CH_PUMP_HI);
         /* Continuous soft hum: 64 Hz and a quiet 128 Hz harmonic. */
         set_op(CH_PUMP, 0, 1, 1, 0x3F, 15, 0, 0, 15, 0);
-        set_op(CH_PUMP, 1, 1, 1, 0x2A, 6, 0, 0, 8, 0);
+        set_op(CH_PUMP, 1, 1, 1, 0x0E, 6, 0, 0, 8, 0);
         opl_write(0xC0 + CH_PUMP, 0x00);
         set_freq(CH_PUMP, 64, 1);
         set_op(CH_PUMP_HI, 0, 1, 1, 0x3F, 15, 0, 0, 15, 0);
-        set_op(CH_PUMP_HI, 1, 1, 1, 0x32, 6, 0, 0, 8, 0);
+        set_op(CH_PUMP_HI, 1, 1, 1, 0x1C, 6, 0, 0, 8, 0);
         opl_write(0xC0 + CH_PUMP_HI, 0x00);
         set_freq(CH_PUMP_HI, 128, 1);
     } else {
@@ -180,7 +183,7 @@ static void audio_update(void)
     if (alarm_wait > 0) {
         --alarm_wait;
         if (alarm_wait == 0)
-            one_shot(CH_ALARM_B, 659, 0, 0x12, 10);
+            one_shot(CH_ALARM_B, 659, 0, 0x00, 9);
     }
     if (pump_on && pump_noisy) {
         if (knock_wait <= 0) {
@@ -276,7 +279,7 @@ void audio_footstep(void)
     if (!audio_ready || step_wait > 0)
         return;
     step_flip = !step_flip;
-    one_shot(CH_STEP, step_flip ? 96 : 78, 0, 0x20, 13);
+    one_shot(CH_STEP, step_flip ? 96 : 78, 0, 0x0A, 12);
     step_wait = STEP_PERIOD;
 }
 
@@ -284,15 +287,15 @@ void audio_door(void)
 {
     if (!audio_ready)
         return;
-    one_shot(CH_DOOR_LO, 62, 0, 0x16, 11);
-    one_shot(CH_DOOR_HI, 480, 0, 0x28, 14);
+    one_shot(CH_DOOR_LO, 62, 0, 0x04, 11);
+    one_shot(CH_DOOR_HI, 480, 0, 0x0A, 14);
 }
 
 void audio_alarm(void)
 {
     if (!audio_ready)
         return;
-    one_shot(CH_ALARM_A, 880, 0, 0x12, 10);
+    one_shot(CH_ALARM_A, 880, 0, 0x00, 9);
     alarm_wait = ALARM_DELAY;
 }
 
@@ -300,5 +303,5 @@ void audio_chime(void)
 {
     if (!audio_ready)
         return;
-    one_shot(CH_CHIME, 1047, 0, 0x14, 9);
+    one_shot(CH_CHIME, 1047, 0, 0x02, 9);
 }
