@@ -7,7 +7,8 @@ toteutettu:
 
 1. Äänten viilaus
 2. Useampi yö ja tallennus
-3. Anturiviat ja mittausten ristiintarkistus
+3. Anturiviat ja mittausten ristiintarkistus (valittu; suunnitelma:
+   [Anturiviat](anturiviat.md))
 
 Järjestys on ehdotus, ei päätös. Jokaisesta vaiheesta sovitaan
 käyttäjän kanssa ennen toteutusta.
@@ -65,6 +66,10 @@ Toteutus olisi hyvä tehdä vaiheittain: ensin tallennus ja lataus
 yhdelle yövuorolle, sitten useampi yö ja öiden välinen siirtymä.
 
 ## 3. Anturiviat ja mittausten ristiintarkistus
+
+Tila: valittu kehityssuunnaksi. Vaiheen 1 (versio 0.12.0) suunnitelma
+on muistiossa [Anturiviat](anturiviat.md). Suunnitelma odottaa
+käyttäjän vahvistusta ennen toteutusta.
 
 Tavoite: anturien, mittareiden ja automaation virhetilanteet sekä
 mittaustietojen ristiintarkistus.
@@ -179,3 +184,6 @@ pelaajan pitää kävellä mittarilta toiselle.
   uusina osioina; anturiviat olivat jo mukana. Erillinen
   mittarinäkymä merkitty toteutetuksi (0.5.0). Lämpömittari mainittu
   ensimmäisenä omana mittausvälineenä (0.11.0).
+- 2026-12-23: Käyttäjä valitsi kehityssuunnaksi 3 (anturiviat ja
+  mittausten ristiintarkistus). Vaiheen 1 suunnitelma (0.12.0)
+  kirjoitettu muistioon anturiviat.md; odottaa vahvistusta.

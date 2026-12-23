@@ -801,6 +801,11 @@ Tila: toteutettu 2026-12-23 (versio 0.11.0).
 - Ominaisuutta ei tarvitse toteuttaa ensimmäisessä prototyypissä, mutta
   arkkitehtuurin pitää mahdollistaa se myöhemmin (ks.
   [Jatkokehitys](jatkokehitys.md)).
+- Kehityssuunnan 3 suunnitelma on muistiossa
+  [Anturiviat](anturiviat.md). Siinä anturakerros ohjaa
+  säätöventtiiliä mitatun menoveden perusteella, jotta anturivika
+  vaikuttaa todelliseen tilaan ja ristiriita on havaittavissa
+  analogisista mittareista ja kosketusmittarilla.
 
 ## Avoimet kysymykset (tekniikka)
 
@@ -941,3 +946,9 @@ Tila: toteutettu 2026-12-23 (versio 0.11.0).
   SHOTS OK (20 kuvaa). Kuvat SHOT1, SHOT3, SHOT4, SHOT5, SHOT19 ja
   SHOT20 tarkistettu; L-nappaimen toimintaa ei voitu kokea
   automaattisesti.
+- 2026-12-23: Kehityssuunnan 3 (anturiviat ja mittausten
+  ristiintarkistus) suunnitelma kirjoitettu muistioon anturiviat.md.
+  Vaihe 1 (0.12.0): menoveden lämpötila-anturin vika, automaation
+  säätö mitatusta menovedestä, tehtävä 4, automaatioasentaja ja
+  kosketusmittaus mittarinäkymässä. Odottaa käyttäjän vahvistusta;
+  ei vielä toteutettu.

@@ -30,6 +30,7 @@ käyttäjältä ensin varmistus.
 - [MVP](muistiot/mvp.md) – ensimmäisen pelattavan version tavoitteet.
 - [Ammattilaiset](muistiot/ammattilaiset.md) – ammattilaisten hinnat, kestot ja vianrajaus.
 - [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin: äänten viilaus, useampi yö ja tallennus sekä anturiviat ja mittausten ristiintarkistus.
+- [Anturiviat](muistiot/anturiviat.md) – suunnitelma kehityssuunnasta 3: anturiviat ja mittausten ristiintarkistus (odottaa vahvistusta).
 
 ## Päätökset
 
@@ -269,6 +270,12 @@ Tulevat kehityssuunnat on koottu muistioon
 [Jatkokehitys](muistiot/jatkokehitys.md): äänten viilaus, useampi yö ja
 tallennus sekä anturiviat ja mittausten ristiintarkistus.
 
+Kehityssuunnaksi on valittu 3: anturiviat ja mittausten
+ristiintarkistus. Suunnitelma (vaihe 1, versio 0.12.0) on muistiossa
+[Anturiviat](muistiot/anturiviat.md). Se odottaa käyttäjän
+vahvistusta: uusi tehtävä 4, huoltobudjetti 750 EUR,
+automaatioasentaja sekä kosketusmittaus mittarinäkymässä.
+
 Peli ja tekniikka:
 
 - Mihin tallennus tehdään?
@@ -496,3 +503,7 @@ Pelisuunnittelu:
   commitit päähaaraan. Haara yhdistettiin `main`-haaraan
   (merge-commit 317ffe4); PR #3 suljettiin. Päähaarassa on nyt
   versiot 0.10.0, 0.10.1 ja 0.11.0.
+- 2026-12-23: Valittu kehityssuunnaksi 3: anturiviat ja mittausten
+  ristiintarkistus. Suunnitelma (vaihe 1, versio 0.12.0) kirjattu
+  muistioon anturiviat.md. Suunnitelma odottaa käyttäjän vahvistusta;
+  ei vielä toteutettu.

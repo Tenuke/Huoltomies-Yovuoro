@@ -1,6 +1,8 @@
 # Ohjeet seuraavalle agentille – Huoltomies – Yövuoro
 
-Tila: 2026-12-23, versio 0.11.0. Lue ensin AGENTS.md ja PROJEKTI.md.
+Tila: 2026-12-23, versio 0.11.0 (`main`-haarassa). Seuraava vaihe
+0.12.0 on suunniteltu (muistiot/anturiviat.md) ja odottaa käyttäjän
+vahvistusta. Lue ensin AGENTS.md ja PROJEKTI.md.
 
 ## Tilanne nyt
 
@@ -60,20 +62,33 @@ Tila: 2026-12-23, versio 0.11.0. Lue ensin AGENTS.md ja PROJEKTI.md.
   L-vihjeet). L-näppäimen toimintaa paneelissa ei voi testata
   automaattisesti, joten pyydä käyttäjää kokeilemaan pelaamalla.
 
-## Seuraava vaihe: sovi käyttäjän kanssa
+## Seuraava vaihe: anturiviat ja mittausten ristiintarkistus (0.12.0)
 
-Uutta vaihetta ei ole vielä sovittu. Kehityssuunnat on koottu
-tiedostoon muistiot/jatkokehitys.md:
+Käyttäjä valitsi kehityssuunnaksi 3. Suunnitelma on tiedostossa
+muistiot/anturiviat.md; se odottaa käyttäjän vahvistusta ennen
+toteutusta. Suunnitelman pääkohdat:
 
-1. Äänten viilaus (voimakkuudet, sävyt, uudet efektit, mahdollinen
-   taustamusiikki ja mykistys).
-2. Useampi yö ja tallennus (avoimia kysymyksiä: tallennuspaikka,
-   mitä tallennetaan, miten yövuoron tulos siirtyy seuraaviin öihin).
-3. Anturiviat ja mittausten ristiintarkistus.
+- Uusi vika: menoveden lämpötila-anturi jumissa 45 C:ssa. Automaatio
+  säätää jatkossa venttiiliä mitatun menoveden perusteella ja sulkee
+  venttiilin, joten todellinen menovesi ja paluuvesi jäähtyvät 22
+  C:een. Analogiset mittarit ja kosketusmittari näyttävät 22 C,
+  automaatio 45 C.
+- Uusi tehtävä 4: puhelinilmoitus klo 23:00 asunnosta 5
+  (KIIREELLINEN). Korjaa ammattilainen AUTOMAATIOASENTAJA
+  (160 EUR, 60 min). Huoltobudjetti 750 EUR (perushinnat 150 + 190
+  + 250 + 160). Kirjaukset kuten muillakin tehtävillä.
+- Kosketusmittari: mittarinäkymässä L mittaa meno- ja paluuputken
+  (world_measure_pipes).
+- Testit ja kuvat: ks. suunnitelma (test, shots 20 -> 24 kuvaa).
 
-Kysy käyttäjältä, mihin suuntaan jatketaan. Kun käyttäjä valitsee
-suunnan, kirjaa suunnitelma PROJEKTI.md:hen ja muistioihin ennen
-toteutusta.
+Jos käyttäjä hyväksyy suunnitelman (tai hyväksyy sen muutoksilla),
+kirjaa päätökset PROJEKTI.md:hen ja muistioihin ja toteuta 0.12.0
+suunnitelman mukaan. Testaa, committaa ja pushaa samaan haaraan
+(freebuff/07f49c24e966222862f0575a) ja avaa uusi pull request, koska
+PR #3 on jo yhdistetty. Kysy varmistus ennen päähaaraan yhdistämistä.
+
+Muut kehityssuunnat (äänten viilaus ja useampi yö ja tallennus) ovat
+yhä muistiossa muistiot/jatkokehitys.md.
 
 ## Säännöt ja tavat
 
