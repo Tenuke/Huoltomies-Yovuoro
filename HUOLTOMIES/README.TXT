@@ -1,12 +1,13 @@
 HUOLTOMIES - YOVUORO
 ====================
 
-Versio 0.7.0: vikailmoitukset puhelimitse, kiireellisyysluokat,
-yovuoro kello 22:00-06:00, kolme vikaa, huoltokirja ja vuoron
-yhteenveto. Nayttotila on VGA Mode 12h (640 x 480,
-16 varia). Mukana liikkuminen, interaktiiviset esineet, tehtavalista,
-inventaario, lampojarjestelman simulaatio ja mittarinakyma.
-Versiohistoria on tiedostossa VERSIOHISTORIA.TXT.
+Versio 0.8.0: ammattilaisen tilaaminen, huoltobudjetti ja
+vianrajauksen vaikutus hintaan. Mukana myos vikailmoitukset
+puhelimitse, kiireellisyysluokat, yovuoro kello 22:00-06:00, kolme
+vikaa, huoltokirja ja vuoron yhteenveto. Nayttotila on VGA Mode 12h
+(640 x 480, 16 varia). Mukana liikkuminen, interaktiiviset esineet,
+tehtavalista, inventaario, lampojarjestelman simulaatio ja
+mittarinakyma. Versiohistoria on tiedostossa VERSIOHISTORIA.TXT.
 
 Ohjaus
 ------
@@ -19,7 +20,8 @@ Enter          : tutki esine, jonka edessa seisot
 M              : tehtavalista, vikailmoitukset ja kiireellisyys
                  (K avaa huoltokirjan)
 I              : inventaario
-K              : huoltokirja (tehtavan valinta ja kirjaus)
+K              : huoltokirja (tehtavan valinta ja kirjaus;
+                 tehtavalistassa T = tilaa ammattilainen)
 Esc            : sulje paneeli, mittarinakyma tai valikko
                  (valikossa JATKA / LOPETA)
 
@@ -127,9 +129,37 @@ Valitse kirjaus:
 - TARKKA LUOVUTUSKIRJAUS, 3 MIN (havainto, toimenpide ja
   jatkotoimenpide seuraavalle vuorolle)
 
-Tehtavan tila on AVOIN, VALMIS (korjattu), KIRJATTU (lyhyt kirjaus)
-tai LUOVUTETTU (tarkka luovutuskirjaus). Kirjaaminen ei pysayta
-vian pahenemista.
+Tehtavan tila on AVOIN, VALMIS (korjattu), KIRJATTU (lyhyt kirjaus),
+LUOVUTETTU (tarkka luovutuskirjaus), TILATTU (asentaja tilattu,
+tyo kesken) tai HOIDETTU (asentaja korjasi vian). Kirjaaminen ei
+pysayta vian pahenemista.
+
+Ammattilaisen tilaaminen
+------------------------
+
+Huoltokirjan tehtavalistassa T avaa ammattilaisen tilausnakyman
+valitulle tehtavalle. Tehtavalle on yksi sopiva ammattilainen
+(LVI-asentaja). Tilauksen hinta maksetaan huoltobudjetista, jonka
+koko on 600 EUR. Budjettia naytetaan tilausnakymassa ja
+vuoron yhteenvedossa.
+
+- Patteri (asunto 12): 150 EUR, tyo 60 min. Turha, koska pelaaja voi
+  avata venttiilin itse 5 minuutissa.
+- Lammitysverkon paine (asunto 7): 190 EUR, tyo 120 min. Asentaja
+  lisaa vetta ja etsii vuodon. Paine palaa normaaliksi.
+- Kiertovesipumppu (asunto 9): 250 EUR, tyo 150 min. Asentaja
+  korjaa pumpun. Kolina loppuu eika pumppu enaa pysahdy.
+
+Vianrajaus:
+- Tarkka luovutuskirjaus (tai korjatun patterin lyhyt kirjaus)
+  ennen tilausta pitää perushinnan.
+- Ilman kunnollista kirjausta hintaan lisataan 50 EUR selvityslisa.
+
+Asentaja saapuu noin 60 min kuluttua tilauksesta ja tyo kestaa
+60-150 min tehtavan mukaan. Asentajan saapumista ei tarvitse odottaa:
+peli ilmoittaa, kun tyo on valmis (ASENTAJA KAYNYT). Ennen
+saapumista tilauksen voi perua (C), jolloin maksu palautetaan.
+Enter vahvistaa tilauksen. Peruttu tilaus ei maksa mitaan.
 
 Kun kello on 06:00, peli nayttaa yhteenvedon: tehtavien tilat,
 huomiot (esim. pysahtynyt pumppu, alhainen paine, puutteellinen
@@ -148,8 +178,10 @@ src/ui.c          kayttoliittymapaneelit
 src/world.c       esineet, inventaario ja tehtavat
 src/heating.c     lammanjakokeskuksen simulaatio
 src/meter_view.c  mittarinakyma ja kiekkomittarit
-src/shift.c       yovuoron kello, viat, tehtavien tilat ja kirjaukset
-src/shift_view.c  huoltokirja, ilmoitusnakyma ja yhteenvetonakyma
+src/shift.c       yovuoron kello, viat, tehtavien tilat, kirjaukset,
+                  ammattilaistilaukset ja huoltobudjetti
+src/shift_view.c  huoltokirja, ilmoitusnakyma, ammattilaisen
+tilausnakyma, ASENTAJA KAYNYT -ilmoitus ja yhteenvetonakyma
 Makefile          kaannos
 build/            kaannoksen tulos (HUOLTO.EXE)
 
@@ -192,15 +224,19 @@ yovuoron aloitustilan (kello 22:00 ja kolme vikaa), pumpun
 pysahtymisen klo 02:00, uudelleenkaynnistyksen ja uuden
 pysahtymisen, vuoron paattymisen klo 06:00 seka kirjausten
 ajankayton, tehtavien tilat ja vikailmoitukset (saapumisajat,
-kiireellisyydet ja kuittaus). Tulostaa TEST OK tai TEST FAIL ja
-kirjoittaa kuvan tiedostoon TESTIMG.RAW (640x480 tavua).
+kiireellisyydet ja kuittaus) seka ammattilaisen tilaamisen (hinta
+vianrajauksella ja ilman, budjetti, peruutus ennen saapumista,
+korjaukset, ilmoitus ja yhteenvedon huomiot). Tulostaa TEST OK tai
+TEST FAIL ja kirjoittaa kuvan tiedostoon TESTIMG.RAW (640x480 tavua).
 
     HUOLTO.EXE shots
 
-Piirtaa viisitoista nayttokuvaa tiedostoihin SHOT1.RAW - SHOT15.RAW:
-pelihuone, tehtavalista, inventaario, pumpun paneeli, patterin paneeli
-ennen korjausta ja korjauksen jalkeen, mittarinakyma terveessa
-tilassa, mittarinakyma matalalla paineella, mittarinakyma pysahtyneella
-pumpulla, huoltokirjan tehtavalista, kirjausvaihtoehdot, vuoron
-yhteenveto, kaksi puhelinilmoitusta ja tehtavalista kolmen
-ilmoituksen jalkeen.
+Piirtaa kahdeksantoista nayttokuvaa tiedostoihin SHOT1.RAW -
+SHOT18.RAW: pelihuone, tehtavalista, inventaario, pumpun paneeli,
+patterin paneeli ennen korjausta ja korjauksen jalkeen,
+mittarinakyma terveessa tilassa, mittarinakyma matalalla paineella,
+mittarinakyma pysahtyneella pumpulla, huoltokirjan tehtavalista,
+kirjausvaihtoehdot, vuoron yhteenveto, kaksi puhelinilmoitusta,
+tehtavalista kolmen ilmoituksen jalkeen, ammattilaisen tilausnakyma
+ilman vianrajausta, ASENTAJA KAYNYT -ilmoitus ja vuoron yhteenveto
+ammattilaiskulujen jalkeen.

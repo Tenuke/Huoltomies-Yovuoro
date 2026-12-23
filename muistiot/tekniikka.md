@@ -508,6 +508,51 @@ Tila: toteutettu 2026-12-23 (versio 0.7.0).
 - main.c: tehtäväpaneeli, ilmoitusten näyttö pelisilmukassa, testit
   ja kuvatesti (15 kuvaa).
 
+## Toteutettu: vaihe 7 – ammattilaisen tilaaminen ja huoltobudjetti (0.8.0)
+
+Tila: toteutettu 2026-12-23 (versio 0.8.0).
+
+### Ammattilaiset
+
+- Jokaisella tehtävällä on yksi sopiva ammattilainen (LVI-asentaja).
+  Perushinnat: patteri 150 € (työ 60 min), verkon paine 190 €
+  (työ 120 min), pumppu 250 € (työ 150 min). Luvut ovat
+  pelitasapainotusta.
+- Vianrajaus: tarkka luovutuskirjaus (tai korjatun patterin lyhyt
+  kirjaus) ennen tilausta pitää perushinnan. Ilman sitä hinta on
+  perushinta + 50 € selvityslisä.
+- Huoltobudjetti on 600 €. Hinta vähennetään tilattaessa. Jos budjetti
+  ei riitä, tilausta ei voi tehdä (BUDJETTI EI RIITA).
+- Asentaja saapuu 60 min kuluttua tilauksesta ja valmistuu työn
+  keston jälkeen. Tilauksen voi perua ennen saapumista (C); maksu
+  palautetaan. Saapumisen jälkeen peruutus ei ole mahdollinen.
+- Pelaajan ei tarvitse odottaa: työ valmistuu taustalla
+  shift_tick/update_faults-kutsussa ja peli näyttää ASENTAJA KAYNYT
+  -ilmoituksen (kuten puhelinilmoitus).
+- Valmistuminen korjaa vian: patteriventtiili avataan,
+  heating_set_pressure_fault(0) (paine lisätty ja vuoto etsitty) tai
+  heating_set_pump_noise(0) + heating_set_pump_stopped(0) ja
+  next_pump_stop = NO_MORE_STOP (pumppu korjattu).
+
+### Tehtävien tilat ja yhteenveto
+
+- Uudet tilat: TILATTU (asentaja tilattu, työ kesken) ja HOIDETTU
+  (asentaja korjasi vian). Tilat näytetään väreinä ja tekstinä.
+- Yhteenveto kelpuuttaa tilatut ja hoidetut tehtävät hoidetuiksi
+  (oikea apu on onnistuminen). Huomioihin tulee kesken oleva tilaus,
+  ammattilaiskulut ja jäljellä oleva budjetti.
+
+### Moduulit
+
+- shift.c/shift.h: ammattilaisten tiedot, tilauksen tila, aikataulu,
+  hinnat, budjetti, peruutus, valmistuminen, ilmoitus ja huomiot.
+- shift_view.c/shift_view.h: order_view_draw/order_view_show
+  (tilausnäkymä, avataan T:llä huoltokirjan tehtävälistasta),
+  pro_event_view_draw/pro_event_view_show (ASENTAJA KAYNYT) sekä
+  asentajatiedot huoltokirjan tehtävälistassa.
+- main.c: ammattilaisilmoitukset pelisilmukassa, tehtävälistan
+  värit, testit ja kuvatesti (18 kuvaa).
+
 ## Terminologia
 
 - Pelissä käytetään vakiintuneita ammattitermejä, ei puhekieltä.
@@ -641,3 +686,10 @@ Tila: toteutettu 2026-12-23 (versio 0.7.0).
   kello 22:00, 22:10 ja 22:30, kiireellisyysluokat tekstinä ja värinä,
   puhelinilmoitusnäkymä ja tehtävänimet ilmoituksen mukaan. Testattu
   DOSBox-Stagingissa: TEST OK, SHOTS OK (15 kuvaa).
+- 2026-12-23: Versio 0.8.0 (vaihe 7): ammattilaisen tilaaminen
+  (T huoltokirjassa), huoltobudjetti 600 €, +50 € selvityslisä ilman
+  vianrajausta, peruutus ennen saapumista, asentajan työ taustalla,
+  ASENTAJA KAYNYT -ilmoitus, tilat TILATTU ja HOIDETTU sekä
+  ammattilaiskulut yhteenvetoon. Testattu DOSBox-Stagingissa:
+  Open Watcom -käännös ilman virheitä, TEST OK, SHOTS OK (18 kuvaa).
+  Kuvat SHOT10, SHOT16, SHOT17 ja SHOT18 tarkistettu.

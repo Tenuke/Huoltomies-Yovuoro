@@ -50,13 +50,48 @@ Ammattilaisen tilaaminen ei ole aina oikea ratkaisu.
 
 Tällä palkitaan teknistä ajattelua eikä pelkästään rahankäyttöä.
 
+## Ratkaisut (0.8.0)
+
+Avoimet kysymykset ratkaistiin versiossa 0.8.0. Luvut ovat
+pelitasapainotusta.
+
+- **Hinta ilman vianrajausta:** +50 € selvityslisä perushinnan
+  päälle. Tarkka luovutuskirjaus (tai korjatun patterin lyhyt
+  kirjaus) ennen tilausta pitää perushinnan.
+- **Saapuminen yöllä:** asentaja saapuu noin 60 min kuluttua
+  tilauksesta. Työn kesto on tehtäväkohtainen (60–150 min).
+  Pelaajan ei tarvitse odottaa; peli ilmoittaa valmistumisesta.
+- **Peruutus:** tilauksen voi perua ennen asentajan saapumista (C),
+  jolloin maksu palautetaan kokonaan. Saapumisen jälkeen peruutus
+  ei ole mahdollinen.
+- **Huoltobudjetti:** 600 € vuorolle. Hinta maksetaan tilattaessa.
+
+| Tehtävä | Ammattilainen | Perushinta | Tyo | Selvityslisalla |
+| --- | --- | --- | --- | --- |
+| Patteri (asunto 12) | LVI-asentaja | 150 € | 60 min | 200 € |
+| Verkon paine (asunto 7) | LVI-asentaja | 190 € | 120 min | 240 € |
+| Pumppu (asunto 9) | LVI-asentaja | 250 € | 150 min | 300 € |
+
+Asentajan työ korjaa vian: patteriventtiili avataan, paine
+palautetaan (paine lisätään ja vuoto etsitään) tai pumppu korjataan
+(kolina loppuu eikä pumppu enää pysähdy). Tehtävän tila on TILATTU
+tai HOIDETTU. Vuoron yhteenveto kertoo ammattilaiskulut ja jäljellä
+olevan budjetin.
+
 ## Avoimet kysymykset (ammattilaiset)
 
-- Miten paljon hinta nousee ilman vianrajausta?
-- Kuinka nopeasti asentaja tulee yöllä?
-- Voiko pelaaja perua tilauksen?
+- Tarkat hinnat ja kestot ovat pelitasapainotusta ja voivat
+  tarkentua.
+- Tarvitaanko muita ammattilaistyyppejä (sähkö-, automaatioasentaja)
+  ja uusia vikoja, joihin niitä tarvitaan?
 
 ## Muutosloki
 
 - 2026-12-22: Ammattilaisten hinnat, kestot, saapumisen periaate ja
   vianrajauksen vaikutus kirjattu.
+- 2026-12-23: Versiossa 0.8.0 toteutettu ammattilaisen tilaaminen:
+  huoltokirjan tehtävälistasta T, tilausnäkymä, huoltobudjetti
+  600 €, +50 € selvityslisä ilman vianrajausta, saapuminen 60 min,
+  peruutus ennen saapumista, työ taustalla ja ilmoitus
+  valmistumisesta. Avoimet kysymykset hinnasta, saapumisesta ja
+  peruutuksesta ratkaistu.

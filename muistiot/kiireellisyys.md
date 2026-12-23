@@ -222,6 +222,10 @@ aika-arvioita.
 - 2026-12-23: Versiossa 0.7.0 kiireellisyysluokat näytetään.
   Vikailmoitukset tulevat puhelimitse kello 22:00, 22:10 ja 22:30.
   Luokka näkyy tekstinä ja värinä ilmoitusnäkymässä, tehtävälistassa
-  ja huoltokirjassa. Luokka on asukkaan alustava arvio. Asunto 7
+  ja huoltokirjassa.   Luokka on asukkaan alustava arvio. Asunto 7
   vähättelee ja asunto 9 liioittelee; pelaaja päättelee todellisen
   tilanteen itse.
+- 2026-12-23: Versiossa 0.8.0 ammattilaisen voi tilata tehtävälle.
+  Tilausnäkymä näyttää tehtävän kiireellisyyden ja sen, onko vika
+  rajattu luovutuskirjauksella. Tilatut ja hoidetut tehtävät
+  lasketaan vuoron yhteenvedossa hoidetuiksi.

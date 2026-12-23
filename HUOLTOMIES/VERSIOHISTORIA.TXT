@@ -16,6 +16,43 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.8.0 - 2026-12-23
+------------------
+
+Ammattilaisen tilaaminen, huoltobudjetti ja vianrajaus (kehitysvaihe 7).
+
+- shift.c/shift.h: ammattilaistilaukset. Jokaiselle tehtavalle on yksi
+  sopiva ammattilainen (LVI-asentaja) ja perushinta: patteri 150 EUR
+  (tyo 60 min), lammitysverkon paine 190 EUR (tyo 120 min) ja
+  kiertovesipumppu 250 EUR (tyo 150 min). Asentaja saapuu noin 60 min
+  kuluttua tilauksesta.
+- Vianrajaus: tarkka luovutuskirjaus (tai korjatun patterin lyhyt
+  kirjaus) ennen tilausta pitää perushinnan. Ilman kunnollista
+  kirjausta hintaan lisataan 50 EUR selvityslisa.
+- Huoltobudjetti: 600 EUR (pelitasapainotusta). Hinta maksetaan
+  tilattaessa. Tilauksen voi perua ennen asentajan saapumista (C),
+  jolloin maksu palautetaan. Asentajan saapumista ei tarvitse odottaa;
+  tyo valmistuu taustalla ja peli ilmoittaa siita.
+- Asentajan tyo korjaa vian: patteriventtiili avataan, verkon paine
+  palautetaan normaaliksi (paine lisataan ja vuoto etsitaan) tai
+  pumppu korjataan (kolina loppuu eika pumppu enaa pysahdy).
+- Tehtavien tilat: uudet TILATTU (asentaja tilattu, tyo kesken) ja
+  HOIDETTU (asentaja korjasi vian). Yhteenveto kelpuuttaa tilatut ja
+  hoidetut tehtavat hoidetuiksi ja kertoo ammattilaiskulut ja
+  jaljella olevan budjetin.
+- shift_view.c/shift_view.h: tilausnakyma (order_view_draw/show)
+  huoltokirjan tehtavalistasta napeilla T, ASENTAJA KAYNYT -ilmoitus
+  (pro_event_view_draw/show) seka huoltokirjan tehtavarivien
+  asentajatiedot.
+- main.c: ammattilaisilmoitus naytetaan pelisilmukassa kuten
+  puhelinilmoitus. Testi tarkistaa hinnat vianrajauksella ja ilman,
+  budjetin, peruutuksen, asentajan korjaamat viat ja huomiot.
+  Kuvatesti piirtaa 18 kuvaa (SHOT16-SHOT18 uusia).
+
+Testattu: Open Watcom -kaannos ilman virheita (0 warnings, 0 errors).
+DOSBox-Stagingissa TEST OK ja SHOTS OK (18 kuvaa). Nayttokuvat
+SHOT10, SHOT16, SHOT17 ja SHOT18 tarkistettu.
+
 0.7.0 - 2026-12-23
 ------------------
 

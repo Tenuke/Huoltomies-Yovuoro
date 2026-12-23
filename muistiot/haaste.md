@@ -100,7 +100,9 @@ välitöntä turvallisuustoimenpidettä.
 ## Avoimet kysymykset (haaste)
 
 - Miten puutteellinen kirjaus näkyy pelissä konkreettisesti?
+  (0.8.0: puutteellinen kirjaus nostaa ammattilaisen hintaa 50 €.)
 - Mitä "tilaa ammattilainen" maksaa ja kauanko siinä kestää?
+  (ratkaistu 0.8.0:ssa, ks. [Ammattilaiset](ammattilaiset.md))
 
 ## Muutosloki
 
@@ -119,3 +121,7 @@ välitöntä turvallisuustoimenpidettä.
   huoltokirja (K) avaa tehtävälistan ja kirjausvaihtoehdot (lyhyt
   1 min / tarkka luovutuskirjaus 3 min). Toteutus on kuvattu
   tiedostossa [Tekniikka](tekniikka.md).
+- 2026-12-23: Versiossa 0.8.0 huoltokirjan tehtävälistasta voi
+  tilata ammattilaisen (T). Hyvä kirjaus pitää perushinnan; ilman
+  vianrajausta hinta nousee 50 €. Tilauksen voi perua ennen
+  asentajan saapumista.

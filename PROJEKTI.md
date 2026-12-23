@@ -209,6 +209,20 @@ vahvistusta:
   ilmoituksen jälkeen, ja tehtävän nimi tulee ilmoituksesta.
   Tehtävälista (M) ja huoltokirja (K) näyttävät kiireellisyyden,
   ilmoitusajan ja asukkaan kuvauksen.
+- Ammattilaiset (0.8.0): huoltokirjan tehtävälistasta painetaan T,
+  joka avaa valitun tehtävän tilausnäkymän. Jokaiselle tehtävälle on
+  yksi sopiva ammattilainen (LVI-asentaja) ja perushinta: patteri
+  150 €, verkon paine 190 €, pumppu 250 € (pelin tasapainotusta).
+  Tarkka luovutuskirjaus (tai korjatun patterin lyhyt kirjaus) ennen
+  tilausta pitää perushinnan; ilman vianrajausta lisätään 50 €
+  selvityslisä. Huoltobudjetti on 600 € ja hinta maksetaan
+  tilattaessa. Asentaja saapuu noin 60 min kuluttua; ennen saapumista
+  tilauksen voi perua (C) ilman kuluja. Asentajan saapumista ei
+  tarvitse odottaa: työ valmistuu taustalla ja peli ilmoittaa siitä.
+  Asentajan työ korjaa vian (paine palautuu tai pumppu korjataan).
+  Tehtävän tila on silloin TILATTU tai HOIDETTU. Tilatut ja hoidetut
+  tehtävät lasketaan hoidetuiksi vuoron yhteenvedossa, joka näyttää
+  myös ammattilaiskulut ja jäljellä olevan budjetin.
 
 ## Avoin idea: työkaverit
 
@@ -235,8 +249,7 @@ Pelisuunnittelu:
 - Miten resurssit vaikuttavat toisiinsa? Miten yövuoron tulos siirtyy
   seuraaviin öihin?
 - Miten puutteellinen kirjaus näkyy pelissä konkreettisesti?
-- Miten paljon ammattilaisen hinta nousee ilman vianrajausta?
-- Kuinka nopeasti ammattilainen tulee yöllä? Voiko tilauksen perua?
+  (0.8.0: puutteellinen kirjaus nostaa ammattilaisen hintaa 50 €.)
 - Miten useat yöt toimivat: onko yksi talo ja monta yötä, vai
   useita taloja?
 - Vaikuttaako yövuoron tulos seuraaviin öihin?
@@ -364,3 +377,11 @@ Pelisuunnittelu:
   puhelimitse, kiireellisyysluokat tekstinä ja värinä, ilmoitusnäkymä
   ja tehtävänimet ilmoituksen mukaan. Testattu DOSBox-Stagingissa:
   TEST OK, SHOTS OK (15 kuvaa).
+- 2026-12-23: Versio 0.8.0 (vaihe 7) toteutettu: ammattilaisen
+  tilaaminen (T huoltokirjassa), huoltobudjetti 600 €, vianrajauksen
+  vaikutus hintaan (+50 € ilman tarkkaa luovutuskirjausta),
+  peruutus ennen saapumista, asentajan työ taustalla ja ilmoitus
+  valmistumisesta, uudet tilat TILATTU ja HOIDETTU sekä
+  ammattilaiskulut yhteenvetoon. Testattu DOSBox-Stagingissa:
+  Open Watcom -käännös ilman virheitä, TEST OK, SHOTS OK (18 kuvaa).
+  Kuvat SHOT10, SHOT16, SHOT17 ja SHOT18 tarkistettu.
