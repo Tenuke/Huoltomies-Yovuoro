@@ -175,6 +175,10 @@ vahvistusta:
   opetuskäyttöön.
 - Agentti toimii apusuunnittelijana: se saa käyttää kaikkea omaa
   tietoaan ja hakea tarvittaessa uutta tietoa mm. internetistä.
+- Käyttäjä ei ymmärrä GitHubin käytöstä koodin kehityksessä käytännössä
+  mitään. Agentin tehtävä on käyttää GitHubia ja versioiden hallintaa
+  hyvien tapojen mukaan käyttäjän puolesta (commitit, haarat, pull
+  requestit, tagit). Ohje on tiedostossa [AGENTS.md](AGENTS.md).
 - Mittaustiedon lähde ja näyttötapa ovat erillisiä asioita kaikilla
   suureilla (lämpötila, paine, virtaus, sähkövirta, pinnankorkeus,
   käyntiaika jne.). Laite näyttää vain oman tilansa (käy/seisoo, ääni,
@@ -385,3 +389,7 @@ Pelisuunnittelu:
   ammattilaiskulut yhteenvetoon. Testattu DOSBox-Stagingissa:
   Open Watcom -käännös ilman virheitä, TEST OK, SHOTS OK (18 kuvaa).
   Kuvat SHOT10, SHOT16, SHOT17 ja SHOT18 tarkistettu.
+- 2026-12-23: Kirjattu AGENTS.md:hen ja PROJEKTI.md:hen, että käyttäjä
+  ei ymmärrä GitHubin käytöstä koodin kehityksessä käytännössä mitään.
+  Agentin tehtävä on käyttää GitHubia ja versioiden hallintaa hyvien
+  tapojen mukaan käyttäjän puolesta.
