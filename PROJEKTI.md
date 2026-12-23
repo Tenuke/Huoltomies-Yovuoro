@@ -416,3 +416,11 @@ Pelisuunnittelu:
   näppäimistön toisto nopeaksi (250 ms, 30 merkkiä/s) ja liikkuminen
   tasaiseksi 2 pikselin askelin joka ruudunpäivityksellä.
   Testattu DOSBox-Stagingissa: TEST OK, SHOTS OK (18 kuvaa).
+- 2026-12-23: Versio 0.8.2 (korjaus pelaajapalautteen mukaan):
+  lämmönjakohuoneen / mittariston piirto nopeutui. write_masked_byte
+  lukee vanhan tavun piirisalvoihin (volatile) ja kirjoittaa
+  set/reset-värillä ja bittimaskilla; sprite käyttää samaa
+  funktiota, joten sen läpinäkyvät pikselit ovat nyt oikein.
+  Testattu DOSBox-Stagingissa: TEST OK, SHOTS OK (18 kuvaa),
+  mittarinäkymä pikselilleen sama kuin ennen. shots -only kesti
+  6,2–6,5 s (ennen 8,4–11,1 s).

@@ -16,6 +16,35 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.8.2 - 2026-12-23
+------------------
+
+Korjaus piirron nopeuteen (pelaajapalaute: lammanjakohuoneen /
+mittariston piirto on hidas).
+
+- video.c: write_masked_byte kirjoittaa nyt yhdella luvulla ja
+  yhdella kirjoituksella. Ensin luetaan vanha tavu VGA:n piirisalvoihin
+  (latch), sitten kirjoitetaan set/reset-värilla ja bittimaskilla
+  (GC 8). Lukeminen tapahtuu volatile-muuttujan kautta, jotta
+  kaantaja ei voi poistaa sita. Talla tavalla maskin ulkopuoliset
+  pikselit sailyttavat vanhan värinsa. Vanha toteutus luki ja
+  kirjoitti nelja tasoa erikseen jokaiselle pikselille.
+- video.c: video_draw_sprite piirtaa hahmon uudelleen
+  write_masked_byte-funktiolla. Nain myos spriten lapinakyvat
+  pikselit saavat oikean taustavärin (0.8.1:n write mode 2 -versio
+  jatti niihin vanhoja piirisalvojen arvoja).
+- Mittariston ja lammanjakohuoneen piirto (viivat, ympyrat,
+  taytetyt ympyrat, teksti) kayttaa samaa funktiota, joten se
+  nopeutuu ilman erillisia muutoksia meter_view.c:hen.
+
+Testattu: Open Watcom -kaannos ilman virheita. DOSBox-Stagingilla
+TEST OK ja SHOTS OK (18 kuvaa). SHOT1-SHOT18 vertailtu vanhaan
+kuviin: mittarinakyma (SHOT7) ja muut kuvat ovat pikselilleen
+samoja lukuun ottamatta spriten lapinakyvia pikseleita, jotka
+nayttavat nyt lattian värin. Nopeus: HUOLTO.EXE shots -only kesti
+vanhalla 0.8.1:lla 8,4-11,1 s ja uudella 6,2-6,5 s (sisaltaa
+DOSBoxin kaynnistyksen).
+
 0.8.1 - 2026-12-23
 ------------------
 

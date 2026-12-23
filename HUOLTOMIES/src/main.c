@@ -16,7 +16,7 @@
 #define MOVE_STEP    2   /* pixels drawn per frame while a key repeats */
 #define KEY_STEP     4   /* pixels added per arrow key press/repeat */
 #define MOVE_PENDING 4   /* max stored distance waiting for the next frame */
-#define GAME_VERSION "0.8.1"
+#define GAME_VERSION "0.8.2"
 
 static const char *HUD_TEXT = "M=TEHTAVAT I=INVENTAARIO K=KIRJAUS ESC=VALIKKO";
 static char hud_shown[64] = "";

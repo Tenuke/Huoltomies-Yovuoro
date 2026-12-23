@@ -700,3 +700,13 @@ Tila: toteutettu 2026-12-23 (versio 0.8.0).
   ammattilaiskulut yhteenvetoon. Testattu DOSBox-Stagingissa:
   Open Watcom -käännös ilman virheitä, TEST OK, SHOTS OK (18 kuvaa).
   Kuvat SHOT10, SHOT16, SHOT17 ja SHOT18 tarkistettu.
+- 2026-12-23: Versio 0.8.2: piirron nopeutus (lämmönjakohuone /
+  mittaristo). write_masked_byte lukee vanhan tavun VGA:n
+  piirisalvoihin volatile-muuttujan kautta ja kirjoittaa yhdellä
+  kirjoituksella set/reset-värillä ja bittimaskilla (GC 8).
+  write mode 2 ei toimi DOSBox-Stagingissa ilman piirisalvoja:
+  maskin ulkopuoliset pikselit saavat piirisalvojen vanhan arvon,
+  joten sprite korjattiin takaisin write_masked_byte-pohjaiseksi.
+  Testattu DOSBox-Stagingissa: TEST OK, SHOTS OK (18 kuvaa),
+  SHOT7 (mittarinäkymä) pikselilleen sama kuin ennen. shots -only
+  kesti 6,2–6,5 s (ennen 8,4–11,1 s).

@@ -1,7 +1,7 @@
 HUOLTOMIES - YOVUORO
 ====================
 
-Versio 0.8.1: ammattilaisen tilaaminen, huoltobudjetti ja
+Versio 0.8.2: ammattilaisen tilaaminen, huoltobudjetti ja
 vianrajauksen vaikutus hintaan. Mukana myos vikailmoitukset
 puhelimitse, kiireellisyysluokat, yovuoro kello 22:00-06:00, kolme
 vikaa, huoltokirja ja vuoron yhteenveto. Nayttotila on VGA Mode 12h
