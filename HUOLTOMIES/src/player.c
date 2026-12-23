@@ -38,6 +38,11 @@ static unsigned char player_sprite24[PLAYER_SIZE * PLAYER_SIZE];
 static int px, py;
 static int facing = DIR_DOWN;
 
+/* Background under the player, 4 planes x 24 rows x 4 bytes. */
+static unsigned char player_bg[4 * PLAYER_SIZE * 4];
+static int bg_valid = 0;
+static int bg_x = 0, bg_y = 0;
+
 static void build_sprite(void)
 {
     int x, y, sx, sy, dx, dy;
@@ -128,8 +133,20 @@ int player_dir(void)
     return facing;
 }
 
+void player_erase(void)
+{
+    if (!bg_valid)
+        return;
+    video_restore_block(bg_x, bg_y, PLAYER_SIZE, PLAYER_SIZE, player_bg);
+    bg_valid = 0;
+}
+
 void player_draw(void)
 {
+    video_save_block(px, py, PLAYER_SIZE, PLAYER_SIZE, player_bg);
+    bg_x = px;
+    bg_y = py;
+    bg_valid = 1;
     video_draw_sprite(px, py, player_sprite24, PLAYER_SIZE, PLAYER_SIZE, 255);
 }
 

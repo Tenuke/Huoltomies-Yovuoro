@@ -14,9 +14,9 @@
 
 #define PLAYER_SPEED 4
 #define MOVE_STEP    2   /* pixels drawn per frame while a key repeats */
-#define KEY_STEP     4   /* pixels added per arrow key press/repeat */
-#define MOVE_PENDING 4   /* max stored distance waiting for the next frame */
-#define GAME_VERSION "0.8.2"
+#define KEY_STEP     5   /* pixels added per arrow key press/repeat */
+#define MOVE_PENDING 10  /* max stored distance waiting for the next frame */
+#define GAME_VERSION "0.8.3"
 
 static const char *HUD_TEXT = "M=TEHTAVAT I=INVENTAARIO K=KIRJAUS ESC=VALIKKO";
 static char hud_shown[64] = "";
@@ -920,7 +920,7 @@ int main(int argc, char *argv[])
             pending -= moved;
 
         if (player_x() != old_x || player_y() != old_y) {
-            map_redraw_area(old_x, old_y, PLAYER_SIZE, PLAYER_SIZE);
+            player_erase();
             player_draw();
             draw_hud(0);
         }

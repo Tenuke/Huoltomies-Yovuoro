@@ -14,6 +14,9 @@ void video_draw_circle(int cx, int cy, int r, unsigned char color);
 void video_fill_circle(int cx, int cy, int r, unsigned char color);
 void video_draw_sprite(int x, int y, const unsigned char *sprite,
                        int w, int h, unsigned char transparent);
+void video_save_block(int x, int y, int w, int h, unsigned char *buf);
+void video_restore_block(int x, int y, int w, int h,
+                         const unsigned char *buf);
 void video_wait_vsync(void);
 void video_save_raw(const char *name);
 

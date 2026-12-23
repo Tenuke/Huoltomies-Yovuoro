@@ -710,3 +710,10 @@ Tila: toteutettu 2026-12-23 (versio 0.8.0).
   Testattu DOSBox-Stagingissa: TEST OK, SHOTS OK (18 kuvaa),
   SHOT7 (mittarinäkymä) pikselilleen sama kuin ennen. shots -only
   kesti 6,2–6,5 s (ennen 8,4–11,1 s).
+- 2026-12-23: Versio 0.8.3: hahmon liike ja piirto. Sprite
+  piirretään tavu kerrallaan värikohtaisilla bittimaskeilla.
+  video_save_block/video_restore_block tallentavat ja palauttavat
+  hahmon taustan (4 tasoa x 24 riviä x 4 tavua), joten liikkeen
+  aikana ei piirretä laattoja uudelleen. KEY_STEP 5, MOVE_PENDING 10,
+  MOVE_STEP 2. Testattu: TEST OK, SHOTS OK (18 kuvaa, samat kuin
+  0.8.2), liiketesti OK. 600 liikekuvaa: 1366 ms (vanha tapa 2271 ms).

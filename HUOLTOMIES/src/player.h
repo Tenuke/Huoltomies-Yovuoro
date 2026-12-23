@@ -13,6 +13,7 @@ void player_move(int dx, int dy);
 void player_set_dir(int dir);
 int player_dir(void);
 void player_draw(void);
+void player_erase(void);
 int player_x(void);
 int player_y(void);
 

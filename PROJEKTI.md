@@ -424,3 +424,10 @@ Pelisuunnittelu:
   Testattu DOSBox-Stagingissa: TEST OK, SHOTS OK (18 kuvaa),
   mittarinäkymä pikselilleen sama kuin ennen. shots -only kesti
   6,2–6,5 s (ennen 8,4–11,1 s).
+- 2026-12-23: Versio 0.8.3 (korjaus pelaajapalautteen mukaan):
+  hahmon liike. Sprite piirretään tavu kerrallaan värikohtaisilla
+  maskeilla. Hahmon tausta tallennetaan muistiin ja palautetaan
+  liikkuessa, joten laattoja ei enää piirretä uudelleen kesken
+  liikkeen. Liikeaskel: KEY_STEP 5, MOVE_PENDING 10, MOVE_STEP 2.
+  Testattu: TEST OK, SHOTS OK, kuvat samat kuin 0.8.2:ssa,
+  liiketesti (kuva liikkeen jälkeen sama kuin tuore piirto).

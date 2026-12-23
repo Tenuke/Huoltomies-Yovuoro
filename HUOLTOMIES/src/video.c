@@ -100,8 +100,13 @@ static void write_masked_byte(unsigned char __far *p, unsigned char mask,
                               unsigned char color)
 {
     latch_sink = *p;            /* load the latches with the old byte */
-    fill_setup(color);          /* also sets the bit mask to 0xFF */
-    gc_write(8, mask);
+    gc_write(0, color & 0x0F);
+    gc_write(1, 0x0F);          /* enable set/reset on all planes */
+    gc_write(3, 0x00);
+    gc_write(5, 0x00);          /* write mode 0, read mode 0 */
+    gc_write(6, 0x05);
+    sc_write(2, 0x0F);
+    gc_write(8, mask);          /* bit mask: only these pixels */
     *p = 0xFF;
 }
 
@@ -257,26 +262,116 @@ void video_fill_circle(int cx, int cy, int r, unsigned char color)
 void video_draw_sprite(int x, int y, const unsigned char *sprite,
                        int w, int h, unsigned char transparent)
 {
-    int sx, sy, px, py;
-    unsigned char color;
+    int sy, bx, px, py, color, i;
+    int x0, x1, bx0, bx1;
+    unsigned char masks[16];
+    unsigned char __far *p;
 
     if (w <= 0 || h <= 0)
         return;
+    x0 = x;
+    x1 = x + w;
+    if (x0 < 0)
+        x0 = 0;
+    if (x1 > VGA_WIDTH)
+        x1 = VGA_WIDTH;
+    if (x0 >= x1)
+        return;
+    bx0 = x0 >> 3;
+    bx1 = (x1 - 1) >> 3;
+
+    /* Draw one byte at a time: collect which pixels of the byte
+       belong to each color, then write each color with one masked
+       write. write_masked_byte reads the byte first, so the colors
+       already written and the transparent pixels stay untouched. */
     for (sy = 0; sy < h; ++sy) {
         py = y + sy;
         if (py < 0 || py >= VGA_HEIGHT)
             continue;
-        for (sx = 0; sx < w; ++sx) {
-            color = sprite[sy * w + sx];
-            if (color == transparent)
-                continue;
-            px = x + sx;
-            if (px < 0 || px >= VGA_WIDTH)
-                continue;
-            write_masked_byte(VGA + py * VGA_STRIDE + (px >> 3),
-                              (unsigned char)(0x80 >> (px & 7)), color);
+        p = VGA + py * VGA_STRIDE;
+        for (bx = bx0; bx <= bx1; ++bx) {
+            for (i = 0; i < 16; ++i)
+                masks[i] = 0;
+            for (px = bx * 8; px < bx * 8 + 8; ++px) {
+                if (px < x0 || px >= x1)
+                    continue;
+                color = sprite[sy * w + (px - x)];
+                if (color == transparent)
+                    continue;
+                masks[color & 0x0F] |=
+                    (unsigned char)(0x80 >> (px & 7));
+            }
+            for (color = 0; color < 16; ++color) {
+                if (masks[color] == 0)
+                    continue;
+                write_masked_byte(p + bx, masks[color],
+                                  (unsigned char)color);
+            }
         }
     }
+}
+
+/* Save and restore a byte-aligned block of the screen through the four
+   VGA planes. Used to erase the player quickly: the background under
+   the sprite is saved when the sprite is drawn and restored when the
+   player moves, so the tiles do not need to be drawn again. */
+void video_save_block(int x, int y, int w, int h, unsigned char *buf)
+{
+    int plane, row, i, bx0, bytes;
+    unsigned char __far *p;
+
+    if (w <= 0 || h <= 0)
+        return;
+    bx0 = x >> 3;
+    bytes = ((x + w - 1) >> 3) - bx0 + 1;
+    gc_write(0, 0x00);
+    gc_write(1, 0x00);
+    gc_write(3, 0x00);
+    gc_write(5, 0x00);
+    gc_write(6, 0x05);
+    gc_write(7, 0x0F);          /* read map select: 1 for each plane */
+    gc_write(8, 0xFF);
+    sc_write(2, 0x0F);
+    for (plane = 0; plane < 4; ++plane) {
+        gc_write(4, plane);
+        p = VGA + y * VGA_STRIDE + bx0;
+        for (row = 0; row < h; ++row) {
+            for (i = 0; i < bytes; ++i)
+                buf[(plane * h + row) * bytes + i] = p[i];
+            p += VGA_STRIDE;
+        }
+    }
+    gc_write(4, 0);
+}
+
+void video_restore_block(int x, int y, int w, int h,
+                         const unsigned char *buf)
+{
+    int plane, row, i, bx0, bytes;
+    unsigned char __far *p;
+
+    if (w <= 0 || h <= 0)
+        return;
+    bx0 = x >> 3;
+    bytes = ((x + w - 1) >> 3) - bx0 + 1;
+    gc_write(0, 0x00);
+    gc_write(1, 0x00);
+    gc_write(3, 0x00);
+    gc_write(5, 0x00);
+    gc_write(6, 0x05);
+    gc_write(8, 0xFF);
+    for (plane = 0; plane < 4; ++plane) {
+        sc_write(2, 1 << plane);
+        p = VGA + y * VGA_STRIDE + bx0;
+        for (row = 0; row < h; ++row) {
+            for (i = 0; i < bytes; ++i)
+                p[i] = buf[(plane * h + row) * bytes + i];
+            p += VGA_STRIDE;
+        }
+    }
+    sc_write(2, 0x0F);
+    gc_write(1, 0x00);
+    gc_write(8, 0xFF);
 }
 
 

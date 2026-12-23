@@ -16,6 +16,37 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.8.3 - 2026-12-23
+------------------
+
+Korjaus hahmon liikkeeseen (pelaajapalaute: hahmo liikkuu yha
+hitaasti ja siita katoaa liikkuessa osa).
+
+- video.c: video_draw_sprite piirtaa hahmon tavu kerrallaan. Jokaiselle
+  tavulle kootaan varikohtaiset bittimaskit ja jokainen vari
+  kirjoitetaan yhdella write_masked_byte-kutsulla. Aiemmin jokainen
+  pikseli piirrettiin erikseen.
+- video.c: write_masked_byte asettaa rekisterit suoraan (ei turhaa
+  bittimaskin 0xFF-valivalintaa).
+- video.c/player.c: uudet funktiot video_save_block ja
+  video_restore_block. Hahmon tausta tallennetaan muistiin, kun hahmo
+  piirretaan, ja palautetaan, kun hahmo liikkuu. Liikkeen aikana ei
+  enaa piirreta hahmon alta laattoja uudelleen (map_redraw_area), joten
+  hahmo ei katkea eika osa siita katoa.
+- main.c: liikeaskel suuremmaksi: KEY_STEP 5, MOVE_PENDING 10 ja
+  MOVE_STEP 2. Nappaimen pohjassa ollessa hahmo liikkuu 2 pikselia
+  joka ruudunpaivityksella (noin 140 pikselia sekunnissa 70 Hz:n
+  naytolla).
+
+Testattu: Open Watcom -kaannos ilman varoituksia. DOSBox-Stagingilla
+TEST OK ja SHOTS OK (18 kuvaa), kaikki kuvat pikselilleen samat kuin
+versiossa 0.8.2. Erillinen liiketesti: hahmo liikutettiin oikealle,
+alas, vasemmalle, ylos ja parittomilla askelilla, ja jokaisen
+vaiheen jalkeen kuva oli pikselilleen sama kuin tuoreeltaan piirretty
+huone. Nopeusmittaus (600 liikekuvaa): vanha tapa 2271 ms ja uusi
+tapa 1366 ms (sisaltaa DOSBoxin kaynnistyksen). Liiketta ei voitu
+kokeilla pelaamalla.
+
 0.8.2 - 2026-12-23
 ------------------
 
