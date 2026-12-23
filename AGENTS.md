@@ -16,14 +16,21 @@ myös muistioiden muutoslokit.
 - Siksi ai-agentin tehtävä on käyttää GitHubia hyvien tapojen mukaan
   ja huolehtia versioiden hallinnasta käyttäjän puolesta.
 - Agentti tekee tarvittavat commitit selkein viestein, kehittää omassa
-  haarassaan, avaa pull requestin kun muutos on valmis ja testattu,
-  sekä ylläpitää versiotietoja (esim. tagit) kun se on tarpeen.
+  haarassaan, avaa pull requestin heti ensimmäisen pushin jälkeen ja
+  ylläpitää versiotietoja (esim. tagit) kun se on tarpeen. Myöhemmät
+  commitit samaan haaraan näkyvät automaattisesti samassa pull
+  requestissa.
+- Käyttäjä ei osaa itse tarkistaa koodiin tehtyjä muutoksia. Siksi
+  pull requestin kuvauksessa ja loppuvastauksessa kerrotaan selkeästi
+  suomeksi, mitä muuttui, miten se testattiin ja mitä käyttäjän
+  kannattaa kokeilla.
 - Agentti ei jätä käyttäjälle GitHub-teknisiä askareita, joita tämä ei
   osaa tehdä. Jos jotain täytyy kysyä (esim. julkaistaanko vaihe
   päähaaraan), kysytään yksinkertaisella suomen kielellä ja
   kerrotaan, mitä se tarkoittaa.
 - Muutosten pitää aina olla testattuja ennen päähaaraan tai pull
   requestiin viemistä.
-- Commitit puskataan GitHubiin heti niiden tekemisen jälkeen. Näin
-  työ on käyttäjän hallinnassa GitHubissa eikä jää vain agentin
-  työtilaan. Push omaan haaraan ei muuta päähaaraa eikä riko mitään.
+- Commitit puskataan GitHubiin heti niiden tekemisen jälkeen, ja
+  pull request avataan heti ensimmäisen pushin jälkeen. Näin työ on
+  käyttäjän hallinnassa GitHubissa eikä jää vain agentin työtilaan.
+  Push ja pull request eivät muuta päähaaraa eikä riko mitään.
