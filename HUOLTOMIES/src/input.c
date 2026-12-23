@@ -45,3 +45,14 @@ int input_read_key(void)
 
     return (int)ax;
 }
+
+int input_shift_down(void)
+{
+    union REGS r;
+
+    /* INT 16h AH=02h: BIOS shift flags in AL. Bits 0-1 are the
+       right and left Shift keys. */
+    r.h.ah = 0x02;
+    int86(0x16, &r, &r);
+    return (r.h.al & 0x03) ? 1 : 0;
+}

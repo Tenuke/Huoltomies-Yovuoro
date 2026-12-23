@@ -44,6 +44,14 @@ int shift_minutes_left(void);
 int shift_is_over(void);
 void shift_clock_text(char *buf);   /* "HH:MM", buf at least 6 bytes */
 
+/* Fast clock for testing: F toggles between normal speed and 8x. */
+#define SHIFT_TIME_FAST 8
+int shift_time_fast(void);          /* 1 if fast clock is on */
+int shift_time_speed(void);         /* 1 or SHIFT_TIME_FAST */
+void shift_toggle_time_fast(void);
+/* Advance the clock by real seconds at the current speed. */
+void shift_tick_seconds(int real_seconds);
+
 /* Tasks. */
 int shift_task_count(void);
 const char *shift_task_title(int task);

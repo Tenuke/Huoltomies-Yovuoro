@@ -1,6 +1,13 @@
 HUOLTOMIES - YOVUORO
 ====================
 
+Versio 0.14.0: testinopeutus. Shift + nuolinappain liikuttaa hahmoa
+nelinkertaisella nopeudella. F-nappain kytkee paalle ja pois nopean
+aian (8x): kello kuluu kahdeksan kertaa nopeammin, ja alapalkkiin
+tulee merkinta "F = NOPEA AIKA x8". Nopea aika helpottaa pelin
+testaamista: koko yovuoro kestaa silloin noin minuutin. Ohjeet
+loytyvat myos ESC-valikosta. Mukana myos aiemmat ominaisuudet.
+
 Versio 0.13.0: lisaa anturivikoja. Menoveden lampotila-anturin lisaksi
 viallisia voivat olla ulkolampotila-anturi ja kayttoveden
 lampotila-anturi. Ulkolampotila-anturi jumittuu +10 C:een: automaatio
@@ -27,6 +34,9 @@ Ohjaus
 ------
 
 Nuolinappaimet : liikkuminen
+Shift + nuoli  : liikkuminen nelinkertaisella nopeudella
+F              : nopea aika paalle/pois (kello kuluu 8x; alapalkissa
+                 merkinta "F = NOPEA AIKA x8")
 Enter          : tutki esine, jonka edessa seisot; oven edessa
                  siirry toiseen huoneeseen
                  (paneelissa: tee korjaustoimenpide, jos sellainen on;
@@ -369,7 +379,8 @@ ja lammanjakokeskuksen simulaation (terve tila, pysahtynyt pumppu,
 matala paine, jumittunut saatoventtiili seka viallinen menoveden,
 ulkolampotilan ja kayttoveden lampotila-anturi). Lisaksi se
 tarkistaa yovuoron aloitustilan (kello 22:00 ja kuusi vikaa),
-pumpun pysahtymisen klo 02:00, uudelleenkaynnistyksen ja uuden
+nopean liikkumisen ja nopean ajan (F, 8x), pumpun pysahtymisen
+klo 02:00, uudelleenkaynnistyksen ja uuden
 pysahtymisen, vuoron paattymisen klo 06:00 seka kirjausten
 ajankayton, tehtavien tilat ja vikailmoitukset (saapumisajat,
 kiireellisyydet, asuntojen 5, 8 ja 3 ilmoitukset ja kuittaus) seka
@@ -385,8 +396,8 @@ TEST FAIL ja kirjoittaa kuvan tiedostoon TESTIMG.RAW (640x480 tavua).
 
     HUOLTO.EXE shots
 
-Piirtaa kaksikymmentakahdeksan nayttokuvaa tiedostoihin SHOT1.RAW -
-SHOT28.RAW: lammanjakohuone, tehtavalista, inventaario, pumpun
+Piirtaa kolmekymmenta nayttokuvaa tiedostoihin SHOT1.RAW -
+SHOT30.RAW: lammanjakohuone, tehtavalista, inventaario, pumpun
 paneeli, patterin paneeli asunnossa 12 ennen korjausta ja korjauksen
 jalkeen, mittarinakyma terveessa tilassa, mittarinakyma matalalla
 paineella, mittarinakyma pysahtyneella pumpulla, huoltokirjan
@@ -402,6 +413,8 @@ tehtavasta 4 (SHOT23), huoltokirja neljalla tehtavalla klo 23:00
 automaatio nayttaa ULKOLAMPO 10 C ja TAVOITE 30 C, mittarit 30/26 C),
 mittarinakyma kayttoveden lampotila-anturin vian aikana (SHOT26:
 kiekkomittari 22 C, automaation LAMPOTILA 58 C), puhelinilmoitus
-tehtavasta 5 (SHOT27) ja huoltokirja kuudella tehtavalla (SHOT28).
-Huonekuvissa nakyy huoneen nimi. SHOT3 (inventaario) ja SHOT4
-(pumpun paneeli) nayttavat lampomittarin kaytto-ohjeen.
+tehtavasta 5 (SHOT27), huoltokirja kuudella tehtavalla (SHOT28),
+peliruutu nopean ajan merkinnalla (SHOT29) ja valikko uusine
+ohjeineen (SHOT30). Huonekuvissa nakyy huoneen nimi. SHOT3
+(inventaario) ja SHOT4 (pumpun paneeli) nayttavat lampomittarin
+kaytto-ohjeen.

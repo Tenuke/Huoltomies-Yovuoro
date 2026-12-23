@@ -278,6 +278,11 @@ vahvistusta:
   AUTOMAATIOASENTAJA (140 € / 60 min ja 110 € / 45 min).
   Huoltobudjetti on 1000 €. Tarkemmat tiedot:
   [Anturiviat](muistiot/anturiviat.md).
+- Testinopeutus (0.14.0): Shift + nuolinäppäin liikuttaa hahmoa
+  nelinkertaisella nopeudella. F-näppäin kytkee nopean ajan (8x)
+  päälle ja pois; kello kuluu silloin kahdeksan kertaa nopeammin ja
+  alapalkkiin tulee merkintä "F = NOPEA AIKA x8". Valikossa on
+  ohjeet molemmista. Uudet kuvat SHOT29 ja SHOT30 (yhteensä 30).
 
 ## Avoin idea: työkaverit
 
@@ -549,3 +554,10 @@ Pelisuunnittelu:
   (AUTOMAATIOASENTAJA 140 € / 60 min ja 110 € / 45 min), budjetti
   1000 € ja kuuden tehtävän asettelut. Testattu DOSBox-Stagingissa:
   TEST OK ja SHOTS OK (28 kuvaa).
+- 2026-12-23: Käyttäjä pyysi testien nopeuttamiseksi
+  pikaliikkumisen (Shift + nuoli, 4x) ja aikaa nopeuttavan napin
+  (F, 8x). Versio 0.14.0 toteutettu: input_shift_down,
+  queue_move/move_frame_step, nopea kello (shift_tick_seconds,
+  shift_toggle_time_fast), HUD-merkintä, valikon ohjeet ja kuvat
+  SHOT29–SHOT30. Testattu DOSBox-Stagingissa: TEST OK (uusi rivi
+  "TEST fast=1") ja SHOTS OK (30 kuvaa).

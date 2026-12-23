@@ -17,7 +17,11 @@
 #define MOVE_STEP    2   /* pixels drawn per frame while a key repeats */
 #define KEY_STEP     5   /* pixels added per arrow key press/repeat */
 #define MOVE_PENDING 10  /* max stored distance waiting for the next frame */
-#define GAME_VERSION "0.13.0"
+#define FAST_FACTOR  4   /* Shift + arrow moves four times faster */
+#define FAST_STEP    (MOVE_STEP * FAST_FACTOR)
+#define FAST_KEY_STEP (KEY_STEP * FAST_FACTOR)
+#define FAST_PENDING (MOVE_PENDING * FAST_FACTOR)
+#define GAME_VERSION "0.14.0"
 
 static const char *HUD_TEXT = "M=TEHTAVAT I=INVENTAARIO K=KIRJAUS ESC=VALIKKO";
 static char hud_shown[64] = "";
@@ -96,6 +100,8 @@ static void draw_hud(int force)
         return;
     shift_clock_text(clk);
     ui_draw_hud(clk, buf);
+    if (shift_time_fast())
+        font_draw_text(76, 452, "F = NOPEA AIKA x8", 14, 1);
     strcpy(hud_shown, buf);
     strcpy(hud_clock_shown, clk);
 }
@@ -110,6 +116,37 @@ static void draw_clock(void)
         return;
     ui_draw_hud_clock(hud_clock_shown, clk);
     strcpy(hud_clock_shown, clk);
+}
+
+/* Queue one arrow key press or repeat. Shift gives four times faster
+   movement: a longer queue, bigger steps and a higher cap. */
+static void queue_move(int *pending, int *fast, int shift)
+{
+    int key_step, limit;
+
+    if (shift) {
+        key_step = FAST_KEY_STEP;
+        limit = FAST_PENDING;
+        *fast = 1;
+    } else {
+        key_step = KEY_STEP;
+        limit = MOVE_PENDING;
+        *fast = 0;
+    }
+    *pending += key_step;
+    if (*pending > limit)
+        *pending = limit;
+}
+
+/* Pixels moved in one frame from the queued distance. */
+static int move_frame_step(int pending, int fast)
+{
+    int step;
+
+    step = fast ? FAST_STEP : MOVE_STEP;
+    if (pending < step)
+        step = pending;
+    return step;
 }
 
 static void draw_room(void)
@@ -313,6 +350,18 @@ static int check_pro_events(void)
     return shown;
 }
 
+static void draw_menu(int sel)
+{
+    ui_panel(180, 120, 280, 220, "VALIKKO");
+    ui_text(208, 180, ">", sel == 0 ? UI_TITLE : UI_BG);
+    ui_text(232, 180, "JATKA", UI_TEXT);
+    ui_text(208, 212, ">", sel == 1 ? UI_TITLE : UI_BG);
+    ui_text(232, 212, "LOPETA", UI_TEXT);
+    font_draw_text(239, 252, "SHIFT + NUOLI = NOPEA LIIKE", UI_HINT, 1);
+    font_draw_text(269, 268, "F = NOPEA AIKA x8", UI_HINT, 1);
+    ui_text(231, 306, "ENTER = VALITSE", UI_HINT);
+}
+
 /* Returns 1 if the player chose to quit. */
 static int run_menu(void)
 {
@@ -320,13 +369,7 @@ static int run_menu(void)
 
     sel = 0;
     for (;;) {
-        ui_panel(180, 120, 280, 220, "VALIKKO");
-        ui_text(208, 180, ">", sel == 0 ? UI_TITLE : UI_BG);
-        ui_text(232, 180, "JATKA", UI_TEXT);
-        ui_text(208, 212, ">", sel == 1 ? UI_TITLE : UI_BG);
-        ui_text(232, 212, "LOPETA", UI_TEXT);
-        ui_text(231, 306, "ENTER = VALITSE", UI_HINT);
-
+        draw_menu(sel);
         key = ui_wait_key();
         if (key == KEY_UP || key == KEY_DOWN)
             sel = 1 - sel;
@@ -355,6 +398,7 @@ static void run_test(void)
     int pro_budget_ok, pro_pump_ok, pro_rad_ok, pro_note_ok;
     int sensor_ok, pipes_ok, task4_ok, sensor_note;
     int sensor2_ok, task56_ok, order_try;
+    int fast_ok, move_pending, move_fast;
     const char *restart_label;
     const char *restart_text;
     char clk[8];
@@ -637,6 +681,48 @@ static void run_test(void)
                 heating_pressure_dbar() == 14 &&
                 heating_pump_running() == 1 &&
                 heating_auto_pressure_alarm() == 0);
+
+    /* Fast controls for testing: Shift + arrow queues four times more
+       movement, and F speeds up the clock by 8x. */
+    move_pending = 0;
+    move_fast = 0;
+    queue_move(&move_pending, &move_fast, 0);
+    fast_ok = (move_pending == KEY_STEP && move_fast == 0 &&
+               move_frame_step(move_pending, move_fast) == MOVE_STEP);
+    move_pending = 0;
+    queue_move(&move_pending, &move_fast, 1);
+    fast_ok = fast_ok && move_pending == FAST_KEY_STEP && move_fast == 1 &&
+              move_frame_step(move_pending, move_fast) == FAST_STEP &&
+              FAST_STEP == 4 * MOVE_STEP &&
+              FAST_KEY_STEP == 4 * KEY_STEP &&
+              FAST_PENDING == 4 * MOVE_PENDING;
+    queue_move(&move_pending, &move_fast, 1);
+    fast_ok = fast_ok && move_pending == FAST_PENDING;
+    fast_ok = fast_ok && move_frame_step(3, 1) == 3;
+    fast_ok = fast_ok && input_shift_down() == 0;
+
+    shift_init();
+    fast_ok = fast_ok && shift_time_fast() == 0 &&
+              shift_time_speed() == 1 &&
+              shift_minutes_elapsed() == 0;
+    shift_tick_seconds(1);
+    fast_ok = fast_ok && shift_minutes_elapsed() == 1;
+    shift_toggle_time_fast();
+    fast_ok = fast_ok && shift_time_fast() == 1 &&
+              shift_time_speed() == SHIFT_TIME_FAST;
+    shift_tick_seconds(1);
+    fast_ok = fast_ok && shift_minutes_elapsed() == 1 + SHIFT_TIME_FAST;
+    shift_advance_minutes(5);
+    fast_ok = fast_ok && shift_minutes_elapsed() == 6 + SHIFT_TIME_FAST;
+    shift_toggle_time_fast();
+    fast_ok = fast_ok && shift_time_fast() == 0;
+    shift_tick_seconds(2);
+    fast_ok = fast_ok && shift_minutes_elapsed() == 8 + SHIFT_TIME_FAST;
+    shift_tick_seconds(10000);
+    fast_ok = fast_ok && shift_is_over() == 1 && shift_minutes_left() == 0;
+    shift_init();
+    fast_ok = fast_ok && shift_minutes_elapsed() == 0 &&
+              shift_time_fast() == 0;
 
     /* Shift start: clock 22:00 and the six faults active. */
     shift_init();
@@ -1347,6 +1433,7 @@ static void run_test(void)
            sensor_ok, pipes_ok, task4_ok);
     printf("TEST sensors2=%d task56=%d (want 1 1)\n",
            sensor2_ok, task56_ok);
+    printf("TEST fast=%d (want 1)\n", fast_ok);
     if (x_wall == 520 && y_wall == 328 && y_block == 72 &&
         front == 0 && picked1 == 1 && count1 == 1 &&
         picked2 == 0 && count2 == 1 && thermo_ok && measure_ok &&
@@ -1360,7 +1447,7 @@ static void run_test(void)
         reports_ok && pro_price_ok && pro_order_ok && pro_done_ok &&
         pro_cancel_ok && pro_budget_ok && pro_pump_ok && pro_rad_ok &&
         pro_note_ok && sensor_ok && pipes_ok && task4_ok &&
-        sensor2_ok && task56_ok)
+        sensor2_ok && task56_ok && fast_ok)
         printf("TEST OK\n");
     else
         printf("TEST FAIL\n");
@@ -1377,6 +1464,19 @@ static void run_shots(void)
     draw_room();
     video_save_raw("SHOT1.RAW");
 
+    /* Fast clock on: the HUD shows the F indicator. */
+    shift_init();
+    shift_toggle_time_fast();
+    draw_room();
+    video_save_raw("SHOT29.RAW");
+    shift_init();
+
+    /* Menu with the movement and clock hints. */
+    draw_room();
+    draw_menu(0);
+    video_save_raw("SHOT30.RAW");
+
+    draw_room();
     draw_tasks_panel();
     video_save_raw("SHOT2.RAW");
 
@@ -1544,6 +1644,7 @@ int main(int argc, char *argv[])
     int running = 1;
     int pending = 0;
     int move_dx = 0, move_dy = 0;
+    int move_fast = 0;
     int step, moved, dx, dy, nx, ny;
 
     if (argc > 1 && strcmp(argv[1], "test") == 0) {
@@ -1606,6 +1707,12 @@ int main(int argc, char *argv[])
                 draw_room();
                 continue;
             }
+            if ((key & 0xFF) == 'f' || (key & 0xFF) == 'F') {
+                pending = 0;
+                shift_toggle_time_fast();
+                draw_hud(1);
+                continue;
+            }
             if (key == KEY_ENTER) {
                 int obj;
 
@@ -1646,14 +1753,13 @@ int main(int argc, char *argv[])
                 move_dy = ny;
                 pending = 0;
             }
-            pending += KEY_STEP;
-            if (pending > MOVE_PENDING)
-                pending = MOVE_PENDING;
+            /* Shift held down gives four times faster movement. */
+            queue_move(&pending, &move_fast, input_shift_down());
         }
 
         if (pending <= 0)
             continue;
-        step = (pending < MOVE_STEP) ? pending : MOVE_STEP;
+        step = move_frame_step(pending, move_fast);
         old_x = player_x();
         old_y = player_y();
         player_move(move_dx * step, move_dy * step);

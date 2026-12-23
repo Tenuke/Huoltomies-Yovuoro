@@ -70,3 +70,6 @@ pelattava.
   °C:ssa (todellinen käyttövesi 22 °C). Tehtävät 5 ja 6
   (AUTOMAATIOASENTAJA 140 € / 60 min ja 110 € / 45 min),
   huoltobudjetti 1000 EUR ja kuuden tehtävän asettelut.
+- 2026-12-23: Versio 0.14.0: testinopeutus. Shift + nuoli liikuttaa
+  hahmoa 4x nopeammin ja F kytkee 8x nopean ajan (HUD-merkintä ja
+  valikon ohjeet). Kuvia 30.

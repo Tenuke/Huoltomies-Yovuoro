@@ -15,4 +15,7 @@ void input_init(void);
 /* Returns one key code, or 0 if no key is waiting. */
 int input_read_key(void);
 
+/* Returns 1 while Shift (left or right) is held down. */
+int input_shift_down(void);
+
 #endif

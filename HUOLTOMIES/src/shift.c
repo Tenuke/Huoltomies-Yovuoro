@@ -11,8 +11,8 @@
 #define PUMP_RESTART_MIN 120      /* time to the next stop after a restart */
 #define NO_MORE_STOP     30000    /* fits in 16-bit int */
 
-static unsigned long start_real;
-static int manual_min;
+static unsigned long last_real;
+static int time_fast;
 static int elapsed_min;
 static int next_pump_stop;
 static int log_opt[SHIFT_TASK_COUNT];
@@ -158,8 +158,8 @@ void shift_init(void)
     heating_set_outdoor_sensor_fault(1);
     heating_set_dhw_sensor_fault(1);
 
-    start_real = (unsigned long)time(0);
-    manual_min = 0;
+    last_real = (unsigned long)time(0);
+    time_fast = 0;
     elapsed_min = 0;
     next_pump_stop = PUMP_STOP_MIN;
     budget_spent = 0;
@@ -174,27 +174,56 @@ void shift_init(void)
     }
 }
 
+int shift_time_fast(void)
+{
+    return time_fast;
+}
+
+int shift_time_speed(void)
+{
+    return time_fast ? SHIFT_TIME_FAST : 1;
+}
+
+void shift_toggle_time_fast(void)
+{
+    time_fast = time_fast ? 0 : 1;
+}
+
+/* Advance the clock by real seconds at the current speed. Actions and
+   log entries still add their own game minutes via
+   shift_advance_minutes(). */
+void shift_tick_seconds(int real_seconds)
+{
+    int add;
+
+    if (real_seconds <= 0 || elapsed_min >= SHIFT_END_MIN)
+        return;
+    add = real_seconds * (time_fast ? SHIFT_TIME_FAST : 1);
+    if (add > SHIFT_END_MIN - elapsed_min)
+        add = SHIFT_END_MIN - elapsed_min;
+    elapsed_min += add;
+    update_faults();
+}
+
 void shift_tick(void)
 {
+    unsigned long now;
     unsigned long secs;
-    int target;
 
     if (elapsed_min >= SHIFT_END_MIN)
         return;
-    secs = (unsigned long)time(0) - start_real;
-    target = (int)secs + manual_min;
-    if (target > SHIFT_END_MIN)
-        target = SHIFT_END_MIN;
-    if (target > elapsed_min)
-        elapsed_min = target;
-    update_faults();
+    now = (unsigned long)time(0);
+    secs = now - last_real;
+    if (secs == 0)
+        return;
+    last_real = now;
+    shift_tick_seconds((int)secs);
 }
 
 void shift_advance_minutes(int minutes)
 {
     if (minutes <= 0)
         return;
-    manual_min += minutes;
     elapsed_min += minutes;
     if (elapsed_min > SHIFT_END_MIN)
         elapsed_min = SHIFT_END_MIN;

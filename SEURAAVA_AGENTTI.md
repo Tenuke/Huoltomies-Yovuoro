@@ -1,6 +1,6 @@
 # Ohjeet seuraavalle agentille – Huoltomies – Yövuoro
 
-Tila: 2026-12-23, versio 0.13.0 (valmis, PR avoinna; `main`-haarassa
+Tila: 2026-12-23, versio 0.14.0 (valmis, PR avoinna; `main`-haarassa
 on 0.12.0). Lue ensin AGENTS.md ja PROJEKTI.md.
 
 ## Tilanne nyt
@@ -15,9 +15,11 @@ on 0.12.0). Lue ensin AGENTS.md ja PROJEKTI.md.
   (lämmönjakohuone, käytävä ja asunto 12), ovet huoneiden välillä,
   AdLib/OPL2-äänet, huoneen nimi peliruudun yläreunassa, lämpömittarin
   käyttö tutkimisessa (L esineen paneelissa) ja mittarinäkymässä
-  (L mittaa meno- ja paluuputken) sekä kolme anturivikaa: menoveden
+  (L mittaa meno- ja paluuputken), kolme anturivikaa: menoveden
   (jumissa 45 C), ulkolämpötilan (jumissa +10 C) ja käyttöveden
-  (jumissa 58 C) lämpötila-anturit.
+  (jumissa 58 C) lämpötila-anturit sekä testinopeutus (Shift + nuoli
+  liikuttaa 4x, F kytkee 8x nopean ajan; HUD:ssa "F = NOPEA AIKA
+  x8").
 - Peli on kolmessa huoneessa (20 x 12 ruutua kukin). Hahmo liikkuu
   2 pikselin askelin.
 - Hahmon piirto: `player_draw` (player.c) rakentaa vanhan ja uuden
@@ -67,9 +69,16 @@ on 0.12.0). Lue ensin AGENTS.md ja PROJEKTI.md.
     KAYTTOVESI-laatikon LAMPOTILA-rivi näyttää automaation lukemaa,
     kiekkomittari todellista.
   - `heating_init()` nollaa kaikki viat.
-- Päähaarassa `main` ovat kaikki versiot 0.1.0–0.12.0. Versio 0.13.0 on
-  työhaarassa ja avoimessa pull requestissa; yhdistä `main`-haaraan vain
-  käyttäjän vahvistuksella.
+- Testinopeutus (main.c, shift.c, input.c): `input_shift_down()` lukee
+  BIOSin shift-tilan (INT 16h AH=02h). `queue_move` ja
+  `move_frame_step` hoitavat liikejonon (FAST_FACTOR 4).
+  `shift_toggle_time_fast`, `shift_time_fast`, `shift_time_speed` ja
+  `shift_tick_seconds` hoitavat nopean kellon (SHIFT_TIME_FAST 8);
+  `shift_tick` laskee kuluneet reaaliset sekunnit. `draw_menu` piirtää
+  valikon (myös kuvaa SHOT30 varten).
+- Päähaarassa `main` ovat kaikki versiot 0.1.0–0.12.0. Versiot 0.13.0
+  ja 0.14.0 ovat työhaarassa ja avoimessa pull requestissa; yhdistä
+  `main`-haaraan vain käyttäjän vahvistuksella.
 
 ## Valmis: lisää anturivikoja (0.13.0)
 
@@ -93,6 +102,15 @@ on 0.12.0). Lue ensin AGENTS.md ja PROJEKTI.md.
 - L-näppäintä mittarinäkymässä ja koko pelin pelaamista ei voi testata
   automaattisesti; pyydä käyttäjää kokeilemaan pelaamalla.
 
+## Valmis: testinopeutus (0.14.0)
+
+- Shift + nuoli: liike 4x (20 px / painallus, 8 px / ruutu).
+- F: nopea aika 8x päälle/pois; HUD-merkintä ja valikon ohjeet.
+- Testit: TEST OK (uusi rivi "TEST fast=1"), SHOTS OK (30 kuvaa).
+  Kuvat SHOT29 ja SHOT30 tarkistettiin.
+- Shift- ja F-näppäimiä ei voi testata automaattisesti; pyydä
+  käyttäjää kokeilemaan pelaamalla.
+
 ## Seuraava vaihe: sovi käyttäjän kanssa
 
 Mahdollisia suuntia ovat:
@@ -114,7 +132,7 @@ muistioihin ennen toteutusta.
   ja muistiot/tekniikka.md (muutosloki).
 - Testaa: `make WATCOM=...` ilman varoituksia, DOSBox-Stagingilla
   `HUOLTO.EXE test` (TEST OK) ja `HUOLTO.EXE shots` (SHOTS OK,
-  28 kuvaa).
+  30 kuvaa).
 - Liikkumista, ovien käyttöä, mittarinäkymän L-näppäintä, paneelien
   toimintoja ja ääniä ei voi testata automaattisesti kunnolla; kerro se
   rehellisesti ja pyydä käyttäjää kokeilemaan pelaamalla.

@@ -16,6 +16,34 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.14.0 - 2026-12-23
+-------------------
+
+Testinopeutus: pikaliikkuminen ja nopea kello.
+
+- input.c/input.h: input_shift_down() lukee BIOSin nappaimiston
+  shift-tilan (INT 16h AH=02h, vasen tai oikea Shift).
+- main.c: Shift + nuolinappain liikuttaa hahmoa nelinkertaisella
+  nopeudella (liikejonoon 20 px, enintaan 40 px, ja 8 px per ruutu
+  normaalin 5/10/2 px sijaan). F-nappain kytkee nopean ajan paalle
+  ja pois. Nopean ajan aikana alapalkissa naytetaan "F = NOPEA AIKA
+  x8". ESC-valikkoon lisattiin ohjeet "SHIFT + NUOLI = NOPEA LIIKE"
+  ja "F = NOPEA AIKA x8". Uudet kuvat SHOT29 (nopea aika paalla) ja
+  SHOT30 (valikko), yhteensa 30 kuvaa. Testiin uusi rivi
+  "TEST fast=1". HUOLTO.EXE:n versio 0.14.0.
+- shift.c/shift.h: nopea kello (SHIFT_TIME_FAST 8). shift_tick
+  laskee kuluneet reaalisekunnit ja lisaa peliminuutteja kertoimella
+  1 tai 8 (shift_tick_seconds). shift_time_fast, shift_time_speed,
+  shift_toggle_time_fast. Toiminnot ja kirjaukset lisaavat edelleen
+  omat peliminuuttinsa (shift_advance_minutes). shift_init nollaa
+  nopean ajan. Koko yovuoro kestaa nopealla ajalla noin minuutin.
+
+Testattu: Open Watcom -kaannos ilman varoituksia (13 moduulia).
+DOSBox-Stagingilla TEST OK (uusi rivi "TEST fast=1") ja SHOTS OK
+(30 kuvaa). Kuvat SHOT29 ja SHOT30 tarkistettiin. Shift- ja
+F-nappainten toimintaa oikeassa pelisilmukassa ei voi kokeilla
+automaattisesti; ne pitaa kokeilla pelaamalla.
+
 0.13.0 - 2026-12-23
 -------------------
 
