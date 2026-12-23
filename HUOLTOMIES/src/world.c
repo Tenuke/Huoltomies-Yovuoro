@@ -13,6 +13,10 @@
 #define OBJ_PRESSURE 5
 #define OBJ_RADIATOR 6
 #define OBJ_BOARD    7
+#define OBJ_RADIATOR_OTHER 8
+#define OBJ_IV       9
+#define OBJ_ELECTRIC 10
+#define OBJ_STORAGE  11
 
 typedef struct {
     int room;
@@ -26,12 +30,26 @@ typedef struct {
 static WorldObject objects[WORLD_OBJECT_COUNT] = {
     { ROOM_HEAT, 17, 1, OBJ_PUMP,     "KIERTOVESIPUMPPU", 0 },
     { ROOM_HEAT, 17, 2, OBJ_AUTO,     "RAKENNUSAUTOMATIO", 0 },
-    { ROOM_HEAT, 2, 10, OBJ_CART,     "TYOKALUKARRY", 0 },
+    { ROOM_HEAT, 4, 10, OBJ_CART,     "TYOKALUKARRY", 0 },
     { ROOM_HEAT, 17, 3, OBJ_SUPPLY,   "MENOVEDEN LAMPOMITTARI", 0 },
     { ROOM_HEAT, 17, 4, OBJ_RETURN,   "PALUUVEDEN LAMPOMITTARI", 0 },
     { ROOM_HEAT, 17, 5, OBJ_PRESSURE, "PAINEMITTARI", 0 },
     { ROOM_APT12, 2, 1, OBJ_RADIATOR, "PATTERI (ASUNTO 12)", 0 },
-    { ROOM_HEAT, 17, 6, OBJ_BOARD,    "MITTARITAULU", 0 }
+    { ROOM_HEAT, 17, 6, OBJ_BOARD,    "MITTARITAULU", 0 },
+    { ROOM_APT1, 2, 1, OBJ_RADIATOR_OTHER, "PATTERI (ASUNTO 1)", 0 },
+    { ROOM_APT2, 17, 1, OBJ_RADIATOR_OTHER, "PATTERI (ASUNTO 2)", 0 },
+    { ROOM_APT3, 1, 7, OBJ_RADIATOR_OTHER, "PATTERI (ASUNTO 3)", 0 },
+    { ROOM_APT4, 18, 7, OBJ_RADIATOR_OTHER, "PATTERI (ASUNTO 4)", 0 },
+    { ROOM_APT5, 2, 1, OBJ_RADIATOR_OTHER, "PATTERI (ASUNTO 5)", 0 },
+    { ROOM_APT6, 17, 1, OBJ_RADIATOR_OTHER, "PATTERI (ASUNTO 6)", 0 },
+    { ROOM_APT7, 17, 1, OBJ_RADIATOR_OTHER, "PATTERI (ASUNTO 7)", 0 },
+    { ROOM_APT8, 1, 7, OBJ_RADIATOR_OTHER, "PATTERI (ASUNTO 8)", 0 },
+    { ROOM_APT9, 2, 1, OBJ_RADIATOR_OTHER, "PATTERI (ASUNTO 9)", 0 },
+    { ROOM_APT10, 2, 1, OBJ_RADIATOR_OTHER, "PATTERI (ASUNTO 10)", 0 },
+    { ROOM_APT11, 18, 7, OBJ_RADIATOR_OTHER, "PATTERI (ASUNTO 11)", 0 },
+    { ROOM_VENT, 8, 3, OBJ_IV, "ILMANVAIHTOKONE", 0 },
+    { ROOM_ELECTRIC, 5, 2, OBJ_ELECTRIC, "SAHKOPAAKESKUS", 0 },
+    { ROOM_STORAGE, 3, 2, OBJ_STORAGE, "VARASTON HYLLYT", 0 }
 };
 
 static const char *inventory[WORLD_MAX_ITEMS];
@@ -50,6 +68,14 @@ int world_object_at(int col, int row)
         if (objects[i].room == room &&
             objects[i].col == col && objects[i].row == row)
             return i;
+    /* Every identical unit in a technical room or storage is part of
+       the same system, so all of them open the same object panel. */
+    if (room == ROOM_VENT && map_tile(col, row) == TILE_MACHINE)
+        return 19;
+    if (room == ROOM_ELECTRIC && map_tile(col, row) == TILE_MACHINE)
+        return 20;
+    if (room == ROOM_STORAGE && map_tile(col, row) == TILE_SHELF)
+        return 21;
     return -1;
 }
 
@@ -73,6 +99,8 @@ int world_object_opens_meter_view(int index)
 
 static const char *build_line(int index, int line)
 {
+    int temp;
+
     switch (objects[index].kind) {
     case OBJ_PUMP:
         if (line == 0) {
@@ -90,6 +118,39 @@ static const char *build_line(int index, int line)
         if (heating_radiator_valve_open())
             return "PATTERIVENTTIILI ON AUKI.";
         return "PATTERIVENTTIILI ON KIINNI. VESI EI KIERRA.";
+    case OBJ_RADIATOR_OTHER:
+        temp = heating_network_radiator_temp();
+        if (line == 0) {
+            if (temp >= 35)
+                return "PATTERI ON LAMMIN.";
+            if (temp >= 27)
+                return "PATTERI ON HAALEA.";
+            return "PATTERI ON KYLMAA.";
+        }
+        if (line == 1) {
+            if (temp >= 35)
+                return "EI TOIMENPITEITA.";
+            return "TARKISTA LAMMITYSVERKKO.";
+        }
+        return "";
+    case OBJ_IV:
+        if (line == 0)
+            return "KONE KAYNNISSA. PUHALTAA TASAISESTI.";
+        if (line == 1)
+            return "TULOILMA +18 C. POISTOILMA +22 C.";
+        return "";
+    case OBJ_ELECTRIC:
+        if (line == 0)
+            return "PAASYOTTEET PAALLA. JANNITE 230 V.";
+        if (line == 1)
+            return "EI HAVAINTOJA. EI TOIMENPITEITA.";
+        return "";
+    case OBJ_STORAGE:
+        if (line == 0)
+            return "HYLLYT OVAT JARJESTYKSESSA.";
+        if (line == 1)
+            return "EI HAVAINTOJA. EI TOIMENPITEITA.";
+        return "";
     default:
         return "";
     }
@@ -184,6 +245,7 @@ int world_object_can_measure(int index)
     if (index < 0 || index >= WORLD_OBJECT_COUNT)
         return 0;
     return objects[index].kind == OBJ_RADIATOR ||
+           objects[index].kind == OBJ_RADIATOR_OTHER ||
            objects[index].kind == OBJ_PUMP;
 }
 
@@ -195,6 +257,9 @@ const char *world_measure_object(int index)
     if (objects[index].kind == OBJ_RADIATOR)
         sprintf(measure_result, "PATTERIN PINTA: %d C",
                 heating_radiator_temp());
+    else if (objects[index].kind == OBJ_RADIATOR_OTHER)
+        sprintf(measure_result, "PATTERIN PINTA: %d C",
+                heating_network_radiator_temp());
     else if (objects[index].kind == OBJ_PUMP)
         sprintf(measure_result, "PUMPUN RUNKO: %d C",
                 heating_pump_temp());

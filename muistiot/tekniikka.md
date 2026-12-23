@@ -892,10 +892,19 @@ Tila: toteutettu 2026-12-23 (versio 0.14.0).
   säätöventtiiliä mitatun menoveden perusteella, jotta anturivika
   vaikuttaa todelliseen tilaan ja ristiriita on havaittavissa
   analogisista mittareista ja kosketusmittarilla.
+- Tallennuksen ja usean yön suunnitelma on muistiossa
+  [Useampi yö ja tallennus](useampi-yo.md): tallennus tiedostoon
+  HUOLTO.SAV pelin kansioon, uusi moduuli save.c/save.h sekä
+  tilannekuvat shift-, heating-, world- ja player-moduuleihin.
+  Käyttäjän valinnat on kirjattu (3 yötä, 1000 €/yö siirtyvällä
+  säästöllä, automaattinen + manuaalinen tallennus, uusia vikoja
+  öille 2–3, ei väsymystä); uusien vikojen ehdotus U1–U4 odottaa
+  vahvistusta.
 
 ## Avoimet kysymykset (tekniikka)
 
-- Mihin tallennus tehdään? (esim. tiedosto kiintolevylle)
+- Tallennuspaikka: HUOLTO.SAV pelin kansioon (suunnitelma, ks.
+  useampi-yo.md).
 - Kuka tekee grafiikan ja äänet?
 - Miten peli jaetaan? (ladattava tiedosto GitHubissa)
 
@@ -1060,3 +1069,34 @@ Tila: toteutettu 2026-12-23 (versio 0.14.0).
   0.1.0–0.14.0.
 - 2026-12-23: Käyttäjä testasi 0.14.0:n pelatessa: nopeutukset
   (Shift + nuoli 4x ja F 8x) toimivat hyvin.
+- 2026-12-23: Seuraavan vaiheen (tallennus ja useampi yö) suunnitelma
+  kirjoitettu muistioon useampi-yo.md: 0.15.0 tallennus ja lataus,
+  0.16.0 usean yön kampanja. Odottaa käyttäjän valintoja; ei vielä
+  toteutettu.
+- 2026-12-23: Käyttäjän valinnat kirjattu (3 yötä, 1000 €/yö
+  siirtyvällä säästöllä, automaattinen + manuaalinen tallennus, uusia
+  vikoja öille 2–3, ei väsymystä). Suunnitelmaan päivitetty
+  tallennusmuoto (DEFS-rivi, yhdeksän HEAT-arvoa), tehtäväpaikkojen
+  yömallipohjat ja uusien vikojen ehdotus U1–U4; odottaa uusien
+  vikojen vahvistusta.
+- 2026-12-23: Versio 0.15.0 (koko talo): 24 huonetta (piha,
+  porrashuoneet A ja B 3 kerroksessa, asunnot 1–12, kellari,
+  lämmönjakohuone, ilmanvaihtokonehuone, sähköpääkeskus ja varasto).
+  Piha piirretään ruutu kerrallaan draw_outside_tile-funktiolla
+  (tiilitalon julkisivu, sisäänkäynnit A ja B, lumiset polut, puut,
+  lumiukko). Uudet ruututyypit ja asuntojen pohjaratkaisut A, B ja C
+  peilikuvineen. Ovitaulussa 46 linkkiä, asuntojen ovissa numerot
+  1–12. world.c:ssä 22 kohdetta: muiden asuntojen patterit
+  PATTERI (ASUNTO n), ILMANVAIHTOKONE, SAHKOPAAKESKUS ja VARASTON
+  HYLLYT. Saman tilan kaikki koneet, kaapit ja hyllyt avaavat saman
+  kohteen paneelin. Uusi funktio heating_network_radiator_temp()
+  (meno- ja paluuveden keskilämpötila). Portaiden piirtoa
+  parannettiin katselmoinnin jälkeen: neljä askelmaa ruutua kohti ja
+  kaiteet vain portaan ulkoreunoihin. Parkettilattia muutettiin
+  pitkiksi laudoiksi. Testattiin myös kävelyreitit kaikkiin
+  kellaritiloihin ja porrashuoneiden kerroksiin. Testattu
+  DOSBox-Stagingissa: Open Watcom -käännös
+  ilman varoituksia, TEST OK (uusi rivi rooms/doors/walk/objects/
+  tiles) ja SHOTS OK (43 kuvaa). Kuvat SHOT1, SHOT19, SHOT20 ja
+  SHOT31–SHOT43 tarkistettiin. Tallennuksen ja usean yön suunnitelma
+  siirrettiin versioihin 0.16.0 ja 0.17.0.
