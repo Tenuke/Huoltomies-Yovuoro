@@ -42,14 +42,16 @@ Avoin kysymys: kuka tekee äänet ja millä työkaluilla?
 
 ## 2. Useampi yö ja tallennus
 
-Tila: suunniteltu 2026-12-23; versiot 0.16.0 ja 0.17.0 (versio 0.15.0
-käytettiin koko talon rakentamiseen). Suunnitelma on muistiossa
+Tila: tallennus ja lataus (0.16.0) toteutettu 2026-12-23; usean yön
+kampanja (0.17.0) suunniteltu. Suunnitelma on muistiossa
 [Useampi yö ja tallennus](useampi-yo.md). Käyttäjän valinnat on
 kirjattu; öiden 2–3 uusien vikojen ehdotus (U1–U4) odottaa
-vahvistusta ennen toteutusta.
+yhä vahvistusta ennen 0.17.0:n toteutusta. U2–U4:n lämpötekniikka
+ja tallennusmuodon kentät on jo valmisteltu 0.16.0:ssa.
 
-Lähtökohta: pelin tavoite on selvitä useampi yö. Nyt pelissä on yksi
-yövuoro (kello 22:00–06:00), eikä peliä voi tallentaa.
+Lähtökohta: pelin tavoite on selvitä useampi yö. Versiossa 0.16.0
+peli tallentaa tilan tiedostoon HUOLTO.SAV ja jatkaa tallennuksesta,
+mutta pelissä on yhä yksi yövuoro (kello 22:00–06:00).
 
 Päätetyt asiat (2026-12-23):
 
@@ -67,8 +69,9 @@ Päätetyt asiat (2026-12-23):
 - Aloitusvalikko: UUSI PELI / JATKA PELIÄ / LOPETA (JATKA PELIÄ
   näytetään vain, jos tallennus on olemassa).
 
-Toteutus olisi hyvä tehdä vaiheittain: ensin tallennus ja lataus
-yhdelle yövuorolle, sitten useampi yö ja öiden välinen siirtymä.
+Toteutus tehtiin vaiheittain: tallennus ja lataus (0.16.0) on tehty,
+ja seuraavaksi toteutetaan useampi yö ja öiden välinen siirtymä
+(0.17.0).
 
 ## 3. Anturiviat ja mittausten ristiintarkistus
 
@@ -216,3 +219,7 @@ pelaajan pitää kävellä mittarilta toiselle.
   väsymystä.
 - 2026-12-23: Versio 0.15.0 käytettiin koko talon rakentamiseen;
   tallennus ja useampi yö siirrettiin versioihin 0.16.0 ja 0.17.0.
+- 2026-12-23: Versio 0.16.0 (tallennus ja lataus) toteutettu:
+  HUOLTO.SAV, aloitusvalikko, Esc-valikon TALLENNA PELI,
+  automaattitallennus ja tilannekuvat. Testattu: TEST OK ja SHOTS OK
+  (45 kuvaa). Usean yön kampanja (0.17.0) on seuraava vaihe.

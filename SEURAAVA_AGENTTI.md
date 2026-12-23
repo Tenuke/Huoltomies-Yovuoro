@@ -1,13 +1,16 @@
 # Ohjeet seuraavalle agentille – Huoltomies – Yövuoro
 
-Tila: 2026-12-23, versio 0.15.0 (työhaarassa
-`freebuff/07f49c24e966222862f0575a`, PR #6). Versio 0.15.0 toteutti
-koko talon: piha ja julkisivu, porrashuoneet A ja B, asunnot 1–12,
-kellari, ilmanvaihtokonehuone, sähköpääkeskus ja varasto. Seuraava
-vaihe (0.16.0–0.17.0: tallennus ja useampi yö) on suunniteltu, ja
-käyttäjän valinnat on kirjattu (muistiot/useampi-yo.md). Öiden 2–3
-uusien vikojen ehdotus odottaa käyttäjän vahvistusta ennen
-toteutusta. Lue ensin AGENTS.md ja PROJEKTI.md.
+Tila: 2026-12-23, versio 0.16.0 (työhaarassa
+`freebuff/07f49c24e966222862f0575a-016`, PR #7). Versio 0.16.0
+toteutti tallennuksen ja latauksen: tiedosto HUOLTO.SAV,
+aloitusvalikko (UUSI PELI / JATKA PELIA / LOPETA), Esc-valikon
+TALLENNA PELI, automaattinen tallennus uuden pelin alussa ja
+uusi moduuli save.c/save.h. Versio 0.15.0 (koko talo) on jo
+yhdistetty päähaaraan (merge-commit 2bf5e60, PR #6). Seuraava
+vaihe on usean yön kampanja 0.17.0; suunnitelma on muistiossa
+useampi-yo.md ja öiden 2–3 uusien vikojen ehdotus odottaa käyttäjän
+vahvistusta ennen 0.17.0:n toteutusta. Lue ensin AGENTS.md ja
+PROJEKTI.md.
 
 ## Tilanne nyt
 
@@ -25,9 +28,12 @@ toteutusta. Lue ensin AGENTS.md ja PROJEKTI.md.
   käyttö tutkimisessa (L esineen paneelissa) ja mittarinäkymässä
   (L mittaa meno- ja paluuputken), kolme anturivikaa: menoveden
   (jumissa 45 C), ulkolämpötilan (jumissa +10 C) ja käyttöveden
-  (jumissa 58 C) lämpötila-anturit sekä testinopeutus (Shift + nuoli
-  liikuttaa 4x, F kytkee 8x nopean ajan; HUD:ssa "F = NOPEA AIKA
-  x8").
+  (jumissa 58 C) lämpötila-anturit, uudet valmistellut tilat
+  (paluuveden anturi 45 C, ulkoanturi -25 C ja käyttövesianturi
+  22 C / vesi 75 C) sekä testinopeutus (Shift + nuoli liikuttaa 4x,
+  F kytkee 8x nopean ajan; HUD:ssa "F = NOPEA AIKA x8").
+  Peli käynnistyy aloitusvalikkoon, ja Esc-valikosta voi tallentaa
+  (HUOLTO.SAV). Uusi peli tallentaa automaattisesti yön alussa.
 - Pelissä on 24 huonetta (20 x 12 ruutua kukin). Hahmo liikkuu
   2 pikselin askelin.
 - Hahmon piirto: `player_draw` (player.c) rakentaa vanhan ja uuden
@@ -91,13 +97,31 @@ toteutusta. Lue ensin AGENTS.md ja PROJEKTI.md.
   `move_frame_step` hoitavat liikejonon (FAST_FACTOR 4).
   `shift_toggle_time_fast`, `shift_time_fast`, `shift_time_speed` ja
   `shift_tick_seconds` hoitavat nopean kellon (SHIFT_TIME_FAST 8);
-  `shift_tick` laskee kuluneet reaaliset sekunnit. `draw_menu` piirtää
-  valikon (myös kuvaa SHOT30 varten).
-- Päähaarassa `main` ovat nyt kaikki versiot 0.1.0–0.14.0. Versiot
-  0.13.0 ja 0.14.0 yhdistettiin 2026-12-23 (merge-commit ace2a77,
-  PR #5 suljettu). Uusi kehitystyö tehdään työhaarassa `main`-haaran
-  päälle, commitit pushattaan heti ja pull request avataan
-  ensimmäisen pushin jälkeen.
+  `shift_tick` laskee kuluneet reaaliset sekunnit. `draw_menu(sel,
+  message)` piirtää Esc-valikon (JATKA / TALLENNA PELI / LOPETA),
+  `run_menu` käsittelee tallennuksen ja näyttää viestin. `draw_start_menu`,
+  `run_start_menu`, `start_session`, `confirm_new_game` ja
+  `notice_show` hoitavat aloitusvalikon, vahvistuksen ja
+  automaattitallennuksen virheilmoituksen.
+- Tallennus (save.c/save.h): `save_game`, `save_load`, `save_valid`,
+  `save_clear`, `save_set_file` ja `save_error_text`. Tiedosto on
+  puhdasta tekstiä (HUOLTO-SAVE 1), kirjoitus HUOLTO.TMP:n kautta.
+  Tarkistus tehdään väliaikaiseen rakenteeseen ennen tilan asetusta.
+  Tilannekuvat: `ShiftState`/`shift_get_state`/`shift_set_state`,
+  `HeatingState`/`heating_get_state`/`heating_set_state`,
+  `WorldState`/`world_get_state`/`world_set_state`/`world_reset`,
+  `player_place` ja `map_room_is_solid`. Testit käyttävät tiedostoa
+  HUOLTO.TST.
+- Makefile: 14 moduulia (save.obj) ja medium-malli `-mm`; small-malli
+  `-ms` ylitti 64 kt:n koodirajan 0.16.0:ssa. Pidä `-mm` molemmissa
+  kohdissa (CFLAGS ja linkitys).
+- Päähaarassa `main` ovat versiot 0.1.0–0.15.0. Versio 0.15.0
+  yhdistettiin 2026-12-23 (merge-commit 2bf5e60, PR #6). Uusi
+  kehitystyö tehdään työhaarassa `freebuff/07f49c24e966222862f0575a-016`
+  `main`-haaran päälle, commitit pushattaan heti ja pull request
+  avataan ensimmäisen pushin jälkeen. Käyttäjä testasi 0.15.0:n ja
+  pyysi yhdistämään sen päähaaraan sekä aloittamaan tallennuksen
+  (0.16.0).
 
 ## Valmis: lisää anturivikoja (0.13.0)
 
@@ -161,24 +185,52 @@ toteutusta. Lue ensin AGENTS.md ja PROJEKTI.md.
 - Pelaamista oikeassa pelisilmukassa (kävely, ovet, tutkiminen) ei voi
   testata automaattisesti; pyydä käyttäjää kokeilemaan pelaamalla.
 - Tallennuksen ja usean yön suunnitelma siirrettiin versioihin 0.16.0
-  ja 0.17.0.
+  ja 0.17.0 (0.16.0 toteutettu, ks. seuraava osio).
 
-## Seuraava vaihe: tallennus ja useampi yö (0.16.0–0.17.0)
+## Valmis: tallennus ja lataus (0.16.0)
 
-Versio 0.15.0 käytettiin koko talon rakentamiseen, joten tallennus ja
-useampi yö toteutetaan vasta seuraavissa versioissa. Käyttäjä valitsi
-seuraavaksi vaiheeksi tallennuksen ja usean yön. Suunnitelma on
-tiedostossa muistiot/useampi-yo.md. Käyttäjän valinnat (2026-12-23):
-kolme yötä, 1000 €/yö siirtyvällä säästöllä, automaattinen tallennus
-yön alussa + TALLENNA PELI Esc-valikosta, uusia vikoja öille 2 ja 3
-sekä väsymys pois. Suunnitelman pääkohdat:
+- Uusi moduuli save.c/save.h: `save_game`, `save_load`, `save_valid`,
+  `save_clear`, `save_set_file` ja `save_error_text`.
+- Tiedosto HUOLTO.SAV on puhdasta tekstiä (HUOLTO-SAVE 1). Rivit:
+  NIGHT, ELAPSED, PUMP_STOP, BUDGET_LEFT, BUDGET_SPENT, SPENT_TOTAL,
+  HANDLED_TOTAL, DEFS, kuusi TASK-riviä, HEAT, WORLD, PLAYER ja END.
+  Kirjoitus HUOLTO.TMP:n kautta; virheessä vanha tallennus jää
+  paikalleen. Tarkistus tehdään väliaikaiseen rakenteeseen ennen
+  tilan asetusta, joten rikkinäinen tallennus ei muuta nykyistä tilaa.
+- Formaatti sisältää jo 0.17.0:n kentät (NIGHT 1–3, DEFS, carried,
+  HANDLED_TOTAL, SPENT_TOTAL). 0.16.0:ssa yö on 1, DEFS 0 1 2 3 4 5,
+  HANDLED_TOTAL 0 ja carried 0. Budjetit ovat long-tyyppisiä
+  (16-bittisen intin raja 32767).
+- heating.c: paluuveden anturivika (U2) ja anturitilat 0/1/2
+  ulkoanturille (+10 / -25 C) ja käyttövesianturille (58 / 22 C ja
+  vesi 75 C) sekä HeatingState-get/set. U2/U3/U4-laskenta ja
+  testit ovat valmiina, mutta 0.17.0:n tehtävät ja vikatyypit 6–9
+  eivät ole vielä käytössä pelissä.
+- main.c: aloitusvalikko (UUSI PELI / JATKA PELIA / LOPETA),
+  vahvistus vanhan tallennuksen päälle, automaattitallennus uuden
+  pelin alussa, Esc-valikko JATKA / TALLENNA PELI / LOPETA,
+  tallennusviesti ja tallennuksen poisto yhteenvedon jälkeen.
+- Makefile: build/save.obj ja medium-malli -mm (small-malli -ms
+  ylitti 64 kt:n koodirajan). 14 moduulia.
+- Testit: TEST OK (uusi rivi "TEST save=1"), SHOTS OK (45 kuvaa,
+  uudet SHOT44 ja SHOT45, SHOT30 päivitetty). Tarkistetut kuvat:
+  SHOT30, SHOT44 ja SHOT45. Testit käyttävät HUOLTO.TST:tä eivätkä
+  koske pelaajan HUOLTO.SAV-tiedostoon.
+- Aloitus- ja Esc-valikkojen näppäilyä, LOPETA-valintaa,
+  uudelleenkäynnistystä ja tallennuksen syntymistä oikeassa
+  pelisilmukassa ei voi testata automaattisesti; pyydä käyttäjää
+  kokeilemaan pelaamalla.
 
-- 0.16.0 Tallennus ja lataus: tiedosto HUOLTO.SAV (yksi tallennus),
-  aloitusvalikko (UUSI PELI / JATKA PELIA / LOPETA), Esc-valikkoon
-  TALLENNA PELI ja automaattinen tallennus yön alussa. Uusi moduuli
-  save.c/save.h sekä tilannekuvat shift-, heating-, world- ja
-  player-moduuleihin. Tallennus sisältää myös DEFS-rivin
-  (tehtäväpaikkojen vikatyypit 0–9) ja yhdeksän HEAT-arvoa.
+## Seuraava vaihe: usean yön kampanja (0.17.0)
+
+Tallennus ja lataus (0.16.0) on tehty. Seuraavaksi toteutetaan
+usean yön kampanja 0.17.0 suunnitelman
+[Useampi yö ja tallennus](muistiot/useampi-yo.md) mukaan.
+Käyttäjän valinnat (2026-12-23): kolme yötä, 1000 €/yö
+siirtyvällä säästöllä, automaattinen tallennus yön alussa +
+TALLENNA PELI Esc-valikosta, uusia vikoja öille 2 ja 3 sekä
+väsymys pois.
+
 - 0.17.0 Useampi yö: kolme yötä samassa talossa, yönumero ja
   yhteenveto, budjetin ja hoitamattomien tehtävien siirto
   seuraavalle yölle, yön päättäminen shift_finish_night()- ja
@@ -188,16 +240,18 @@ sekä väsymys pois. Suunnitelman pääkohdat:
   ks. suunnitelma).
 - Uusien vikojen ehdotus (U1 säätöventtiili jumissa, U2 paluuveden
   anturi 45 C, U3 ulkoanturi -25 C, U4 käyttövesianturi 22 C /
-  vesi 75 C) odottaa käyttäjän vahvistusta. Jos käyttäjä muuttaa
-  ehdotusta, päivitä suunnitelma ennen toteutusta.
+  vesi 75 C) odottaa käyttäjän vahvistusta. U2–U4:n lämpötekniikka
+  on jo heating.c:ssä; 0.17.0 lisää tehtävät, vikatyypit 6–9 ja
+  yönvaihdon. Jos käyttäjä muuttaa ehdotusta, päivitä suunnitelma
+  ennen toteutusta.
 
-Kun käyttäjä on vahvistanut uusien vikojen ehdotuksen, toteuta ensin
-0.16.0 (tallennus ja lataus) ja sitten 0.17.0 (useampi yö). Testaa
-(make, HUOLTO.EXE test, HUOLTO.EXE shots), committaa ja
-pushaa samaan työhaaraan (freebuff/07f49c24e966222862f0575a).
-PR #6 on avoinna:
-https://github.com/Tenuke/Huoltomies-Yovuoro/pull/6
-Pidä PR #6 avoinna, kunnes käyttäjä on tyytyväinen, ja kysy sitten
+Kun käyttäjä on vahvistanut uusien vikojen ehdotuksen ja 0.16.0 on
+hyväksytty, toteuta 0.17.0 samaan työhaaraan
+(freebuff/07f49c24e966222862f0575a-016). Testaa (make,
+HUOLTO.EXE test, HUOLTO.EXE shots), committaa ja pushaa. PR #7 on
+avoinna:
+https://github.com/Tenuke/Huoltomies-Yovuoro/pull/7
+Pidä PR #7 avoinna, kunnes käyttäjä on tyytyväinen, ja kysy sitten
 varmistus päähaaraan yhdistämisestä.
 
 Muut kehityssuunnat (äänten viilaus ja anturiviat vaihe 3) jäävät
@@ -211,7 +265,7 @@ odottamaan myöhempää vaihetta (muistiot/jatkokehitys.md).
   ja muistiot/tekniikka.md (muutosloki).
 - Testaa: `make WATCOM=...` ilman varoituksia, DOSBox-Stagingilla
   `HUOLTO.EXE test` (TEST OK) ja `HUOLTO.EXE shots` (SHOTS OK,
-  43 kuvaa).
+  45 kuvaa).
 - Liikkumista, ovien käyttöä, mittarinäkymän L-näppäintä, paneelien
   toimintoja ja ääniä ei voi testata automaattisesti kunnolla; kerro se
   rehellisesti ja pyydä käyttäjää kokeilemaan pelaamalla.

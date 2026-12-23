@@ -16,6 +16,82 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.16.0 - 2026-12-23
+-------------------
+
+Tallennus ja lataus.
+
+- save.h/save.c: uusi moduuli. Tallennus tiedostoon HUOLTO.SAV
+  (tekstimuoto, otsikko HUOLTO-SAVE 1, rivit NIGHT, ELAPSED,
+  PUMP_STOP, BUDGET_LEFT, BUDGET_SPENT, SPENT_TOTAL, HANDLED_TOTAL,
+  DEFS, kuusi TASK-rivia, HEAT, WORLD, PLAYER ja END). Kirjoitus
+  ensin tiedostoon HUOLTO.TMP; vasta onnistuneen kirjoituksen
+  jalkeen vanha HUOLTO.SAV poistetaan ja uusi nimetetaan uudelleen.
+  Virheessa vanha tallennus jaa paikalleen. Toiminnot: save_game,
+  save_load, save_valid, save_clear, save_set_file ja
+  save_error_text. Muoto sisaltaa jo 0.17.0:n kentat (yo, DEFS,
+  carried, kokonaisluvut).
+- shift.c/shift.h: ShiftState, shift_get_state ja shift_set_state
+  (tarkistaa arvot, palauttaa 1/0; nollaa nopean kellon ja
+  last_real-ajan). Budjettilaskenta muutettu long-tyyppiseksi
+  (16-bittisen intin raja). Uudet nollatut kentat: yo, budjettia
+  jaljella, kokonaiskulut, hoidetut yhteensa, vikatyypit ja
+  siirretyt tehtavat. SHIFT_NIGHTS 3 ja SHIFT_ELAPSED_MAX 479.
+- heating.c/heating.h: HeatingState, heating_get_state ja
+  heating_set_state. Paluuveden anturivika
+  (heating_set_return_sensor_fault, heating_return_sensor_fault):
+  anturi jumissa 45 C:ssa, automaatio laskee menoveden tavoitteen
+  35 C:een, todellinen meno/paluu 35/31 C, venttiili 15 %.
+  Ulkoanturin tila 0/1/2 (heating_set_outdoor_sensor_mode): tila 2
+  naky -25 C, tavoite 58 C, meno/paluu 58/54 C, venttiili 9 %.
+  Kayttovesianturin tila 0/1/2 (heating_set_dhw_sensor_mode): tila
+  2 naky 75 C (automaatio 75 C, todellinen vesi 75 C). Vanhat
+  asetusfunktiot toimivat edelleen (tila 1/0). Patteriventtiilin
+  tila palautetaan heating_set_radiator_valve_open-funktiolla.
+- world.c/world.h: WorldState, world_get_state, world_set_state ja
+  world_reset (uusi peli nollaa tyokalukarryn ja inventaarion).
+- player.c/player.h: player_place(x, y, dir).
+- map.c/map.h: map_room_is_solid(room, col, row), jolla tallennetun
+  hahmon sijainti tarkistetaan lattialla ilman huoneen vaihtoa.
+- main.c: HUOLTO.EXE:n versio 0.16.0. Aloitusvalikko (UUSI PELI /
+  JATKA PELIA / LOPETA; JATKA PELIA vain, jos save_valid on tosi).
+  Uusi peli aloittaa yon 1 alusta ja tallentaa automaattisesti;
+  virheessa ilmoitus "TALLENNUS EPAONNISTUI. TARKISTA LEVY JA
+  KANSIO." ja Enter jatkaa. Vanhan tallennuksen paalle kysytaan
+  vahvistus (ENTER = KYLLA, ESC = EI). JATKA PELIA lataa tilan ja
+  palaa virheessa aloitusvalikkoon. Esc-valikko: JATKA / TALLENNA
+  PELI / LOPETA; TALLENNA PELI nayttaa "PELI TALLENNETTU." tai
+  virheen, ja valikko muistuttaa tallentamisesta. Yhteenvedon
+  sulkemisen jalkeen tallennus poistetaan. Lataus piirtaa huoneen,
+  hahmon ja alapalkin tallennetusta tilasta.
+- Makefile: build/save.obj ja medium-malli (-mm) small-mallin
+  sijaan, koska ohjelmakoodi ylitti 64 kt:n rajan (uusi moduuli,
+  tilannekuvat ja tallennustestit). 14 moduulia.
+- main.c testit: uusi rivi "TEST save=1". Testit kayttavat
+  tiedostoa HUOLTO.TST ja poistavat sen. Ne tarkistavat osittaisen
+  tilan tallennuksen ja latauksen (aika, patteri, lampomittari,
+  kirjaus, kaksi tilausta, budjetti, huone, sijainti ja suunta),
+  tiedoston sisallon (DEFS 0 1 2 3 4 5 ja yhdeksan HEAT-arvoa),
+  uudet anturitilat (U2, U3, U4), puuttuvan ja rikkinaisen
+  tiedoston (vaara otsikko, tuntematon rivi, puuttuva END, vaara
+  arvo, puuttuva DEFS-rivi, vaara tai kahdesti oleva vikakoodi,
+  anturitila 3), save_valid/save_clear-toiminnot, kirjoitusvirheen
+  kelvottomalla polulla (vanha tallennus ei muutu) ja uuden pelin
+  nollauksen.
+- Kuvat: SHOT30 paivitetty (Esc-valikko: JATKA, TALLENNA PELI,
+  LOPETA). Uudet SHOT44 (aloitusvalikko tallennuksen kanssa) ja
+  SHOT45 (Esc-valikko tallennusviestilla "PELI TALLENNETTU.").
+  Suunnitelman SHOT31 ja SHOT32 siirtyivat kuviksi SHOT44 ja SHOT45,
+  koska 0.15.0 kaytti kuvat 31-43. Yhteensa 45 kuvaa.
+
+Testattu: Open Watcom -kaannos ilman varoituksia (14 moduulia,
+medium-malli -mm). DOSBox-Stagingilla TEST OK (uusi rivi
+"TEST save=1") ja SHOTS OK (45 kuvaa). Kuvat SHOT30, SHOT44 ja
+SHOT45 tarkistettiin. Aloitus- ja Esc-valikkojen nappailyta,
+lopetusta ja uudelleenkaynnistysta ei voi testata automaattisesti;
+pyydetaan kayttajaa kokeilemaan pelaamalla (tallenna Esc-valikosta,
+lopeta, kaynnista uudelleen ja jatka tallennuksesta).
+
 0.15.0 - 2026-12-23
 -------------------
 

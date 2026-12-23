@@ -12,6 +12,7 @@
 #include "shift.h"
 #include "shift_view.h"
 #include "audio.h"
+#include "save.h"
 
 #define PLAYER_SPEED 4
 #define MOVE_STEP    2   /* pixels drawn per frame while a key repeats */
@@ -21,7 +22,7 @@
 #define FAST_STEP    (MOVE_STEP * FAST_FACTOR)
 #define FAST_KEY_STEP (KEY_STEP * FAST_FACTOR)
 #define FAST_PENDING (MOVE_PENDING * FAST_FACTOR)
-#define GAME_VERSION "0.15.0"
+#define GAME_VERSION "0.16.0"
 
 static const char *HUD_TEXT = "M=TEHTAVAT I=INVENTAARIO K=KIRJAUS ESC=VALIKKO";
 static char hud_shown[64] = "";
@@ -350,34 +351,283 @@ static int check_pro_events(void)
     return shown;
 }
 
-static void draw_menu(int sel)
+static void center_text(int y, const char *text, unsigned char color,
+                        int scale)
 {
-    ui_panel(180, 120, 280, 220, "VALIKKO");
-    ui_text(208, 180, ">", sel == 0 ? UI_TITLE : UI_BG);
-    ui_text(232, 180, "JATKA", UI_TEXT);
-    ui_text(208, 212, ">", sel == 1 ? UI_TITLE : UI_BG);
-    ui_text(232, 212, "LOPETA", UI_TEXT);
-    font_draw_text(239, 252, "SHIFT + NUOLI = NOPEA LIIKE", UI_HINT, 1);
-    font_draw_text(269, 268, "F = NOPEA AIKA x8", UI_HINT, 1);
-    ui_text(231, 306, "ENTER = VALITSE", UI_HINT);
+    font_draw_text((VGA_WIDTH - font_text_width(text, scale)) / 2, y, text,
+                   color, scale);
+}
+
+/* Esc menu: JATKA / TALLENNA PELI / LOPETA. A message line shows the
+   result of the last save. */
+static void draw_menu(int sel, const char *message)
+{
+    ui_panel(160, 40, 320, 336, "VALIKKO");
+    ui_text(188, 104, ">", sel == 0 ? UI_TITLE : UI_BG);
+    ui_text(212, 104, "JATKA", UI_TEXT);
+    ui_text(188, 138, ">", sel == 1 ? UI_TITLE : UI_BG);
+    ui_text(212, 138, "TALLENNA PELI", UI_TEXT);
+    ui_text(188, 172, ">", sel == 2 ? UI_TITLE : UI_BG);
+    ui_text(212, 172, "LOPETA", UI_TEXT);
+    if (message != 0 && message[0] != 0)
+        center_text(208, message, UI_TITLE, 2);
+    center_text(250, "SHIFT + NUOLI = NOPEA LIIKE", UI_HINT, 1);
+    center_text(266, "F = NOPEA AIKA x8", UI_HINT, 1);
+    center_text(286, "MUISTA TALLENTAA ENNEN LOPETUSTA.", UI_HINT, 1);
+    center_text(340, "ENTER = VALITSE", UI_HINT, 1);
 }
 
 /* Returns 1 if the player chose to quit. */
 static int run_menu(void)
 {
     int key, sel;
+    char msg[40];
 
     sel = 0;
+    msg[0] = 0;
     for (;;) {
-        draw_menu(sel);
+        draw_menu(sel, msg);
         key = ui_wait_key();
-        if (key == KEY_UP || key == KEY_DOWN)
-            sel = 1 - sel;
-        else if (key == KEY_ENTER)
-            return sel;
+        if (key == KEY_UP)
+            sel = (sel == 0) ? 2 : sel - 1;
+        else if (key == KEY_DOWN)
+            sel = (sel == 2) ? 0 : sel + 1;
         else if (key == KEY_ESC)
             return 0;
+        else if (key == KEY_ENTER) {
+            if (sel == 0)
+                return 0;
+            if (sel == 1) {
+                if (save_game())
+                    strcpy(msg, "PELI TALLENNETTU.");
+                else
+                    strcpy(msg, save_error_text());
+            } else {
+                return 1;
+            }
+        }
     }
+}
+
+/* Start menu shown before the first night: UUSI PELI, JATKA PELIA
+   (only when a valid save exists) and LOPETA. */
+static void draw_start_menu(int sel, int can_continue)
+{
+    int i, count, y;
+    const char *label;
+
+    video_clear(0);
+    center_text(56, "HUOLTOMIES - YOVUORO", UI_TITLE, 2);
+    center_text(88, "KERROSTALON YOVUORO", UI_HINT, 1);
+    ui_panel(150, 130, 340, 236, "PAAVALIKKO");
+    count = can_continue ? 3 : 2;
+    for (i = 0; i < count; ++i) {
+        if (i == 0)
+            label = "UUSI PELI";
+        else if (can_continue && i == 1)
+            label = "JATKA PELIA";
+        else
+            label = "LOPETA";
+        y = 194 + i * 36;
+        ui_text(192, y, ">", i == sel ? UI_TITLE : UI_BG);
+        ui_text(216, y, label, UI_TEXT);
+    }
+    center_text(392, "YLOS/ALAS = VALITSE   ENTER = VAHVISTA", UI_HINT, 1);
+    center_text(412, "ESC = LOPETA", UI_HINT, 1);
+}
+
+/* Returns 0 = new game, 1 = continue, 2 = quit. */
+static int run_start_menu(void)
+{
+    int key, sel, can, count;
+
+    can = save_valid();
+    count = can ? 3 : 2;
+    sel = can ? 1 : 0;
+    for (;;) {
+        draw_start_menu(sel, can);
+        key = ui_wait_key();
+        if (key == KEY_UP)
+            sel = (sel + count - 1) % count;
+        else if (key == KEY_DOWN)
+            sel = (sel + 1) % count;
+        else if (key == KEY_ESC)
+            return 2;
+        else if (key == KEY_ENTER) {
+            if (!can)
+                return (sel == 0) ? 0 : 2;
+            return sel;
+        }
+    }
+}
+
+static void notice_show(const char *title, const char *line1,
+                        const char *line2)
+{
+    int key;
+
+    video_clear(0);
+    ui_panel(40, 150, 560, 170, title);
+    center_text(200, line1, UI_TEXT, 2);
+    if (line2 != 0 && line2[0] != 0)
+        center_text(230, line2, UI_HINT, 2);
+    center_text(292, "ENTER = JATKA", UI_TITLE, 1);
+    for (;;) {
+        key = ui_wait_key();
+        if (key == KEY_ENTER || key == KEY_ESC)
+            return;
+    }
+}
+
+static int confirm_new_game(void)
+{
+    int key;
+
+    video_clear(0);
+    ui_panel(40, 140, 560, 200, "UUSI PELI");
+    center_text(194, "ALOITA UUSI PELI?", UI_TEXT, 2);
+    center_text(228, "VANHA TALLENNUS POISTETAAN.", UI_HINT, 2);
+    center_text(290, "ENTER = KYLLA   ESC = EI", UI_TITLE, 1);
+    for (;;) {
+        key = ui_wait_key();
+        if (key == KEY_ENTER)
+            return 1;
+        if (key == KEY_ESC)
+            return 0;
+    }
+}
+
+/* Choose and start a new game or load a saved game. Returns 0 if the
+   player chose LOPETA. */
+static int start_session(void)
+{
+    int choice;
+
+    for (;;) {
+        choice = run_start_menu();
+        if (choice == 2)
+            return 0;
+        if (choice == 1) {
+            if (save_load())
+                return 1;
+            notice_show("TALLENNUS", "TALLENNUS EI KELPAA.", "");
+            continue;
+        }
+        if (save_valid()) {
+            if (!confirm_new_game())
+                continue;
+            save_clear();
+        }
+        shift_init();
+        world_reset();
+        map_set_room(ROOM_HEAT);
+        player_init(2, 2);
+        player_set_dir(DIR_DOWN);
+        if (!save_game())
+            notice_show("TALLENNUS", "TALLENNUS EPAONNISTUI.",
+                        "TARKISTA LEVY JA KANSIO.");
+        return 1;
+    }
+}
+
+static int shift_states_equal(const ShiftState *a, const ShiftState *b)
+{
+    int i;
+
+    if (a->night != b->night || a->elapsed_min != b->elapsed_min ||
+        a->next_pump_stop != b->next_pump_stop ||
+        a->budget_left != b->budget_left ||
+        a->budget_spent != b->budget_spent ||
+        a->spent_total != b->spent_total ||
+        a->handled_total != b->handled_total)
+        return 0;
+    for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
+        if (a->defs[i] != b->defs[i] ||
+            a->log_opt[i] != b->log_opt[i] ||
+            a->report_acked[i] != b->report_acked[i] ||
+            a->order_state[i] != b->order_state[i] ||
+            a->order_arrive[i] != b->order_arrive[i] ||
+            a->order_finish[i] != b->order_finish[i] ||
+            a->order_price[i] != b->order_price[i] ||
+            a->pro_event_pending[i] != b->pro_event_pending[i] ||
+            a->carried[i] != b->carried[i])
+            return 0;
+    }
+    return 1;
+}
+
+static int heating_states_equal(const HeatingState *a, const HeatingState *b)
+{
+    return a->pump_stopped == b->pump_stopped &&
+           a->pump_noise_fault == b->pump_noise_fault &&
+           a->pressure_fault == b->pressure_fault &&
+           a->valve_stuck == b->valve_stuck &&
+           a->supply_sensor_fault == b->supply_sensor_fault &&
+           a->return_sensor_fault == b->return_sensor_fault &&
+           a->outdoor_sensor_mode == b->outdoor_sensor_mode &&
+           a->dhw_sensor_mode == b->dhw_sensor_mode &&
+           a->radiator_valve_open == b->radiator_valve_open;
+}
+
+static int world_states_equal(const WorldState *a, const WorldState *b)
+{
+    return a->cart_used == b->cart_used &&
+           a->has_thermometer == b->has_thermometer;
+}
+
+static int test_file_has(const char *needle)
+{
+    FILE *f;
+    char buf[1024];
+    int n;
+
+    f = fopen("HUOLTO.TST", "rb");
+    if (f == 0)
+        return 0;
+    n = (int)fread(buf, 1, sizeof(buf) - 1, f);
+    fclose(f);
+    buf[n] = 0;
+    return strstr(buf, needle) != 0;
+}
+
+static int test_file_replace(const char *from, const char *to)
+{
+    FILE *f;
+    char buf[1024];
+    char out[1024];
+    int n, i, j, k, flen, tlen;
+    char *pos;
+
+    f = fopen("HUOLTO.TST", "rb");
+    if (f == 0)
+        return 0;
+    n = (int)fread(buf, 1, sizeof(buf) - 1, f);
+    fclose(f);
+    buf[n] = 0;
+    pos = strstr(buf, from);
+    if (pos == 0)
+        return 0;
+    i = (int)(pos - buf);
+    flen = (int)strlen(from);
+    tlen = (int)strlen(to);
+    if (n - flen + tlen >= (int)sizeof(out))
+        return 0;
+    for (j = 0; j < i; ++j)
+        out[j] = buf[j];
+    for (k = 0; k < tlen; ++k)
+        out[j + k] = to[k];
+    j += tlen;
+    for (k = i + flen; k < n; ++k)
+        out[j++] = buf[k];
+    out[j] = 0;
+    f = fopen("HUOLTO.TST", "wb");
+    if (f == 0)
+        return 0;
+    if (fputs(out, f) == EOF) {
+        fclose(f);
+        return 0;
+    }
+    return fclose(f) == 0;
 }
 
 static int door_matches(int room, int col, int row, int want_room,
@@ -413,6 +663,11 @@ static void run_test(void)
     int sensor_ok, pipes_ok, task4_ok, sensor_note;
     int sensor2_ok, task56_ok, order_try;
     int fast_ok, move_pending, move_fast;
+    int save_ok;
+    static ShiftState exp_ss, got_ss;
+    static HeatingState exp_hs, got_hs;
+    static WorldState exp_ws, got_ws;
+    int exp_room, exp_x, exp_y, exp_dir;
     const char *restart_label;
     const char *restart_text;
     char clk[8];
@@ -1741,6 +1996,200 @@ static void run_test(void)
                 shift_order_price(5) == 110;
     shift_init();
 
+    /* 0.16.0: save and load. Tests use HUOLTO.TST and delete it. */
+    save_ok = 1;
+    save_set_file("HUOLTO.TST");
+    save_clear();
+    save_ok = save_ok && save_valid() == 0;
+
+    /* Partial state: time, fixed radiator, thermometer, log entry,
+       two orders, budget and a room change. */
+    shift_init();
+    heating_init();
+    world_reset();
+    map_set_room(ROOM_HEAT);
+    player_init(2, 2);
+    player_set_dir(DIR_DOWN);
+    save_ok = save_ok && world_use_object(world_object_at(4, 10)) == 1;
+    shift_advance_minutes(47);
+    shift_ack_report(0);
+    shift_ack_report(1);
+    shift_ack_report(2);
+    heating_open_radiator_valve();
+    shift_log_task(1, 1);
+    order_try = shift_order_do(1);
+    save_ok = save_ok && order_try == 1;
+    order_try = shift_order_do(2);
+    save_ok = save_ok && order_try == 1;
+    heating_set_pump_stopped(0);
+    heating_set_pump_noise(1);
+    heating_set_pressure_fault(1);
+    heating_set_valve_stuck(0);
+    heating_set_supply_sensor_fault(1);
+    heating_set_return_sensor_fault(1);
+    heating_set_outdoor_sensor_mode(1);
+    heating_set_dhw_sensor_mode(2);
+    heating_set_radiator_valve_open(1);
+    map_set_room(ROOM_APT12);
+    player_init(9, 10);
+    player_set_dir(DIR_UP);
+    shift_toggle_time_fast();
+
+    shift_get_state(&exp_ss);
+    heating_get_state(&exp_hs);
+    world_get_state(&exp_ws);
+    exp_room = map_room();
+    exp_x = player_x();
+    exp_y = player_y();
+    exp_dir = player_dir();
+    save_ok = save_ok && exp_ss.elapsed_min == 50 &&
+              exp_ss.budget_left == 510 && exp_ss.budget_spent == 490;
+    save_ok = save_ok && save_game() == 1 && save_valid() == 1;
+    save_ok = save_ok && test_file_has("HUOLTO-SAVE 1\n") &&
+              test_file_has("BUDGET_LEFT 510\n") &&
+              test_file_has("BUDGET_SPENT 490\n") &&
+              test_file_has("DEFS 0 1 2 3 4 5\n") &&
+              test_file_has("TASK 1 1 1 1 110 230 190 0 0\n") &&
+              test_file_has("TASK 2 -1 1 1 110 260 300 0 0\n") &&
+              test_file_has("HEAT 0 1 1 0 1 1 1 2 1\n") &&
+              test_file_has("WORLD 1 1\n") &&
+              test_file_has("PLAYER 18 292 324 0\n") &&
+              test_file_has("\nEND\n");
+
+    /* Reset everything, then load the saved state back. */
+    shift_init();
+    heating_init();
+    world_reset();
+    map_set_room(ROOM_HEAT);
+    player_init(2, 2);
+    player_set_dir(DIR_DOWN);
+    save_ok = save_ok && world_has_thermometer() == 0 &&
+              shift_minutes_elapsed() == 0 &&
+              heating_return_sensor_fault() == 0;
+    save_ok = save_ok && save_load() == 1;
+    shift_get_state(&got_ss);
+    heating_get_state(&got_hs);
+    world_get_state(&got_ws);
+    save_ok = save_ok && shift_states_equal(&exp_ss, &got_ss) &&
+              heating_states_equal(&exp_hs, &got_hs) &&
+              world_states_equal(&exp_ws, &got_ws) &&
+              map_room() == exp_room && player_x() == exp_x &&
+              player_y() == exp_y && player_dir() == exp_dir &&
+              shift_time_fast() == 0 && save_error_text()[0] == 0;
+    save_ok = save_ok && heating_dhw_temp() == 75 &&
+              heating_auto_dhw_temp() == 75 &&
+              heating_auto_return_temp() == 45 &&
+              heating_auto_outdoor_temp() == 10 &&
+              world_has_thermometer() == 1 && save_valid() == 1;
+
+    /* Missing save file: load fails and state stays as it was. */
+    save_clear();
+    save_ok = save_ok && save_valid() == 0;
+    save_ok = save_ok && save_load() == 0 &&
+              strcmp(save_error_text(), "TALLENNUS EI KELPAA.") == 0 &&
+              shift_minutes_elapsed() == 50 && map_room() == ROOM_APT12 &&
+              player_x() == exp_x && player_y() == exp_y &&
+              player_dir() == exp_dir && world_has_thermometer() == 1;
+
+    /* New sensor modes: outdoor -25 C, return sensor stuck and hot
+       water sensor showing 75 C. */
+    heating_init();
+    heating_set_outdoor_sensor_mode(2);
+    save_ok = save_ok && heating_auto_outdoor_temp() == -25 &&
+              heating_auto_supply_target() == 58 &&
+              heating_supply_temp() == 58 && heating_return_temp() == 54 &&
+              heating_valve_position() == 9;
+    heating_init();
+    heating_set_return_sensor_fault(1);
+    save_ok = save_ok && heating_return_sensor_fault() == 1 &&
+              heating_auto_return_temp() == 45 &&
+              heating_auto_supply_target() == 35 &&
+              heating_supply_temp() == 35 && heating_return_temp() == 31 &&
+              heating_valve_position() == 15;
+    heating_init();
+    heating_set_dhw_sensor_mode(2);
+    save_ok = save_ok && heating_dhw_temp() == 75 &&
+              heating_auto_dhw_temp() == 75 &&
+              heating_dhw_target_temp() == 58;
+    heating_init();
+
+    /* Corrupted save files are rejected and leave the current state
+       untouched. Start from a simple state and rewrite the valid save
+       before each corruption. */
+    shift_init();
+    world_reset();
+    map_set_room(ROOM_HEAT);
+    player_init(2, 2);
+    player_set_dir(DIR_UP);
+    shift_advance_minutes(12);
+    save_ok = save_ok && save_game() == 1;
+
+    save_ok = save_ok && save_game() == 1 &&
+              test_file_replace("HUOLTO-SAVE 1", "HUOLTO-SAVE 2") &&
+              save_valid() == 0 && save_load() == 0 &&
+              strcmp(save_error_text(), "TALLENNUS EI KELPAA.") == 0;
+    save_ok = save_ok && shift_minutes_elapsed() == 12 &&
+              map_room() == ROOM_HEAT && player_x() == 68 &&
+              player_y() == 68;
+
+    save_ok = save_ok && save_game() == 1 &&
+              test_file_replace("NIGHT 1", "HOUR 1") &&
+              save_valid() == 0 && save_load() == 0 &&
+              shift_minutes_elapsed() == 12;
+
+    save_ok = save_ok && save_game() == 1 &&
+              test_file_replace("\nEND\n", "\n") &&
+              save_valid() == 0 && save_load() == 0 &&
+              shift_minutes_elapsed() == 12;
+
+    save_ok = save_ok && save_game() == 1 &&
+              test_file_replace("PUMP_STOP 240", "PUMP_STOP 40000") &&
+              save_valid() == 0 && save_load() == 0 &&
+              shift_minutes_elapsed() == 12;
+
+    save_ok = save_ok && save_game() == 1 &&
+              test_file_replace("DEFS 0 1 2 3 4 5\n", "") &&
+              save_valid() == 0 && save_load() == 0 &&
+              shift_minutes_elapsed() == 12;
+
+    save_ok = save_ok && save_game() == 1 &&
+              test_file_replace("DEFS 0 1 2 3 4 5", "DEFS 0 1 2 3 4 10") &&
+              save_valid() == 0 && save_load() == 0 &&
+              shift_minutes_elapsed() == 12;
+
+    save_ok = save_ok && save_game() == 1 &&
+              test_file_replace("DEFS 0 1 2 3 4 5", "DEFS 0 1 2 3 4 4") &&
+              save_valid() == 0 && save_load() == 0 &&
+              shift_minutes_elapsed() == 12;
+
+    save_ok = save_ok && save_game() == 1 &&
+              test_file_replace("HEAT 0 1 1 0 1 0 1 1 0",
+                                "HEAT 0 1 1 0 1 0 3 1 0") &&
+              save_valid() == 0 && save_load() == 0 &&
+              shift_minutes_elapsed() == 12 && map_room() == ROOM_HEAT &&
+              player_x() == 68 && player_y() == 68 && player_dir() == DIR_UP;
+
+    /* Write error: an invalid path fails and leaves the valid save
+       file untouched. */
+    save_ok = save_ok && save_game() == 1 && save_valid() == 1;
+    save_set_file("EI_OLE\\HUOLTO.SAV");
+    save_ok = save_ok && save_game() == 0 &&
+              strcmp(save_error_text(), "TALLENNUS EPAONNISTUI.") == 0;
+    save_set_file("HUOLTO.TST");
+    save_ok = save_ok && save_valid() == 1 && save_load() == 1 &&
+              shift_minutes_elapsed() == 12 && map_room() == ROOM_HEAT &&
+              player_x() == 68 && player_y() == 68 &&
+              player_dir() == DIR_UP;
+    save_clear();
+    save_ok = save_ok && save_valid() == 0;
+    save_set_file("HUOLTO.SAV");
+    shift_init();
+    heating_init();
+    world_reset();
+    map_set_room(ROOM_HEAT);
+    player_init(2, 2);
+    player_set_dir(DIR_DOWN);
+
     /* Test image: heat distribution room, player facing the door. */
     map_set_room(ROOM_HEAT);
     player_init(2, 10);
@@ -1803,6 +2252,7 @@ static void run_test(void)
     printf("TEST sensors2=%d task56=%d (want 1 1)\n",
            sensor2_ok, task56_ok);
     printf("TEST fast=%d (want 1)\n", fast_ok);
+    printf("TEST save=%d (want 1)\n", save_ok);
     if (x_wall == 520 && y_wall == 328 && y_block == 72 &&
         front == 0 && picked1 == 1 && count1 == 1 &&
         picked2 == 0 && count2 == 1 && thermo_ok && measure_ok &&
@@ -1816,7 +2266,7 @@ static void run_test(void)
         reports_ok && pro_price_ok && pro_order_ok && pro_done_ok &&
         pro_cancel_ok && pro_budget_ok && pro_pump_ok && pro_rad_ok &&
         pro_note_ok && sensor_ok && pipes_ok && task4_ok &&
-        sensor2_ok && task56_ok && fast_ok)
+        sensor2_ok && task56_ok && fast_ok && save_ok)
         printf("TEST OK\n");
     else
         printf("TEST FAIL\n");
@@ -1840,9 +2290,9 @@ static void run_shots(void)
     video_save_raw("SHOT29.RAW");
     shift_init();
 
-    /* Menu with the movement and clock hints. */
+    /* Esc menu with the movement and clock hints. */
     draw_room();
-    draw_menu(0);
+    draw_menu(0, "");
     video_save_raw("SHOT30.RAW");
 
     draw_room();
@@ -2084,6 +2534,18 @@ static void run_shots(void)
     draw_room();
     video_save_raw("SHOT43.RAW");
 
+    /* 0.16.0: start menu with a save (JATKA PELIA visible) and the
+       Esc menu with TALLENNA PELI and the saved message. */
+    draw_start_menu(1, 1);
+    video_save_raw("SHOT44.RAW");
+
+    map_set_room(ROOM_HEAT);
+    player_init(2, 10);
+    player_set_dir(DIR_DOWN);
+    draw_room();
+    draw_menu(1, "PELI TALLENNETTU.");
+    video_save_raw("SHOT45.RAW");
+
     map_set_room(ROOM_HEAT);
     video_set_mode(0x03);
     printf("SHOTS OK\n");
@@ -2111,9 +2573,11 @@ int main(int argc, char *argv[])
     video_set_mode(0x12);
     input_init();
     audio_init();
-    shift_init();
-    map_set_room(ROOM_HEAT);
-    player_init(2, 2);
+    if (!start_session()) {
+        audio_shutdown();
+        video_set_mode(0x03);
+        return 0;
+    }
     draw_room();
 
     while (running) {
@@ -2123,6 +2587,7 @@ int main(int argc, char *argv[])
         if (shift_is_over()) {
             audio_shutdown();
             summary_view_show();
+            save_clear();
             break;
         }
         if (check_reports())

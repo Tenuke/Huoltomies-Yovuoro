@@ -6,20 +6,28 @@
 
 /* Shift: 22:00 -> 06:00. One real second is one game minute (8 min real). */
 #define SHIFT_START_MIN  (22 * 60)
-#define SHIFT_END_MIN    480      /* 22:00 -> 06:00 */
+#define SHIFT_END_MIN    (SHIFT_ELAPSED_MAX + 1) /* 22:00 -> 06:00 */
 #define PUMP_STOP_MIN    240      /* noisy pump stops at 02:00 */
 #define PUMP_RESTART_MIN 120      /* time to the next stop after a restart */
 #define NO_MORE_STOP     30000    /* fits in 16-bit int */
 
 static unsigned long last_real;
 static int time_fast;
+static int night;
 static int elapsed_min;
 static int next_pump_stop;
 static int log_opt[SHIFT_TASK_COUNT];
 static int report_acked[SHIFT_TASK_COUNT];
+static int task_defs[SHIFT_TASK_COUNT];
+static int carried[SHIFT_TASK_COUNT];
 
-/* Professionals: order state, schedule, charged price and budget. */
-static int budget_spent;
+/* Professionals: order state, schedule, charged price and budget.
+   Budget values are long so a save can carry values up to 100000
+   even on 16-bit DOS. */
+static long budget_left;
+static long budget_spent;
+static long spent_total;
+static int handled_total;
 static int order_state[SHIFT_TASK_COUNT];
 static int order_arrive[SHIFT_TASK_COUNT];
 static int order_finish[SHIFT_TASK_COUNT];
@@ -160,10 +168,15 @@ void shift_init(void)
 
     last_real = (unsigned long)time(0);
     time_fast = 0;
+    night = 1;
     elapsed_min = 0;
     next_pump_stop = PUMP_STOP_MIN;
+    budget_left = SHIFT_BUDGET_START;
     budget_spent = 0;
+    spent_total = 0;
+    handled_total = 0;
     for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
+        task_defs[i] = i;
         log_opt[i] = -1;
         report_acked[i] = 0;
         order_state[i] = SHIFT_ORDER_NONE;
@@ -171,6 +184,7 @@ void shift_init(void)
         order_finish[i] = -1;
         order_price[i] = 0;
         pro_event_pending[i] = 0;
+        carried[i] = 0;
     }
 }
 
@@ -588,14 +602,14 @@ int shift_budget_start(void)
     return SHIFT_BUDGET_START;
 }
 
-int shift_budget_spent(void)
+long shift_budget_spent(void)
 {
     return budget_spent;
 }
 
-int shift_budget_left(void)
+long shift_budget_left(void)
 {
-    return SHIFT_BUDGET_START - budget_spent;
+    return budget_left;
 }
 
 int shift_order_can_order(int task)
@@ -608,7 +622,7 @@ int shift_order_can_order(int task)
         return 0;
     if (task == 0 && heating_radiator_heats())
         return 0;
-    if (shift_pro_price_now(task) > shift_budget_left())
+    if ((long)shift_pro_price_now(task) > budget_left)
         return 0;
     return 1;
 }
@@ -619,6 +633,7 @@ int shift_order_do(int task)
         return 0;
     order_price[task] = shift_pro_price_now(task);
     budget_spent += order_price[task];
+    budget_left -= order_price[task];
     order_arrive[task] = elapsed_min + SHIFT_PRO_ARRIVE_MIN;
     order_finish[task] = order_arrive[task] + pro_work_mins[task];
     order_state[task] = SHIFT_ORDER_ACTIVE;
@@ -638,6 +653,7 @@ int shift_order_cancel(int task)
     if (!shift_order_can_cancel(task))
         return 0;
     budget_spent -= order_price[task];
+    budget_left += order_price[task];
     order_price[task] = 0;
     order_state[task] = SHIFT_ORDER_NONE;
     order_arrive[task] = -1;
@@ -756,8 +772,8 @@ const char *shift_note_text(int index)
     }
     if (budget_spent > 0 && index == n) {
         sprintf(text_buf,
-                "AMMATTILAISKULUT %d EUR, BUDJETTIA JALJELLA %d EUR.",
-                budget_spent, SHIFT_BUDGET_START - budget_spent);
+                "AMMATTILAISKULUT %ld EUR, BUDJETTIA JALJELLA %ld EUR.",
+                budget_spent, budget_left);
         return text_buf;
     }
     return 0;
@@ -779,4 +795,102 @@ const char *shift_grade_text(void)
     if (handled == SHIFT_TASK_COUNT)
         return "TEHTAVAT HOIDETTU. HUOMIOI JALJELLA OLEVAT VIAT.";
     return "OSA TEHTAVISTA JAETTUI AVOIMEEKSI.";
+}
+
+void shift_get_state(ShiftState *state)
+{
+    int i;
+
+    if (state == 0)
+        return;
+    state->night = night;
+    state->elapsed_min = elapsed_min;
+    state->next_pump_stop = next_pump_stop;
+    state->budget_left = budget_left;
+    state->budget_spent = budget_spent;
+    state->spent_total = spent_total;
+    state->handled_total = handled_total;
+    for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
+        state->defs[i] = task_defs[i];
+        state->log_opt[i] = log_opt[i];
+        state->report_acked[i] = report_acked[i];
+        state->order_state[i] = order_state[i];
+        state->order_arrive[i] = order_arrive[i];
+        state->order_finish[i] = order_finish[i];
+        state->order_price[i] = order_price[i];
+        state->pro_event_pending[i] = pro_event_pending[i];
+        state->carried[i] = carried[i];
+    }
+}
+
+int shift_set_state(const ShiftState *state)
+{
+    int i, j;
+
+    if (state == 0)
+        return 0;
+    if (state->night < 1 || state->night > SHIFT_NIGHTS)
+        return 0;
+    if (state->elapsed_min < 0 || state->elapsed_min > SHIFT_ELAPSED_MAX)
+        return 0;
+    if (state->next_pump_stop < 0 || state->next_pump_stop > NO_MORE_STOP)
+        return 0;
+    if (state->budget_left < 0 || state->budget_left > 100000L)
+        return 0;
+    if (state->budget_spent < 0 || state->budget_spent > 100000L)
+        return 0;
+    if (state->spent_total < 0 || state->spent_total > 100000L)
+        return 0;
+    if (state->handled_total < 0 ||
+        state->handled_total > SHIFT_NIGHTS * SHIFT_TASK_COUNT)
+        return 0;
+    for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
+        if (state->defs[i] < 0 || state->defs[i] > 9)
+            return 0;
+        for (j = i + 1; j < SHIFT_TASK_COUNT; ++j)
+            if (state->defs[i] == state->defs[j])
+                return 0;
+    }
+    for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
+        if (state->log_opt[i] < -1 || state->log_opt[i] > 1)
+            return 0;
+        if (state->report_acked[i] < 0 || state->report_acked[i] > 1)
+            return 0;
+        if (state->order_state[i] < SHIFT_ORDER_NONE ||
+            state->order_state[i] > SHIFT_ORDER_DONE)
+            return 0;
+        if (state->order_arrive[i] < -1 || state->order_arrive[i] > 30000)
+            return 0;
+        if (state->order_finish[i] < -1 || state->order_finish[i] > 30000)
+            return 0;
+        if (state->order_price[i] < 0 || state->order_price[i] > 1000)
+            return 0;
+        if (state->pro_event_pending[i] < 0 ||
+            state->pro_event_pending[i] > 1)
+            return 0;
+        if (state->carried[i] < 0 || state->carried[i] > 1)
+            return 0;
+    }
+
+    night = state->night;
+    elapsed_min = state->elapsed_min;
+    next_pump_stop = state->next_pump_stop;
+    budget_left = state->budget_left;
+    budget_spent = state->budget_spent;
+    spent_total = state->spent_total;
+    handled_total = state->handled_total;
+    for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
+        task_defs[i] = state->defs[i];
+        log_opt[i] = state->log_opt[i];
+        report_acked[i] = state->report_acked[i];
+        order_state[i] = state->order_state[i];
+        order_arrive[i] = state->order_arrive[i];
+        order_finish[i] = state->order_finish[i];
+        order_price[i] = state->order_price[i];
+        pro_event_pending[i] = state->pro_event_pending[i];
+        carried[i] = state->carried[i];
+    }
+    time_fast = 0;
+    last_real = (unsigned long)time(0);
+    return 1;
 }

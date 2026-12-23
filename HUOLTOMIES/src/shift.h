@@ -5,6 +5,8 @@
    log and shift summary. Kept separate from graphics. */
 
 #define SHIFT_TASK_COUNT 6
+#define SHIFT_NIGHTS     3    /* campaign length (0.17.0 uses all three) */
+#define SHIFT_ELAPSED_MAX 479 /* last minute of the shift, 22:00 -> 06:00 */
 
 /* Urgency classes of a phone report (the resident's initial estimate). */
 #define SHIFT_URG_NOW    0   /* valiton */
@@ -101,8 +103,8 @@ int shift_order_finish_minute(int task); /* elapsed minutes, -1 if none */
 void shift_order_arrive_time_text(int task, char *buf); /* "HH:MM" */
 void shift_order_finish_time_text(int task, char *buf); /* "HH:MM" */
 int shift_budget_start(void);
-int shift_budget_spent(void);
-int shift_budget_left(void);
+long shift_budget_spent(void);
+long shift_budget_left(void);
 int shift_pending_pro_event(void);       /* task done, popup not seen */
 void shift_ack_pro_event(int task);
 const char *shift_pro_event_line(int task, int line); /* 0, 1 or "" */
@@ -114,5 +116,29 @@ void shift_notify_pump_restarted(void);
 int shift_note_count(void);
 const char *shift_note_text(int index);
 const char *shift_grade_text(void);
+
+/* Full shift state for saving and loading (0.16.0). The format already
+   carries the fields added for the three-night campaign in 0.17.0. */
+typedef struct {
+    int night;
+    int elapsed_min;
+    int next_pump_stop;
+    long budget_left;
+    long budget_spent;
+    long spent_total;
+    int handled_total;
+    int defs[SHIFT_TASK_COUNT];
+    int log_opt[SHIFT_TASK_COUNT];
+    int report_acked[SHIFT_TASK_COUNT];
+    int order_state[SHIFT_TASK_COUNT];
+    int order_arrive[SHIFT_TASK_COUNT];
+    int order_finish[SHIFT_TASK_COUNT];
+    int order_price[SHIFT_TASK_COUNT];
+    int pro_event_pending[SHIFT_TASK_COUNT];
+    int carried[SHIFT_TASK_COUNT];
+} ShiftState;
+
+void shift_get_state(ShiftState *state);
+int shift_set_state(const ShiftState *state);
 
 #endif

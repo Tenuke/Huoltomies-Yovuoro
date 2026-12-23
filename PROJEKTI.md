@@ -31,7 +31,7 @@ käyttäjältä ensin varmistus.
 - [Ammattilaiset](muistiot/ammattilaiset.md) – ammattilaisten hinnat, kestot ja vianrajaus.
 - [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin: äänten viilaus, useampi yö ja tallennus sekä anturiviat ja mittausten ristiintarkistus.
 - [Anturiviat](muistiot/anturiviat.md) – kehityssuunta 3: anturiviat ja mittausten ristiintarkistus (vaiheet 1 ja 2 toteutettu versioissa 0.12.0 ja 0.13.0).
-- [Useampi yö ja tallennus](muistiot/useampi-yo.md) – suunnitelma seuraavasta vaiheesta: tallennus ja lataus (0.16.0) sekä usean yön kampanja (0.17.0). Versio 0.15.0 toteutti koko talon. Käyttäjän valinnat kirjattu 2026-12-23; öiden 2–3 uudet viat (U1–U4) odottavat vahvistusta.
+- [Useampi yö ja tallennus](muistiot/useampi-yo.md) – tallennus ja lataus (0.16.0) toteutettu 2026-12-23; usean yön kampanja (0.17.0) suunniteltu. Käyttäjän valinnat kirjattu 2026-12-23; öiden 2–3 uudet viat (U1–U4) odottavat vahvistusta.
 
 ## Päätökset
 
@@ -300,6 +300,26 @@ vahvistusta:
   hyllyt avaavat saman paneelin, eikä niissä ole toimenpiteitä.
   Pihalla on talon julkisivu, sisäänkäynnit A ja B, lumiset polut,
   puut ja lumiukko. Uudet kuvat SHOT31–SHOT43 (yhteensä 43).
+- Tallennus ja lataus (0.16.0): peli käynnistyy aloitusvalikkoon
+  (UUSI PELI / JATKA PELIA / LOPETA; JATKA PELIA näytetään vain,
+  kun ehjä tallennus on olemassa). Uusi peli aloittaa yön 1 alusta ja
+  tallentaa tilan automaattisesti. Esc-valikossa on nyt JATKA /
+  TALLENNA PELI / LOPETA, ja valikko muistuttaa tallentamisesta.
+  TALLENNA PELI kirjoittaa tiedoston HUOLTO.SAV (ensin HUOLTO.TMP,
+  sitten vanha poistetaan ja uusi nimetään); virheessa vanha
+  tallennus jää paikalleen. Uusi peli vanhan tallennuksen päälle
+  kysyy vahvistuksen. JATKA PELIA palauttaa huoneen, hahmon
+  sijainnin ja suunnan, kellon, tehtävät, kirjaukset, tilaukset,
+  budjetin, viat, anturitilat, työkalukärryn ja lämpömittarin.
+  Tiedosto on puhdasta tekstiä (muoto HUOLTO-SAVE 1) ja sisältää jo
+  0.17.0:n kentät (NIGHT, DEFS, TASK, HEAT, WORLD, PLAYER).
+  Rikkinäinen tai puuttuva tallennus ei muuta nykyistä tilaa eikä
+  kaada peliä. Yhteenvedon sulkemisen jälkeen tallennus poistetaan,
+  koska vuoroa ei voi vielä jatkaa. Yöllä 1 peli on ennallaan.
+  Uudet kuvat SHOT30 (Esc-valikko), SHOT44 (aloitusvalikko
+  tallennuksella) ja SHOT45 (Esc-valikko tallennusviestillä);
+  yhteensä 45 kuvaa. Kääntö siirtyi medium-malliin (-mm), koska
+  ohjelmakoodi ylitti 64 kt:n small-mallin rajan.
 - Tallennus ja useampi yö (suunnitelma 0.16.0–0.17.0, päätökset
   2026-12-23): kolme yötä samassa talossa; huoltobudjetti 1000 €/yö ja
   säästö siirtyy seuraavalle yölle; tallennus automaattisesti yön
@@ -330,14 +350,15 @@ Paine- ja paluuvesianturin viat sekä johdotus- ja monimutkaisemmat
 viat ovat vielä ideoita. Paineanturivialle ei ole toistaiseksi hyvää
 asukasilmoitusta.
 
-Seuraava vaihe on tallennus ja useampi yö. Suunnitelma (0.16.0
-tallennus ja lataus, 0.17.0 usean yön kampanja) on muistiossa
-[Useampi yö ja tallennus](muistiot/useampi-yo.md). Versio 0.15.0
-käytettiin koko talon rakentamiseen. Käyttäjä valitsi:
+Tallennus ja lataus (0.16.0) on toteutettu. Seuraava vaihe on usean
+yön kampanja (0.17.0). Suunnitelma on muistiossa
+[Useampi yö ja tallennus](muistiot/useampi-yo.md). Käyttäjä valitsi:
 kolme yötä, 1000 €/yö siirtyvällä säästöllä, automaattinen tallennus
 yön alussa + TALLENNA PELI Esc-valikosta, uusia vikoja öille 2 ja 3
 sekä väsymys pois. Uusien vikojen ehdotus (U1–U4) odottaa
-vahvistusta ennen toteutusta.
+yhä vahvistusta ennen 0.17.0:n toteutusta. Tallennusmuodon kentät
+(NIGHT, DEFS, TASK, HEAT, WORLD, PLAYER) ja anturitilat 0/1/2 sekä
+paluuveden anturivika on jo valmisteltu 0.16.0:ssa.
 
 Peli ja tekniikka:
 
@@ -622,3 +643,18 @@ Pelisuunnittelu:
   -käännös ilman varoituksia, TEST OK (uusi rivi rooms/doors/walk/
   objects/tiles) ja SHOTS OK (43 kuvaa). Tallennuksen ja usean yön
   suunnitelma siirretty versioihin 0.16.0 ja 0.17.0.
+- 2026-12-23: Versio 0.16.0 (tallennus ja lataus) toteutettu:
+uusi moduuli save.c/save.h, tiedosto HUOLTO.SAV (tekstimuoto
+HUOLTO-SAVE 1, kirjoitus HUOLTO.TMP:n kautta), aloitusvalikko
+(UUSI PELI / JATKA PELIA / LOPETA), Esc-valikkoon TALLENNA PELI
+ja muistutus tallentamisesta, automaattinen tallennus uuden pelin
+alussa, vahvistus vanhan tallennuksen päälle ja tallennuksen
+poisto yhteenvedon jälkeen. Tilannekuvat shift-, heating-, world-
+ja player-moduuleihin; heating.c:hen paluuveden anturivika sekä
+ulko- ja käyttövesianturin tilat 0/1/2 (U2–U4 valmisteltu).
+Testattu DOSBox-Stagingissa: Open Watcom -käännös ilman
+varoituksia (14 moduulia, medium-malli -mm), TEST OK (uusi rivi
+"TEST save=1") ja SHOTS OK (45 kuvaa). Kuvat SHOT30, SHOT44 ja
+SHOT45 tarkistettiin. Aloitus- ja Esc-valikkojen näppäilyä sekä
+sovelluksen sulkemista ja uudelleenkäynnistystä ei voi testata
+automaattisesti; pyydetään käyttäjää kokeilemaan pelaamalla.

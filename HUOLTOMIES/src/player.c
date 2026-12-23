@@ -96,6 +96,15 @@ void player_init(int tile_col, int tile_row)
     bg_valid = 0;
 }
 
+void player_place(int x, int y, int dir)
+{
+    build_sprite();
+    px = x;
+    py = y;
+    facing = dir;
+    bg_valid = 0;
+}
+
 void player_move(int dx, int dy)
 {
     int step;

@@ -81,7 +81,28 @@ void heating_set_pump_noise(int on);
 void heating_set_pressure_fault(int on);
 void heating_set_valve_stuck(int on);
 void heating_set_supply_sensor_fault(int on);
+void heating_set_return_sensor_fault(int on);
+int heating_return_sensor_fault(void);
 void heating_set_outdoor_sensor_fault(int on);
 void heating_set_dhw_sensor_fault(int on);
+void heating_set_outdoor_sensor_mode(int mode);   /* 0 ok, 1 stuck +10, 2 cold -25 */
+void heating_set_dhw_sensor_mode(int mode);       /* 0 ok, 1 stuck at target, 2 overheated 75 C */
+void heating_set_radiator_valve_open(int open);
+
+/* Raw state for saving and loading (0.16.0). */
+typedef struct {
+    int pump_stopped;
+    int pump_noise_fault;
+    int pressure_fault;
+    int valve_stuck;
+    int supply_sensor_fault;
+    int return_sensor_fault;
+    int outdoor_sensor_mode;
+    int dhw_sensor_mode;
+    int radiator_valve_open;
+} HeatingState;
+
+void heating_get_state(HeatingState *state);
+int heating_set_state(const HeatingState *state);
 
 #endif

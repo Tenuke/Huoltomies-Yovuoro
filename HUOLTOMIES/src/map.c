@@ -559,15 +559,24 @@ unsigned char map_tile(int col, int row)
     return tile_at(col, row);
 }
 
-int map_is_solid(int col, int row)
+/* Same floor check for any room without changing the current room.
+   Used when validating a saved player position. */
+int map_room_is_solid(int room, int col, int row)
 {
     unsigned char t;
 
-    t = tile_at(col, row);
+    if (room < 0 || room >= ROOM_COUNT)
+        return 1;
+    t = tile_for_char(char_at(room, col, row));
     if (t == TILE_FLOOR || t == TILE_TILE || t == TILE_RUG ||
         t == TILE_STAIRS)
         return 0;
     return 1;
+}
+
+int map_is_solid(int col, int row)
+{
+    return map_room_is_solid(current_room, col, row);
 }
 
 static int room_style(int room)

@@ -275,3 +275,53 @@ const char *world_measure_pipes(void)
             heating_supply_temp(), heating_return_temp());
     return pipe_result;
 }
+
+void world_reset(void)
+{
+    int i;
+
+    for (i = 0; i < WORLD_OBJECT_COUNT; ++i)
+        objects[i].used = 0;
+    inventory_count = 0;
+    action_result = "";
+    measure_result[0] = 0;
+    pipe_result[0] = 0;
+}
+
+void world_get_state(WorldState *state)
+{
+    int i;
+
+    if (state == 0)
+        return;
+    state->cart_used = 0;
+    for (i = 0; i < WORLD_OBJECT_COUNT; ++i)
+        if (objects[i].kind == OBJ_CART && objects[i].used)
+            state->cart_used = 1;
+    state->has_thermometer = world_has_thermometer();
+}
+
+int world_set_state(const WorldState *state)
+{
+    int i;
+
+    if (state == 0)
+        return 0;
+    if ((state->cart_used != 0 && state->cart_used != 1) ||
+        (state->has_thermometer != 0 && state->has_thermometer != 1))
+        return 0;
+    for (i = 0; i < WORLD_OBJECT_COUNT; ++i)
+        objects[i].used = 0;
+    for (i = 0; i < WORLD_OBJECT_COUNT; ++i)
+        if (objects[i].kind == OBJ_CART)
+            objects[i].used = state->cart_used ? 1 : 0;
+    inventory_count = 0;
+    if (state->has_thermometer) {
+        inventory[0] = "LAMPOMITTARI";
+        inventory_count = 1;
+    }
+    action_result = "";
+    measure_result[0] = 0;
+    pipe_result[0] = 0;
+    return 1;
+}

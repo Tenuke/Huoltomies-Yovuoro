@@ -62,6 +62,7 @@ void map_draw_tile(int col, int row);
 void map_redraw_area(int x, int y, int w, int h);
 unsigned char map_tile(int col, int row);
 int map_is_solid(int col, int row);
+int map_room_is_solid(int room, int col, int row);
 
 /* Is there a door in the current room at (col, row)? If yes, fill the
    destination room, the tile where the player appears and the facing

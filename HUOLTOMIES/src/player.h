@@ -9,6 +9,7 @@
 #define DIR_LEFT  3
 
 void player_init(int tile_col, int tile_row);
+void player_place(int x, int y, int dir);
 void player_move(int dx, int dy);
 void player_set_dir(int dir);
 int player_dir(void);

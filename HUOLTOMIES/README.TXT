@@ -1,6 +1,15 @@
 HUOLTOMIES - YOVUORO
 ====================
 
+Versio 0.16.0: tallennus ja lataus. Peli kaynnistyy nyt
+aloitusvalikkoon (UUSI PELI / JATKA PELIA / LOPETA). JATKA PELIA
+nakyy vain, jos ehja tallennus HUOLTO.SAV on olemassa. Uusi peli
+tallentaa tilan automaattisesti yon alussa, ja Esc-valikosta voi
+valita TALLENNA PELI. Tallennus sisaltaa huoneen ja hahmon
+sijainnin, kellon, tehtavat, kirjaukset, tilaukset, budjetin, viat,
+anturitilat ja tyokalut. Rikkinainen tallennus ei kaada pelia eika
+muuta nykyista tilaa. Muut ominaisuudet ovat ennallaan.
+
 Versio 0.15.0: koko talo. Peliin on rakennettu 24 huonetta: piha ja
 kolmikerroksisen tiilitalon julkisivu, kaksi porrashuonetta (A ja B,
 kerrokset 1-3), 12 asuntoa (ovissa asunnon numero 1-12), kellari,
@@ -45,7 +54,25 @@ L              : esineen paneelissa mittaa kohteen lampotilan
                  lampomittarilla; mittarinakymassa L mittaa meno- ja
                  paluuputken lampotilan (vaatii LAMPOMITTARIN)
 Esc            : sulje paneeli, mittarinakyma tai valikko
-                 (valikossa JATKA / LOPETA)
+                 (valikossa JATKA / TALLENNA PELI / LOPETA)
+
+Aloitusvalikko
+--------------
+
+Peli kaynnistyy aloitusvalikkoon:
+
+- UUSI PELI: aloittaa yon 1 alusta ja tallentaa tilan
+automaattisesti. Jos ehja tallennus on jo olemassa, peli kysyy
+vahvistuksen (ENTER = KYLLA, ESC = EI); vahvistus poistaa vanhan
+tallennuksen.
+- JATKA PELIA: nakyy vain, kun ehja tallennus on olemassa. Lataa
+tallennuksen ja jatkaa siita, mihin jait. Jos lataus epaonnistuu,
+peli palaa aloitusvalikkoon ja nayttaa virheen.
+- LOPETA: poistuu DOSiin.
+
+Valikossa liikutaan ylos- ja alasnuolilla, ENTER valitsee ja ESC
+lopettaa. HUOLTO.EXE test ja HUOLTO.EXE shots eivat avaa
+aloitusvalikkoa.
 
 Huoneet ja ovet
 ---------------
@@ -338,7 +365,37 @@ Enter vahvistaa tilauksen. Peruttu tilaus ei maksa mitaan.
 
 Kun kello on 06:00, peli nayttaa yhteenvedon: tehtavien tilat,
 huomiot (esim. pysahtynyt pumppu, alhainen paine, puutteellinen
-kirjaus) ja sanallisen arvion. Enter lopettaa vuoron.
+kirjaus) ja sanallisen arvion. Enter lopettaa vuoron. Yhteenvedon
+jalkeen tallennus poistetaan, koska vuoroa ei voi viela jatkaa.
+
+Tallennus ja lataus
+-------------------
+
+Tallennus on yksi tekstitiedosto HUOLTO.SAV pelin kansiossa (DOSin
+nykyisessa hakemistossa). Kirjoitus tehdaan ensin tiedostoon
+HUOLTO.TMP; kun kirjoitus on onnistunut, vanha HUOLTO.SAV poistetaan
+ja HUOLTO.TMP nimetetaan uudelleen. Jos kirjoitus epaonnistuu, vanha
+tallennus jaa paikalleen.
+
+- Automaattinen tallennus: uuden pelin alussa. Jos tallennus
+  epaonnistuu, peli nayttaa ilmoituksen "TALLENNUS EPAONNISTUI.
+  TARKISTA LEVY JA KANSIO." ja jatkaa vasta Enterin jalkeen.
+- Esc-valikko: JATKA, TALLENNA PELI ja LOPETA. TALLENNA PELI
+  tallentaa nykyisen tilan ja nayttaa "PELI TALLENNETTU." tai
+  virheen "TALLENNUS EPAONNISTUI.". Valikko muistuttaa
+  tallentamisesta ennen lopetusta. LOPETA ei tallenna itse.
+- Tallennukseen tulevat: yo, kulunut aika, pumpun ajastus,
+  huoltobudjetti, kuuden tehtavan kirjaukset, kuittaukset,
+  tilaukset ja hinnat, anturitilat, patteriventtiili, tyokalujen
+  kaytto ja lampomittari seka huone, hahmon sijainti ja suunta.
+  Nopeutettu kello ei tallennu: lataus alkaa aina 1x-nopeudella.
+- Tallennus on tekstitiedosto (otsikko HUOLTO-SAVE 1, rivit NIGHT,
+  ELAPSED, PUMP_STOP, BUDGET_LEFT, BUDGET_SPENT, SPENT_TOTAL,
+  HANDLED_TOTAL, DEFS, kuusi TASK-rivia, HEAT, WORLD, PLAYER ja
+  END). Muoto sisaltaa jo usean yon kentat.
+- Rikkinainen, puuttuva tai vaaralla arvolla oleva tallennus
+  hylataan eika nykyinen tila muutu. Tarkistus tehdaan ensin
+  valiaikaiseen rakenteeseen.
 
 Tiedostot
 ---------
@@ -358,7 +415,8 @@ src/shift.c       yovuoron kello, viat, tehtavien tilat, kirjaukset,
                   ammattilaistilaukset ja huoltobudjetti
 src/shift_view.c  huoltokirja, ilmoitusnakyma, ammattilaisen
 tilausnakyma, ASENTAJA KAYNYT -ilmoitus ja yhteenvetonakyma
-Makefile          kaannos
+src/save.c        tallennus ja lataus (HUOLTO.SAV), tilannekuvat
+Makefile          kaannos (Open Watcom, medium-malli -mm)
 build/            kaannoksen tulos (HUOLTO.EXE)
 
 Kaannos (Linux, Open Watcom 2.x)
@@ -419,11 +477,18 @@ seka meno- ja paluuputken mittaus mittarinakymassa) seka
 aani-moduulin savutestin (OPL2-kirjoitukset eivat jumita). Tulostaa
 TEST OK tai
 TEST FAIL ja kirjoittaa kuvan tiedostoon TESTIMG.RAW (640x480 tavua).
+Tallennuksen testit kayttavat tiedostoa HUOLTO.TST ja poistavat sen
+lopuksi. Ne tarkistavat tallennuksen ja latauksen, puuttuvan ja
+rikkinaisen tiedoston (vaara otsikko, tuntematon rivi, puuttuva END,
+vaara arvo, puuttuva DEFS-rivi, vaara tai kahdesti oleva vikakoodi,
+HEAT-rivin anturitila 3), save_valid- ja save_clear-toiminnot,
+kirjoitusvirheen seka uuden pelin nollauksen (uusi rivi
+"TEST save=1").
 
     HUOLTO.EXE shots
 
-Piirtaa neljakymmentakolme nayttokuvaa tiedostoihin SHOT1.RAW -
-SHOT43.RAW. Kuvat 1-30: lammanjakohuone, tehtavalista, inventaario,
+Piirtaa neljakymmentaviisi nayttokuvaa tiedostoihin SHOT1.RAW -
+SHOT45.RAW. Kuvat 1-30: lammanjakohuone, tehtavalista, inventaario,
 pumpun paneeli, patterin paneeli asunnossa 12 ennen korjausta ja
 korjauksen jalkeen, mittarinakyma terveessa tilassa, mittarinakyma
 matalalla paineella, mittarinakyma pysahtyneella pumpulla, huoltokirjan
@@ -440,11 +505,15 @@ automaatio nayttaa ULKOLAMPO 10 C ja TAVOITE 30 C, mittarit 30/26 C),
 mittarinakyma kayttoveden lampotila-anturin vian aikana (SHOT26:
 kiekkomittari 22 C, automaation LAMPOTILA 58 C), puhelinilmoitus
 tehtavasta 5 (SHOT27), huoltokirja kuudella tehtavalla (SHOT28),
-peliruutu nopean ajan merkinnalla (SHOT29) ja valikko uusine
-ohjeineen (SHOT30). Uudet kuvat 31-43: piha ja talon julkisivu
+peliruutu nopean ajan merkinnalla (SHOT29) ja Esc-valikko
+(SHOT30: JATKA, TALLENNA PELI, LOPETA). Uudet kuvat 31-43: piha ja talon julkisivu
 (SHOT31), piha sisaankaynti A:n edessa (SHOT32), porrashuone B
 1. kerros (SHOT33), asunnot 1-4 (SHOT34-SHOT37), asunnon 1 muun
 patterin paneeli (SHOT38), asunto 6 (SHOT39), kellari (SHOT40),
 ilmanvaihtokonehuone (SHOT41), sahkopaakeskus (SHOT42) ja varasto
-(SHOT43). Huonekuvissa nakyy huoneen nimi. SHOT3 (inventaario) ja
+(SHOT43). Kuvat 44-45: aloitusvalikko tallennuksen kanssa
+(SHOT44: UUSI PELI, JATKA PELIA, LOPETA) ja Esc-valikko
+tallennusviestilla "PELI TALLENNETTU." (SHOT45). Huonekuvissa nakyy
+huoneen nimi. Suunnitelmassa olleet SHOT31 ja SHOT32 siirtyivat
+kuviksi SHOT44 ja SHOT45, koska versio 0.15.0 kaytti kuvat 31-43. SHOT3 (inventaario) ja
 SHOT4 (pumpun paneeli) nayttavat lampomittarin kaytto-ohjeen.

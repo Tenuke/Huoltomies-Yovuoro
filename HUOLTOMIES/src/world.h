@@ -39,4 +39,14 @@ const char *world_measure_object(int index);
    contact thermometer (true state). Returns "" without the thermometer. */
 const char *world_measure_pipes(void);
 
+/* Per-night world state used by saving and loading (0.16.0). */
+typedef struct {
+    int cart_used;
+    int has_thermometer;
+} WorldState;
+
+void world_get_state(WorldState *state);
+int world_set_state(const WorldState *state);
+void world_reset(void);
+
 #endif

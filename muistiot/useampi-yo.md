@@ -1,12 +1,15 @@
 # Tallennus ja useampi yö – suunnitelma
 
-Tila: suunniteltu 2026-12-23, käyttäjän valinnat kirjattu 2026-12-23.
+Tila: 0.16.0 (tallennus ja lataus) toteutettu 2026-12-23; 0.17.0
+(useampi yö) suunniteltu. Käyttäjän valinnat kirjattu 2026-12-23.
 Versio 0.15.0 käytettiin koko talon rakentamiseen (piha, porrashuoneet,
 asunnot ja kellaritilat), joten tallennus ja useampi yö siirrettiin
 versioihin 0.16.0 ja 0.17.0. Öiden 2–3 uusien vikojen ehdotus (ks.
 Uudet viat öille 2 ja 3) odottaa käyttäjän vahvistusta ennen
-toteutusta. Toteutus tehdään kahdessa versiossa: 0.16.0 (tallennus ja
-lataus) ja 0.17.0 (useampi yö).
+0.17.0:n toteutusta. U2–U4:n lämpötekniikka (paluuveden anturi,
+ulkoanturi -25 C ja käyttövesianturi 22 C / vesi 75 C) sekä
+HEAT-rivin anturitilat 0/1/2 on jo valmisteltu 0.16.0:ssa, koska
+tallennusmuoto tarvitsee ne.
 
 Lähtökohta: [Jatkokehitys](jatkokehitys.md) kohta 2 ja PROJEKTI.md.
 Pelin tavoite on selvitä useampi yö, mutta nyt pelissä on yksi yövuoro
@@ -44,7 +47,7 @@ Käyttäjä valitsi seuraavat:
   Ehdotus odottaa käyttäjän vahvistusta ennen toteutusta.
 - **Väsymys:** pelaajan väsymys (kunto) jätetään pois.
 
-## Vaihe 0.16.0: tallennus ja lataus
+## Vaihe 0.16.0: tallennus ja lataus (toteutettu 2026-12-23)
 
 ### Tiedosto ja tallennuspaikka
 
@@ -97,7 +100,7 @@ TASK 4 -1 1 0 -1 -1 0 0 0
 TASK 5 -1 1 0 -1 -1 0 0 0
 HEAT 0 1 1 0 1 0 1 1 0
 WORLD 1 1
-PLAYER 0 68 68 2
+PLAYER 20 68 68 2
 END
 ```
 
@@ -132,7 +135,7 @@ END
   `report_acked`/`pro_event_pending`/`carried` 0/1, `order_state`
   0–2, `order_arrive`/`order_finish` -1–30000 ja `order_price`
   0–1000. `HEAT`-rivillä kytkimet 0/1 ja anturitilat 0–2,
-  `WORLD`-arvot 0/1, `PLAYER`-huone 0–2,
+  `WORLD`-arvot 0/1, `PLAYER`-huone 0–23 (`ROOM_COUNT`),
   hahmon koordinaatit kartan sisällä ja hahmo kokonaan lattialla.
   Tuntematon rivi, puuttuva kenttä tai väärä arvo hylkää tiedoston.
   Tarkistus tehdään väliaikaiseen rakenteeseen; moduulien tila
@@ -554,8 +557,16 @@ yössä.
 
 ## Testaus ja kuvat
 
-### 0.16.0
+### 0.16.0 (toteutettu)
 
+- Toteutus: 0.16.0 tehtiin 2026-12-23. Testit tulostavat
+  `TEST save=1` ja `TEST OK`, kuvia on 45. Suunnitelman kuvat
+  SHOT31 ja SHOT32 siirtyivät kuviksi SHOT44 ja SHOT45, koska
+  versio 0.15.0 käytti jo kuvat 31–43 (koko talo). Lopullinen
+  kuvajako on SHOT44 (aloitusvalikko tallennuksen kanssa) ja SHOT45
+  (Esc-valikko tallennusviestillä). Tarkistetut kuvat: SHOT30,
+  SHOT44 ja SHOT45. Makefile siirtyi medium-malliin (-mm), koska
+  koodi ylitti small-mallin 64 kt:n rajan.
 - `HUOLTO.EXE test`: uusi rivi `TEST save=1`. Testit käyttävät
   tiedostoa `HUOLTO.TST` ja poistavat sen lopuksi.
   - Tallennus ja lataus: aseta peliin osittainen tila (aika, patteri
@@ -576,11 +587,13 @@ yössä.
   - Uusi peli ja lataus: `world_reset()` nollaa työkalukärryn ja
     inventaarion; tallennettu tila palauttaa kärryn käytön ja
     lämpömittarin.
-- `HUOLTO.EXE shots`: 30 -> 32 kuvaa. SHOT30 päivitetään (Esc-valikko,
-  jossa nyt JATKA, TALLENNA PELI ja LOPETA). Uudet: SHOT31
-  aloitusvalikko (tallennus olemassa, JATKA PELIÄ näkyvissä) ja
-  SHOT32 Esc-valikko, jossa TALLENNA PELI ja tallennusviesti.
-- Tarkistettavat kuvat: SHOT30, SHOT31 ja SHOT32.
+- `HUOLTO.EXE shots`: SHOT30 päivitettiin (Esc-valikko, jossa nyt
+  JATKA, TALLENNA PELI ja LOPETA). Uudet kuvat ovat SHOT44
+  (aloitusvalikko, tallennus olemassa, JATKA PELIA näkyvissä) ja
+  SHOT45 (Esc-valikko, jossa TALLENNA PELI ja tallennusviesti).
+  Suunnitelmassa olleet SHOT31 ja SHOT32 siirtyivät, koska 0.15.0
+  käytti kuvat SHOT31–SHOT43. Kuvia on yhteensä 45.
+- Tarkistettavat kuvat: SHOT30, SHOT44 ja SHOT45.
 - Käsin DOSBoxissa: tallenna Esc-valikosta, lopeta, käynnistä
   uudelleen ja jatka tallennuksesta. Varmista, että `HUOLTO.SAV`
   syntyy pelin kansioon.
@@ -710,3 +723,15 @@ muutokset, toteutus alkaa 0.16.0:sta.
 - 2026-12-23: Versio 0.15.0 käytettiin koko talon rakentamiseen, joten
   tallennus ja lataus siirrettiin versioon 0.16.0 ja usean yön
   kampanja versioon 0.17.0. Suunnitelman sisältö pysyy ennallaan.
+- 2026-12-23: Versio 0.16.0 (tallennus ja lataus) toteutettu:
+  save.c/save.h, HUOLTO.SAV (HUOLTO-SAVE 1), aloitusvalikko,
+  Esc-valikon TALLENNA PELI, automaattitallennus, vahvistus ja
+  tallennuksen poisto yhteenvedon jälkeen. Tilannekuvat shift-,
+  heating-, world- ja player-moduuleihin; heating.c:ssä myös
+  paluuveden anturivika ja anturitilat 0/1/2. Tallennuksen
+  kirjoitusvirhe ei muuta vanhaa tallennusta, ja rikkinäinen
+  tallennus hylätään muuttamatta nykyistä tilaa. Testattu:
+  Open Watcom 14 moduulia (medium-malli -mm), TEST OK (uusi rivi
+  "TEST save=1"), SHOTS OK (45 kuvaa; SHOT30, SHOT44 ja SHOT45
+  tarkistettu). Öiden 2–3 vikojen ehdotus odottaa yhä käyttäjän
+  vahvistusta 0.17.0:aa varten.

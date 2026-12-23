@@ -29,8 +29,9 @@ static int pump_noise_fault;
 static int pressure_fault;
 static int valve_stuck;
 static int supply_sensor_fault;
-static int outdoor_sensor_fault;
-static int dhw_sensor_fault;
+static int return_sensor_fault;
+static int outdoor_sensor_mode;   /* 0 ok, 1 stuck at +10, 2 cold at -25 */
+static int dhw_sensor_mode;       /* 0 ok, 1 stuck at target, 2 shows 75 C */
 
 /* Sensor layer: values the automation reads and shows.
    Kept separate so sensor faults can be added later. */
@@ -51,6 +52,9 @@ static int auto_pressure_alarm;
 #define VALVE_GAIN          3   /* % per 1 C control error */
 #define SUPPLY_SENSOR_STUCK 45  /* C shown by the faulty supply sensor */
 #define OUTDOOR_SENSOR_STUCK 10 /* C shown by the faulty outdoor sensor */
+#define OUTDOOR_SENSOR_COLD (-25) /* C shown by the outdoor sensor in hard frost */
+#define RETURN_SENSOR_STUCK 45  /* C shown by the faulty return sensor */
+#define DHW_SENSOR_OVERHEAT 75  /* C shown by the faulty hot water sensor */
 
 /* True secondary-side temperatures and energy values for the current
    valve position and limits. Integer math only. */
@@ -109,20 +113,34 @@ static void update_true_state(void)
    at SUPPLY_SENSOR_STUCK and a faulty outdoor sensor at
    OUTDOOR_SENSOR_STUCK. A faulty hot water sensor shows the target
    temperature while the real water is cold. */
+static int outdoor_sensor_reading(void)
+{
+    if (outdoor_sensor_mode == 1)
+        return OUTDOOR_SENSOR_STUCK;
+    if (outdoor_sensor_mode == 2)
+        return OUTDOOR_SENSOR_COLD;
+    return outdoor_temp;
+}
+
 static void update_sensors(void)
 {
     auto_supply_temp = supply_sensor_fault ? SUPPLY_SENSOR_STUCK
                                            : supply_temp;
-    auto_return_temp = return_temp;
+    auto_return_temp = return_sensor_fault ? RETURN_SENSOR_STUCK
+                                           : return_temp;
     auto_pressure_dbar = pressure_dbar;
-    auto_outdoor_temp = outdoor_sensor_fault ? OUTDOOR_SENSOR_STUCK
-                                             : outdoor_temp;
+    auto_outdoor_temp = outdoor_sensor_reading();
     auto_supply_target = supply_target;
     auto_valve_position = valve_position;
     auto_pump_running = pump_running;
     auto_pressure_alarm =
         (auto_pressure_dbar < HEATING_PRESSURE_MIN_DBAR) ? 1 : 0;
-    auto_dhw_temp = dhw_sensor_fault ? dhw_target_temp : dhw_temp;
+    if (dhw_sensor_mode == 1)
+        auto_dhw_temp = dhw_target_temp;
+    else if (dhw_sensor_mode == 2)
+        auto_dhw_temp = DHW_SENSOR_OVERHEAT;
+    else
+        auto_dhw_temp = dhw_temp;
 }
 
 /* Recompute all derived values from the true state. Integer math only.
@@ -138,20 +156,27 @@ static void heating_update(void)
     int valve_desired;
     int denom;
     int error;
+    int excess;
 
     pump_running = pump_stopped ? 0 : 1;
     pump_noise = pump_noise_fault ? 1 : 0;
 
     /* True domestic hot water. With a faulty sensor the automation sees
        the target and keeps the hot water valve closed, so the real water
-       cools to room temperature. */
-    dhw_temp = dhw_sensor_fault ? ROOM_TEMP : dhw_target_temp;
+       cools to room temperature. An overheated sensor (mode 2) makes
+       the automation keep the hot water valve open: real water 75 C. */
+    if (dhw_sensor_mode == 1)
+        dhw_temp = ROOM_TEMP;
+    else if (dhw_sensor_mode == 2)
+        dhw_temp = DHW_SENSOR_OVERHEAT;
+    else
+        dhw_temp = dhw_target_temp;
 
     /* Heating curve: supply target from the outdoor temperature the
        automation measures. Example: -5 C -> 42 C; a faulty sensor stuck
-       at +10 C lowers the target to 30 C. */
-    auto_outdoor_temp = outdoor_sensor_fault ? OUTDOOR_SENSOR_STUCK
-                                             : outdoor_temp;
+       at +10 C lowers the target to 30 C, and a sensor showing -25 C
+       raises the target to 58 C. */
+    auto_outdoor_temp = outdoor_sensor_reading();
     supply_target = ROOM_TEMP + ((20 - auto_outdoor_temp) * 4) / 5;
     if (supply_target < ROOM_TEMP)
         supply_target = ROOM_TEMP;
@@ -163,6 +188,19 @@ static void heating_update(void)
     if (delta < 2)
         delta = 2;
     nominal_return = supply_target - delta;
+
+    /* A return sensor stuck at 45 C makes the automation believe the
+       network is losing too much heat. It lowers the supply target until
+       the assumed return (target - delta) matches the measured 45 C. */
+    if (return_sensor_fault) {
+        excess = RETURN_SENSOR_STUCK - nominal_return;
+        if (excess > 0) {
+            supply_target -= excess;
+            if (supply_target < ROOM_TEMP)
+                supply_target = ROOM_TEMP;
+        }
+        nominal_return = supply_target - delta;
+    }
 
     /* Valve opening the automation needs to reach the target. */
     denom = primary_supply_temp - PRIMARY_APPROACH - nominal_return;
@@ -207,8 +245,9 @@ void heating_init(void)
     pressure_fault = 0;
     valve_stuck = 0;
     supply_sensor_fault = 0;
-    outdoor_sensor_fault = 0;
-    dhw_sensor_fault = 0;
+    return_sensor_fault = 0;
+    outdoor_sensor_mode = 0;
+    dhw_sensor_mode = 0;
 
     pump_noise = 0;
     supply_temp = 42;
@@ -294,12 +333,17 @@ int heating_supply_sensor_fault(void)
 
 int heating_outdoor_sensor_fault(void)
 {
-    return outdoor_sensor_fault;
+    return outdoor_sensor_mode != 0;
 }
 
 int heating_dhw_sensor_fault(void)
 {
-    return dhw_sensor_fault;
+    return dhw_sensor_mode != 0;
+}
+
+int heating_return_sensor_fault(void)
+{
+    return return_sensor_fault;
 }
 
 int heating_primary_supply_temp(void)
@@ -445,14 +489,82 @@ void heating_set_supply_sensor_fault(int on)
     heating_update();
 }
 
+void heating_set_outdoor_sensor_mode(int mode)
+{
+    if (mode < 0 || mode > 2)
+        mode = 0;
+    outdoor_sensor_mode = mode;
+    heating_update();
+}
+
+void heating_set_dhw_sensor_mode(int mode)
+{
+    if (mode < 0 || mode > 2)
+        mode = 0;
+    dhw_sensor_mode = mode;
+    heating_update();
+}
+
 void heating_set_outdoor_sensor_fault(int on)
 {
-    outdoor_sensor_fault = on ? 1 : 0;
-    heating_update();
+    heating_set_outdoor_sensor_mode(on ? 1 : 0);
 }
 
 void heating_set_dhw_sensor_fault(int on)
 {
-    dhw_sensor_fault = on ? 1 : 0;
+    heating_set_dhw_sensor_mode(on ? 1 : 0);
+}
+
+void heating_set_return_sensor_fault(int on)
+{
+    return_sensor_fault = on ? 1 : 0;
     heating_update();
+}
+
+void heating_set_radiator_valve_open(int open)
+{
+    radiator_valve_open = open ? 1 : 0;
+}
+
+void heating_get_state(HeatingState *state)
+{
+    if (state == 0)
+        return;
+    state->pump_stopped = pump_stopped;
+    state->pump_noise_fault = pump_noise_fault;
+    state->pressure_fault = pressure_fault;
+    state->valve_stuck = valve_stuck;
+    state->supply_sensor_fault = supply_sensor_fault;
+    state->return_sensor_fault = return_sensor_fault;
+    state->outdoor_sensor_mode = outdoor_sensor_mode;
+    state->dhw_sensor_mode = dhw_sensor_mode;
+    state->radiator_valve_open = radiator_valve_open;
+}
+
+int heating_set_state(const HeatingState *state)
+{
+    if (state == 0)
+        return 0;
+    if (state->pump_stopped < 0 || state->pump_stopped > 1 ||
+        state->pump_noise_fault < 0 || state->pump_noise_fault > 1 ||
+        state->pressure_fault < 0 || state->pressure_fault > 1 ||
+        state->valve_stuck < 0 || state->valve_stuck > 1 ||
+        state->supply_sensor_fault < 0 || state->supply_sensor_fault > 1 ||
+        state->return_sensor_fault < 0 || state->return_sensor_fault > 1 ||
+        state->outdoor_sensor_mode < 0 || state->outdoor_sensor_mode > 2 ||
+        state->dhw_sensor_mode < 0 || state->dhw_sensor_mode > 2 ||
+        state->radiator_valve_open < 0 || state->radiator_valve_open > 1)
+        return 0;
+    pump_stopped = state->pump_stopped;
+    pump_noise_fault = state->pump_noise_fault;
+    pressure_fault = state->pressure_fault;
+    valve_stuck = state->valve_stuck;
+    supply_sensor_fault = state->supply_sensor_fault;
+    return_sensor_fault = state->return_sensor_fault;
+    outdoor_sensor_mode = state->outdoor_sensor_mode;
+    dhw_sensor_mode = state->dhw_sensor_mode;
+    radiator_valve_open = state->radiator_valve_open;
+    pressure_dbar = pressure_fault ? 7 : 14;
+    heating_update();
+    return 1;
 }

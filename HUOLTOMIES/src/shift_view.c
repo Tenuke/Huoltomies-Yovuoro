@@ -249,7 +249,7 @@ void order_view_draw(int task)
     font_draw_text(36, 234, buf, C_GRAY, 1);
     sprintf(buf, "TYON KESTO NOIN %d MIN.", shift_pro_work_minutes(task));
     font_draw_text(36, 250, buf, C_GRAY, 1);
-    sprintf(buf, "HUOLTOBUDJETTI %d EUR, JALJELLA %d EUR.",
+    sprintf(buf, "HUOLTOBUDJETTI %d EUR, JALJELLA %ld EUR.",
             shift_budget_start(), shift_budget_left());
     font_draw_text(36, 266, buf, C_GRAY, 1);
 
@@ -309,7 +309,7 @@ void pro_event_view_draw(int task)
 
     sprintf(buf, "TYO VALMIS. TEHTAVA: %s", shift_task_status_text(task));
     font_draw_text(36, 260, buf, C_LGREEN, 1);
-    sprintf(buf, "LASKU %d EUR. BUDJETTIA JALJELLA %d EUR.",
+    sprintf(buf, "LASKU %d EUR. BUDJETTIA JALJELLA %ld EUR.",
             shift_order_price(task), shift_budget_left());
     font_draw_text(36, 284, buf, C_YELLOW, 1);
     text_centered(VGA_WIDTH / 2, 440, "ENTER = KUITTAA", C_GRAY, 1);

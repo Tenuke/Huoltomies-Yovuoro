@@ -892,14 +892,24 @@ Tila: toteutettu 2026-12-23 (versio 0.14.0).
   säätöventtiiliä mitatun menoveden perusteella, jotta anturivika
   vaikuttaa todelliseen tilaan ja ristiriita on havaittavissa
   analogisista mittareista ja kosketusmittarilla.
-- Tallennuksen ja usean yön suunnitelma on muistiossa
-  [Useampi yö ja tallennus](useampi-yo.md): tallennus tiedostoon
-  HUOLTO.SAV pelin kansioon, uusi moduuli save.c/save.h sekä
-  tilannekuvat shift-, heating-, world- ja player-moduuleihin.
-  Käyttäjän valinnat on kirjattu (3 yötä, 1000 €/yö siirtyvällä
-  säästöllä, automaattinen + manuaalinen tallennus, uusia vikoja
-  öille 2–3, ei väsymystä); uusien vikojen ehdotus U1–U4 odottaa
-  vahvistusta.
+- Tallennus ja lataus (0.16.0) on toteutettu: uusi moduuli
+  save.c/save.h, tiedosto HUOLTO.SAV pelin kansiossa (tekstimuoto
+  HUOLTO-SAVE 1, kirjoitus HUOLTO.TMP:n kautta), tilannekuvat
+  shift-, heating-, world- ja player-moduuleihin sekä
+  map_room_is_solid-tarkistus tallennetulle hahmon sijainnille.
+  Tallennus sisältää jo 0.17.0:n kentät (NIGHT, DEFS, carried,
+  kokonaisluvut) ja HEAT-rivin anturitilat 0/1/2. heating.c:ssä on
+  myös paluuveden anturivika ja U2–U4-laskenta valmiina 0.17.0:aa
+  varten. Usean yön kampanja (0.17.0) on suunniteltu muistiossa
+  [Useampi yö ja tallennus](useampi-yo.md); käyttäjän valinnat on
+  kirjattu (3 yötä, 1000 €/yö siirtyvällä säästöllä, automaattinen
+  + manuaalinen tallennus, uusia vikoja öille 2–3, ei väsymystä) ja
+  uusien vikojen ehdotus U1–U4 odottaa vahvistusta.
+- Koonnissa siirryttiin 0.16.0:ssa medium-malliin (`-mm`), koska
+  14 moduulin ohjelmakoodi ylitti small-mallin (`-ms`) 64 kt:n
+  koodirajan. Data pysyy near-muistissa; `-mm` on sekä CFLAGS- että
+  linkitysasetuksissa. Testit ja kuvatiloja ajetaan edelleen
+  komennoilla `HUOLTO.EXE test` ja `HUOLTO.EXE shots`.
 
 ## Avoimet kysymykset (tekniikka)
 
@@ -1100,3 +1110,20 @@ Tila: toteutettu 2026-12-23 (versio 0.14.0).
   tiles) ja SHOTS OK (43 kuvaa). Kuvat SHOT1, SHOT19, SHOT20 ja
   SHOT31–SHOT43 tarkistettiin. Tallennuksen ja usean yön suunnitelma
   siirrettiin versioihin 0.16.0 ja 0.17.0.
+- 2026-12-23: Versio 0.16.0 (tallennus ja lataus): uusi moduuli
+  save.c/save.h, tiedosto HUOLTO.SAV (HUOLTO-SAVE 1, kirjoitus
+  HUOLTO.TMP:n kautta, vanha tallennus säilyy kirjoitusvirheessä),
+  aloitusvalikko, Esc-valikon TALLENNA PELI, automaattitallennus
+  uuden pelin alussa ja tallennuksen poisto yhteenvedon jälkeen.
+  Tilannekuvat shift-, heating-, world- ja player-moduuleihin
+  (ShiftState, HeatingState, WorldState, player_place,
+  map_room_is_solid). Budjetit long-tyyppisinä. heating.c:hen
+  paluuveden anturivika (U2: tavoite 35 C, meno/paluu 35/31 C,
+  venttiili 15 %) sekä ulko- ja käyttövesianturin tilat 0/1/2
+  (U3: -25 C -> tavoite 58 C; U4: todellinen vesi 75 C). Koonnissa
+  medium-malli -mm small-mallin -ms sijaan (64 kt:n koodiraja).
+  Testattu DOSBox-Stagingissa: Open Watcom -käännös ilman
+  varoituksia (14 moduulia), TEST OK (uusi rivi "TEST save=1") ja
+  SHOTS OK (45 kuvaa). Kuvat SHOT30, SHOT44 ja SHOT45 tarkistettiin.
+  Aloitus- ja Esc-valikkojen näppäilyä ei voitu testata
+  automaattisesti; pyydettiin käyttäjää kokeilemaan pelaamalla.
