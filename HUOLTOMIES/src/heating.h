@@ -24,6 +24,11 @@ int heating_pressure_dbar(void);     /* 0.1 bar, e.g. 14 = 1.4 bar */
 int heating_radiator_heats(void);
 int heating_radiator_valve_open(void);
 
+/* Player observations with a contact thermometer, read from the true
+   state (not from the automation sensor layer). */
+int heating_radiator_temp(void);     /* C, radiator surface */
+int heating_pump_temp(void);         /* C, pump body */
+
 /* True state: district heating (primary side). */
 int heating_primary_supply_temp(void);      /* C, kaukolammon tulo */
 int heating_primary_return_temp(void);      /* C, kaukolammon paluu */

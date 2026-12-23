@@ -1,17 +1,21 @@
 HUOLTOMIES - YOVUORO
 ====================
 
-Versio 0.10.1: AdLib/OPL2-aanet. Askeleet, oven aani, pumpun hurina
-ja kolina seka puhelinilmoituksen ja asentajan valmistumisen
-halytykset kuuluvat nyt pelissa. Mukana myos useampi huone ja
-kaytava: rakennuksessa on lammanjakohuone, kaytava ja asunto 12, ja
-huoneiden valilla siirrytaan ovista Enterilla. Mukana myos
-ammattilaisen tilaaminen, huoltobudjetti, vikailmoitukset
-puhelimitse, kiireellisyysluokat, yovuoro kello 22:00-06:00, kolme
-vikaa, huoltokirja ja vuoron yhteenveto. Nayttotila on VGA Mode 12h
-(640 x 480, 16 varia). Mukana liikkuminen, interaktiiviset esineet,
-tehtavalista, inventaario, lampojarjestelman simulaatio ja
-mittarinakyma. Versiohistoria on tiedostossa VERSIOHISTORIA.TXT.
+Versio 0.11.0: pienet viimeistelyt. Huoneen nimi nakyy nyt
+peliruudun ylareunassa, ja tyokalukarrysta saatavaa lampomittaria
+voi kayttaa tutkimisessa: seisomalla koneen tai patterin edessa ja
+painamalla paneelissa L saat kohteen pintalampotilan. Mukana myos
+AdLib/OPL2-aanet: askeleet, oven aani, pumpun hurina ja kolina seka
+puhelinilmoituksen ja asentajan valmistumisen halytykset kuuluvat
+pelissa. Mukana myos useampi huone ja kaytava: rakennuksessa on
+lammanjakohuone, kaytava ja asunto 12, ja huoneiden valilla
+siirrytaan ovista Enterilla. Mukana myos ammattilaisen tilaaminen,
+huoltobudjetti, vikailmoitukset puhelimitse, kiireellisyysluokat,
+yovuoro kello 22:00-06:00, kolme vikaa, huoltokirja ja vuoron
+yhteenveto. Nayttotila on VGA Mode 12h (640 x 480, 16 varia). Mukana
+liikkuminen, interaktiiviset esineet, tehtavalista, inventaario,
+lampojarjestelman simulaatio ja mittarinakyma. Versiohistoria on
+tiedostossa VERSIOHISTORIA.TXT.
 
 Ohjaus
 ------
@@ -27,20 +31,23 @@ M              : tehtavalista, vikailmoitukset ja kiireellisyys
 I              : inventaario
 K              : huoltokirja (tehtavan valinta ja kirjaus;
                  tehtavalistassa T = tilaa ammattilainen)
+L              : esineen paneelissa mittaa kohteen lampotilan
+                 lampomittarilla (vaatii LAMPOMITTARIN)
 Esc            : sulje paneeli, mittarinakyma tai valikko
                  (valikossa JATKA / LOPETA)
 
 Huoneet ja ovet
 ---------------
 
-Rakennuksessa on kolme huonetta:
+Huoneen nimi nakyy peliruudun ylareunan keskella. Rakennuksessa on
+kolme huonetta:
 
 - LAMMONJAKOHUONE: oikeassa reunassa KIERTOVESIPUMPPU,
   RAKENNUSAUTOMATIO, MENOVEDEN LAMPOMITTARI, PALUUVEDEN
   LAMPOMITTARI, PAINEMITTARI ja alimpana MITTARITAULU. Seiso vieressa
   ja paina Enter. Vasemmassa alakulmassa on vihrea TYOKALUKARRY, josta
-  saa LAMPOMITTARIN inventaarioon. Alaseinan keskella on ovi
-  kaytavaan.
+  saa LAMPOMITTARIN inventaarioon (kaytto: katso kohta Lampomittari
+  tutkimisessa). Alaseinan keskella on ovi kaytavaan.
 - KAYTAVA: kaytava, jonka alaseinassa on kaksi ovea. Vasen ovi
   johtaa lammanjakohuoneeseen ja oikea ovi asuntoon 12.
 - ASUNTO 12: pieni eteinen ja huone. Vasemmassa ylakulmassa on
@@ -49,6 +56,22 @@ Rakennuksessa on kolme huonetta:
 Ovi on seinassa oleva ruskea ovi. Seiso oven edessa ja paina Enter,
 niin hahmo siirtyy toiseen huoneeseen oven luo. Alapalkki kertoo oven
 kohdalla, minne ovi johtaa (esim. ENTER = SIIRRY: KAYTAVA).
+
+Lampomittari tutkimisessa
+-------------------------
+
+TYOKALUKARRYSTA saatava LAMPOMITTARI on kosketusmittari. Kun seisot
+koneen tai patterin edessa ja painat Enter, avautuu paneeli. Jos
+lampomittari on inventaariossa, paneelissa naytetaan vihje
+"L = MITTAA LAMPOTILA". Painamalla L saat kohteen pintalampotilan:
+
+- PATTERI: venttiilin ollessa kiinni patterin pinta on 22 C
+  (huoneenlampo). Venttiilin ollessa auki pinta on meno- ja
+  paluuveden keskilampotila, terveessa tilassa 40 C.
+- KIERTOVESIPUMPPU: pumpun runko seuraa paluuvetta, terveessa
+  tilassa 38 C. Kun pumppu seisoo, runko on 22 C.
+
+Mittaus on ilmaista eika vie peliaikaa. Tulos naytetaan paneelissa.
 
 Kolme vikailmoitusta tulee tehtavalistalle (M).
 
@@ -268,8 +291,11 @@ pysahtymisen, vuoron paattymisen klo 06:00 seka kirjausten
 ajankayton, tehtavien tilat ja vikailmoitukset (saapumisajat,
 kiireellisyydet ja kuittaus) seka ammattilaisen tilaamisen (hinta
 vianrajauksella ja ilman, budjetti, peruutus ennen saapumista,
-korjaukset, ilmoitus ja yhteenvedon huomiot) seka aani-moduulin
-savutestin (OPL2-kirjoitukset eivat jumita). Tulostaa TEST OK tai
+korjaukset, ilmoitus ja yhteenvedon huomiot), lampomittarin
+(saanti, mitattavat kohteet, patterin mittaus ennen ja jalkeen
+venttiilin avaamisen seka pumpun mittaus kaydessa ja seistessa) seka
+aani-moduulin savutestin (OPL2-kirjoitukset eivat jumita). Tulostaa
+TEST OK tai
 TEST FAIL ja kirjoittaa kuvan tiedostoon TESTIMG.RAW (640x480 tavua).
 
     HUOLTO.EXE shots
@@ -283,4 +309,6 @@ tehtavalista, kirjausvaihtoehdot, vuoron yhteenveto, kaksi
 puhelinilmoitusta, tehtavalista kolmen ilmoituksen jalkeen,
 ammattilaisen tilausnakyma ilman vianrajausta, ASENTAJA KAYNYT
 -ilmoitus, vuoron yhteenveto ammattilaiskulujen jalkeen, kaytava
-(SHOT19) ja asunto 12 (SHOT20).
+(SHOT19) ja asunto 12 (SHOT20). Huonekuvissa nakyy huoneen nimi.
+SHOT3 (inventaario) ja SHOT4 (pumpun paneeli) nayttavat
+lampomittarin kaytto-ohjeen.

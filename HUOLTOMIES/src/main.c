@@ -17,7 +17,7 @@
 #define MOVE_STEP    2   /* pixels drawn per frame while a key repeats */
 #define KEY_STEP     5   /* pixels added per arrow key press/repeat */
 #define MOVE_PENDING 10  /* max stored distance waiting for the next frame */
-#define GAME_VERSION "0.10.1"
+#define GAME_VERSION "0.11.0"
 
 static const char *HUD_TEXT = "M=TEHTAVAT I=INVENTAARIO K=KIRJAUS ESC=VALIKKO";
 static char hud_shown[64] = "";
@@ -173,6 +173,10 @@ static void draw_inventory_panel(void)
         for (i = 0; i < n; ++i)
             ui_text(36, 108 + i * 30, world_inventory_item(i), UI_TEXT);
     }
+    if (world_has_thermometer()) {
+        ui_text(36, 148, "KAYTA ESINEEN PANEELISSA:", UI_HINT);
+        ui_text(36, 172, "L = MITTAA LAMPOTILA.", UI_HINT);
+    }
     ui_text(36, 244, "ESC = SULJE", UI_HINT);
 }
 
@@ -194,6 +198,8 @@ static void draw_object_panel(int index, int picked, const char *result)
     }
     if (result[0] != 0)
         ui_text(36, 176, result, UI_TITLE);
+    if (world_has_thermometer() && world_object_can_measure(index))
+        ui_text(36, 236, "L = MITTAA LAMPOTILA", UI_HINT);
     label = world_object_action_label(index);
     if (label != 0) {
         sprintf(hint, "ENTER = %s ESC = SULJE", label);
@@ -214,11 +220,13 @@ static void wait_close_key(void)
     }
 }
 
-/* Object panel: Enter does the fixing action if there is one, Esc closes. */
+/* Object panel: Enter does the fixing action if there is one, L
+   measures the surface temperature with the thermometer, Esc closes. */
 static void show_object_panel(int index)
 {
     int picked, key;
     const char *result;
+    const char *measured;
 
     result = "";
     picked = world_use_object(index);
@@ -227,6 +235,14 @@ static void show_object_panel(int index)
         key = ui_wait_key();
         if (key == KEY_ESC)
             return;
+        if ((key & 0xFF) == 'l' || (key & 0xFF) == 'L') {
+            measured = world_measure_object(index);
+            if (measured[0] != 0) {
+                result = measured;
+                picked = 0;
+            }
+            continue;
+        }
         if (key != KEY_ENTER)
             continue;
         if (world_object_action_label(index) == 0)
@@ -325,6 +341,7 @@ static void run_test(void)
     int i;
     int x_wall, y_wall, y_block;
     int obj, picked1, picked2, count1, count2, front;
+    int thermo_ok, measure_ok;
     int heat_before, heat_after;
     int normal_ok, pump_ok, press_ok, valve_ok, reset_ok;
     int board_front, board_ok;
@@ -366,8 +383,17 @@ static void run_test(void)
     player_set_dir(DIR_RIGHT);
     front = front_object();
     obj = world_object_at(2, 10);
+    thermo_ok = (world_has_thermometer() == 0 &&
+                 world_object_can_measure(world_object_at(17, 1)) &&
+                 world_object_can_measure(6) &&
+                 !world_object_can_measure(obj) &&
+                 !world_object_can_measure(world_object_at(17, 2)) &&
+                 world_measure_object(world_object_at(17, 1))[0] == 0);
     picked1 = world_use_object(obj);
     count1 = world_inventory_count();
+    thermo_ok = thermo_ok && world_has_thermometer() == 1 &&
+                world_measure_object(world_object_at(17, 1))[0] != 0 &&
+                world_measure_object(obj)[0] == 0;
     picked2 = world_use_object(obj);
     count2 = world_inventory_count();
 
@@ -483,9 +509,22 @@ static void run_test(void)
     heating_init();
     map_set_room(ROOM_APT12);
     heat_before = heating_radiator_heats();
+    measure_ok = (strcmp(world_measure_object(world_object_at(2, 1)),
+                         "PATTERIN PINTA: 22 C") == 0);
     world_do_action(world_object_at(2, 1));
     heat_after = heating_radiator_heats();
+    measure_ok = measure_ok &&
+                 strcmp(world_measure_object(world_object_at(2, 1)),
+                        "PATTERIN PINTA: 40 C") == 0;
     map_set_room(ROOM_HEAT);
+    measure_ok = measure_ok &&
+                 strcmp(world_measure_object(world_object_at(17, 1)),
+                        "PUMPUN RUNKO: 38 C") == 0;
+    heating_set_pump_stopped(1);
+    measure_ok = measure_ok &&
+                 strcmp(world_measure_object(world_object_at(17, 1)),
+                        "PUMPUN RUNKO: 22 C") == 0;
+    heating_set_pump_stopped(0);
 
     /* Normal state: all three sections of the substation. */
     normal_ok = (heating_pump_running() == 1 &&
@@ -812,6 +851,8 @@ static void run_test(void)
     printf("TEST front object=%d (want 0)\n", front);
     printf("TEST pickup=%d/%d second=%d/%d (want 1/1 0/1)\n",
            picked1, count1, picked2, count2);
+    printf("TEST thermometer=%d measure=%d (want 1 1)\n",
+           thermo_ok, measure_ok);
     printf("TEST heating pump=%d supply=%d return=%d pressure=%d\n",
            heating_pump_running(), heating_supply_temp(),
            heating_return_temp(), heating_pressure_dbar());
@@ -842,7 +883,8 @@ static void run_test(void)
            pro_budget_ok, pro_pump_ok, pro_rad_ok, pro_note_ok);
     if (x_wall == 520 && y_wall == 328 && y_block == 72 &&
         front == 0 && picked1 == 1 && count1 == 1 &&
-        picked2 == 0 && count2 == 1 && board_ok &&
+        picked2 == 0 && count2 == 1 && thermo_ok && measure_ok &&
+        board_ok &&
         rooms_ok && doors_ok && door_walk_ok &&
         normal_ok && pump_ok && press_ok && valve_ok && reset_ok &&
         heat_before == 0 && heat_after == 1 &&

@@ -1,9 +1,70 @@
 # Jatkokehitys – Huoltomies – Yövuoro
 
-Tila: ideoita tuleviin versioihin (2026-12-22). Ei toteuteta
-ensimmäiseen versioon täydellisenä.
+Tila: ideoita tuleviin versioihin (päivitetty 2026-12-23).
 
-## Anturien, mittareiden ja automaation virhetilanteet
+Tähän muistioon on koottu kehityssuunnat, joita ei ole vielä
+toteutettu:
+
+1. Äänten viilaus
+2. Useampi yö ja tallennus
+3. Anturiviat ja mittausten ristiintarkistus
+
+Järjestys on ehdotus, ei päätös. Jokaisesta vaiheesta sovitaan
+käyttäjän kanssa ennen toteutusta.
+
+## 1. Äänten viilaus
+
+Tila: idea.
+
+Lähtökohta: AdLib/OPL2-äänet toteutettiin versiossa 0.10.0 ja niiden
+voimakkuutta nostettiin versiossa 0.10.1 pelaajapalautteen mukaan.
+Ääniä ei ole vielä viimeistelty, eikä niiden laatua ole voitu arvioida
+automaattisesti.
+
+Ideoita:
+
+- Voimakkuuksien ja sävien hienosäätö pelaajapalautteen mukaan
+  (audio.c:n TL- ja DR-arvot).
+- Uudet efektiäänet: esimerkiksi puhelimen soittoääni nykyistä
+  erottuvammaksi, asentajan saapuminen, huoltokirjan kirjaus (kynä ja
+  paperi) sekä oven avaaminen ja sulkeminen eri äänillä.
+- Huonekohtaiset taustaäänet: esimerkiksi hiljainen taustaääni
+  käytävässä ja asunnossa tai ulkoa kuuluva tuuli.
+- Taustamusiikki (avoin: tuleeko sitä lainkaan).
+- Äänenvoimakkuuden säätö tai mykistys valikkoon.
+- Äänikortin tarkistus tai varmistus, että peli toimii myös ilman
+  AdLib-yhteensopivaa ääntä (nyt peli ei yritä tunnistaa korttia).
+
+Avoin kysymys: kuka tekee äänet ja millä työkaluilla?
+
+## 2. Useampi yö ja tallennus
+
+Tila: idea, avoimia kysymyksiä (ks. myös PROJEKTI.md:n avoimet
+kysymykset).
+
+Lähtökohta: pelin tavoite on selvitä useampi yö. Nyt pelissä on yksi
+yövuoro (kello 22:00–06:00), eikä peliä voi tallentaa.
+
+Avoimia kysymyksiä:
+
+- Onko yksi talo ja monta yötä vai useita taloja?
+- Vaikuttaako yövuoron tulos seuraaviin öihin? Esimerkiksi
+  huoltobudjetin jäljellä oleva raha, korjaamattomat viat,
+  rakennuksen kunto ja asukastyytyväisyys.
+- Mitä tallennetaan ja milloin? Tallennetaanko aina vuoron päättyessä
+  vai myös kesken vuoron?
+- Mihin tallennus tehdään? Esimerkiksi tiedosto kiintolevylle
+  (esim. HUOLTO.SAV). Tallennuspaikka on avoin.
+- Kuinka monta yötä pelissä on? Onko pelillä loppu vai jatkuuko se?
+- Miten väsymys (kunto) liittyy useisiin öihin? Päätös on jätetty
+  auki; agentin ehdotus on, että väsymys jätetään aluksi pois.
+- Miten tallennuksen lataaminen näkyy valikossa? (JATKA / LOPETA ->
+  esim. UUSI PELI / JATKA PELIÄ / LOPETA)
+
+Toteutus olisi hyvä tehdä vaiheittain: ensin tallennus ja lataus
+yhdelle yövuorolle, sitten useampi yö ja öiden välinen siirtymä.
+
+## 3. Anturiviat ja mittausten ristiintarkistus
 
 Tavoite: anturien, mittareiden ja automaation virhetilanteet sekä
 mittaustietojen ristiintarkistus.
@@ -48,6 +109,10 @@ Esimerkki:
 Pelimekaniikka: pelaaja ei voi sokeasti luottaa automatiikan
 ilmoituksiin. Hän osaa epäillä mittausta, kun havainnot eivät täsmää.
 
+Huomio 0.11.0: lämpömittari (LAMPOMITTARI) on jo ensimmäinen oma
+mittausväline. Se mittaa patterin ja pumpun pintalämpötilan
+todellisesta tilasta. Anturiviat eivät ole vielä pelissä.
+
 ### Tärkeä suunnitteluperiaate
 
 Peli ei saa huijata pelaajaa sattumanvaraisesti. Jos mittaus on väärä,
@@ -76,14 +141,14 @@ lisätä myöhemmin ilman isoa uudelleenkirjoitusta. Siksi todellinen tila,
 järjestelmän ilmoittama tila ja pelaajan havainnot pidetään erillään jo
 alusta asti.
 
-## Erillinen mittarinäkymä
+## Erillinen mittarinäkymä (toteutettu 0.5.0:ssa)
 
 Idea: oma näkymä, jossa mittarit ja laitteet näytetään graafisesti
 (yksi tai useampi kiekkomittari, automaation näyttö) ilman, että
 pelaajan pitää kävellä mittarilta toiselle.
 
 - Lähtökohta: useiden mittareiden ja laitteiden luona kiertäminen ja
-  etsiminen tuntuu huonolta pelikokemukselta.
+  etsiminen tuntui huonolta pelikokemukselta.
 - Graafinen toteutus 320 x 200 -tilassa on mahdollinen (esim. suuri
   kiekkomittari paneelissa tai koko ruudun mittarinäkymä).
 - Päätetty 2026-12-22: yksi mittaritaulu lämmönjakohuoneessa.
@@ -108,3 +173,9 @@ pelaajan pitää kävellä mittarilta toiselle.
   säätöautomatiikan monimutkaisemmat viat jäävät myöhempiin
   versioihin. Näkymän kolmiosainen rakenne ja simulaatioperustainen
   mittaristo kirjattu suunnitelmaan 0.5.0.
+- 2026-12-23: Muistio järjestetty kehityssuunniksi: 1. äänten
+  viilaus, 2. useampi yö ja tallennus, 3. anturiviat ja mittausten
+  ristiintarkistus. Äänten viilaus ja useampi yö ja tallennus lisätty
+  uusina osioina; anturiviat olivat jo mukana. Erillinen
+  mittarinäkymä merkitty toteutetuksi (0.5.0). Lämpömittari mainittu
+  ensimmäisenä omana mittausvälineenä (0.11.0).

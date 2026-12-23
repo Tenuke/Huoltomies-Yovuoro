@@ -57,3 +57,6 @@ pelattava.
   Taustamusiikkia ei ole.
 - 2026-12-23: Versio 0.10.1: äänten voimakkuutta nostettiin
   (OPL2-TL-arvot pienemmiksi) pelaajapalautteen mukaan.
+- 2026-12-23: Versio 0.11.0: pienet viimeistelyt. Huoneen nimi näkyy
+  peliruudun yläreunassa, ja työkalukärryn lämpömittarilla voi mitata
+  patterin ja pumpun pintalämpötilan esineen paneelista (L).

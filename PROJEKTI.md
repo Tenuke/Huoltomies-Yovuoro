@@ -29,7 +29,7 @@ käyttäjältä ensin varmistus.
 - [Tekniikka](muistiot/tekniikka.md) – kohdealusta, työkalut, ohjaus, rakenne ja suunnitelma: Mode 12h ja mittarinäkymä.
 - [MVP](muistiot/mvp.md) – ensimmäisen pelattavan version tavoitteet.
 - [Ammattilaiset](muistiot/ammattilaiset.md) – ammattilaisten hinnat, kestot ja vianrajaus.
-- [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin (esim. anturiviat).
+- [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin: äänten viilaus, useampi yö ja tallennus sekä anturiviat ja mittausten ristiintarkistus.
 
 ## Päätökset
 
@@ -246,6 +246,14 @@ vahvistusta:
   lämmönjakohuoneessa) sekä hälytykset puhelinilmoituksesta ja
   asentajan valmistumisesta. Taustamusiikkia ei ole. Äänten voimakkuutta
   nostettiin 0.10.1:ssä (OPL2-TL-arvot pienemmiksi).
+- Pienet viimeistelyt (0.11.0): huoneen nimi näkyy peliruudun
+  yläreunassa. Työkalukärrystä saa LÄMPÖMITTARIN, jolla voi mitata
+  patterin ja kiertovesipumpun pintalämpötilan esineen paneelista
+  (L). Mittaus luetaan todellisesta tilasta: patterin pinta on
+  venttiilin ollessa kiinni huoneenlämpöinen (22 °C) ja auki meno- ja
+  paluuveden keskilämpötila (40 °C); pumpun runko seuraa paluuvettä
+  (38 °C, pumppu seisoo -> 22 °C). Mittaaminen on ilmaista eikä vie
+  aikaa.
 
 ## Avoin idea: työkaverit
 
@@ -256,6 +264,10 @@ Mahdollinen idea: pelaaja voi delegoida joitakin työtehtäviä
 ratkaistavaksi. Avoinna on, mitä resurssia delegointi kuluttaisi.
 
 ## Avoimet kysymykset
+
+Tulevat kehityssuunnat on koottu muistioon
+[Jatkokehitys](muistiot/jatkokehitys.md): äänten viilaus, useampi yö ja
+tallennus sekä anturiviat ja mittausten ristiintarkistus.
 
 Peli ja tekniikka:
 
@@ -472,6 +484,11 @@ Pelisuunnittelu:
 - 2026-12-23: Versio 0.10.1 (korjaus pelaajapalautteen mukaan): äänet
   kuuluivat mutta olivat todella hiljaiset. audio.c:n OPL2-TL-arvot
   (kantajaoperaattorien vaimennus) pienennettiin, joten äänet ovat
-  noin 3–13 kertaa kovemmat. Testattu DOSBox-Stagingissa: TEST OK,
-  SHOTS OK (20 kuvaa) ja OPL2-rekisteritarkistus (myös TL-arvot).
+  noin 3–13 kertaa kovemmat. Testattu   DOSBox-Stagingissa: TEST OK, SHOTS OK (20 kuvaa) ja OPL2-rekisteritarkistus (myös TL-arvot).
   Ääniä ei kuunneltu kehitysympäristössä.
+- 2026-12-23: Versio 0.11.0 (pienet viimeistelyt): huoneen nimi
+  peliruudun yläreunaan ja lämpömittarin käyttö tutkimisessa
+  (patterin ja pumpun pintalämpötila paneelista L:llä). Kehitysmuistio
+  jatkokehitys.md järjestetty: äänten viilaus, useampi yö ja
+  tallennus, anturiviat ja mittausten ristiintarkistus. Testattu
+  DOSBox-Stagingissa: TEST OK, SHOTS OK (20 kuvaa).

@@ -707,6 +707,40 @@ Tila: toteutettu 2026-12-23 (versio 0.10.0).
   Käyttäjän pitää kokeilla ääniä pelaamalla; voimakkuudet ja sävyt
   ovat helposti säädettävissä audio.c:n vakioista.
 
+## Toteutettu: pienet viimeistelyt (0.11.0)
+
+Tila: toteutettu 2026-12-23 (versio 0.11.0).
+
+### Huoneen nimi
+
+- Huoneen nimi piirretään map_draw-funktiossa yläseinän päälle
+  keskelle pieneen mustaan kilpeen (keltaista tekstiä skaalalla 2,
+  harmaa reunus, draw_room_label map.c:ssä). Nimi tulee map.c:n
+  room_names-taulukosta, joten se vaihtuu huoneen vaihtuessa.
+- Kilpi on y-akselilla 5–26. Yläseinä on törmäyseste, joten hahmo ei
+  koskaan peitä kilpeä.
+
+### Lämpömittari tutkimisessa
+
+- Työkalukärrystä saatava LAMPOMITTARI on kosketusmittari.
+  Pelaajan havainnot luetaan todellisesta tilasta
+  (heating_radiator_temp, heating_pump_temp), ei automaation
+  anturakerroksesta.
+- Patterin pintalämpötila: venttiili kiinni -> 22 °C (huoneenlämpö);
+  venttiili auki -> meno- ja paluuveden keskilämpötila (terveessä
+  tilassa 40 °C, matalalla paineella 33 °C, pumppu seis -> 22 °C).
+- Pumpun runko seuraa paluuvettä: terve 38 °C, pumppu seis -> 22 °C.
+- world.c: world_has_thermometer, world_object_can_measure
+  (patteri ja kiertovesipumppu) ja world_measure_object. Mittaus
+  vaatii lampomittarin inventaarioon ja on ilmainen eikä vie aikaa.
+- main.c: esineen paneelissa vihje "L = MITTAA LAMPOTILA", kun
+  mittari on mukana ja kohde on mitattavissa. Tulos näytetään
+  paneelin tulosrivillä. Inventaariopaneeli kertoo lampomittarin
+  käytön.
+- Testi: lampomittarin saanti, mitattavat kohteet, patterin mittaus
+  ennen ja jälkeen venttiilin avaamisen, pumpun mittaus käydessä ja
+  seistessä sekä mittauksen esto ilman lampomittaria.
+
 ## Terminologia
 
 - Pelissä käytetään vakiintuneita ammattitermejä, ei puhekieltä.
@@ -900,3 +934,10 @@ Tila: toteutettu 2026-12-23 (versio 0.10.0).
   (kantajat 0–28, kolinan moduloiva 10), joten äänet ovat noin 3–13
   kertaa kovemmat. TEST OK, SHOTS OK (20 kuvaa), OPL2-rekisterit ja
   TL-arvot tarkistettiin erillisellä testiajolla. Ääniä ei kuunneltu.
+- 2026-12-23: Versio 0.11.0 (pienet viimeistelyt): huoneen nimi
+  peliruudun ylareunaan (map.c) ja lampomittarin kaytto esineiden
+  tutkimisessa (heating_radiator_temp, heating_pump_temp, world.c ja
+  main.c: L paneelissa). Testattu DOSBox-Stagingissa: TEST OK,
+  SHOTS OK (20 kuvaa). Kuvat SHOT1, SHOT3, SHOT4, SHOT5, SHOT19 ja
+  SHOT20 tarkistettu; L-nappaimen toimintaa ei voitu kokea
+  automaattisesti.
