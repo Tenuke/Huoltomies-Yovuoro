@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 #include "world.h"
 #include "heating.h"
 #include "shift.h"
@@ -37,6 +38,7 @@ static const char *inventory[WORLD_MAX_ITEMS];
 static int inventory_count = 0;
 
 static const char *action_result = "";
+static char measure_result[32];
 
 int world_object_at(int col, int row)
 {
@@ -164,4 +166,36 @@ const char *world_inventory_item(int index)
     if (index < 0 || index >= inventory_count)
         return "";
     return inventory[index];
+}
+
+int world_has_thermometer(void)
+{
+    int i;
+
+    for (i = 0; i < inventory_count; ++i)
+        if (strcmp(inventory[i], "LAMPOMITTARI") == 0)
+            return 1;
+    return 0;
+}
+
+int world_object_can_measure(int index)
+{
+    if (index < 0 || index >= WORLD_OBJECT_COUNT)
+        return 0;
+    return objects[index].kind == OBJ_RADIATOR ||
+           objects[index].kind == OBJ_PUMP;
+}
+
+const char *world_measure_object(int index)
+{
+    measure_result[0] = 0;
+    if (!world_has_thermometer() || !world_object_can_measure(index))
+        return measure_result;
+    if (objects[index].kind == OBJ_RADIATOR)
+        sprintf(measure_result, "PATTERIN PINTA: %d C",
+                heating_radiator_temp());
+    else if (objects[index].kind == OBJ_PUMP)
+        sprintf(measure_result, "PUMPUN RUNKO: %d C",
+                heating_pump_temp());
+    return measure_result;
 }

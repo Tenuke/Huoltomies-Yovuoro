@@ -24,4 +24,15 @@ const char *world_do_action(int index);
 int world_inventory_count(void);
 const char *world_inventory_item(int index);
 
+/* Contact thermometer (LAMPOMITTARI) in the inventory. */
+int world_has_thermometer(void);
+
+/* Can the object be measured with the contact thermometer? */
+int world_object_can_measure(int index);
+
+/* Measure the surface temperature of the object with the contact
+   thermometer. Returns the result text, or "" if the object cannot be
+   measured or the thermometer is not in the inventory. */
+const char *world_measure_object(int index);
+
 #endif

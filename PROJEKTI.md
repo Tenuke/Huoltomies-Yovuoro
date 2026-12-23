@@ -29,7 +29,7 @@ käyttäjältä ensin varmistus.
 - [Tekniikka](muistiot/tekniikka.md) – kohdealusta, työkalut, ohjaus, rakenne ja suunnitelma: Mode 12h ja mittarinäkymä.
 - [MVP](muistiot/mvp.md) – ensimmäisen pelattavan version tavoitteet.
 - [Ammattilaiset](muistiot/ammattilaiset.md) – ammattilaisten hinnat, kestot ja vianrajaus.
-- [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin (esim. anturiviat).
+- [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin: äänten viilaus, useampi yö ja tallennus sekä anturiviat ja mittausten ristiintarkistus.
 
 ## Päätökset
 
@@ -240,6 +240,20 @@ vahvistusta:
   käytävä ja asunto 12. Huoneiden välillä siirrytään oven kohdalla
   Enterillä; alapalkki kertoo, minne ovi johtaa. Kohteet ovat
   huonekohtaisia, ja asunto 12:n patteri on asunnossa 12.
+- Äänet (0.10.0): AdLib/OPL2-äänet syntetisoidaan suoraan piirille
+  (portit 0x388/0x389), ei äänitiedostoja eikä DMA:ta. Ääniä ovat
+  askeleet, oven ääni, pumpun hurina ja kolina (vain
+  lämmönjakohuoneessa) sekä hälytykset puhelinilmoituksesta ja
+  asentajan valmistumisesta. Taustamusiikkia ei ole. Äänten voimakkuutta
+  nostettiin 0.10.1:ssä (OPL2-TL-arvot pienemmiksi).
+- Pienet viimeistelyt (0.11.0): huoneen nimi näkyy peliruudun
+  yläreunassa. Työkalukärrystä saa LÄMPÖMITTARIN, jolla voi mitata
+  patterin ja kiertovesipumpun pintalämpötilan esineen paneelista
+  (L). Mittaus luetaan todellisesta tilasta: patterin pinta on
+  venttiilin ollessa kiinni huoneenlämpöinen (22 °C) ja auki meno- ja
+  paluuveden keskilämpötila (40 °C); pumpun runko seuraa paluuvettä
+  (38 °C, pumppu seisoo -> 22 °C). Mittaaminen on ilmaista eikä vie
+  aikaa.
 
 ## Avoin idea: työkaverit
 
@@ -250,6 +264,10 @@ Mahdollinen idea: pelaaja voi delegoida joitakin työtehtäviä
 ratkaistavaksi. Avoinna on, mitä resurssia delegointi kuluttaisi.
 
 ## Avoimet kysymykset
+
+Tulevat kehityssuunnat on koottu muistioon
+[Jatkokehitys](muistiot/jatkokehitys.md): äänten viilaus, useampi yö ja
+tallennus sekä anturiviat ja mittausten ristiintarkistus.
 
 Peli ja tekniikka:
 
@@ -456,3 +474,21 @@ Pelisuunnittelu:
   DOSBox-Stagingissa: Open Watcom -käännös ilman varoituksia,
   TEST OK, SHOTS OK (20 kuvaa). Liikkumista ja oven käyttöä
   pelaamalla ei voitu testata automaattisesti.
+- 2026-12-23: Versio 0.10.0 (vaihe 9) toteutettu: AdLib/OPL2-äänet
+  (audio.c/audio.h): askeleet, oven ääni, pumpun hurina ja kolina,
+  puhelinilmoituksen kaksisävelinen hälytys ja asentajan
+  valmistumisen kilahdus. Testattu DOSBox-Stagingissa: Open Watcom
+  -käännös ilman varoituksia, TEST OK, SHOTS OK (20 kuvaa) ja
+  OPL2-rekisterikirjoitusten tarkistus erillisellä testiajolla.
+  Ääniä ei voitu kuunnella tässä ympäristössä.
+- 2026-12-23: Versio 0.10.1 (korjaus pelaajapalautteen mukaan): äänet
+  kuuluivat mutta olivat todella hiljaiset. audio.c:n OPL2-TL-arvot
+  (kantajaoperaattorien vaimennus) pienennettiin, joten äänet ovat
+  noin 3–13 kertaa kovemmat. Testattu   DOSBox-Stagingissa: TEST OK, SHOTS OK (20 kuvaa) ja OPL2-rekisteritarkistus (myös TL-arvot).
+  Ääniä ei kuunneltu kehitysympäristössä.
+- 2026-12-23: Versio 0.11.0 (pienet viimeistelyt): huoneen nimi
+  peliruudun yläreunaan ja lämpömittarin käyttö tutkimisessa
+  (patterin ja pumpun pintalämpötila paneelista L:llä). Kehitysmuistio
+  jatkokehitys.md järjestetty: äänten viilaus, useampi yö ja
+  tallennus, anturiviat ja mittausten ristiintarkistus. Testattu
+  DOSBox-Stagingissa: TEST OK, SHOTS OK (20 kuvaa).

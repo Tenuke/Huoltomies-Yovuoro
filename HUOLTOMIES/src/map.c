@@ -1,5 +1,6 @@
 #include "map.h"
 #include "video.h"
+#include "font.h"
 #include "player.h"
 
 /* Room maps: # = wall, . = floor, M = machine or meter,
@@ -273,6 +274,24 @@ void map_draw_tile(int col, int row)
     }
 }
 
+/* Name of the current room on a small plate on the top wall. The
+   top wall is solid, so the player can never cover the plate. */
+static void draw_room_label(void)
+{
+    const char *name;
+    int w, x;
+
+    name = room_names[current_room];
+    w = font_text_width(name, 2) + 20;
+    x = (VGA_WIDTH - w) / 2;
+    video_fill_rect(x, 5, w, 22, 0);
+    video_fill_rect(x, 5, w, 1, 7);
+    video_fill_rect(x, 26, w, 1, 7);
+    video_fill_rect(x, 5, 1, 22, 7);
+    video_fill_rect(x + w - 1, 5, 1, 22, 7);
+    font_draw_text(x + 10, 9, name, 14, 2);
+}
+
 void map_draw(void)
 {
     int col, row;
@@ -281,6 +300,7 @@ void map_draw(void)
     for (row = 0; row < MAP_ROWS; ++row)
         for (col = 0; col < MAP_COLS; ++col)
             map_draw_tile(col, row);
+    draw_room_label();
 }
 
 /* Redraw the tiles that cover a screen area (used to erase the player). */

@@ -190,6 +190,23 @@ int heating_radiator_valve_open(void)
     return radiator_valve_open;
 }
 
+/* Contact thermometer: the radiator surface follows the mean water
+   temperature when the valve is open. A closed valve leaves the
+   radiator at room temperature. The pump body follows the return
+   water; when the pump is stopped the water is not circulating and
+   the body is at room temperature too. */
+int heating_radiator_temp(void)
+{
+    if (!radiator_valve_open)
+        return ROOM_TEMP;
+    return (supply_temp + return_temp) / 2;
+}
+
+int heating_pump_temp(void)
+{
+    return return_temp;
+}
+
 int heating_primary_supply_temp(void)
 {
     return primary_supply_temp;

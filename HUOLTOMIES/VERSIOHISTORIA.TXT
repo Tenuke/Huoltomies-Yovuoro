@@ -16,6 +16,98 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.11.0 - 2026-12-23
+-------------------
+
+Pienet viimeistelyt: huoneen nimi ja lampomittarin kaytto.
+
+- map.c: huoneen nimi (LAMMONJAKOHUONE, KAYTAVA tai ASUNTO 12)
+  piirretaan peliruudun ylareunan keskelle pieneen kilpeen. Kilpi
+  paivittyy huoneen vaihtuessa (draw_room_label).
+- heating.c/heating.h: heating_radiator_temp (patterin
+  pintalampotila) ja heating_pump_temp (pumpun runko). Ne ovat
+  pelaajan havaintoja jarjestelman todellisesta tilasta, eivat
+  automaation anturalukemia. Patterin pinta on venttiilin ollessa
+  kiinni 22 C ja auki meno- ja paluuveden keskilampotila (terveessa
+  tilassa 40 C, matalalla paineella 33 C, pumppu seisoo -> 22 C).
+  Pumpun runko seuraa paluuvetta (terve 38 C, pumppu seisoo 22 C).
+- world.c/world.h: world_has_thermometer, world_object_can_measure
+  (patteri ja kiertovesipumppu) ja world_measure_object. Mittaus
+  vaatii LAMPOMITTARIN inventaarioon.
+- main.c: esineen paneelissa vihje "L = MITTAA LAMPOTILA", kun
+  lampomittari on mukana ja kohde on mitattavissa. L nayttaa
+  tuloksen paneelissa (esim. "PATTERIN PINTA: 40 C").
+  Inventaariopaneeli kertoo, miten lampomittaria kaytetaan.
+- HUOLTO.EXE:n versio 0.11.0.
+
+Testattu: Open Watcom -kaannos ilman varoituksia (13 moduulia).
+DOSBox-Stagingilla TEST OK ja SHOTS OK (20 kuvaa). Testi tarkistaa
+lampomittarin saannin, mitattavat kohteet ja mittaukset (patteri
+22 C -> 40 C, pumppu 38 C -> 22 C). Kuvat SHOT1, SHOT3, SHOT4,
+SHOT5, SHOT19 ja SHOT20 tarkistettiin: huoneen nimi, inventaarion
+ohje ja paneelien L-vihjeet nayttavat oikeilta. L-nappaimen
+toimintaa paneelissa ei voi kokeilla automaattisesti; sita pitaa
+kokeilla pelaamalla.
+
+0.10.1 - 2026-12-23
+-------------------
+
+Korjaus aanten voimakkuuteen (pelaajapalaute: aanet toimivat, mutta
+ovat todella hiljaiset).
+
+- audio.c: OPL2:n operaattorien total level (TL: 0 = kovin,
+  63 = hiljaisin, 0.75 dB askel) pienennettiin. Ennen
+  kantajaoperaattorien TL oli 18-50 (13.5-37.5 dB vaimennus), nyt
+  0-28 (0-21 dB). Muutokset:
+  - askeleet: TL 32 -> 10, vaimeneminen hieman hitaampi (DR 13 -> 12)
+  - oven tumahdus: TL 22 -> 4
+  - oven salvan klikahdus: TL 40 -> 10
+  - pumpun kolina: moduloiva 22 -> 10, kantaja 22/24 -> 8/10
+  - pumpun hurina: 64 Hz TL 42 -> 14, 128 Hz TL 50 -> 28
+  - halytys (molemmat savelt): TL 18 -> 0, vaimeneminen hitaampi
+    (DR 10 -> 9)
+  - kilahdus: TL 20 -> 2
+- HUOLTO.EXE:n versio 0.10.1.
+
+Testattu: Open Watcom -kaannos ilman varoituksia. DOSBox-Stagingilla
+TEST OK ja SHOTS OK (20 kuvaa). OPL2-rekisterit tarkistettiin
+erillisella testiajolla (myos uudet TL-arvot). Aania ei voitu
+kuunnella tassa ymparistossa; voimakkuus pitaa kokeilla pelaamalla.
+
+0.10.0 - 2026-12-23
+-------------------
+
+Vaihe 9: aanet (AdLib / OPL2).
+
+- audio.c/audio.h: uusi aani-moduuli. Aanet syntetisoidaan suoraan
+  OPL2-piirille (portit 0x388 ja 0x389), ei aanitiedostoja eika
+  DMA:ta. Alustus, kaikkien kanavien vaiennus ja OPL2-rekisterien
+  kirjoitusviiveet (vahintaan 6 lukua osoite- ja datakirjoituksen
+  valissa, 35 lukua datakirjoituksen jalkeen).
+- Askeleet: lyhyt matala tumpahdus liikkuessa, noin 0.25 s valein.
+- Ovi: matala tumahdus ja salvan klikahdus huoneen vaihtuessa.
+- Pumppu: pehmea hurina (64 Hz + 128 Hz) ja poikkeava kolina noin
+  1.1 s valein. Ne kuuluvat vain lammanjakohuoneessa, kun pumppu kay;
+  kolina vain, kun pumppu pitaa poikkeavaa aanta. Aani lakkaa, kun
+  pumppu pysahtyy tai hahmo poistuu huoneesta.
+- Puhelinilmoitus: kaksisavelinen halytys (880 Hz ja 659 Hz).
+- Asentajan valmistuminen: lyhyt kilahdus (1047 Hz).
+- main.c: audio_init, audio_refresh joka ruudulla, audio_shutdown
+  ennen yhteenvetoa ja lopetusta seka askel-, ovi-, halytys- ja
+  kilahdus-kutsut.
+- ui.c: audio_refresh myos paneelien odotusluupissa, jotta halytyksen
+  toinen savel ja pumpun kolina jatkuvat paneelin aikana.
+- Makefile: build/audio.obj.
+- HUOLTO.EXE test: aanien savutesti (OPL2-kirjoitukset eivat jumita).
+- Paivitetty: README.TXT, PROJEKTI.md, muistiot/tekniikka.md,
+  muistiot/mvp.md ja SEURAAVA_AGENTTI.md.
+
+Testattu: Open Watcom -kaannos ilman varoituksia. DOSBox-Stagingilla
+TEST OK ja SHOTS OK (20 kuvaa). OPL2-rekisterikirjoitukset
+tarkistettiin erillisella testiajolla: kanavat, taajuudet (fnum),
+avaimet paalle ja pois seka hiljennys. Aania ei voitu kuunnella eika
+laatua arvioida tassa ymparistossa; aanet pitaa kokeilla pelaamalla.
+
 0.9.0 - 2026-12-23
 ------------------
 

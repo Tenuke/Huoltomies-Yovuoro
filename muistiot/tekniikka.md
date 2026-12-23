@@ -621,6 +621,126 @@ Tila: toteutettu 2026-12-23 (versio 0.9.0).
 - Liikkumista ja ovien käyttöä varsinaisessa pelisilmukassa ei voi
   testata automaattisesti; ne pitää kokeilla pelaamalla.
 
+## Toteutettu: vaihe 9 – äänet (AdLib/OPL2) (0.10.0)
+
+Tila: toteutettu 2026-12-23 (versio 0.10.0).
+
+### Periaate
+
+- Äänet syntetisoidaan suoraan AdLib-yhteensopivalle OPL2-piirille
+  (YM3812). Käytetään portteja 0x388 (osoite ja status) ja 0x389
+  (data). Ei äänitiedostoja, ei DMA:ta eikä keskeytyksiä.
+- Kortin puuttuminen ei haittaa: porttikirjoitukset jäävät
+  huomiotta. Peli ei yritä tunnistaa korttia.
+- Kirjoitusviiveet: vähintään 6 lukua 0x388-portista osoite- ja
+  datakirjoituksen välissä ja 35 lukua datakirjoituksen jälkeen.
+- Uusi moduuli: audio.c/audio.h. Makefileen build/audio.obj.
+- Kaikki äänet ovat pieniä efektejä; taustamusiikkia ei ole.
+
+### Kanavat ja äänet
+
+| Kanava | Käyttö | Taajuus ja vaimeneminen | Kantajan TL |
+| --- | --- | --- | --- |
+| 0 | askel | 96 / 78 Hz vuorotellen, nopea vaimeneminen (DR 12); uusi askel noin 0.25 s välein | 10 |
+| 1 | oven matala tumahdus | 62 Hz, vaimenee noin 0.2–0.3 s | 4 |
+| 2 | oven salvan klikahdus | 480 Hz, nopea vaimeneminen | 10 |
+| 3 | hälytyksen 1. sävel | 880 Hz, vaimeneminen DR 9 | 0 |
+| 4 | hälytyksen 2. sävel | 659 Hz, soitetaan 14 ruudun kuluttua, DR 9 | 0 |
+| 5 | pumpun hurina | 64 Hz, jatkuva (EGT = 1) | 14 |
+| 6 | pumpun kolina | 68 / 86 Hz vuorotellen, FM-moduloitu ja feedback; noin 1.1 s välein | 8 / 10 |
+| 7 | kilahdus | 1047 Hz | 2 |
+| 8 | pumpun hurinan 2. sävel | 128 Hz, hiljaisempi | 28 |
+
+- TL on OPL2:n operaattorin voimakkuus: 0 = kovin, 63 = hiljaisin,
+  askel 0.75 dB. Kantajan TL on yllä olevassa taulukossa.
+  Kertakäyttöäänissa moduloiva operaattori on mykkä (TL 63);
+  kolinassa moduloivan operaattorin TL on 10 (0.10.1).
+- 0.10.0:ssa kantajien TL-arvot olivat 18–50 (13.5–37.5 dB
+  vaimennus), joten äänet jäivät hyvin hiljaisiksi. 0.10.1:ssä
+  pelaajapalautteen mukaan TL-arvot pienennettiin taulukon
+  mukaisiksi (noin 3–13 kertaa kovemmat äänet).
+
+- OPL2:n operaattoripaikat: kanavan moduloiva operaattori on
+  offsetissa (ch / 3) * 8 + (ch % 3) ja kantoaalto +3.
+- F-numero lasketaan kokonaisluvuilla kaavasta
+  fnum = freq * 2^(20 - block) / 49716 ja pyöristetään; valitaan
+  pienin block, jolla fnum mahtuu 10 bitin alueelle.
+- Kertakäyttöäänet ovat perkussiivisia (EGT = 0, SL = 15, nopea DR):
+  ääni vaimenee itsestään ilman ajastettua key-offia.
+- Pumpun hurina on jatkuva (EGT = 1, SL = 0, DR = 0, AR = 6, RR = 8):
+  key-on aloittaa pehmeän sisäänfadauksen ja key-off saa aikaan
+  hitaan vaimenemisen.
+- Hälytyksen toinen sävel ajastetaan ruutulaskurilla
+  (ALARM_DELAY = 14). Samoin askelten väli (STEP_PERIOD = 15) ja
+  kolinan väli (KNOCK_PERIOD = 66) lasketaan ruuduissa.
+
+### Kytkentä peliin
+
+- main.c: audio_init() heti näyttötilan ja näppäimistön alustuksen
+  jälkeen. Joka ruudulla kutsutaan audio_refresh(), joka lukee
+  pumpun tilan (heating.c) ja huoneen (map.c): hurina ja kolina
+  kuuluvat vain ROOM_HEAT-huoneessa ja vain pumpun käydessä.
+- Ääni soitetaan, kun hahmo liikkuu (askel) ja kun enter_door
+  onnistuu (ovi). Hälytys soitetaan ennen puhelinilmoitusnäkymää ja
+  kilahdus ennen ASENTAJA KAYNYT -ilmoitusta.
+- ui_wait_key() kutsuu myös audio_refresh()-funktiota, joten
+  paneelien ja näkymien aikana hälytyksen 2. sävel ja pumpun kolina
+  jatkuvat.
+- Vuoron päättyessä audio_shutdown() hiljentää kanavat ennen
+  yhteenvetoa ja lopetuksessa ennen paluuta tekstinäyttöön.
+  Testi- ja kuvatiloissa ääntä ei alusteta.
+
+### Testaus ja rajoitukset
+
+- HUOLTO.EXE test: äänien savutesti (audio_init, audio_refresh x20,
+  askel, ovi, hälytys, audio_refresh x20, kilahdus, audio_shutdown).
+  TEST OK DOSBox-Stagingissa, ei jumittumisia.
+- Erillinen testiajo (host-koneella, ei mukana pelissä): audio.c
+  käännettiin väärennetyllä conio.h:llä, joka tallensi kaikki
+  OPL2-rekisterikirjoitukset. Tarkistettiin alustus (WSE, rytmitila
+  pois, kaikki kanavat key-off, operaattorit hiljaisiksi), kanavien
+  ja taajuuksien oikeellisuus, key-on/key-off-tilat, hälytyksen
+  kahden sävelen järjestys, askelten ja kolinoitten väli sekä
+  shutdownin hiljennys. Kaikki tarkistukset menivät läpi.
+- Ääniä ei voitu kuunnella eikä äänen laatua arvioida tässä
+  ympäristössä (ei äänilaitetta eikä DOSBoxin nauhoitushotkeyta).
+  Käyttäjän pitää kokeilla ääniä pelaamalla; voimakkuudet ja sävyt
+  ovat helposti säädettävissä audio.c:n vakioista.
+
+## Toteutettu: pienet viimeistelyt (0.11.0)
+
+Tila: toteutettu 2026-12-23 (versio 0.11.0).
+
+### Huoneen nimi
+
+- Huoneen nimi piirretään map_draw-funktiossa yläseinän päälle
+  keskelle pieneen mustaan kilpeen (keltaista tekstiä skaalalla 2,
+  harmaa reunus, draw_room_label map.c:ssä). Nimi tulee map.c:n
+  room_names-taulukosta, joten se vaihtuu huoneen vaihtuessa.
+- Kilpi on y-akselilla 5–26. Yläseinä on törmäyseste, joten hahmo ei
+  koskaan peitä kilpeä.
+
+### Lämpömittari tutkimisessa
+
+- Työkalukärrystä saatava LAMPOMITTARI on kosketusmittari.
+  Pelaajan havainnot luetaan todellisesta tilasta
+  (heating_radiator_temp, heating_pump_temp), ei automaation
+  anturakerroksesta.
+- Patterin pintalämpötila: venttiili kiinni -> 22 °C (huoneenlämpö);
+  venttiili auki -> meno- ja paluuveden keskilämpötila (terveessä
+  tilassa 40 °C, matalalla paineella 33 °C, pumppu seis -> 22 °C).
+- Pumpun runko seuraa paluuvettä: terve 38 °C, pumppu seis -> 22 °C.
+- world.c: world_has_thermometer, world_object_can_measure
+  (patteri ja kiertovesipumppu) ja world_measure_object. Mittaus
+  vaatii lampomittarin inventaarioon ja on ilmainen eikä vie aikaa.
+- main.c: esineen paneelissa vihje "L = MITTAA LAMPOTILA", kun
+  mittari on mukana ja kohde on mitattavissa. Tulos näytetään
+  paneelin tulosrivillä. Inventaariopaneeli kertoo lampomittarin
+  käytön.
+- Testi: lampomittarin saanti, mitattavat kohteet, patterin mittaus
+  ennen ja jälkeen venttiilin avaamisen, pumpun mittaus käydessä ja
+  seistessä sekä mittauksen esto ilman lampomittaria.
+
 ## Terminologia
 
 - Pelissä käytetään vakiintuneita ammattitermejä, ei puhekieltä.
@@ -802,4 +922,22 @@ Tila: toteutettu 2026-12-23 (versio 0.9.0).
   käytävä (lämmönjakohuone, käytävä, asunto 12), ovet ja siirtyminen
   huoneesta toiseen. Testattu DOSBox-Stagingissa: TEST OK, SHOTS OK
   (20 kuvaa). Liikkumista ja oven käyttöä pelaamalla ei voitu testata
+  automaattisesti.
+- 2026-12-23: Versio 0.10.0 (vaihe 9) toteutettu: AdLib/OPL2-äänet.
+  Askeleet, oven ääni, pumpun hurina ja kolina lämmönjakohuoneessa,
+  puhelinilmoituksen kaksisävelinen hälytys ja asentajan
+  valmistumisen kilahdus. OPL2-rekisterikirjoitukset tarkistettiin
+  erillisellä testiajolla; TEST OK ja SHOTS OK (20 kuvaa)
+  DOSBox-Stagingissa. Ääniä ei voitu kuunnella tässä ympäristössä.
+- 2026-12-23: Versio 0.10.1 (korjaus pelaajapalautteen mukaan):
+  äänet olivat todella hiljaiset. OPL2-TL-arvoja pienennettiin
+  (kantajat 0–28, kolinan moduloiva 10), joten äänet ovat noin 3–13
+  kertaa kovemmat. TEST OK, SHOTS OK (20 kuvaa), OPL2-rekisterit ja
+  TL-arvot tarkistettiin erillisellä testiajolla. Ääniä ei kuunneltu.
+- 2026-12-23: Versio 0.11.0 (pienet viimeistelyt): huoneen nimi
+  peliruudun ylareunaan (map.c) ja lampomittarin kaytto esineiden
+  tutkimisessa (heating_radiator_temp, heating_pump_temp, world.c ja
+  main.c: L paneelissa). Testattu DOSBox-Stagingissa: TEST OK,
+  SHOTS OK (20 kuvaa). Kuvat SHOT1, SHOT3, SHOT4, SHOT5, SHOT19 ja
+  SHOT20 tarkistettu; L-nappaimen toimintaa ei voitu kokea
   automaattisesti.
