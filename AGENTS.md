@@ -24,3 +24,6 @@ myös muistioiden muutoslokit.
   kerrotaan, mitä se tarkoittaa.
 - Muutosten pitää aina olla testattuja ennen päähaaraan tai pull
   requestiin viemistä.
+- Commitit puskataan GitHubiin heti niiden tekemisen jälkeen. Näin
+  työ on käyttäjän hallinnassa GitHubissa eikä jää vain agentin
+  työtilaan. Push omaan haaraan ei muuta päähaaraa eikä riko mitään.

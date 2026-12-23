@@ -179,6 +179,8 @@ vahvistusta:
   mitään. Agentin tehtävä on käyttää GitHubia ja versioiden hallintaa
   hyvien tapojen mukaan käyttäjän puolesta (commitit, haarat, pull
   requestit, tagit). Ohje on tiedostossa [AGENTS.md](AGENTS.md).
+- Commitit puskataan GitHubiin heti niiden tekemisen jälkeen, jotta työ
+  on käyttäjän hallinnassa eikä jää vain agentin työtilaan.
 - Mittaustiedon lähde ja näyttötapa ovat erillisiä asioita kaikilla
   suureilla (lämpötila, paine, virtaus, sähkövirta, pinnankorkeus,
   käyntiaika jne.). Laite näyttää vain oman tilansa (käy/seisoo, ääni,
@@ -393,3 +395,6 @@ Pelisuunnittelu:
   ei ymmärrä GitHubin käytöstä koodin kehityksessä käytännössä mitään.
   Agentin tehtävä on käyttää GitHubia ja versioiden hallintaa hyvien
   tapojen mukaan käyttäjän puolesta.
+- 2026-12-23: Päätetty: commitit puskataan GitHubiin heti niiden
+  tekemisen jälkeen, jotta ne eivät jää vain agentin työtilaan.
+  Pushattu haara: freebuff/99157db78283311773ef0e78 (PR #1).
