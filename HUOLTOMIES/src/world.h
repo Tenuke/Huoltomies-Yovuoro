@@ -4,6 +4,7 @@
 #define WORLD_OBJECT_COUNT 8
 #define WORLD_MAX_ITEMS    8
 
+/* Object in the current room at (col, row), or -1. */
 int world_object_at(int col, int row);
 const char *world_object_name(int index);
 const char *world_object_line(int index, int line);

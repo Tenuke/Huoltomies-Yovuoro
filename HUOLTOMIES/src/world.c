@@ -2,6 +2,7 @@
 #include "world.h"
 #include "heating.h"
 #include "shift.h"
+#include "map.h"
 
 #define OBJ_PUMP     0
 #define OBJ_AUTO     1
@@ -13,6 +14,7 @@
 #define OBJ_BOARD    7
 
 typedef struct {
+    int room;
     int col;
     int row;
     int kind;
@@ -21,14 +23,14 @@ typedef struct {
 } WorldObject;
 
 static WorldObject objects[WORLD_OBJECT_COUNT] = {
-    { 17, 1, OBJ_PUMP,     "KIERTOVESIPUMPPU", 0 },
-    { 17, 2, OBJ_AUTO,     "RAKENNUSAUTOMATIO", 0 },
-    { 2, 10, OBJ_CART,     "TYOKALUKARRY", 0 },
-    { 17, 3, OBJ_SUPPLY,   "MENOVEDEN LAMPOMITTARI", 0 },
-    { 17, 4, OBJ_RETURN,   "PALUUVEDEN LAMPOMITTARI", 0 },
-    { 17, 5, OBJ_PRESSURE, "PAINEMITTARI", 0 },
-    { 2, 1,  OBJ_RADIATOR, "PATTERI (ASUNTO 12)", 0 },
-    { 17, 6, OBJ_BOARD,    "MITTARITAULU", 0 }
+    { ROOM_HEAT, 17, 1, OBJ_PUMP,     "KIERTOVESIPUMPPU", 0 },
+    { ROOM_HEAT, 17, 2, OBJ_AUTO,     "RAKENNUSAUTOMATIO", 0 },
+    { ROOM_HEAT, 2, 10, OBJ_CART,     "TYOKALUKARRY", 0 },
+    { ROOM_HEAT, 17, 3, OBJ_SUPPLY,   "MENOVEDEN LAMPOMITTARI", 0 },
+    { ROOM_HEAT, 17, 4, OBJ_RETURN,   "PALUUVEDEN LAMPOMITTARI", 0 },
+    { ROOM_HEAT, 17, 5, OBJ_PRESSURE, "PAINEMITTARI", 0 },
+    { ROOM_APT12, 2, 1, OBJ_RADIATOR, "PATTERI (ASUNTO 12)", 0 },
+    { ROOM_HEAT, 17, 6, OBJ_BOARD,    "MITTARITAULU", 0 }
 };
 
 static const char *inventory[WORLD_MAX_ITEMS];
@@ -38,10 +40,12 @@ static const char *action_result = "";
 
 int world_object_at(int col, int row)
 {
-    int i;
+    int i, room;
 
+    room = map_room();
     for (i = 0; i < WORLD_OBJECT_COUNT; ++i)
-        if (objects[i].col == col && objects[i].row == row)
+        if (objects[i].room == room &&
+            objects[i].col == col && objects[i].row == row)
             return i;
     return -1;
 }
@@ -161,5 +165,3 @@ const char *world_inventory_item(int index)
         return "";
     return inventory[index];
 }
-
-

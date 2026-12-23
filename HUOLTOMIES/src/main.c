@@ -16,29 +16,64 @@
 #define MOVE_STEP    2   /* pixels drawn per frame while a key repeats */
 #define KEY_STEP     5   /* pixels added per arrow key press/repeat */
 #define MOVE_PENDING 10  /* max stored distance waiting for the next frame */
-#define GAME_VERSION "0.8.5"
+#define GAME_VERSION "0.9.0"
 
 static const char *HUD_TEXT = "M=TEHTAVAT I=INVENTAARIO K=KIRJAUS ESC=VALIKKO";
 static char hud_shown[64] = "";
 static char hud_clock_shown[8] = "";
 
+/* Tile in front of the player, based on the facing direction. */
+static void front_tile(int *col, int *row)
+{
+    int c, r, dir;
+
+    c = (player_x() + PLAYER_SIZE / 2) / TILE_SIZE;
+    r = (player_y() + PLAYER_SIZE / 2) / TILE_SIZE;
+    dir = player_dir();
+    if (dir == DIR_UP)
+        --r;
+    else if (dir == DIR_DOWN)
+        ++r;
+    else if (dir == DIR_LEFT)
+        --c;
+    else if (dir == DIR_RIGHT)
+        ++c;
+    *col = c;
+    *row = r;
+}
+
 /* Object in the tile the player is facing, or -1. */
 static int front_object(void)
 {
-    int col, row, dir;
+    int col, row;
 
-    col = (player_x() + PLAYER_SIZE / 2) / TILE_SIZE;
-    row = (player_y() + PLAYER_SIZE / 2) / TILE_SIZE;
-    dir = player_dir();
-    if (dir == DIR_UP)
-        --row;
-    else if (dir == DIR_DOWN)
-        ++row;
-    else if (dir == DIR_LEFT)
-        --col;
-    else if (dir == DIR_RIGHT)
-        ++col;
+    front_tile(&col, &row);
     return world_object_at(col, row);
+}
+
+/* Door in the tile the player is facing. Returns 1 if there is one and
+   fills in the destination room, tile and facing direction. */
+static int front_door(int *to_room, int *to_col, int *to_row, int *to_dir)
+{
+    int col, row;
+
+    front_tile(&col, &row);
+    return map_door_target(col, row, to_room, to_col, to_row, to_dir);
+}
+
+/* Move the player through the door in front of him. Returns 1 if a
+   door was used; the caller must redraw the room. */
+static int enter_door(void)
+{
+    int to_room, to_col, to_row, to_dir;
+
+    if (!front_door(&to_room, &to_col, &to_row, &to_dir))
+        return 0;
+    map_set_room(to_room);
+    player_init(to_col, to_row);
+    player_set_dir(to_dir);
+    player_forget();
+    return 1;
 }
 
 /* Redraw the bottom bar only when its hint text changes, unless forced.
@@ -47,10 +82,12 @@ static void draw_hud(int force)
 {
     char buf[64];
     char clk[8];
-    int idx;
+    int idx, to_room, to_col, to_row, to_dir;
 
     idx = front_object();
-    if (idx >= 0)
+    if (front_door(&to_room, &to_col, &to_row, &to_dir))
+        sprintf(buf, "ENTER = SIIRRY: %s", map_room_name(to_room));
+    else if (idx >= 0)
         sprintf(buf, "ENTER = TUTKI: %s", world_object_name(idx));
     else
         strcpy(buf, HUD_TEXT);
@@ -288,6 +325,8 @@ static void run_test(void)
     int heat_before, heat_after;
     int normal_ok, pump_ok, press_ok, valve_ok, reset_ok;
     int board_front, board_ok;
+    int rooms_ok, doors_ok, door_walk_ok;
+    int d_room, d_col, d_row, d_dir;
     int shift_open, pump_fail, pump_restart_ok, pump_again_run;
     int pump_again_stop, over_ok, log_opts_ok, log_ok, log2_ok;
     int log_minutes, reports_ok;
@@ -298,6 +337,7 @@ static void run_test(void)
     char clk[8];
 
     shift_init();
+    map_set_room(ROOM_HEAT);
 
     /* Walk right into the machine column. */
     player_init(2, 2);
@@ -339,14 +379,110 @@ static void run_test(void)
                 world_object_opens_meter_view(world_object_at(17, 4)) &&
                 world_object_opens_meter_view(world_object_at(17, 5)) &&
                 !world_object_opens_meter_view(world_object_at(17, 1)) &&
-                !world_object_opens_meter_view(world_object_at(2, 1)) &&
                 !world_object_opens_meter_view(world_object_at(2, 10)));
 
-    /* Heating simulation: radiator fault and fixing action. */
+    /* Rooms: the building has a heat distribution room, a corridor and
+       apartment 12. Each object belongs to one room. */
+    map_set_room(ROOM_HEAT);
+    rooms_ok = (map_room() == ROOM_HEAT &&
+                strcmp(map_room_name(ROOM_HEAT), "LAMMONJAKOHUONE") == 0 &&
+                strcmp(map_room_name(ROOM_CORRIDOR), "KAYTAVA") == 0 &&
+                strcmp(map_room_name(ROOM_APT12), "ASUNTO 12") == 0 &&
+                map_tile(10, 11) == TILE_DOOR &&
+                map_is_solid(10, 11) &&
+                world_object_at(17, 1) == 0 &&
+                world_object_at(2, 10) == 2 &&
+                world_object_at(2, 1) == -1);
+    map_set_room(ROOM_CORRIDOR);
+    rooms_ok = rooms_ok &&
+               map_tile(6, 11) == TILE_DOOR &&
+               map_tile(14, 11) == TILE_DOOR &&
+               map_is_solid(6, 11) && map_is_solid(14, 11) &&
+               world_object_at(17, 1) == -1 &&
+               world_object_at(2, 1) == -1 &&
+               world_object_at(2, 10) == -1;
+    map_set_room(ROOM_APT12);
+    rooms_ok = rooms_ok &&
+               map_tile(9, 0) == TILE_DOOR &&
+               map_is_solid(9, 0) &&
+               world_object_at(2, 1) == 6 &&
+               world_object_at(17, 1) == -1;
+
+    /* Doors: each door leads to the right room and spawn tile. */
+    map_set_room(ROOM_HEAT);
+    doors_ok = (map_door_target(10, 11, &d_room, &d_col, &d_row, &d_dir) == 1 &&
+                d_room == ROOM_CORRIDOR && d_col == 6 && d_row == 10 &&
+                d_dir == DIR_UP &&
+                map_door_target(6, 11, &d_room, &d_col, &d_row, &d_dir) == 0 &&
+                map_door_target(17, 6, &d_room, &d_col, &d_row, &d_dir) == 0);
+    map_set_room(ROOM_CORRIDOR);
+    doors_ok = doors_ok &&
+               map_door_target(6, 11, &d_room, &d_col, &d_row, &d_dir) == 1 &&
+               d_room == ROOM_HEAT && d_col == 10 && d_row == 10 &&
+               d_dir == DIR_UP &&
+               map_door_target(14, 11, &d_room, &d_col, &d_row, &d_dir) == 1 &&
+               d_room == ROOM_APT12 && d_col == 9 && d_row == 1 &&
+               d_dir == DIR_DOWN &&
+               map_door_target(10, 11, &d_room, &d_col, &d_row, &d_dir) == 0;
+    map_set_room(ROOM_APT12);
+    doors_ok = doors_ok &&
+               map_door_target(9, 0, &d_room, &d_col, &d_row, &d_dir) == 1 &&
+               d_room == ROOM_CORRIDOR && d_col == 14 && d_row == 10 &&
+               d_dir == DIR_UP &&
+               map_door_target(10, 11, &d_room, &d_col, &d_row, &d_dir) == 0 &&
+               map_door_target(6, 11, &d_room, &d_col, &d_row, &d_dir) == 0;
+
+    /* Going through doors: the room changes and the player appears in
+       front of the matching door in the other room. A door is solid,
+       so it cannot be walked through without Enter. */
+    map_set_room(ROOM_HEAT);
+    player_init(10, 10);
+    for (i = 0; i < 30; ++i)
+        player_move(0, PLAYER_SPEED);
+    door_walk_ok = (player_y() == 328 && map_room() == ROOM_HEAT);
+    player_init(10, 10);
+    player_set_dir(DIR_UP);
+    door_walk_ok = door_walk_ok && enter_door() == 0 &&
+                   map_room() == ROOM_HEAT;
+    player_set_dir(DIR_DOWN);
+    door_walk_ok = door_walk_ok && enter_door() == 1 &&
+                   map_room() == ROOM_CORRIDOR &&
+                   player_x() / TILE_SIZE == 6 &&
+                   player_y() / TILE_SIZE == 10 &&
+                   player_dir() == DIR_UP;
+    player_set_dir(DIR_DOWN);
+    door_walk_ok = door_walk_ok && enter_door() == 1 &&
+                   map_room() == ROOM_HEAT &&
+                   player_x() / TILE_SIZE == 10 &&
+                   player_y() / TILE_SIZE == 10 &&
+                   player_dir() == DIR_UP;
+    map_set_room(ROOM_CORRIDOR);
+    player_init(14, 10);
+    player_set_dir(DIR_DOWN);
+    door_walk_ok = door_walk_ok && enter_door() == 1 &&
+                   map_room() == ROOM_APT12 &&
+                   player_x() / TILE_SIZE == 9 &&
+                   player_y() / TILE_SIZE == 1 &&
+                   player_dir() == DIR_DOWN;
+    player_set_dir(DIR_UP);
+    door_walk_ok = door_walk_ok && enter_door() == 1 &&
+                   map_room() == ROOM_CORRIDOR &&
+                   player_x() / TILE_SIZE == 14 &&
+                   player_y() / TILE_SIZE == 10 &&
+                   player_dir() == DIR_UP;
+    player_set_dir(DIR_UP);
+    door_walk_ok = door_walk_ok && enter_door() == 0 &&
+                   map_room() == ROOM_CORRIDOR;
+    map_set_room(ROOM_HEAT);
+
+    /* Heating simulation: radiator fault and fixing action. The
+       radiator is in apartment 12. */
     heating_init();
+    map_set_room(ROOM_APT12);
     heat_before = heating_radiator_heats();
     world_do_action(world_object_at(2, 1));
     heat_after = heating_radiator_heats();
+    map_set_room(ROOM_HEAT);
 
     /* Normal state: all three sections of the substation. */
     normal_ok = (heating_pump_running() == 1 &&
@@ -494,7 +630,9 @@ static void run_test(void)
     log_ok = (log_minutes == 3 &&
               shift_task_status(1) == SHIFT_TASK_HANDED &&
               shift_task_logged(1) == 1);
+    map_set_room(ROOM_APT12);
     world_do_action(world_object_at(2, 1));
+    map_set_room(ROOM_HEAT);
     shift_log_task(2, 0);
     log2_ok = (shift_task_status(0) == SHIFT_TASK_DONE &&
                shift_task_status(2) == SHIFT_TASK_LOGGED &&
@@ -644,6 +782,10 @@ static void run_test(void)
     }
     pro_note_ok = (pro_note_ok == 2);
 
+    /* Test image: heat distribution room, player facing the door. */
+    map_set_room(ROOM_HEAT);
+    player_init(10, 10);
+    player_set_dir(DIR_DOWN);
     draw_room();
     video_save_raw("TESTIMG.RAW");
 
@@ -668,6 +810,8 @@ static void run_test(void)
            pump_ok, press_ok, valve_ok, reset_ok);
     printf("TEST meter view board=%d front=%d (want 1 7)\n",
            board_ok, board_front);
+    printf("TEST rooms=%d doors=%d walk=%d (want 1 1 1)\n",
+           rooms_ok, doors_ok, door_walk_ok);
     printf("TEST radiator before=%d after=%d (want 0 1)\n",
            heat_before, heat_after);
     printf("TEST shift open=%d pump_fail=%d restart=%d again=%d/%d over=%d (want 1 1 1 1/1 1)\n",
@@ -683,6 +827,7 @@ static void run_test(void)
     if (x_wall == 520 && y_wall == 328 && y_block == 72 &&
         front == 0 && picked1 == 1 && count1 == 1 &&
         picked2 == 0 && count2 == 1 && board_ok &&
+        rooms_ok && doors_ok && door_walk_ok &&
         normal_ok && pump_ok && press_ok && valve_ok && reset_ok &&
         heat_before == 0 && heat_after == 1 &&
         shift_open && pump_fail && pump_restart_ok &&
@@ -700,6 +845,7 @@ static void run_shots(void)
 {
     video_set_mode(0x12);
     shift_init();
+    map_set_room(ROOM_HEAT);
 
     player_init(16, 1);
     player_set_dir(DIR_RIGHT);
@@ -718,7 +864,11 @@ static void run_shots(void)
     draw_object_panel(0, 0, "");
     video_save_raw("SHOT4.RAW");
 
-    /* Radiator panel before and after the fixing action. */
+    /* Radiator panel in apartment 12 before and after the fixing
+       action. */
+    map_set_room(ROOM_APT12);
+    player_init(2, 2);
+    player_set_dir(DIR_UP);
     draw_room();
     draw_object_panel(world_object_at(2, 1), 0, "");
     video_save_raw("SHOT5.RAW");
@@ -727,6 +877,7 @@ static void run_shots(void)
     draw_object_panel(world_object_at(2, 1), 0,
                       "VENTTIILI AVATTU. PATTERI ALKAA LAMMETA.");
     video_save_raw("SHOT6.RAW");
+    map_set_room(ROOM_HEAT);
 
     /* Meter view: normal state, low pressure and stopped pump. */
     heating_init();
@@ -747,7 +898,9 @@ static void run_shots(void)
 
     /* Log view and shift summary. */
     shift_init();
+    map_set_room(ROOM_APT12);
     world_do_action(world_object_at(2, 1));
+    map_set_room(ROOM_HEAT);
     shift_log_task(0, 1);
     shift_log_task(1, 1);
     shift_log_task(2, 0);
@@ -791,6 +944,20 @@ static void run_shots(void)
     video_save_raw("SHOT18.RAW");
     shift_init();
 
+    /* New rooms: corridor with two doors and apartment 12. */
+    map_set_room(ROOM_CORRIDOR);
+    player_init(14, 10);
+    player_set_dir(DIR_DOWN);
+    draw_room();
+    video_save_raw("SHOT19.RAW");
+
+    map_set_room(ROOM_APT12);
+    player_init(2, 2);
+    player_set_dir(DIR_UP);
+    draw_room();
+    video_save_raw("SHOT20.RAW");
+
+    map_set_room(ROOM_HEAT);
     video_set_mode(0x03);
     printf("SHOTS OK\n");
 }
@@ -816,6 +983,7 @@ int main(int argc, char *argv[])
     video_set_mode(0x12);
     input_init();
     shift_init();
+    map_set_room(ROOM_HEAT);
     player_init(2, 2);
     draw_room();
 
@@ -860,9 +1028,14 @@ int main(int argc, char *argv[])
                 continue;
             }
             if (key == KEY_ENTER) {
-                int obj = front_object();
+                int obj;
 
                 pending = 0;
+                if (enter_door()) {
+                    draw_room();
+                    continue;
+                }
+                obj = front_object();
                 if (obj >= 0) {
                     if (world_object_opens_meter_view(obj))
                         meter_view_show();

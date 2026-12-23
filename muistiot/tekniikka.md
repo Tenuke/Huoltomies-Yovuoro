@@ -553,6 +553,74 @@ Tila: toteutettu 2026-12-23 (versio 0.8.0).
 - main.c: ammattilaisilmoitukset pelisilmukassa, tehtävälistan
   värit, testit ja kuvatesti (18 kuvaa).
 
+## Toteutettu: vaihe 8 – useampi huone ja käytävä (0.9.0)
+
+Tila: toteutettu 2026-12-23 (versio 0.9.0).
+
+### Huoneet
+
+- Rakennuksessa on kolme huonetta, jotka kaikki ovat 20 x 12 ruutua
+  (640 x 384 pikseliä): LAMMONJAKOHUONE, KAYTAVA ja ASUNTO 12.
+- LAMMONJAKOHUONE on vanha testihuone sellaisenaan: kiertovesipumppu,
+  rakennusautomaatio, menoveden ja paluuveden lämpömittarit,
+  painemittari, mittaritaulu ja työkalukärry. Patteri siirrettiin
+  asuntoon 12. Alaseinässä on ovi käytävään.
+- KAYTAVA: käytävä, jonka alaseinässä on ovi vasemmalla
+  lämmönjakohuoneeseen ja oikealla asuntoon 12. Käytävässä on kaksi
+  väliseinätolppaa.
+- ASUNTO 12: pieni eteinen ja huone. PATTERI (ASUNTO 12) on vasemmassa
+  yläkulmassa ja ovi käytävään yläseinässä. Väliseinä erottaa eteisen
+  ja huoneen.
+- Uusi ruututyyppi TILE_DOOR. Ovi piirretään karmilla, ruskealla
+  ovilehdellä ja kahvalla. Ovi on törmäyseste.
+
+### Ovet ja siirtyminen
+
+- Ovi avataan Enterillä, kun hahmo seisoo oven edessä ja katsoo sitä.
+  Alapalkin vihje kertoo oven kohdalla, minne ovi johtaa
+  (esim. "ENTER = SIIRRY: KAYTAVA").
+- map.c:ssä on ovitaulukko: jokaisella ovella on huone, sijainti,
+  kohdehuone, saapumisruutu ja suunta, johon hahmo jää katsomaan.
+  Hahmo saapuu kohdehuoneessa vastaavan oven eteen ja kääntyy
+  huoneeseen päin.
+- Huoneen vaihtuessa main.c kutsuu enter_door-funktiota: map_set_room,
+  player_init, player_set_dir ja player_forget. Tämän jälkeen
+  draw_room piirtää uuden huoneen, hahmon ja alapalkin kerralla.
+- Huone säilyy ennallaan, kun paneelit, mittarinäkymä, huoltokirja,
+  ilmoitukset ja yhteenveto avautuvat ja sulkeutuvat.
+
+### Kohteet
+
+- world.c: jokaisella kohteella on huonetunnus (room). world_object_at
+  palauttaa kohteen vain nykyisestä huoneesta. Patteri on asunnossa
+  12 (2,1), muut seitsemän kohdetta lämmönjakohuoneessa.
+- Tehtävät, viat ja mittarinäkymä ovat ennallaan. Patterin avaaminen
+  asunnossa 12 vaikuttaa edelleen samaan tehtävään 1.
+
+### Moduulit
+
+- map.h/map.c: huonetunnukset (ROOM_HEAT, ROOM_CORRIDOR, ROOM_APT12),
+  huoneiden kartat, huonenimet, map_set_room, map_room,
+  map_room_name, map_door_target, TILE_DOOR ja oven piirto.
+- world.c/world.h: kohteen huonetunnus ja huonekohtainen haku.
+- main.c: front_tile, front_door ja enter_door, alapalkin ovivihje,
+  Enter-käsittely, testit (huoneet, ovet, siirtyminen) ja kuvatesti
+  (20 kuvaa, SHOT19 käytävä ja SHOT20 asunto 12).
+- player.c, heating.c, shift.c, meter_view.c: ei muutoksia.
+
+### Testaus ja rajoitukset
+
+- HUOLTO.EXE test: huoneet ja huonekohtaiset kohteet, ovien
+  kohdehuoneet ja saapumisruudut, oven törmäys (oveen ei kävellä
+  läpi) ja siirtyminen huoneesta toiseen enter_door-funktiolla.
+  TEST OK DOSBox-Stagingissa.
+- HUOLTO.EXE shots: 20 kuvaa, SHOTS OK. Tarkistetut kuvat: SHOT1
+  (lämmönjakohuone ja ovi), SHOT5 ja SHOT6 (asunto 12 ja patterin
+  paneeli), SHOT19 (käytävä ja ovivihje), SHOT20 (asunto 12 ja
+  patterivihje) sekä TESTIMG (lämmönjakohuone, ovi ja ovivihje).
+- Liikkumista ja ovien käyttöä varsinaisessa pelisilmukassa ei voi
+  testata automaattisesti; ne pitää kokeilla pelaamalla.
+
 ## Terminologia
 
 - Pelissä käytetään vakiintuneita ammattitermejä, ei puhekieltä.
@@ -730,3 +798,8 @@ Tila: toteutettu 2026-12-23 (versio 0.8.0).
 - 2026-12-23: Seuraava vaihe (0.9.0) suunniteltu: useampi huone
   (lämmönjakohuone, käytävä, asunto 12) ja ovien kautta siirtyminen.
   Ohjeet uudelle agentille: SEURAAVA_AGENTTI.md.
+- 2026-12-23: Versio 0.9.0 (vaihe 8) toteutettu: useampi huone ja
+  käytävä (lämmönjakohuone, käytävä, asunto 12), ovet ja siirtyminen
+  huoneesta toiseen. Testattu DOSBox-Stagingissa: TEST OK, SHOTS OK
+  (20 kuvaa). Liikkumista ja oven käyttöä pelaamalla ei voitu testata
+  automaattisesti.

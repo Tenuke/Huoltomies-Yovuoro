@@ -1,19 +1,22 @@
 HUOLTOMIES - YOVUORO
 ====================
 
-Versio 0.8.5: ammattilaisen tilaaminen, huoltobudjetti ja
-vianrajauksen vaikutus hintaan. Mukana myos vikailmoitukset
-puhelimitse, kiireellisyysluokat, yovuoro kello 22:00-06:00, kolme
-vikaa, huoltokirja ja vuoron yhteenveto. Nayttotila on VGA Mode 12h
-(640 x 480, 16 varia). Mukana liikkuminen, interaktiiviset esineet,
-tehtavalista, inventaario, lampojarjestelman simulaatio ja
-mittarinakyma. Versiohistoria on tiedostossa VERSIOHISTORIA.TXT.
+Versio 0.9.0: useampi huone ja kaytava. Rakennuksessa on
+lammanjakohuone, kaytava ja asunto 12, ja huoneiden valilla siirrytaan
+ovista Enterilla. Mukana myos ammattilaisen tilaaminen,
+huoltobudjetti, vikailmoitukset puhelimitse, kiireellisyysluokat,
+yovuoro kello 22:00-06:00, kolme vikaa, huoltokirja ja vuoron
+yhteenveto. Nayttotila on VGA Mode 12h (640 x 480, 16 varia). Mukana
+liikkuminen, interaktiiviset esineet, tehtavalista, inventaario,
+lampojarjestelman simulaatio ja mittarinakyma. Versiohistoria on
+tiedostossa VERSIOHISTORIA.TXT.
 
 Ohjaus
 ------
 
 Nuolinappaimet : liikkuminen
-Enter          : tutki esine, jonka edessa seisot
+Enter          : tutki esine, jonka edessa seisot; oven edessa
+                 siirry toiseen huoneeseen
                  (paneelissa: tee korjaustoimenpide, jos sellainen on;
                   mittaritaulu, rakennusautomaatio ja mittarit avaavat
                   yhteisen mittarinakyman)
@@ -25,15 +28,27 @@ K              : huoltokirja (tehtavan valinta ja kirjaus;
 Esc            : sulje paneeli, mittarinakyma tai valikko
                  (valikossa JATKA / LOPETA)
 
-Testihuoneessa on:
-- Ruskeat seinat ja harmaa lattia.
-- Oikeassa reunassa: KIERTOVESIPUMPPU, RAKENNUSAUTOMATIO,
-  MENOVEDEN LAMPOMITTARI, PALUUVEDEN LAMPOMITTARI, PAINEMITTARI ja
-  alimpana MITTARITAULU. Seiso vieressa ja paina Enter.
-- Vasemmassa ylakulmassa: PATTERI (ASUNTO 12).
-- Vihrea tyokalukarry vasemmassa alakulmassa. Siita saa
-  LAMPOMITTARIN inventaarioon.
-- Kolme vikailmoitusta (M).
+Huoneet ja ovet
+---------------
+
+Rakennuksessa on kolme huonetta:
+
+- LAMMONJAKOHUONE: oikeassa reunassa KIERTOVESIPUMPPU,
+  RAKENNUSAUTOMATIO, MENOVEDEN LAMPOMITTARI, PALUUVEDEN
+  LAMPOMITTARI, PAINEMITTARI ja alimpana MITTARITAULU. Seiso vieressa
+  ja paina Enter. Vasemmassa alakulmassa on vihrea TYOKALUKARRY, josta
+  saa LAMPOMITTARIN inventaarioon. Alaseinan keskella on ovi
+  kaytavaan.
+- KAYTAVA: kaytava, jonka alaseinassa on kaksi ovea. Vasen ovi
+  johtaa lammanjakohuoneeseen ja oikea ovi asuntoon 12.
+- ASUNTO 12: pieni eteinen ja huone. Vasemmassa ylakulmassa on
+  PATTERI (ASUNTO 12) ja ylaseinassa ovi kaytavaan.
+
+Ovi on seinassa oleva ruskea ovi. Seiso oven edessa ja paina Enter,
+niin hahmo siirtyy toiseen huoneeseen oven luo. Alapalkki kertoo oven
+kohdalla, minne ovi johtaa (esim. ENTER = SIIRRY: KAYTAVA).
+
+Kolme vikailmoitusta tulee tehtavalistalle (M).
 
 Mittaristo ja mittarinakyma
 ---------------------------
@@ -75,7 +90,7 @@ Patteriventtiili on kiinni. Avaa se patterin paneelista (Enter).
 Silloin patteri alkaa lammeta ja tehtava 1 merkitaan valmiiksi.
 
 Alareunan sininen palkki nayttaa kellon ja komennot. Kun seisot
-esineen edessa, palkki nayttaa myos Enter-komennon.
+esineen tai oven edessa, palkki nayttaa myos Enter-komennon.
 
 Liikkuminen on tasaista: nuolinappaimen pitaminen liikuttaa hahmoa
 pienin askelin ja hahmo piirretaan nopeasti ilman valkkumista.
@@ -175,7 +190,7 @@ src/main.c        ohjelman alku, pelisilmukka ja testit
 src/video.c       VGA Mode 12h ja piirtaminen
 src/font.c        5 x 7 pikselin kirjasin (skaalaus 1 ja 2)
 src/input.c       nappaimiston luku
-src/map.c         testihuone ja tormaystarkistus
+src/map.c         huoneet, kartat, ovet ja tormaystarkistus
 src/player.c      pelihahmo ja liikkuminen
 src/ui.c          kayttoliittymapaneelit
 src/world.c       esineet, inventaario ja tehtavat
@@ -220,8 +235,10 @@ Automaattiset testit
     HUOLTO.EXE test
 
 Testi kayttaa hahmon seiniin ja esteisiin, tarkistaa esineen
-tunnistuksen, tavaroiden poimimisen, mittaritaulun avaamisen ja
-lammanjakokeskuksen simulaation (terve tila, pysahtynyt pumppu,
+tunnistuksen, tavaroiden poimimisen, mittaritaulun avaamisen,
+huoneet ja ovet (huonekohtaiset kohteet, ovien kohdehuoneet ja
+saapumispaikat, oven tormaysen ja siirtymisen huoneesta toiseen)
+ja lammanjakokeskuksen simulaation (terve tila, pysahtynyt pumppu,
 matala paine, jumittunut saatoventtiili). Lisaksi se tarkistaa
 yovuoron aloitustilan (kello 22:00 ja kolme vikaa), pumpun
 pysahtymisen klo 02:00, uudelleenkaynnistyksen ja uuden
@@ -234,12 +251,13 @@ TEST FAIL ja kirjoittaa kuvan tiedostoon TESTIMG.RAW (640x480 tavua).
 
     HUOLTO.EXE shots
 
-Piirtaa kahdeksantoista nayttokuvaa tiedostoihin SHOT1.RAW -
-SHOT18.RAW: pelihuone, tehtavalista, inventaario, pumpun paneeli,
-patterin paneeli ennen korjausta ja korjauksen jalkeen,
-mittarinakyma terveessa tilassa, mittarinakyma matalalla paineella,
-mittarinakyma pysahtyneella pumpulla, huoltokirjan tehtavalista,
-kirjausvaihtoehdot, vuoron yhteenveto, kaksi puhelinilmoitusta,
-tehtavalista kolmen ilmoituksen jalkeen, ammattilaisen tilausnakyma
-ilman vianrajausta, ASENTAJA KAYNYT -ilmoitus ja vuoron yhteenveto
-ammattilaiskulujen jalkeen.
+Piirtaa kaksikymmenta nayttokuvaa tiedostoihin SHOT1.RAW -
+SHOT20.RAW: lammanjakohuone, tehtavalista, inventaario, pumpun
+paneeli, patterin paneeli asunnossa 12 ennen korjausta ja korjauksen
+jalkeen, mittarinakyma terveessa tilassa, mittarinakyma matalalla
+paineella, mittarinakyma pysahtyneella pumpulla, huoltokirjan
+tehtavalista, kirjausvaihtoehdot, vuoron yhteenveto, kaksi
+puhelinilmoitusta, tehtavalista kolmen ilmoituksen jalkeen,
+ammattilaisen tilausnakyma ilman vianrajausta, ASENTAJA KAYNYT
+-ilmoitus, vuoron yhteenveto ammattilaiskulujen jalkeen, kaytava
+(SHOT19) ja asunto 12 (SHOT20).

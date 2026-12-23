@@ -16,6 +16,38 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.9.0 - 2026-12-23
+------------------
+
+Vaihe 8: useampi huone ja kaytava.
+
+- map.h/map.c: karttatuki usealle huoneelle. Huoneet ovat
+  LAMMONJAKOHUONE (vanha huone sellaisenaan, patteri siirretty
+  asuntoon 12), KAYTAVA (kaksi ovea) ja ASUNTO 12 (pieni eteinen ja
+  huone, jossa PATTERI (ASUNTO 12)). Uusi ruututyyppi TILE_DOOR ja
+  oven piirto.
+- Ovet: oven kohdalla Enter siirtyy toiseen huoneeseen oven luo.
+  Alapalkin vihje kertoo oven kohdalla, minne ovi johtaa
+  (ENTER = SIIRRY: ...). Ovi on tormayseste, joten siita ei paase
+  lapi ilman Enteria. Huoneen vaihtuessa hahmon tausta invalidoidaan
+  (player_forget) ja huone, hahmo ja alapalkki piirretaan uudelleen.
+- world.c/world.h: kohteilla on huonetunnus. world_object_at etsii
+  kohteen vain nykyisesta huoneesta. Patteri on asunnossa 12, muut
+  kohteet lammanjakohuoneessa.
+- main.c: front_tile-, front_door- ja enter_door-apufunktiot,
+  alapalkin ovivihje, Enter-kasittely seka paivitetyt testit ja kuvat.
+- Testit: HUOLTO.EXE test tarkistaa huoneet, huonekohtaiset kohteet,
+  ovien kohdehuoneet ja saapumispaikat, oven tormaysen ja
+  siirtymisen huoneesta toiseen. HUOLTO.EXE shots piirtaa 20 kuvaa
+  (uudet SHOT19 = kaytava ja SHOT20 = asunto 12).
+- Paivitetty: README.TXT, PROJEKTI.md, muistiot/tekniikka.md,
+  muistiot/mvp.md ja SEURAAVA_AGENTTI.md.
+
+Testattu: Open Watcom -kaannos ilman varoituksia. DOSBox-Stagingilla
+TEST OK ja SHOTS OK (20 kuvaa). Kuvat SHOT1, SHOT5, SHOT6, SHOT19,
+SHOT20 ja TESTIMG tarkistettu. Liikkumista ja ovien kayttoa
+pelaamalla ei voitu testata automaattisesti.
+
 0.8.5 - 2026-12-23
 ------------------
 

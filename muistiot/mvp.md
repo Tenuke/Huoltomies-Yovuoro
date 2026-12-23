@@ -47,3 +47,7 @@ pelattava.
   huoltobudjetti. Pelaaja voi tilata LVI-asentajan tehtävälle,
   rajata vian kirjauksella hinnan pitämiseksi tai perua tilauksen
   ennen asentajan saapumista.
+- 2026-12-23: Versio 0.9.0 (vaihe 8): useampi huone ja käytävä
+  (lämmönjakohuone, käytävä ja asunto 12) sekä ovet ja siirtyminen
+  huoneiden välillä. Tavoitelistasta useampi huone ja käytävä sekä
+  yksi tekninen tila on nyt toteutettu. Äänet tulevat myöhemmin.

@@ -236,6 +236,10 @@ vahvistusta:
   Tehtävän tila on silloin TILATTU tai HOIDETTU. Tilatut ja hoidetut
   tehtävät lasketaan hoidetuiksi vuoron yhteenvedossa, joka näyttää
   myös ammattilaiskulut ja jäljellä olevan budjetin.
+- Huoneet ja ovet (0.9.0): rakennuksessa on lämmönjakohuone,
+  käytävä ja asunto 12. Huoneiden välillä siirrytään oven kohdalla
+  Enterillä; alapalkki kertoo, minne ovi johtaa. Kohteet ovat
+  huonekohtaisia, ja asunto 12:n patteri on asunnossa 12.
 
 ## Avoin idea: työkaverit
 
@@ -444,3 +448,11 @@ Pelisuunnittelu:
   käytävä: lämmönjakohuone + käytävä + asunto 12, ovet ja
   siirtyminen). Ohjeet uudelle agentille tiedostossa
   SEURAAVA_AGENTTI.md. Tavoiteversio 0.9.0.
+- 2026-12-23: Versio 0.9.0 (vaihe 8) toteutettu: useampi huone ja
+  käytävä. Huoneet ovat LAMMONJAKOHUONE, KAYTAVA ja ASUNTO 12.
+  Oven kohdalla Enter siirtyy toiseen huoneeseen oven luo, ja
+  alapalkin vihje kertoo, minne ovi johtaa. Kohteet ovat
+  huonekohtaisia; PATTERI (ASUNTO 12) on asunnossa 12. Testattu
+  DOSBox-Stagingissa: Open Watcom -käännös ilman varoituksia,
+  TEST OK, SHOTS OK (20 kuvaa). Liikkumista ja oven käyttöä
+  pelaamalla ei voitu testata automaattisesti.
