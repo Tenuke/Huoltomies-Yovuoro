@@ -265,8 +265,12 @@ PROJEKTI.md.
 - Anturivikojen vaihe 3, kuudes yö ja karttanäkymä on nyt
   toteutettu. Jäljellä muistiossa jatkokehitys.md ovat lähinnä äänten
   viilaus käyttäjän palautteen mukaan (aitoja ääniä ei ole kuunneltu)
-  sekä mahdolliset uudet ideat (toinen talo, työkaverit/delegointi,
-  lisää vikoja).
+  sekä mahdolliset uudet ideat. Uudet ideat 0.22.0:n pohjalta on
+  koottu muistion jatkokehitys.md osioon 6 (arvio 2026-12-24:
+  asukaspalaute, yöraportit, visuaaliset vihjeet, arjen pienet
+  huoltotyöt, työkaveri/delegointi, päivystyshaasteet, toinen talo,
+  äänet ja 1.0-valmistelu). Käyttäjä ei ole vielä valinnut niistä;
+  mitään koodia ei muutettu.
   Älä muuta aiemmin sovittua (hintoja, budjettia, ääniä, öiden 1–3
   sisältöä, 6 tehtävää/yö) kysymättä. Vioissa ja mittauksissa ei ole
   satunnaislukuja; vain ilmoitusajat käyttävät tallennettua siementä.

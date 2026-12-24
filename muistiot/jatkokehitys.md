@@ -5,7 +5,8 @@ Tila: kaikki osion 4 kymmenen ideaa toteutettiin versiona 0.20.0
 sulake, hajonnut kontaktori) toteutettiin versiona 0.21.0
 (2026-12-24). Anturivikojen vaihe 3 ja karttanäkymä toteutettiin
 versiona 0.22.0 (2026-12-24). Uusi kehitys jatkuu käyttäjän
-valintojen mukaan.
+valintojen mukaan. Osioon 6 on koottu uudet kehitysideat 0.22.0:n
+pohjalta (arvio 2026-12-24).
 
 Tähän muistioon on koottu kehityssuunnat. Useimmat on jo toteutettu;
 tilanne näkyy alla:
@@ -17,7 +18,9 @@ tilanne näkyy alla:
    toteutettu 0.12.0:ssa ja 0.13.0:ssa; öiden 2–3 uudet viat U1–U8
    toteutettu 0.17.0:ssa; vaihe 3 toteutettu 0.22.0:ssa; ks.
    [Anturiviat](anturiviat.md) ja [Useampi yö](useampi-yo.md))
-4. Seuraavien kehitysideoiden tärkeysjärjestys (arvio 2026-12-24; ks. osio 4)
+4. Seuraavien kehitysideoiden tärkeysjärjestys (toteutettu 0.20.0:ssa; ks. osio 4)
+5. Ideat seuraavaan versioon (toteutettu 0.21.0:ssa; ks. osio 5)
+6. Uudet kehitysideat 0.22.0:n pohjalta (arvio 2026-12-24; ks. osio 6)
 
 Järjestys on ehdotus, ei päätös. Jokaisesta vaiheesta sovitaan
 käyttäjän kanssa ennen toteutusta.
@@ -471,6 +474,243 @@ ja testejä.
 2. Vakavien vikojen seuraukset ja uudet itse korjattavat viat.
 3. Sää, uusi yö tai talo ja äänet käyttäjän palautteen mukaan.
 
+## 6. Uudet kehitysideat 0.22.0:n pohjalta (arvio 2026-12-24)
+
+Tila: ehdotus, ei päätöksiä. Käyttäjä pyysi ideoita 2026-12-24 eikä
+vielä toteutusta; mitään koodia ei muutettu.
+
+Lähtökohta: pelissä on nyt kuusi yötä, 39 tehtävää, 31 vikatyyppiä,
+24 huonetta, karttanäkymä, tallennus v4, vaikeustasot, harjoittelu,
+tilastot ja kaksi erikoistyökalua. Perusta ja sisältö ovat hyvässä
+kunnossa. Suurin osa vioista on teknisten järjestelmien vikoja, ja
+tieto niistä luetaan pääosin paneeleista. Seuraavat parannukset
+liittyvät siksi siihen, miltä peli tuntuu ja mitä siitä jää mieleen:
+miten talo näkyy ja reagoi, mitä asukkaat sanovat ja mitä
+aikaisemmista öistä muistetaan. Lisäksi kaksi konseptiin kirjattua
+ideaa odottaa yhä toteutusta: työkaverit/delegointi sekä
+asukastyytyväisyys ja rakennuksen kunto (jälkimmäiset tulisivat
+mukaan kohdassa 1 ilman uutta pisteytystä).
+
+Arviointiperusteet: pelillinen hyöty, työn määrä ja riski. Työmäärä
+on merkitty jokaisen idean kohdalle (pieni / keskisuuri / iso).
+Peli ei käytä satunnaislukuja lukuun ottamatta ilmoitusaikojen
+siementä, joten ideat on kirjoitettu niin, että lopputulos on
+ennalta määrätty ja reilu.
+
+### 1. Asukkaiden palaute ja huumori — pieni–keskisuuri työ
+
+- Yön yhteenvetoon uusi osio AAMUN KUULUMISET: 2–4 asukkaan
+  kommenttia, jotka on johdettu oikeista tapahtumista. Hoidettu
+  tehtävä voi tuoda kiitoksen, hoitamaton valituksen ja
+  lisälaskuun johtanut vika kysymyksen ("Kukaan ei käynyt").
+  Kommentti riippuu asukkaan sävystä ja tehtävän tilasta.
+- Ei uutta pisteytystä: palaute tulee tehtävistä ja niiden
+  seurauksista, kuten muutkin seuraukset pelissä.
+- Samaa palautetta voi käyttää konseptin kahteen resurssiin ilman
+  uusia lukuja: yön tai kampanjan lopussa näytetään sanallinen
+  arvio asukastyytyväisyydestä (kiitokset ja valitukset) ja talon
+  kunnosta (seuraukset ja hoitamattomat viat). Arvio johdetaan
+  tapahtumista, joten mielivaltaisia pistemenetyksiä ei tule.
+- Uusia asukassävyjä ja humoristisia ilmoituksia, esimerkiksi
+  PUHELIAS (asukas, jolla on pitkä tarina) ja ei-kiireellinen
+  valitus kellarin lampun väristä (idea on jo haaste.md:ssä).
+  Vakava tekninen mittaustieto pysyy aina oikeana, kuten ennenkin.
+- Hyöty: pientä huumoria ja inhimillinen palaute, jotka on kirjattu
+  pelin tavoitteisiin. Toteutus on enimmäkseen tekstiä ja
+  yhteenvedon asettelua; pelin sääntöihin ei tarvitse koskea.
+- Tarvitsee: tekstit jokaiselle vikatyypille, sävylle ja tilanteelle,
+  yhteenvedon tilan tarkistuksen, testit ja kuvat. Jos palaute
+  halutaan myös yöraportteihin (kohta 2), se tallennetaan.
+
+### 2. Yöraportit, kampanjan päiväkirja ja tilastot — pieni–keskisuuri työ
+
+- Nyt yön yhteenveto katoaa Enterin jälkeen, ja HUOLTO.RECiin jää
+  kampanjasta vain kolme lukua (hoidetut, paras yö, kulut).
+- Ideana lyhyt yöraportti jokaisesta yöstä: hoidetut/tehtävät,
+  kulut, seuraukset, arvosana ja tärkeimmät huomiot. Raportit
+  näkyvät kampanjan aikana esimerkiksi uudessa PÄIVÄKIRJA-
+  näkymässä (tai TILASTOT-ruudun välilehtenä) ja lopuksi
+  päättyneen kampanjan yhteenvedossa.
+- Samalla tilastoihin voi lisätä vaikeustason, päivämäärän ja
+  pelatut yöt, jotta historia kertoo enemmän kuin kolme lukua.
+- Hyöty: kuuden yön kampanjasta tulee jatkumo, ja pelaaja näkee,
+  miten valinnat kertyivät yöstä toiseen.
+- Tarvitsee: tallennuksen uudet kentät (HUOLTO-SAVE 5, vanhat
+  v1–v4 luetaan edelleen), näkymän, testit ja kuvat. HUOLTO.RECin
+  muoto voi kasvaa niin, että vanha tiedosto luetaan silti.
+
+### 3. Elävä talo: visuaaliset vihjeet — keskisuuri työ
+
+- Nyt talon kuvat eivät juuri muutu vikojen mukana; tieto on
+  paneeleissa. Ideana näyttää osa vioista jo huoneessa:
+  - vesilammikko vuotavan patteriventtiilin alla (asunto 12) ja
+    asunnon 4 pääventtiilin luona,
+  - vilkkuva vikavalo rakennusautomaation paneelissa ja
+    sähköpääkeskuksessa, kun hälytys tai vika on päällä,
+  - ilmanvaihtokoneen puhaltimen pyöriminen tai pysähtyminen ja
+    suodattimen tummuminen konehuoneessa,
+  - pimeä valaisin porrashuoneessa (liittyy kohdan 4 uuteen työhön).
+- Vihjeet luetaan aina järjestelmän todellisesta tilasta, eivät
+  automaation näytöstä. Ne ovat vihjeitä, eivät valmis vastaus:
+  pelaaja vahvistaa havainnon mittarilla tai paneelista.
+- Hyöty: pelaaja käyttää silmiään ja tutkii taloa, ei vain
+  paneeleja. Tukee havaintoihin perustuvaa diagnoosia ja tekee
+  kävelystä mielekkäämpää.
+- Tarvitsee: pienet piirrokset huoneiden ja kohteiden piirtoon,
+  tarkistuksen ettei vihje paljasta liikaa, kuvat ja testit.
+  Tallennukseen ei tarvita muutoksia.
+
+### 4. Arjen pienet huoltotyöt ja uudet itse korjattavat viat — keskisuuri työ
+
+- **Patterin ilmaaminen:** patterissa on ilmaa, joten patteri on
+  ylhäältä kylmä ja alhaalta lämmin (tai kokonaan viileä).
+  Pelaaja avaa patterin ilmausventtiilin (esim. 3–5 min), ja
+  patteri alkaa lämmetä. Klassinen kiinteistönhuollon työ, joka
+  sopii asuntoihin ja opettaa erottamaan ilmalukon tukkeutuneesta
+  venttiilistä ja kylmästä verkosta.
+- **Porrashuoneen palanut lamppu:** asukas ilmoittaa pimeästä
+  porrashuoneesta, kiireellisyys EI KIIREELLINEN. Pelaaja vaihtaa
+  lampun itse (5 min, pieni varaosakulu) tai kirjaa asian.
+  Tällainen pieni työ tuo vastapainoa vakaville vioille ja tekee
+  priorisoinnista ja huumorista aidompaa.
+- **Käyttövesikierron pumppu pysähtynyt:** lämmin vesi jäähtyy
+  putkiin, ja asukas valittaa, että vettä saa odottaa. Pelaaja
+  käynnistää pumpun uudelleen lämmönjakohuoneesta (5 min).
+  Käyttövesipuoli on vielä ohut, ja tämä on sille luonteva oma
+  kohde.
+- Halutessa myös **asunnon huonesulake** (palautus
+  sähköpääkeskuksessa, 5 min) toisi lisää sähkötöitä.
+- **Verkon paineen nosto itse täyttöventtiilistä** olisi luonteva
+  jatko, mutta 0.6.0:ssa on päätetty, ettei pelaaja voi korjata
+  verkon painetta itse. Se vaatisi siis käyttäjän varmistuksen ja
+  muuttaisi aiemmin sovittua sääntöä; siksi se on tässä vain
+  vaihtoehtona.
+- Jos uusia vikoja halutaan omalle yölle, ne kannattaa sijoittaa
+  seitsemännelle yölle samalla tavalla kuin 0.22.0:n viat 28–30.
+  Se kasvattaa kampanjan 39 tehtävästä suuremmaksi ja vaatii
+  tallennuksen ja loppuyhteenvedon päivityksen.
+- Hyöty: pelaaja tekee muutakin kuin diagnosoi ja tilaa, ja
+  tekeminen on lähellä oikeaa kiinteistönhuoltoa.
+
+### 5. Työkaveri apuun eli delegointi — keskisuuri–iso työ
+
+- Pitkään avoinna ollut konseptin idea: pelaaja voi delegoida
+  tehtäviä työkaverille. Avoin kysymys on ollut, mitä delegointi
+  kuluttaa. Ehdotus: **päivystävä työkaveri**, jonka voi soittaa
+  apuun tehtävälistasta (esim. uusi näppäin A).
+- Työkaveri hoitaa vain yksinkertaisia, itse korjattavia tehtäviä
+  (patteriventtiili, pumpun käynnistys, sihti, IV:n sulake ja
+  letku, suodatin, asunnon pääventtiili, asukkaan oma venttiili ja
+  aiheettomat tarkistukset). Sertifikaattia vaativia sähkö- ja
+  automaatiovikoja hän ei hoida, vaan niihin tarvitaan edelleen
+  ammattilainen.
+- Resurssi: puhelu maksaa huoltobudjetista esimerkiksi 80–120 €
+  (halvempi kuin ammattilainen, mutta ei hoida kaikkea), ja
+  työkaveri ehtii ottaa vain 1–2 tehtävää yössä (esim.
+  rauhallisella 2, tavallisella ja kiireisellä 1). Hän saapuu
+  esim. 45–60 min kuluttua ja hoitaa työn taustalla kuten
+  ammattilainen.
+- Vaihtoehtoinen idea: työkaveri ei korjaa vaan tekee
+  tarkastuskäynnin tai kirjoittaa puolesta luovutuskirjauksen.
+  Tämä on lähempänä "kirjaaminen helpommaksi", mutta se on
+  tehtävä sitten erikseen.
+- Hyöty: vastaa avoimeen konseptikysymykseen, toteuttaa ajatuksen
+  "pelaaja ei tee kaikkea yksin" ja antaa rahalle ja ajalle uuden
+  valinnan. Teknisesti voidaan pitkälti käyttää ammattilaisen
+  tilaamisen rakennetta (uusi tila tai tilaustyyppi).
+- Riski: sekoittuu helposti ammattilaisen tilaukseen. Siksi raja
+  on selvä: halvempi, hitaampi, rajatut viat ja rajattu määrä
+  yössä. Käyttäjän pitää päättää resurssi ja raja.
+- Tarvitsee: tilan tallennukseen (tallennusmuoto 6, jos kohdan 2
+  yöraportit toteutetaan ensin ja muoto on silloin 5), tekstit,
+  ammattilaislogiikan laajennuksen, testit ja kuvat.
+
+### 6. Päivystyshaasteet — pieni–keskisuuri työ
+
+- Valikoima kiinteitä haasteita, jotka käyttävät jo olemassa olevia
+  järjestelmiä. Esimerkkejä:
+  - **KÖYHÄ YÖ:** aloita yö 4 pienellä budjetilla ja hoida
+    vähintään 6/7 tehtävää.
+  - **PUHDAS PÖYTÄ:** yö 5 ilman yhtään lisälaskua (ei yhtään
+    seuraamusta hoitamattomasta vakavasta viasta).
+  - **KOKO KAMPANJA:** kuusi yötä, tavoite esim. 36/39 tehtävää ja
+    kulut alle 3400 €.
+- Tarkat rajat ja tavoitteet päätetään toteutuksen yhteydessä.
+  Jokainen haaste on ennalta määrätty: aloitusyö, vaikeustaso,
+  budjetti, tavoite ja kiinteät ilmoitusajat (siemen 0), jotta
+  tulokset ovat vertailukelpoisia.
+- Kampanjan lopussa näkyy ONNISTUI / EI ONNISTUNUT, ja tulos
+  kirjataan HUOLTO.RECiin haasteen nimen kanssa.
+- Hyöty: uudelleenpeluuarvoa ilman uutta sisältöä. Sopii hyvin
+  tilastojen ja harjoittelutilan rinnalle.
+- Tarvitsee: valikon haasteille, tavoitteen tarkistuksen
+  loppuyhteenvetoon, tilastomerkinnän, testit ja kuvat. Pidä
+  haasteiden määrä pienenä (3–4), jotta valikko pysyy selvänä.
+
+### 7. Toinen talo tai kausi 2 — iso työ
+
+- Pidemmän aikavälin suunta: kokonaan uusi kohde tai toinen kausi
+  uusilla huoneilla, järjestelmillä ja vioilla. Esimerkiksi
+  erityyppinen talo (rivitalo, luhtitalo tai vanha talo, jossa on
+  eri lämmitysjärjestelmä) toisi uutta opittavaa ja uuden
+  ulkoasun.
+- Tämä on iso työ: uusi kartta ja huoneet, kohteet, vikojen
+  simulointi, ilmoitukset, tekstit, tallennus, testit ja kuvat.
+  Se kannattaa tehdä vasta, kun nykyisen talon ideat on käyty
+  läpi ja peli on muuten valmis.
+- Kevyempi välimuoto on lisätä uusia vikoja ja yksi uusi yö
+  nykyiseen taloon (kohta 4). Se jatkaa aiempien versioiden
+  linjaa ilman uutta karttaa.
+
+### 8. Äänet, viimeistely ja 1.0-valmistelu — pieni työ
+
+- Äänien viilaus odottaa yhä käyttäjän palautetta, koska ääniä ei
+  voi kuunnella eikä arvioida tässä ympäristössä. Käyttäjä voi
+  kertoa, mikä ääni tuntuu väärältä: askeleet, ovi, pumpun hurina
+  ja kolina, puhelinilmoitus, asentajan kilahdus, kynä ja paperi,
+  tilausääni, taustaäänet ja voimakkuustasot. Uusia ääniä voi
+  lisätä palautteen perusteella. Taustamusiikki on edelleen avoin
+  kysymys.
+- Valmistelu versioon 1.0.0: käyttöehdot (rajaavat vastuun ja
+  toteavat, ettei peli ole opetuskäyttöön), lopullinen README,
+  ladattava paketti (ZIP) ja DOSBox-X-ohjeet, versiotagi sekä
+  viimeinen testikierros. Nämä kannattaa tehdä, kun käyttäjä on
+  tyytyväinen sisältöön.
+
+### Muut pienet parannukset (pienet työt)
+
+- Aloitusvalikkoon "JATKA PELIÄ" voisi muistaa viimeksi käytetyn
+  tallennuspaikan, jolloin jatkaminen on yksi Enter. Tämä on
+  pieni käytettävyysparannus.
+- Tekninen huomio: main.c on yli 6 300 riviä ja sisältää myös
+  testit. Ennen isoa uutta sisältöä testit voisi erottaa omaan
+  tiedostoon, jotta muutosten tekeminen pysyy turvallisena.
+
+### Avoimet päätökset
+
+- Työkaverin delegointi: mitä resurssia se kuluttaa ja montako
+  tehtävää hän voi ottaa yössä (kohta 5)?
+- Voiko pelaaja jatkossa nostaa verkon painetta itse
+  täyttöventtiilistä (muuttaa 0.6.0:n päätöstä)?
+- Halutaanko uusia vikoja nykyiseen taloon (esim. yö 7) vai
+  säästetäänkö ne uuteen taloon?
+- Taustamusiikki ja äänten lopullinen viilaus tarvitsevat
+  käyttäjän kuuntelua.
+
+### Ehdotettu järjestys
+
+1. **0.23.0: kohdat 1 ja 2** (asukaspalaute, yöraportit ja
+   tilastot). Kevyt ja näkyvä versio, joka ei muuta pelin sääntöjä.
+   Yöraportit vaativat tallennusmuodon 5.
+2. **0.24.0: kohdat 3 ja 4** (visuaaliset vihjeet ja arjen pienet
+   huoltotyöt). Talosta tulee elävämpi ja tekemisestä
+   monipuolisempaa.
+3. **0.25.0: kohdat 5 ja 6** (työkaveri apuun ja
+   päivystyshaasteet) käyttäjän valintojen mukaan.
+4. **Myöhemmin: kohdat 7 ja 8** (toinen talo tai kausi 2 ja
+   1.0-valmistelu), kun käyttäjä on tyytyväinen ja äänet on
+   kuunneltu.
+
 ## Muutosloki
 
 - 2026-12-22: Anturien, mittareiden ja automaation virhetilanteet sekä
@@ -561,3 +801,10 @@ ja testejä.
   kuudes yö (39 tehtävää), karttanäkymä (P, floormap.c/h, VISITED),
   tallennus HUOLTO-SAVE 4. Testattu: 0 varoitusta, TEST OK,
   SHOTS OK (87 kuvaa), SMOKE 25/25 ja LOAD 11/11 RESULT OK.
+- 2026-12-24: Käyttäjä pyysi ideoita 0.22.0:n jälkeen. Osio 6
+  kirjattu: asukaspalaute ja huumori, yöraportit ja tilastot,
+  elävä talo (visuaaliset vihjeet), arjen pienet huoltotyöt
+  (patterin ilmaaminen, porrasvalo, käyttövesikierto), työkaveri
+  apuun (delegointi), päivystyshaasteet, toinen talo tai kausi 2
+  sekä äänet ja 1.0-valmistelu. Ehdotuksia, ei päätöksiä; mitään
+  koodia ei muutettu.

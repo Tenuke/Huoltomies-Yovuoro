@@ -29,7 +29,7 @@ käyttäjältä ensin varmistus.
 - [Tekniikka](muistiot/tekniikka.md) – kohdealusta, työkalut, ohjaus, rakenne ja suunnitelma: Mode 12h ja mittarinäkymä.
 - [MVP](muistiot/mvp.md) – ensimmäisen pelattavan version tavoitteet.
 - [Ammattilaiset](muistiot/ammattilaiset.md) – ammattilaisten hinnat, kestot ja vianrajaus.
-- [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin: äänten viilaus, useampi yö ja tallennus sekä anturiviat ja mittausten ristiintarkistus. Osion 4 kymmenen ideaa toteutettiin 0.20.0:ssa ja osion 5 kaikki ideat seka IV-koneen sähköviat 0.21.0:ssa (2026-12-24).
+- [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin: äänten viilaus, useampi yö ja tallennus sekä anturiviat ja mittausten ristiintarkistus. Osion 4 kymmenen ideaa toteutettiin 0.20.0:ssa ja osion 5 kaikki ideat seka IV-koneen sähköviat 0.21.0:ssa (2026-12-24). Osio 6 sisältää uudet kehitysideat 0.22.0:n pohjalta (arvio 2026-12-24).
 - [Anturiviat](muistiot/anturiviat.md) – kehityssuunta 3: anturiviat ja mittausten ristiintarkistus (vaiheet 1 ja 2 toteutettu versioissa 0.12.0 ja 0.13.0, vaihe 3 versiossa 0.22.0).
 - [Useampi yö ja tallennus](muistiot/useampi-yo.md) – tallennus ja lataus (0.16.0), usean yön kampanja (0.17.0), neljäs yö (0.20.0), viides yö seka tallennus v3 (0.21.0) ja kuudes yö seka tallennus v4 (0.22.0) toteutettu; öiden 2–6 uudet viat.
 - [AI-agentin pelitestaus](muistiot/ai-testaus.md) – ohjeet ja työkalut agentille pelin itsenäiseen testaamiseen (skriptattu pelisilmukka, tilaloki ja kuvat).
@@ -400,7 +400,13 @@ ratkaistavaksi. Avoinna on, mitä resurssia delegointi kuluttaisi.
 
 Tulevat kehityssuunnat on koottu muistioon
 [Jatkokehitys](muistiot/jatkokehitys.md): äänten viilaus, useampi yö ja
-tallennus sekä anturiviat ja mittausten ristiintarkistus.
+tallennus sekä anturiviat ja mittausten ristiintarkistus. Uudet ideat
+0.22.0:n pohjalta ovat saman muistion osiossa 6 (arvio 2026-12-24):
+asukkaiden palaute ja huumori, yöraportit ja tilastot, elävä talo
+(visuaaliset vihjeet), arjen pienet huoltotyöt, työkaveri apuun eli
+delegointi, päivystyshaasteet, toinen talo tai kausi 2 sekä äänet ja
+1.0-valmistelu. Käyttäjä valitsee niistä seuraavat toteutettavat;
+mitään uutta ei ole vielä päätetty.
 
 Kehityssuunta 3 (anturiviat ja mittausten ristiintarkistus) on
 aloitettu: vaihe 1 toteutettiin versiossa 0.12.0, vaihe 2
@@ -451,7 +457,8 @@ Pelisuunnittelu:
   hoitamattomat tehtävät jatkuvat; korjatut viat palaavat uusina
   (päätetty 2026-12-23).
 - Toteutetaanko työkaverit ja miten? Delegointi on mahdollinen idea.
-  Avoinna: mitä resurssia delegointi kuluttaisi?
+  Avoinna: mitä resurssia delegointi kuluttaisi? Ehdotus on muistion
+  [Jatkokehitys](muistiot/jatkokehitys.md) osiossa 6, kohta 5.
 - Tarkistetaan pelin termilista, kun peli on valmis. Osa termeistä
   voi olla pelin kontekstissa OK (esim. säätöautomatiikka vai
   rakennusautomaatio). Silloin päätetään mahdollisista muutoksista.
@@ -790,3 +797,7 @@ sovelluksen sulkemista ja uudelleenkäynnistystä ei voi testata
   SMOKE.TXT 25/25 ja LOAD.TXT 11/11 PASS (`RESULT OK`). Kuvat
   SHOT82–SHOT87 ja S2B tarkistettiin silmin. Ääniä ja vapaata
   pelaamista ei testattu; käyttäjä voi kokeilla niitä pelaamalla.
+- 2026-12-24: Jatkokehitysideat arvioitu 0.22.0:n pohjalta muistion
+  jatkokehitys.md osioon 6 (8 ideaa, työmääräarviot ja ehdotettu
+  järjestys 0.23.0–0.25.0). Käyttäjä pyysi ideoita eikä vielä
+  toteutusta; mitään koodia ei muutettu.
