@@ -1,6 +1,6 @@
 # Jatkokehitys – Huoltomies – Yövuoro
 
-Tila: ideoita tuleviin versioihin (päivitetty 2026-12-23).
+Tila: ideoita tuleviin versioihin (päivitetty 2026-12-24).
 
 Tähän muistioon on koottu kehityssuunnat, joita ei ole vielä
 toteutettu:
@@ -12,7 +12,7 @@ toteutettu:
    toteutettu 0.12.0:ssa ja 0.13.0:ssa; öiden 2–3 uudet viat U1–U8
    toteutettu 0.17.0:ssa; ks. [Anturiviat](anturiviat.md) ja
    [Useampi yö](useampi-yo.md))
-4. Seuraavat pienet parannukset ja uudet viat (ehdotukset alla)
+4. Seuraavien kehitysideoiden tärkeysjärjestys (arvio 2026-12-24; ks. osio 4)
 
 Järjestys on ehdotus, ei päätös. Jokaisesta vaiheesta sovitaan
 käyttäjän kanssa ennen toteutusta.
@@ -180,35 +180,154 @@ pelaajan pitää kävellä mittarilta toiselle.
   keskuksen simulaatiosta. Katso [Tekniikka](tekniikka.md),
   suunnitelma 0.5.0.
 
-## 4. Seuraavat pienet parannukset ja uudet viat (idea)
+## 4. Seuraavien kehitysideoiden tärkeysjärjestys (arvio 2026-12-24)
 
-Tila: idea, ei toteutettu. Agentti toteuttaa näitä järjestyksessä
-käyttäjän pyynnöstä.
+Tila: ehdotus, ei toteutettu. Arvio tehtiin käyttäjän pyynnöstä
+version 0.17.0:n pohjalta. Agentti ei aloita toteutusta ennen kuin
+käyttäjä valitsee, mitä tehdään.
 
-- **Ohjeet H-näppäimellä:** oma ohjeruutu (liikkuminen, Enter,
-  M, I, K, L, F, Shift+nuoli, Esc) sekä aloitusvalikkoon ohjeet.
-- **Äänten mykistys:** Esc-valikkoon äänet päälle/pois -valinta ja
-  muistutus asetuksesta; äänet tallentuvat tallennukseen.
-- **Tallennuksen varmuuskopio:** ennen uuden tallennuksen
-  kirjoittamista vanha HUOLTO.SAV kopioidaan (esim. HUOLTO.BAK),
-  jos kirjoitus epäonnistuu.
-- **Uusia vikoja (ehdotuksia):**
-  - anturin johdotus- tai liitosvika (katkos antaa 0 C tai
-    ääriarvon, oikosulku kiinteän lukeman);
-  - verkoston paineanturin vika (automaatio luulee painetta
-    matalaksi tai korkeaksi, vaikka analoginen painemittari on
-    normaali);
-  - pumpun virtauskytkimen vika (pumppu käy, mutta automaatio ei
-    näe virtausta);
-  - uv-koneen suodatinvika ja paine-eroanturin vika;
-  - patteriventtiili vuotaa (patteri lämpenee, vaikka venttiili on
-    kiinni).
-- **Vaikeustasot:** esim. kiireinen yö (enemmän ilmoituksia
-  samaan aikaan) ja rauhallinen yö (pidempi aika tutkia).
-- **Tilastot:** kampanjan kulut, hoidetut tehtävät, käytetty aika ja
-  paras yö tallennettuna erilliseen tiedostoon.
-- **Useampi tallennuspaikka:** nimetty tallennus tai kolme
-  tallennuspaikkaa.
+Lähtökohta: pelin rakenne on valmis ja sisältöä on paljon (kolmen yön
+kampanja, 18 tehtävää, 14 vikatyyppiä, tallennus ja skriptattu
+testaus). Suurimmat puutteet ovat nyt pelaajan omissa valinnoissa ja
+tekemisessä: useimmat viat hoidetaan kirjauksella ja ammattilaisen
+tilauksella, kaikki ilmoitukset johtavat oikeaan vikaan eikä
+suunnitelman mukaisia erikoistyökaluja voi ostaa. Aikaa on yleensä
+runsaasti, joten valinnat painottuvat rahaan.
+
+Arviointiperusteet: pelillinen hyöty, työn määrä ja riski. Työmäärä
+on merkitty jokaisen idean kohdalle (pieni / keskisuuri / iso).
+
+### 1. Ohjeruutu (H) ja ohjeet aloitusvalikkoon — pieni työ
+
+- Oma ohjeruutu, jossa ovat kaikki näppäimet ja tärkeimmät säännöt:
+  liikkuminen, Enter, M, I, K, L, F, Shift+nuoli ja Esc sekä
+  huoltokirjan T ja C ja mittarinäkymän L.
+- Myös aloitusvalikkoon rivi OHJEET.
+- Hyöty: pelissä on jo paljon näppäimiä ja uusia sääntöjä, ja ohjeet
+  ovat nyt vain README.TXT:ssä. Halpa ja matalan riskin parannus,
+  joka kannattaa tehdä heti ensimmäisenä.
+
+### 2. "Ei vikaa" -ilmoitukset eli turhat asukasilmoitukset — keskisuuri työ
+
+- Alkuperäisen suunnitelman mukaan asukas voi liioitella ja
+  ilmoitukset voivat olla vääriä (PROJEKTI.md: "Oikeat ja väärät
+  asukasilmoitukset"). Nyt jokainen ilmoitus johtaa oikeaan vikaan
+  ja ammattilaisen tilaukseen.
+- Ideoita: asukas ilmoittaa kylmästä patterista, mutta patteri on
+  lämmin eikä mitään vikaa ole (tai asunnon oma venttiili on
+  kiinni); asukas ilmoittaa kylmästä vedestä, mutta käyttövesi on
+  58 C.
+- Pelaaja tekee tarkastuskäynnin, mittaa ja päättää itse: kuittaa
+  tehtävän "EI VIKAA" -kirjauksella ilman ammattilaista. Turha
+  ammattilaistilaus maksaa turhaan.
+- Hyöty: lisää tarkistamista ja vastuuta sekä tekee priorisoinnista
+  ja budjetin käytöstä aidompaa. Peli ei arvaa eikä käytä
+  satunnaislukuja: tapaus on ennalta määrätty ja mitattavissa.
+- Tarvitsee: uuden vika- tai tehtävätyypin, tavan sulkea tehtävä
+  ilman ammattilaista, tallennusmuodon päivityksen, tekstit, testit
+  ja kuvat.
+- Samalla voidaan lisätä asukkaiden sävyjä (hysteerinen,
+  välinpitämätön, tekninen, ikääntynyt). Ne on jo kirjattu
+  suunnitelmaan, mutta puuttuvat pelistä.
+
+### 3. Lisää itse korjattavia vikoja — keskisuuri työ
+
+- Nyt pelaaja voi itse hoitaa vain patteriventtiilin avaamisen ja
+  pumpun uudelleenkäynnistyksen. Muut 12 vikaa korjaa ammattilainen.
+- Ideoita: patteriventtiili vuotaa (sulje venttiili ja kiristä
+  liitos), moottorinsuojakytkin on lauennut sähköpääkeskuksessa
+  (palauta kytkin) ja ilmanvaihtokoneen suodatin on tukossa (vaihda
+  suodatin). Nämä käyttäisivät sähköpääkeskuksen ja
+  ilmanvaihtokonehuoneen, jotka ovat nyt vain kulissia.
+- Hyöty: pelaaja tekee muutakin kuin diagnosoi ja tilaa. Samalla
+  "tee itse vai tilaa" -valinta tulee useammin vastaan.
+
+### 4. Uudet vikatyypit uusille mittauskerroille — keskisuuri–iso työ
+
+- Ideoita: anturin johdotus- tai liitosvika (katkos antaa 0 C tai
+  ääriarvon, oikosulku kiinteän lukeman), verkoston paineanturin vika
+  (automaatio hälyttää, analoginen painemittari näyttää normaalia),
+  pumpun virtauskytkimen vika (pumppu käy, mutta automaatio ei näe
+  virtausta) ja IV-koneen suodatinvika ja paine-eroanturin vika.
+- Huom: kuusi tehtäväpaikkaa ja kolme yötä ovat nyt täynnä
+  (18 tehtävää). Lisää vikoja varten pitää joko nostaa tehtävien
+  määrää yössä (esim. 7–8) tai lisätä neljäs yö. Molemmat muuttavat
+  tallennusmuotoa, asetteluja ja loppuyhteenvetoa.
+- Hyöty: jatkaa käyttäjän toivomaa uusien vikojen linjaa ja tuo
+  johdotus- ja paineviat, jotka on jo suunniteltu. IV-kone vaatii
+  oman simulaation; muut sopivat lämmitysmalliin.
+
+### 5. Erikoistyökalut huoltobudjetista — iso työ
+
+- Esim. lämpökamera (mittaa putken tai patterin ilman kosketusta)
+  ja yleismittari (johdotus- ja liitosviat).
+- Työkalu ostetaan huoltobudjetista, joten hankinta on aito valinta
+  rahan ja nopeuden välillä. Ilman työkalua vian saa yhä selville,
+  mutta hitaammin, kuten suunnitelmassa lukee (esim. lämpökamera).
+- Hyöty: toteuttaa suunnitelman työkalulinjan ja antaa rahalle uuden
+  käyttötarkoituksen. Paras tehdä vasta, kun on vikoja, joihin
+  työkalut tuovat selvän edun (kohta 4 ja johdotusvika).
+
+### 6. Laiminlyönnin seuraukset näkyviksi — keskisuuri työ
+
+- Nyt hoitamatta jäänyt tehtävä siirtyy seuraavalle yölle ja
+  huomioidaan loppuyhteenvedossa, mutta itse vika ei pahene
+  näkyvästi.
+- Ideoita: hoitamatta jäänyt vika pahenee (esim. käyttövesi 75 C
+  muuttuu vaaralliseksi tai kylmä verkko jäätyy), ja siitä tulee
+  seuraavalle yölle valitus, lisälasku tai kalliimpi korjaus.
+- Hyöty: tekee priorisoinnista ja vastuusta konkreettista. Vaatii
+  uuden tilan tallentamisen ja huolellisen tasapainotuksen, jotta
+  peli ei rankaise epäreilusti.
+
+### 7. Äänten mykistys — pieni työ
+
+- Esc-valikkoon ÄÄNET PÄÄLLE / POIS. Asetus tallentuu tallennukseen
+  tai asetustiedostoon.
+- Hyöty: pieni ja selkeä parannus. Ääniä ei voi tarkistaa
+  automaattisesti, joten mykistys on helppo testata kuvasta ja
+  tallennuksesta.
+
+### 8. Vaikeustasot — keskisuuri työ
+
+- Esim. rauhallinen yö (enemmän aikaa tutkia) ja kiireinen yö
+  (enemmän ilmoituksia samaan aikaan, tiukempi budjetti).
+- Peli ei käytä satunnaislukuja, joten tasot ovat ennalta määrättyjä
+  mallipohjia ja sääntöjä. Valinta uuden pelin alussa ja tallennukseen.
+- Hyöty: uudelleenpeluuarvoa. Paras vasta, kun pelin perusvalinnat
+  ovat nykyistä rikkaammat (kohdat 2–6).
+
+### 9. Pienet parannukset — pienet työt
+
+- Tallennuksen varmuuskopio (HUOLTO.BAK ennen uutta tallennusta):
+  nykyinen kirjoitus HUOLTO.TMP:n kautta suojaa jo hyvin, joten
+  hyöty on pieni.
+- Tilastot (kampanjan kulut, hoidetut tehtävät, käytetty aika,
+  paras yö) erilliseen tiedostoon: kiva lisä, ei muuta pelaamista.
+- Useampi tallennuspaikka: kolmen yön kampanjaan yksi tallennus
+  riittää.
+- Uusia vikoja yllä olevien lisäksi: patteriventtiili vuotaa
+  (patteri lämpenee, vaikka venttiili on kiinni) sopii kohtaan 3.
+
+### 10. Äänten viilaus — tehdään palautteen mukaan
+
+- Ääniä ei voi kuunnella eikä arvioida tässä ympäristössä. Uudet
+  efektiäänet (erottuvampi puhelinääni, huoltokirjan kynä, oven
+  avaus ja sulkeminen) ja huonekohtaiset taustaäänet kannattaa
+  tehdä vasta, kun käyttäjä on kertonut, miltä peli kuulostaa ja
+  mikä tuntuu puutteelta. Taustamusiikki on edelleen avoin kysymys.
+
+### Ehdotettu toteutusjärjestys
+
+1. 0.18.0: kohta 1 (ohjeruutu) ja kohta 7 (äänten mykistys) sekä
+   tarvittaessa kohdan 9 varmuuskopio. Pieni ja matalan riskin
+   viimeistelyversio.
+2. 0.19.0: kohta 2 ("ei vikaa" -ilmoitukset ja asukkaiden sävyt).
+   Suurin yksittäinen pelillinen parannus.
+3. 0.20.0: kohta 3 (itse korjattavat viat) ja kohta 4 (uudet
+   vikatyypit; samalla päätetään neljännestä yöstä tai 7–8
+   tehtävästä yössä).
+4. Tämän jälkeen: kohdat 5, 6 ja 8.
 
 ## Muutosloki
 
@@ -265,3 +384,6 @@ käyttäjän pyynnöstä.
   (SCRIPT.C, SMOKE.TXT, LOAD.TXT) otettu käyttöön. Testattu: 15
   moduulia, TEST OK, SHOTS OK (57 kuvaa), SMOKE/LOAD RESULT OK.
   Seuraavat ideat kirjattu tämän muistion osioon 4.
+- 2026-12-24: Osio 4 järjestetty tärkeysjärjestykseen käyttäjän
+  pyynnöstä (10 ideaa, työmääräarviot ja ehdotettu
+  toteutusjärjestys 0.18.0–0.20.0). Ei toteutusta vielä.

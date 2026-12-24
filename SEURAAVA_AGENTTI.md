@@ -273,9 +273,12 @@ yöllä). Tarkempi kuvaus: [Useampi yö](muistiot/useampi-yo.md).
   Kysy käyttäjältä varmistus päähaaraan yhdistämisestä vasta, kun
   käyttäjä on tyytyväinen.
 - Kun käyttäjä pyytää lisää, toteuta muistion jatkokehitys.md
-  ideoita järjestyksessä (esim. H-ohjeruutu, äänten mykistys,
-  tallennuksen varmuuskopio, lisäviat). Älä muuta aiemmin sovittua
-  (hintoja, budjettia, ääniä) kysymättä.
+  osion 4 tärkeysjärjestystä (arvioitu 2026-12-24: 1. H-ohjeruutu,
+  2. "ei vikaa" -ilmoitukset, 3. itse korjattavat viat, 4. uudet
+  vikatyypit, 5. erikoistyökalut, 6. laiminlyönnin seuraukset,
+  7. äänten mykistys, 8. vaikeustasot, 9. pienet, 10. äänten
+  viilaus). Toteuta käyttäjän valitsema järjestys. Älä muuta
+  aiemmin sovittua (hintoja, budjettia, ääniä) kysymättä.
 
 ## Säännöt ja tavat
 

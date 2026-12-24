@@ -370,7 +370,9 @@ CHECK- ja DUMP-komennot sekä SMOKE.TXT ja LOAD.TXT (ks.
 kehitysideat (ohjeet H-näppäimellä, äänten mykistys, lisäviat,
 vaikeustasot, tilastot) ovat muistiossa
 [Jatkokehitys](muistiot/jatkokehitys.md); agentti toteuttaa niitä
-järjestyksessä käyttäjän pyynnöstä.
+järjestyksessä käyttäjän pyynnöstä. Osio 4 sisältää 2026-12-24
+arvioidun tärkeysjärjestyksen (10 ideaa, työmääräarviot ja ehdotettu
+toteutusjärjestys 0.18.0–0.20.0); odottaa käyttäjän valintaa.
 
 Peli ja tekniikka:
 
@@ -685,3 +687,8 @@ sovelluksen sulkemista ja uudelleenkäynnistystä ei voi testata
   moduulia, medium-malli -mm), TEST OK (`TEST nights=1`), SHOTS OK
   (57 kuvaa) ja SMOKE/LOAD RESULT OK (9/9 ja 4/4 CHECK PASS).
   Kuvat SHOT44, SHOT46–SHOT57 ja skriptikuvat tarkistettiin.
+- 2026-12-24: Seuraavat kehitysideat arvioitu ja järjestetty
+  tärkeysjärjestykseen muistion jatkokehitys.md osioon 4 (10 ideaa,
+  työmääräarviot, ehdotettu toteutusjärjestys 0.18.0–0.20.0).
+  Käyttäjä pyysi arvion eikä vielä toteutusta; mitään koodia ei
+  muutettu.
