@@ -66,7 +66,7 @@ SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
 | `KEY näppäin` | Painaa näppäintä kerran. Näppäimet: `UP`, `DOWN`, `LEFT`, `RIGHT`, `ENTER`, `ESC` tai yksi kirjain (esim. `M`, `K`, `I`, `L`, `F`, `H`, `E`). |
 | `HOLD näppäin n` | Pitää näppäintä pohjassa `n` kuvaa (esim. `HOLD DOWN 40`). |
 | `SHIFT ON` / `SHIFT OFF` | Kytkee Shift-pikaliikkumisen (4x) päälle/pois. |
-| `ADVANCE n` | Siirtää pelikelloa `n` minuuttia (`shift_advance_minutes`). Ilmoitukset ja ajastukset päivittyvät. |
+| `ADVANCE n` | Siirtää pelikelloa `n` minuuttia (`shift_advance_minutes`). Ilmoitukset ja ajastukset päivittyvät. (Toimi oikein 0.21.0:n korjauksesta alkaen; aiemmin arvo luettiin väärästä kentästä ja oli 0.) |
 | `DIFF n` | Asettaa vaikeustason seuraavaa uutta peliä varten (0 = rauhallinen, 1 = tavallinen, 2 = kiireinen). |
 | `MUTE 0` / `MUTE 1` | Asettaa äänet päälle (0) tai mykiksi (1) suoraan. |
 | `VOLUME n` | Äänenvoimakkuus: 0 = hiljainen, 1 = normaali, 2 = kova (0.21.0). |
@@ -174,12 +174,14 @@ TASK-rivin kentät ovat järjestyksessä: paikka 0–6, tila, kirjattu
 
 ## Esimerkki: SMOKE.TXT ja LOAD.TXT
 
-`SMOKE.TXT` (22 tarkistusta) testaa 0.21.0:n valikot ja pelisilmukan:
+`SMOKE.TXT` (24 tarkistusta) testaa 0.21.0:n valikot ja pelisilmukan:
 start-valikko → UUSI PELI → vaikeustaso KIIREINEN → tallennuspaikka 2
 → peli alkaa (ROOM 20, NIGHT 1, DIFFICULTY 2, BUDGET_LEFT 900,
 START_NIGHT 1, SEED 4242, VOLUME 1, MUTED 0, SAVE_VALID 1) → kävely
-kellariin → tehtävälista (M), huoltokirja (K), ohjeruutu (H) →
-Esc-valikko → AANET: POIS (MUTED 1) → VOIMAKKUUS KOVA (VOLUME 2) →
+kellariin → tehtävälista (M) → ohjeruutu pelissä (H, S4.RAW) →
+ADVANCE 10 ja ilmoituksen kuittaus (ELAPSED 10, ACTIVE 1) →
+huoltokirja (K, S4B.RAW, jossa on jo yksi ilmoitus) → Esc-valikko
+(S5.RAW) → AANET: POIS (MUTED 1) → VOIMAKKUUS KOVA (VOLUME 2) →
 OHJEET → TALLENNA PELI tallennuspaikkaan 2 (SAVE_VALID 1,
 SAVE_NIGHT 1, MUTED 1, VOLUME 2) → LOPETA. Lyhyt ote:
 
@@ -218,8 +220,9 @@ vähintään 260 sekuntia.
 - `HUOLTO.EXE test`: `TEST OK`, rivit `TEST save=1`, `TEST nights=1`
   (yöt 1–5, 32 tehtävää) ja `TEST extra=1 tools=1 diff=1 worse=1
   save2=1 stats=1` (sisältää 0.21.0:n testit).
-- `SMOKE.TXT`: `CHECKS 22 FAILED 0`, `RESULT OK`. Tallensi
-  `HUOLTO1.SAV` ja varmuuskopion `HUOLTO1.BAK`.
+- `SMOKE.TXT`: `CHECKS 24 FAILED 0`, `RESULT OK`. Tallensi
+  `HUOLTO1.SAV` ja varmuuskopion `HUOLTO1.BAK`. Ruudut `S4.RAW`
+  (OHJEET) ja `S4B.RAW` (HUOLTOKIRJA tehtävällä) tarkistettiin silmin.
 - `LOAD.TXT`: `CHECKS 10 FAILED 0`, `RESULT OK`.
 - `HUOLTO.EXE shots`: `SHOTS OK` (81 kuvaa, SHOT1–SHOT81).
 - Skriptikuvat `S0.RAW`–`S6.RAW`, `T0.RAW`–`T1.RAW` ja uudet

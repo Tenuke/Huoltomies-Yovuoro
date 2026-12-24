@@ -85,7 +85,10 @@ Kaikki osion 5 ideat, viides yo ja IV-koneen sahkoviat.
   IV_CONTACTOR, IV_HOSE, IV_AUTO_PRESSURE, AUTO_PRESSURE, STRAINER,
   APT_VALVE, APT_LEAK, REPORT0-6, CONSEQ0-6, SEVERE0-6; komennot
   VOLUME ja SEED; DUMP
-  uudet rivit. SMOKE.TXT 22/22 ja LOAD.TXT 10/10 PASS.
+  uudet rivit. SMOKE.TXT 24/24 ja LOAD.TXT 10/10 PASS (SMOKE
+  testaa pelin H-ohjeen ja huoltokirjan K oikeasti: ADVANCE 10,
+  ilmoituksen kuittaus, sitten K; script.c:n ADVANCE-lukuvirhe
+  korjattiin, arvo luetaan arg-kentasta).
 - main.c/shift_view.c/help.c: aloitusvalikko UUSI PELI/JATKA PELIA/
   HARJOITTELU/TILASTOT/OHJEET/LOPETA; harjoittelun aloitusyovalinta
   (aloitusyo 1-5, vain yo 1 = koko kampanja tilastoihin); Esc-valikko
@@ -96,7 +99,7 @@ Kaikki osion 5 ideat, viides yo ja IV-koneen sahkoviat.
   loppuyhteenveto (YOT PALVELTU); paivitetty ohjeistus.
 - Testit: 0 varoitusta, TEST OK (rivit TEST save=1, nights=1,
   extra=1 tools=1 diff=1 worse=1 save2=1 stats=1), SHOTS OK
-  (81 kuvaa, uudet SHOT69-SHOT81), SMOKE.TXT 22/22 PASS ja LOAD.TXT
+  (81 kuvaa, uudet SHOT69-SHOT81), SMOKE.TXT 24/24 PASS ja LOAD.TXT
   10/10 PASS (PLAY.LOG: RESULT OK). Kuvat SHOT69-SHOT81 ja
   skriptikuvat tarkistettiin silmin.
 - Aidot OPL2-aanet, aanenvoimakkuuden korvanvaraiset erot,

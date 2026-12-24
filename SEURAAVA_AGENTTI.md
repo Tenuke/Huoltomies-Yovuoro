@@ -160,13 +160,16 @@ ilman käyttäjän varmistusta. Lue ensin AGENTS.md ja PROJEKTI.md.
 - `HUOLTO.EXE shots`: `SHOTS OK`, 81 kuvaa (uudet SHOT69–SHOT81).
   Ajo kestää DOSBox-Stagingilla noin 12–13 minuuttia; aja taustalla
   (esim. nohup) ja anna timeoutiksi vähintään 1700 s.
-- `HUOLTO.EXE play SMOKE.TXT`: 22/22 CHECK PASS, `RESULT OK`.
+- `HUOLTO.EXE play SMOKE.TXT`: 24/24 CHECK PASS, `RESULT OK`.
   Valitsee KIIREINEN-tason ja tallennuspaikan 2, tarkistaa
   aloitusarvot (DIFFICULTY 2, BUDGET_LEFT 900, START_NIGHT 1,
-  SEED 4242, VOLUME 1), kävelee, avaa paneelin, mykistää äänet,
-  säätää voimakkuuden KOVA-tasolle (VOLUME 2), avaa ohjeen,
-  tallentaa Esc-valikosta paikkaan 2 ja lopettaa. Luo HUOLTO1.SAV
-  ja HUOLTO1.BAK.
+  SEED 4242, VOLUME 1), kävelee, avaa tehtävälistan, avaa pelin
+  ohjeruudun (H), siirtää kelloa 10 min (ADVANCE 10), kuittaa
+  ilmoituksen, avaa huoltokirjan (K) ja tarkistaa ELAPSED 10 ja
+  ACTIVE 1, mykistää äänet, säätää voimakkuuden KOVA-tasolle
+  (VOLUME 2), avaa ohjeen, tallentaa Esc-valikosta paikkaan 2 ja
+  lopettaa. Luo HUOLTO1.SAV ja HUOLTO1.BAK. `ADVANCE`-komennon
+  lukuvirhe korjattiin 0.21.0:ssa (script.c).
 - `HUOLTO.EXE play LOAD.TXT`: 10/10 CHECK PASS, `RESULT OK` (lataa
   paikan 2 aloitusvalikosta JATKA PELIA -toiminnolla; tarkistaa mm.
   ROOM 19, DIFFICULTY 2, MUTED 1, VOLUME 2, SEED 4242 ja

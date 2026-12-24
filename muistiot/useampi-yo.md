@@ -935,7 +935,7 @@ IV-koneen sähköviat (palanut sulake, hajonnut kontaktori).
   (lukee v1/v2/v3), tallennuspaikan valikossa yö, vaikeustaso, kello
   ja budjetti (save_slot_info).
 - Testattu: 18 moduulia, 0 varoitusta, TEST OK, SHOTS OK (81 kuvaa),
-  SMOKE.TXT 22/22 ja LOAD.TXT 10/10 RESULT OK.
+  SMOKE.TXT 24/24 ja LOAD.TXT 10/10 RESULT OK.
 
 ## Valinnat ja vahvistus
 
@@ -1002,5 +1002,5 @@ testata pelaamalla ja antaa palautetta.
   siemenpohjaiset ilmoitusajat, sää, tallennus HUOLTO-SAVE 3,
   harjoittelutila, tilastoruutu ja historia, tallennuspaikan tiedot,
   sijaintivihje, äänenvoimakkuus ja taustaäänet. Testattu: TEST OK,
-  SHOTS OK (81 kuvaa), SMOKE.TXT 22/22 ja LOAD.TXT 10/10 RESULT OK.
+  SHOTS OK (81 kuvaa), SMOKE.TXT 24/24 ja LOAD.TXT 10/10 RESULT OK.
   Ks. README.TXT ja VERSIOHISTORIA.TXT.

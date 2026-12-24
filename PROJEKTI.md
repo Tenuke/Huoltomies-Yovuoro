@@ -753,6 +753,14 @@ sovelluksen sulkemista ja uudelleenkäynnistystä ei voi testata
   tilastoruutu ja historia (HUOLTO-STATS 2), harjoittelutila,
   sijaintivihje, äänenvoimakkuus, taustaäänet ja uudet asukassävyt.
   Testattu DOSBox-Stagingissa: Open Watcom -käännös ilman
-  varoituksia, TEST OK, SHOTS OK (81 kuvaa), SMOKE.TXT 22/22 ja
+  varoituksia, TEST OK, SHOTS OK (81 kuvaa), SMOKE.TXT 24/24 ja
   LOAD.TXT 10/10 PASS (`RESULT OK`). Ääniä ja vapaata pelaamista ei
   testattu; käyttäjä voi kokeilla niitä pelaamalla.
+- 2026-12-24: Käyttäjä huomasi, ettei SMOKE-testi avannut huoltokirjaa
+  eikä pelin H-ohjetta oikeasti (tehtäviä ei ollut vielä tullut).
+  Korjattu: script.c:n ADVANCE-komento luki arvon väärästä kentästä
+  (aina 0); nyt arvo luetaan arg-kentästä. SMOKE.TXT avaa pelin H-ohjeen
+  (S4.RAW), siirtää kelloa 10 min (ADVANCE 10), kuittaa ilmoituksen,
+  tarkistaa ELAPSED 10 ja ACTIVE 1 sekä avaa huoltokirjan tehtävällä
+  (S4B.RAW). Testattu: make 0 varoitusta, SMOKE.TXT 24/24 PASS,
+  LOAD.TXT 10/10 PASS (`RESULT OK`); S4, S4B ja S5 tarkistettiin silmin.

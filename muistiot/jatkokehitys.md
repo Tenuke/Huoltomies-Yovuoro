@@ -365,7 +365,7 @@ sulake, hajonnut kontaktori). Toteutus:
   (IV-hurina, tuuli pihalla), sävyt ASUKAS ITSE ja NAAPURI,
   naapurin soitto takaisin.
 - Testattu: 0 varoitusta, TEST OK, SHOTS OK (81 kuvaa), SMOKE.TXT
-  22/22 ja LOAD.TXT 10/10 RESULT OK. Ks. VERSIOHISTORIA.TXT.
+  24/24 ja LOAD.TXT 10/10 RESULT OK. Ks. VERSIOHISTORIA.TXT.
 
 ### 1. Ilmoitusajat vaihteleviksi — pieni–keskisuuri työ
 

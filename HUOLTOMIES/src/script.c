@@ -441,6 +441,7 @@ int script_read_key(void)
             continue;
         }
         if (strcmp(cmd, "ADVANCE") == 0) {
+            value = atoi(arg);
             if (n >= 2 && value >= 0) {
                 shift_advance_minutes(value);
                 fprintf(log_fp, "ADVANCE %d\n", value);

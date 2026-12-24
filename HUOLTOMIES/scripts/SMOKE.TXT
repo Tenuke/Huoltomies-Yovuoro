@@ -1,7 +1,8 @@
 # Smoke test for scripted playtest input (0.21.0 menus).
 # Start menu -> new game -> difficulty (KIIREINEN) -> save slot 2 ->
-# report -> move to door -> kellari -> task list -> log view -> help ->
-# Esc menu -> mute on -> volume LOUD -> help -> save to slot 2 -> quit.
+# report -> move to door -> kellari -> task list -> help -> wait for a
+# report -> log view -> Esc menu -> mute on -> volume LOUD -> help ->
+# save to slot 2 -> quit.
 CHECK SAVE_VALID 0
 KEY ENTER
 WAIT 30
@@ -47,16 +48,22 @@ WAIT 10
 SHOT S3.RAW
 KEY ESC
 WAIT 5
-KEY K
-WAIT 10
-SHOT S4.RAW
-KEY ESC
-WAIT 5
 KEY H
 WAIT 10
-SHOT S4B.RAW
+SHOT S4.RAW
 KEY ENTER
 WAIT 10
+ADVANCE 10
+WAIT 15
+KEY ENTER
+WAIT 10
+CHECK ELAPSED 10
+CHECK ACTIVE 1
+KEY K
+WAIT 10
+SHOT S4B.RAW
+KEY ESC
+WAIT 5
 KEY ESC
 WAIT 10
 SHOT S5.RAW

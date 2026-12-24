@@ -971,7 +971,7 @@ Tila: toteutettu 2026-12-23 (versio 0.14.0).
   VOIMAKKUUS, tallennuspaikan tiedot, yleismittari M-näppäimellä ja
   sijaintivihje. script.c: uudet CHECK-kentät ja VOLUME/SEED.
   Testattu: 18 moduulia, 0 varoitusta, TEST OK, SHOTS OK (81 kuvaa,
-  uudet SHOT69-SHOT81), SMOKE.TXT 22/22 ja LOAD.TXT 10/10 RESULT OK.
+  uudet SHOT69-SHOT81), SMOKE.TXT 24/24 ja LOAD.TXT 10/10 RESULT OK.
 
 ## Avoimet kysymykset (tekniikka)
 
@@ -1226,6 +1226,9 @@ Tila: toteutettu 2026-12-23 (versio 0.14.0).
   (HUOLTO-STATS 2), tallennuspaikan tiedot, sijaintivihje,
   äänenvoimakkuus ja taustaäänet. Testattu DOSBox-Stagingissa:
   Open Watcom -käännös ilman varoituksia, TEST OK, SHOTS OK
-  (81 kuvaa, uudet SHOT69–SHOT81), SMOKE.TXT 22/22 ja LOAD.TXT 10/10
-  PASS (`RESULT OK`). Kuvat SHOT69–SHOT81 ja skriptikuvat
-  tarkistetaan.
+  (81 kuvaa, uudet SHOT69–SHOT81), SMOKE.TXT 24/24 ja LOAD.TXT 10/10
+  PASS (`RESULT OK`). SMOKE testaa pelin H-ohjeen ja huoltokirjan
+  (K) oikeasti: se siirtää kelloa 10 min (`ADVANCE`-komennon lukuvirhe
+  korjattiin script.c:ssä: arvo luetaan nyt `arg`-kentästä) ja kuittaa
+  ilmoituksen ennen huoltokirjaa. Kuvat SHOT69–SHOT81 ja skriptikuvat
+  tarkistettiin.
