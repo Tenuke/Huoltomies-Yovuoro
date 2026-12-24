@@ -5,9 +5,9 @@
    log and shift summary. Kept separate from graphics. */
 
 #define SHIFT_TASK_COUNT 7    /* task slots; slot 6 is unused on nights 1-3 */
-#define SHIFT_DEF_COUNT  28   /* fault types 0-27 */
-#define SHIFT_NIGHTS     5    /* campaign length (night 5 added 0.21.0) */
-#define SHIFT_CAMPAIGN_TASKS 32 /* 6 + 6 + 6 + 7 + 7 tasks in the campaign */
+#define SHIFT_DEF_COUNT  31   /* fault types 0-30 */
+#define SHIFT_NIGHTS     6    /* campaign length (night 6 added 0.22.0) */
+#define SHIFT_CAMPAIGN_TASKS 39 /* 6 + 6 + 6 + 7 + 7 + 7 tasks in the campaign */
 #define SHIFT_ELAPSED_MAX 479 /* last minute of the shift, 22:00 -> 06:00 */
 
 /* Weather change during the night (0.21.0): the frost deepens after
@@ -143,6 +143,10 @@ const char *shift_task_status_text(int task);
    professional ordered. */
 int shift_task_severe(int task);
 int shift_task_consequence(int task); /* SHIFT_CONS_* after the night */
+
+/* Room (ROOM_* in map.h) where the task's fault is fixed, or -1 for
+   an empty slot. Used by the floor map view (0.22.0). */
+int shift_task_room(int task);
 
 /* Phone reports: each task starts from a resident's report. Reports
    arrive during the shift. The urgency class is the resident's initial

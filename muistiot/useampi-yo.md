@@ -3,8 +3,9 @@
 Tila: 0.16.0 (tallennus ja lataus) toteutettu 2026-12-23; 0.17.0
 (useampi yö) toteutettu 2026-12-23 agentin itsenäisellä
 päätöksellä; 0.20.0 (neljäs yö, seitsemäs tehtäväpaikka, tallennus
-v2 ja kolme tallennuspaikkaa) ja 0.21.0 (viides yö, tallennus v3,
-harjoittelutila) toteutettu 2026-12-24 (ks. muistion loppu). Käyttäjä pyysi 2026-12-23 lisää uusia vikoja uusille
+v2 ja kolme tallennuspaikkaa), 0.21.0 (viides yö, tallennus v3,
+harjoittelutila) ja 0.22.0 (kuudes yö, tallennus v4, karttanäkymä)
+toteutettu 2026-12-24 (ks. muistion loppu). Käyttäjä pyysi 2026-12-23 lisää uusia vikoja uusille
 öille, joten öiden 2 ja 3 mallipohjia laajennettiin: kummallakin
 yöllä on nyt neljä uutta vikaa ja kaksi vanhaa vikaa, yhteensä
 kahdeksan uutta vikatyppiä (U1–U8). Toteutuksen kuvaus ja tulokset
@@ -937,6 +938,41 @@ IV-koneen sähköviat (palanut sulake, hajonnut kontaktori).
 - Testattu: 18 moduulia, 0 varoitusta, TEST OK, SHOTS OK (81 kuvaa),
   SMOKE.TXT 24/24 ja LOAD.TXT 10/10 RESULT OK.
 
+## Versio 0.22.0: kuudes yö, anturivikojen vaihe 3 ja karttanäkymä
+## (toteutettu 2026-12-24)
+
+Käyttäjä valitsi 2026-12-24 aiemmasta prioriteettilistasta kohdat 2
+(anturivikojen vaihe 3) ja 3 (karttanäkymä). Koska uudet viat
+(28–30) jakavat tilamuuttujia aiempien vikojen kanssa, ne sijoitettiin
+uudelle kuudennelle yölle.
+
+- `SHIFT_NIGHTS` 6, `SHIFT_CAMPAIGN_TASKS` 39, `SHIFT_DEF_COUNT` 31.
+  Yö 6:n mallipohja on `28 29 30 0 10 23 27`:
+  28 paluuveden anturin johdinvika (asunto 8, AUTOMAATIOASENTAJA
+  150 €/60 min),
+  29 IV:n paine-eroanturi viallinen (asunto 9, LVI 140 €/45 min),
+  30 paineanturi piilottaa matalan paineen (asunto 2, LVI 190 €/
+  90 min),
+  0 patteriventtiili kiinni (asunto 12, itse 5 min),
+  10 pumppu seisoo (asunto 4, itse 5 min),
+  23 lämmitysverkon sihti tukossa (asunto 1, itse 10 min),
+  27 naapurin aiheeton ilmoitus (asunto 10).
+- Ilmoitusajat siemenellä 0: 40, 80, 100, 0, 45, 40 ja 120 min.
+  Pro-hinnat yhteensä 480 € (150 + 140 + 190).
+- Tallennus HUOLTO-SAVE 4: IV-rivillä viides kenttä
+  (`pressure_sensor_fault`) ja PLAYER-rivin jälkeen VISITED-rivi
+  (käytyjen huoneiden maski). Lukee v1–v4.
+- Karttanäkymä: uusi moduuli floormap.c/floormap.h, P-näppäin
+  (myös Esc-valikon ohjeissa ja H-ohjeruudussa). Kerrospiirros:
+  3., 2. ja 1. krs, kellari ja piha; käydyt huoneet värillisinä
+  nimineen, käymättömät `?`-laatikoina; oma huone keltaisella
+  reunalla ja tekstillä OLET TASSA; porrashuoneissa PORTAAT;
+  avoimien tehtävien numerot huoneissaan. Käydyt huoneet
+  tallentuvat VISITED-riville, ja uusi peli aloittaa tyhjällä
+  kartalla (alkuhuone merkitään käydyksi).
+- Testattu: 19 moduulia, 0 varoitusta, TEST OK, SHOTS OK (87 kuvaa),
+  SMOKE.TXT 25/25 ja LOAD.TXT 11/11 RESULT OK.
+
 ## Valinnat ja vahvistus
 
 Käyttäjä valitsi 2026-12-23: 3 yötä, 1000 €/yö siirtyvällä säästöllä,
@@ -1003,4 +1039,12 @@ testata pelaamalla ja antaa palautetta.
   harjoittelutila, tilastoruutu ja historia, tallennuspaikan tiedot,
   sijaintivihje, äänenvoimakkuus ja taustaäänet. Testattu: TEST OK,
   SHOTS OK (81 kuvaa), SMOKE.TXT 24/24 ja LOAD.TXT 10/10 RESULT OK.
+  Ks. README.TXT ja VERSIOHISTORIA.TXT.
+- 2026-12-24: Versio 0.22.0 toteutettu: kuudes yö (mallipohja
+  28 29 30 0 10 23 27), vikatyypit 28–30 (paluuveden anturin
+  johdinvika, IV:n paine-eroanturi viallinen, paineanturi piilottaa
+  matalan paineen), karttanäkymä (P, floormap.c/h), tallennus
+  HUOLTO-SAVE 4 (IV:n viides kenttä ja VISITED-rivi), uudet testit
+  ja kuvat. Testattu: 19 moduulia, 0 varoitusta, TEST OK, SHOTS OK
+  (87 kuvaa), SMOKE.TXT 25/25 ja LOAD.TXT 11/11 RESULT OK.
   Ks. README.TXT ja VERSIOHISTORIA.TXT.

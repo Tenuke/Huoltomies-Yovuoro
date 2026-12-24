@@ -29,8 +29,14 @@ int iv_hose_loose(void);
 void iv_set_hose_loose(int on);
 int iv_fan_running(void);                  /* 0 when fuse/contactor fault */
 
+/* Faulty pressure difference sensor (0.22.0): the filter is clean and
+   the hose is attached, but the automation reads 240 Pa and alarms.
+   The true pressure difference stays 80 Pa. */
+int iv_pressure_sensor_fault(void);
+void iv_set_pressure_sensor_fault(int on);
+
 /* Pressure difference shown by the automation (240 Pa when the sensor
-   hose is loose, even if the filter is clean). */
+   hose is loose or the sensor is faulty, even if the filter is clean). */
 int iv_auto_pressure_diff_pa(void);
 
 typedef struct {
@@ -38,6 +44,7 @@ typedef struct {
     int fuse_blown;
     int contactor_broken;
     int hose_loose;
+    int pressure_sensor_fault;
 } IvState;
 
 void iv_get_state(IvState *state);

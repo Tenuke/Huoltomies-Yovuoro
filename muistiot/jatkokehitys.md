@@ -3,7 +3,9 @@
 Tila: kaikki osion 4 kymmenen ideaa toteutettiin versiona 0.20.0
 (2026-12-24). Osion 5 kaikki ideat seka IV-koneen sähköviat (palanut
 sulake, hajonnut kontaktori) toteutettiin versiona 0.21.0
-(2026-12-24). Uusi kehitys jatkuu käyttäjän valintojen mukaan.
+(2026-12-24). Anturivikojen vaihe 3 ja karttanäkymä toteutettiin
+versiona 0.22.0 (2026-12-24). Uusi kehitys jatkuu käyttäjän
+valintojen mukaan.
 
 Tähän muistioon on koottu kehityssuunnat. Useimmat on jo toteutettu;
 tilanne näkyy alla:
@@ -13,8 +15,8 @@ tilanne näkyy alla:
    0.17.0 toteutettu; ks. [Useampi yö ja tallennus](useampi-yo.md))
 3. Anturiviat ja mittausten ristiintarkistus (vaiheet 1 ja 2
    toteutettu 0.12.0:ssa ja 0.13.0:ssa; öiden 2–3 uudet viat U1–U8
-   toteutettu 0.17.0:ssa; ks. [Anturiviat](anturiviat.md) ja
-   [Useampi yö](useampi-yo.md))
+   toteutettu 0.17.0:ssa; vaihe 3 toteutettu 0.22.0:ssa; ks.
+   [Anturiviat](anturiviat.md) ja [Useampi yö](useampi-yo.md))
 4. Seuraavien kehitysideoiden tärkeysjärjestys (arvio 2026-12-24; ks. osio 4)
 
 Järjestys on ehdotus, ei päätös. Jokaisesta vaiheesta sovitaan
@@ -79,13 +81,13 @@ kolmen yön kampanja, 18 tehtävää ja loppuyhteenveto.
 
 ## 3. Anturiviat ja mittausten ristiintarkistus
 
-Tila: vaiheet 1 (0.12.0) ja 2 (0.13.0) on toteutettu: menoveden,
-ulkolämpötilan ja käyttöveden lämpötila-anturien viat, tehtävät 4–6,
-AUTOMAATIOASENTAJA, budjetti 1000 EUR ja kosketusmittaus
-mittarinäkymässä. Suunnitelma ja toteutuksen kuvaus ovat muistiossa
-[Anturiviat](anturiviat.md). Paine- ja paluuvesianturin viat sekä
-johdotus- ja monimutkaisemmat viat ovat vielä ideoita;
-paineanturivialle ei ole toistaiseksi hyvää asukasilmoitusta.
+Tila: vaiheet 1 (0.12.0), 2 (0.13.0) ja 3 (0.22.0) on toteutettu:
+menoveden, ulkolämpötilan, käyttöveden, paluuveden, paineen ja IV:n
+paine-eron anturiviat, tehtävät 4–6 ja yön 6 viat 28–30,
+AUTOMAATIOASENTAJA, budjetti 1000 EUR, kosketusmittaus
+mittarinäkymässä ja yleismittari. Suunnitelma ja toteutusten kuvaukset
+ovat muistiossa [Anturiviat](anturiviat.md). Monimutkaisemmat
+anturiviat ja johdotukset ovat yhä ideoita.
 
 Tavoite: anturien, mittareiden ja automaation virhetilanteet sekä
 mittaustietojen ristiintarkistus.
@@ -447,7 +449,9 @@ ja testejä.
   tai valita yön, jotta myöhempiä öitä voi kokeilla ilman koko
   kampanjaa.
 - Tehtävälistassa tai karttanäkymässä näkyisi, missä päin taloa
-  kohde on (porrashuone ja kerros).
+  kohde on (porrashuone ja kerros). Sijaintivihje tuli 0.21.0:ssa ja
+  karttanäkymä (P) 0.22.0:ssa; avoimien tehtävien numerot näkyvät
+  kartalla huoneissaan.
 
 ### 6. Äänet ja asukkaat palautteen mukaan — pieni–keskisuuri työ
 
@@ -550,3 +554,10 @@ ja testejä.
   äänenvoimakkuus, taustaäänet, sävyt ASUKAS ITSE ja NAAPURI sekä
   naapurin soitto takaisin. Testattu: 0 varoitusta, TEST OK,
   SHOTS OK (81 kuvaa), SMOKE/LOAD RESULT OK.
+- 2026-12-24: Käyttäjä valitsi prioriteettilistan kohdat 2 ja 3:
+  anturivikojen vaihe 3 ja karttanäkymä. Toteutettiin versiona
+  0.22.0: vikatyypit 28–30 (paluuveden anturin johdinvika, IV:n
+  paine-eroanturi viallinen, paineanturi piilottaa matalan paineen),
+  kuudes yö (39 tehtävää), karttanäkymä (P, floormap.c/h, VISITED),
+  tallennus HUOLTO-SAVE 4. Testattu: 0 varoitusta, TEST OK,
+  SHOTS OK (87 kuvaa), SMOKE 25/25 ja LOAD 11/11 RESULT OK.

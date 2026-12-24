@@ -2,15 +2,16 @@
 #define SAVE_H
 
 /* Saving and loading. The save file is a small text file so it can be
-   inspected and tested with plain text tools. Version 3 (0.21.0) adds
+   inspected and tested with plain text tools.    Version 3 (0.21.0) adds
    the report seed and report times, the starting night for practice,
    consequences, the volume setting, IV electrical faults, the heating
    strainer, apartment valve/leak fields and up to two report popups.
-   Version 1 (0.16.0-0.17.0) and version 2 (0.20.0) saves are still
-   read. */
+   Version 4 (0.22.0) adds the faulty IV pressure difference sensor and
+   the visited rooms of the floor map. Version 1 (0.16.0-0.17.0),
+   version 2 (0.20.0) and version 3 (0.21.0) saves are still read. */
 
 #define SAVE_SLOTS   3
-#define SAVE_VERSION 3
+#define SAVE_VERSION 4
 
 /* Write the current game state to the current save slot. Returns 1 on
    success. On failure the old save file is left untouched and

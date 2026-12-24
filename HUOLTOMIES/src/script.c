@@ -210,6 +210,14 @@ static int state_field(const char *field, int *out)
         *out = heating_return_sensor_fault();
     else if (strcmp(up, "RETURN_MODE") == 0)
         *out = heating_return_sensor_mode();
+    else if (strcmp(up, "RETURN_WIRE") == 0)
+        *out = heating_return_wire_fault();
+    else if (strcmp(up, "PRESSURE_SENSOR_MODE") == 0)
+        *out = heating_pressure_sensor_mode();
+    else if (strcmp(up, "IV_PRESSURE_SENSOR") == 0)
+        *out = iv_pressure_sensor_fault();
+    else if (strcmp(up, "VISITED") == 0)
+        *out = map_visited_count();
     else if (strcmp(up, "OUTDOOR_SENSOR_FAULT") == 0)
         *out = heating_outdoor_sensor_fault();
     else if (strcmp(up, "DHW_SENSOR_FAULT") == 0)
@@ -288,6 +296,10 @@ static int state_field(const char *field, int *out)
              up[5] == 0) {
         task = up[4] - '0';
         *out = shift_task_status(task);
+    } else if (strncmp(up, "TASKROOM", 8) == 0 && up[8] >= '0' &&
+               up[8] <= '6' && up[9] == 0) {
+        task = up[8] - '0';
+        *out = shift_task_room(task);
     } else if (strncmp(up, "CARRIED", 7) == 0 && up[7] >= '0' &&
                up[7] <= '6' && up[8] == 0) {
         task = up[7] - '0';
@@ -373,6 +385,12 @@ static int write_dump(const char *name)
     fprintf(f, "IV FUSE %d CONTACTOR %d HOSE %d FAN %d\n",
             iv_fuse_blown(), iv_contactor_broken(), iv_hose_loose(),
             iv_fan_running());
+    fprintf(f, "HEAT SENSORS2 RETURN_WIRE %d PRESSURE_SENSOR_MODE %d\n",
+            heating_return_wire_fault(), heating_pressure_sensor_mode());
+    fprintf(f, "IV PRESSURE_SENSOR %d\n", iv_pressure_sensor_fault());
+    fprintf(f, "MAP VISITED %d MASK %ld ROOM_VISITED %d\n",
+            map_visited_count(), (long)map_visited_mask(),
+            map_room_visited(map_room()));
     fflush(f);
     fclose(f);
     return 1;

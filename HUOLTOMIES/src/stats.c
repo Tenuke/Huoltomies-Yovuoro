@@ -217,7 +217,7 @@ void stats_view_draw(void)
     ui_panel(24, 44, 592, 380, "HUOLTO-URAN TILASTOT");
     if (!stats_load(&st) || st.campaigns == 0) {
         stats_centered(130, "EI VIELA KAMPANJOITA.", 7, 2);
-        stats_centered(200, "PELAA KOKO KAMPANJA YOSTA 1 YOLLE 5.", 7, 1);
+        stats_centered(200, "PELAA KOKO KAMPANJA YOSTA 1 YOLLE 6.", 7, 1);
         stats_centered(216, "HARJOITTELUPELEJA EI LISATA TILASTOIHIN.", 7, 1);
         stats_centered(440, "ENTER / ESC = SULJE", 7, 1);
         return;

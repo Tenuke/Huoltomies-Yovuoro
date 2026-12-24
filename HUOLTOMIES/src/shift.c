@@ -4,6 +4,7 @@
 #include "shift.h"
 #include "heating.h"
 #include "iv.h"
+#include "map.h"
 
 /* Shift: 22:00 -> 06:00. One real second is one game minute (8 min real). */
 #define SHIFT_START_MIN  (22 * 60)
@@ -37,7 +38,10 @@ typedef struct {
    Types 21-27 are night 5's faults (0.21.0): IV unit fuse, IV unit
    contactor, heating strainer, IV pressure sensor hose, apartment
    water leak, resident's own closed radiator valve and a neighbour's
-   report with a call back. */
+   report with a call back. Types 28-30 are night 6's sensor and
+   wiring faults (0.22.0): return sensor wiring fault, faulty IV
+   pressure difference sensor and a pressure transmitter that hides
+   low network pressure. */
 static const DefectDef defects[SHIFT_DEF_COUNT] = {
     {
         "PATTERI ON KYLMA (ASUNTO 12)", 0, SHIFT_URG_NORMAL, "ASUNTO 12",
@@ -290,6 +294,33 @@ static const DefectDef defects[SHIFT_DEF_COUNT] = {
         { "TARKISTUS TEHTY.", "EI TOIMENPITEITA." },
         { "TARKISTUS: EI VIKAA, PATTERIT LAMPIMIA.",
           "TARKISTUSRAPORTTI: NAAPURIN PATTERIT LAMPIMIA, EI VIKAA." }
+    },
+    {
+        "PATTERIT HEHKUVAT (ASUNTO 8)", 40, SHIFT_URG_NORMAL, "ASUNTO 8",
+        "IKAANTYNYT",
+        { "ASUNNOSSA ON KUUMAA KUIN SAUNASSA.", "PATTERIT HEHKUVAT." },
+        "AUTOMAATIOASENTAJA", 150, 60,
+        { "PALUUANTURIN LIITOS KORJATTU.", "SAATO TOIMII JALLEEN." },
+        { "PALUUVEDEN ANTURIN JOHDINVIKA.",
+          "AUTOMAATIO NAYTTAA PALUUVETTA 0 C, MITTARI 72 C. JOHDINVIKA. TILAA AUTOMAATIOASENTAJA." }
+    },
+    {
+        "ILMA TUNTUU TUKEVALTA (ASUNTO 9)", 80, SHIFT_URG_NORMAL, "ASUNTO 9",
+        "VALINPITAMATON",
+        { "ASUNNOSSA ON TUKEVA ILMA.", "AUTOMAATIO HALYTTAA SUODATTIMESTA." },
+        "LVI-ASENTAJA", 140, 45,
+        { "PAINE-EROANTURI VAIHDETTU.", "ILMAVAIHTO TOIMII." },
+        { "PAINE-EROANTURI NAYTTAA 240 PA.",
+          "SUODATIN PUHDAS, LETKU KIINNI. PAINE-EROANTURI VIALLINEN. TILAA LVI-ASENTAJA." }
+    },
+    {
+        "PATTERIT OVAT HAALEITA (ASUNTO 2)", 100, SHIFT_URG_URGENT, "ASUNTO 2",
+        "VALINPITAMATON",
+        { "PATTERIT OVAT VAIN HAALEITA.", "LAMPINTA VETTA TULEE KYLLA." },
+        "LVI-ASENTAJA", 190, 90,
+        { "PAINEANTURI VAIHDETTU JA PAINE LISATTY.", "PAINE ON NORMAALI." },
+        { "PATTERIT HAALEITA, AUTOMAATIO 1.4 BAR.",
+          "AUTOMAATIO 1.4 BAR, MITTARI 0.7 BAR. PAINEANTURI VIALLINEN. TILAA LVI-ASENTAJA." }
     }
 };
 
@@ -323,17 +354,47 @@ static const char * const defect_where[SHIFT_DEF_COUNT] = {
     "KELLARI, ILMANVAIHTOKONEHUONE",   /* 24 */
     "PORRASH. A, 2. KRS",              /* 25 asunto 4 */
     "PORRASH. A, 3. KRS",              /* 26 asunto 6 */
-    "PORRASH. B, 2. KRS"               /* 27 asunto 10 */
+    "PORRASH. B, 2. KRS",              /* 27 asunto 10 */
+    "KELLARI, LAMMONJAKOHUONE",        /* 28 return sensor wiring */
+    "KELLARI, ILMANVAIHTOKONEHUONE",   /* 29 IV pressure difference sensor */
+    "KELLARI, LAMMONJAKOHUONE"         /* 30 pressure transmitter masked low pressure */
 };
 
-/* Fault type in each task slot on nights 1-5. Nights 1-3 use six slots
-   (slot 6 is empty, -1); nights 4 and 5 use all seven slots. */
+/* Room where each fault is fixed (ROOM_* in map.h), shown on the
+   floor map (0.22.0). */
+static const int defect_room[SHIFT_DEF_COUNT] = {
+    ROOM_APT12,                        /* 0 asunto 12 */
+    ROOM_HEAT, ROOM_HEAT, ROOM_HEAT, ROOM_HEAT, ROOM_HEAT, ROOM_HEAT,
+    ROOM_HEAT, ROOM_HEAT, ROOM_HEAT, ROOM_HEAT, ROOM_HEAT, ROOM_HEAT,
+    ROOM_HEAT,                         /* 1-13 heating substation */
+    ROOM_APT12,                        /* 14 asunto 12 */
+    ROOM_HEAT, ROOM_HEAT, ROOM_HEAT,   /* 15-17 */
+    ROOM_APT9,                         /* 18 asunto 9 check */
+    ROOM_VENT,                         /* 19 */
+    ROOM_ELECTRIC,                     /* 20 */
+    ROOM_VENT, ROOM_VENT,              /* 21, 22 */
+    ROOM_HEAT,                         /* 23 */
+    ROOM_VENT,                         /* 24 */
+    ROOM_APT4,                         /* 25 asunto 4 */
+    ROOM_APT6,                         /* 26 asunto 6 */
+    ROOM_APT10,                        /* 27 asunto 10 */
+    ROOM_HEAT,                         /* 28 */
+    ROOM_VENT,                         /* 29 */
+    ROOM_HEAT                          /* 30 */
+};
+
+/* Fault type in each task slot on nights 1-6. Nights 1-3 use six slots
+   (slot 6 is empty, -1); nights 4-6 use all seven slots. Night 6
+   (0.22.0) gathers the sensor and wiring faults: return sensor wiring,
+   IV pressure difference sensor, masked low pressure, closed radiator
+   valve, stopped pump, clogged strainer and a neighbour's report. */
 static const int night_templates[SHIFT_NIGHTS][SHIFT_TASK_COUNT] = {
     { 0, 1, 2, 3, 4, 5, SHIFT_DEF_NONE },
     { 6, 7, 10, 3, 4, 12, SHIFT_DEF_NONE },
     { 0, 11, 2, 13, 8, 9, SHIFT_DEF_NONE },
     { 14, 15, 16, 17, 18, 19, 20 },
-    { 21, 22, 23, 24, 25, 26, 27 }
+    { 21, 22, 23, 24, 25, 26, 27 },
+    { 28, 29, 30, 0, 10, 23, 27 }
 };
 
 static unsigned long last_real;
@@ -484,7 +545,12 @@ static void apply_fault(int def)
         heating_set_apt_valve_closed(6);
     else if (def == 27) {
         /* Neighbour's report: the system is healthy. */
-    }
+    } else if (def == 28)
+        heating_set_return_sensor_mode(3);
+    else if (def == 29)
+        iv_set_pressure_sensor_fault(1);
+    else if (def == 30)
+        heating_set_pressure_sensor_mode(2);
 }
 
 /* Repair the fault of a task when its professional finishes. */
@@ -553,7 +619,12 @@ static void repair_fault(int def)
         heating_set_apt_valve_closed(0);
     else if (def == 27) {
         /* Neighbour's report: nothing to repair. */
-    }
+    } else if (def == 28)
+        heating_set_return_sensor_mode(0);
+    else if (def == 29)
+        iv_set_pressure_sensor_fault(0);
+    else if (def == 30)
+        heating_set_pressure_sensor_mode(0);
 }
 
 /* Severe faults are an immediate danger: a handover log alone is not
@@ -627,6 +698,12 @@ static int task_self_fixed(int task)
         return heating_apt_valve_closed() == 0;
     if (def == 27)
         return log_opt[task] >= 0;
+    if (def == 28)
+        return !heating_return_wire_fault();
+    if (def == 29)
+        return !iv_pressure_sensor_fault();
+    if (def == 30)
+        return heating_pressure_sensor_mode() != 2;
     return 0;
 }
 
@@ -807,6 +884,16 @@ int shift_task_consequence(int task)
     if (task < 0 || task >= SHIFT_TASK_COUNT)
         return SHIFT_CONS_NONE;
     return consequence[task];
+}
+
+int shift_task_room(int task)
+{
+    int def;
+
+    def = task_def(task);
+    if (def < 0)
+        return -1;
+    return defect_room[def];
 }
 
 int shift_difficulty(void)
@@ -1451,6 +1538,36 @@ const char *shift_log_option_text(int task, int opt)
             return "TARKISTUS: EI VIKAA, PATTERIT LAMPIMIA.";
         return defects[27].log[1];
     }
+    if (def == 28) {
+        if (!heating_return_wire_fault()) {
+            if (opt == 0)
+                return "PALUUANTURIN JOHDIN KORJATTU, SAATO TOIMII.";
+            return "PALUUANTURIN JOHDINVIKA. JOHDIN KORJATTU, SAATO TOIMII.";
+        }
+        if (opt == 0)
+            return "PALUUANTURIN PIIRI AUKI, AUTOMAATIO 0 C.";
+        return defects[28].log[1];
+    }
+    if (def == 29) {
+        if (!iv_pressure_sensor_fault()) {
+            if (opt == 0)
+                return "PAINE-EROANTURI VAIHDETTU, 80 PA.";
+            return "PAINE-EROANTURI OLI VIALLINEN. VAIHDETTU, PAINE-ERO 80 PA.";
+        }
+        if (opt == 0)
+            return "PAINE-EROANTURI NAYTTAA 240 PA, SUODATIN PUHDAS.";
+        return defects[29].log[1];
+    }
+    if (def == 30) {
+        if (heating_pressure_sensor_mode() != 2) {
+            if (opt == 0)
+                return "PAINEANTURI VAIHDETTU, PAINE 1.4 BAR.";
+            return "PAINEANTURI OLI VIALLINEN. VAIHDETTU, PAINE 1.4 BAR.";
+        }
+        if (opt == 0)
+            return "AUTOMAATIO 1.4 BAR, MITTARI 0.7 BAR.";
+        return defects[30].log[1];
+    }
     return defects[def].log[opt];
 }
 
@@ -1803,6 +1920,8 @@ int shift_note_count(void)
         ++n;
     if (iv_hose_loose())
         ++n;
+    if (iv_pressure_sensor_fault())
+        ++n;
     if (heating_strainer_clogged())
         ++n;
     if (heating_apartment_leak())
@@ -1913,13 +2032,18 @@ const char *shift_note_text(int index)
         if (index == n) {
             if (heating_return_sensor_mode() == 2)
                 return "PALUUVEDEN LAMPOTILA-ANTURI NAYTTAA 25 C.";
+            if (heating_return_sensor_mode() == 3)
+                return "PALUUVEDEN ANTURIN JOHDINVIKA: AUTOMAATIO NAYTTAA 0 C.";
             return "PALUUVEDEN LAMPOTILA-ANTURI NAYTTAA VIRHEELLISESTI.";
         }
         ++n;
     }
     if (heating_pressure_sensor_fault()) {
-        if (index == n)
+        if (index == n) {
+            if (heating_pressure_sensor_mode() == 2)
+                return "PAINEANTURI VIALLINEN: AUTOMAATIO 1.4 BAR, MITTARI 0.7 BAR.";
             return "PAINEANSIJA VIALLINEN: AUTOMAATIO 0.7 BAR, MITTARI 1.4 BAR.";
+        }
         ++n;
     }
     if (heating_flow_switch_fault()) {
@@ -1960,6 +2084,11 @@ const char *shift_note_text(int index)
     if (iv_hose_loose()) {
         if (index == n)
             return "PAINE-EROANTURIN LETKU ON IRTI.";
+        ++n;
+    }
+    if (iv_pressure_sensor_fault()) {
+        if (index == n)
+            return "ILMANVAIHDON PAINE-EROANTURI ON VIALLINEN.";
         ++n;
     }
     if (heating_strainer_clogged()) {

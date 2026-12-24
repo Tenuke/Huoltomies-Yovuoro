@@ -5,6 +5,7 @@
 #include "font.h"
 #include "input.h"
 #include "map.h"
+#include "floormap.h"
 #include "player.h"
 #include "ui.h"
 #include "world.h"
@@ -27,7 +28,7 @@
 #define FAST_STEP    (MOVE_STEP * FAST_FACTOR)
 #define FAST_KEY_STEP (KEY_STEP * FAST_FACTOR)
 #define FAST_PENDING (MOVE_PENDING * FAST_FACTOR)
-#define GAME_VERSION "0.21.0"
+#define GAME_VERSION "0.22.0"
 
 static const char *HUD_TEXT = "M=TEHTAVAT I=INVENTAARIO K=KIRJAUS ESC=VALIKKO";
 static char hud_shown[64] = "";
@@ -81,6 +82,7 @@ static int enter_door(void)
     if (!front_door(&to_room, &to_col, &to_row, &to_dir))
         return 0;
     map_set_room(to_room);
+    map_visit_room(to_room);
     player_init(to_col, to_row);
     player_set_dir(to_dir);
     player_forget();
@@ -106,8 +108,9 @@ static void draw_hud(int force)
         return;
     shift_clock_text(clk);
     ui_draw_hud(clk, buf);
+    font_draw_text(76, 452, "P = KARTTA", 7, 1);
     if (shift_time_fast())
-        font_draw_text(76, 452, "F = NOPEA AIKA x8", 14, 1);
+        font_draw_text(220, 452, "F = NOPEA AIKA x8", 14, 1);
     strcpy(hud_shown, buf);
     strcpy(hud_clock_shown, clk);
 }
@@ -579,7 +582,7 @@ static void draw_night_menu(int sel)
         sprintf(buf, "YO %d", n);
         ui_text(124, y, buf, UI_TEXT);
         if (n == 1)
-            strcpy(buf, "KOKO KAMPPANJA: 5 YOTA, TILASTOIHIN");
+            strcpy(buf, "KOKO KAMPPANJA: 6 YOTA, TILASTOIHIN");
         else
             sprintf(buf, "HARJOITTELU: %d YOTA JALJELLA", SHIFT_NIGHTS - n + 1);
         font_draw_text(190, y + 8, buf, UI_HINT, 1);
@@ -639,7 +642,7 @@ static void draw_menu(int sel, const char *message)
         center_text(260, message, UI_TITLE, 2);
     center_text(298, "SHIFT + NUOLI = NOPEA LIIKE", UI_HINT, 1);
     center_text(312, "F = NOPEA AIKA x8", UI_HINT, 1);
-    center_text(326, "H = OHJEET PELIN AIKANA", UI_HINT, 1);
+    center_text(326, "P = KARTTA   H = OHJEET PELIN AIKANA", UI_HINT, 1);
     center_text(344, "MUISTA TALLENTAA ENNEN LOPETUSTA.", UI_HINT, 1);
     center_text(386, "ENTER = VALITSE", UI_HINT, 1);
 }
@@ -823,6 +826,7 @@ static int night_end_flow(void)
     if (!shift_next_night())
         return 0;
     map_set_room(ROOM_HEAT);
+    map_visit_room(ROOM_HEAT);
     player_init(2, 2);
     player_set_dir(DIR_DOWN);
     player_forget();
@@ -924,7 +928,9 @@ static int start_session(void)
         shift_set_seed(new_game_seed());
         shift_init();
         world_reset();
+        map_reset_visited();
         map_set_room(ROOM_HEAT);
+        map_visit_room(ROOM_HEAT);
         player_init(2, 2);
         player_set_dir(DIR_DOWN);
         player_forget();
@@ -2517,7 +2523,9 @@ static void run_test(void)
     iv_init();
     audio_set_muted(0);
     world_reset();
+    map_reset_visited();
     map_set_room(ROOM_HEAT);
+    map_visit_room(ROOM_HEAT);
     player_init(2, 2);
     player_set_dir(DIR_DOWN);
     save_ok = save_ok && world_use_object(world_object_at(4, 10)) == 1;
@@ -2541,6 +2549,7 @@ static void run_test(void)
     heating_set_dhw_sensor_mode(2);
     heating_set_radiator_valve_open(1);
     map_set_room(ROOM_APT12);
+    map_visit_room(ROOM_APT12);
     player_init(9, 10);
     player_set_dir(DIR_UP);
     shift_toggle_time_fast();
@@ -2555,7 +2564,7 @@ static void run_test(void)
     save_ok = save_ok && exp_ss.elapsed_min == 50 &&
               exp_ss.budget_left == 510 && exp_ss.budget_spent == 490;
     save_ok = save_ok && save_game() == 1 && save_valid() == 1;
-    save_ok = save_ok && test_file_has("HUOLTO-SAVE 3\n") &&
+    save_ok = save_ok && test_file_has("HUOLTO-SAVE 4\n") &&
               test_file_has("BUDGET_LEFT 510\n") &&
               test_file_has("BUDGET_SPENT 490\n") &&
               test_file_has("BESTNIGHT 0\n") &&
@@ -2572,8 +2581,9 @@ static void run_test(void)
               test_file_has("HEAT 0 1 1 0 1 1 1 2 1 0 0 0 0 0 0 0 0\n") &&
               test_file_has("AUDIO 0 1\n") &&
               test_file_has("WORLD 1 1 0 0\n") &&
-              test_file_has("IV 0 0 0 0\n") &&
+              test_file_has("IV 0 0 0 0 0\n") &&
               test_file_has("PLAYER 18 292 324 0\n") &&
+              test_file_has("VISITED 1310720\n") &&
               test_file_has("\nEND\n");
 
     /* Reset everything, then load the saved state back. */
@@ -2603,7 +2613,11 @@ static void run_test(void)
               heating_auto_return_temp() == 45 &&
               heating_auto_outdoor_temp() == 10 &&
               audio_is_muted() == 0 && iv_filter_clogged() == 0 &&
-              world_has_thermometer() == 1 && save_valid() == 1;
+              world_has_thermometer() == 1 && save_valid() == 1 &&
+              map_visited_count() == 2 && map_room_visited(ROOM_HEAT) == 1 &&
+              map_room_visited(ROOM_APT12) == 1 &&
+              map_room_visited(ROOM_VENT) == 0 &&
+              map_visited_mask() == 1310720UL;
 
     /* Missing save file: load fails and state stays as it was. */
     save_clear();
@@ -2642,14 +2656,16 @@ static void run_test(void)
        before each corruption. */
     shift_init();
     world_reset();
+    map_reset_visited();
     map_set_room(ROOM_HEAT);
+    map_visit_room(ROOM_HEAT);
     player_init(2, 2);
     player_set_dir(DIR_UP);
     shift_advance_minutes(12);
     save_ok = save_ok && save_game() == 1;
 
     save_ok = save_ok && save_game() == 1 &&
-              test_file_replace("HUOLTO-SAVE 3", "HUOLTO-SAVE 9") &&
+              test_file_replace("HUOLTO-SAVE 4", "HUOLTO-SAVE 9") &&
               save_valid() == 0 && save_load() == 0 &&
               strcmp(save_error_text(), "TALLENNUS EI KELPAA.") == 0;
     save_ok = save_ok && shift_minutes_elapsed() == 12 &&
@@ -2678,7 +2694,32 @@ static void run_test(void)
 
     save_ok = save_ok && save_game() == 1 &&
               test_file_replace("DEFS 0 1 2 3 4 5 -1",
-                                "DEFS 0 1 2 3 4 5 28") &&
+                                "DEFS 0 1 2 3 4 5 31") &&
+              save_valid() == 0 && save_load() == 0 &&
+              shift_minutes_elapsed() == 12;
+
+    /* Version 4: bad return sensor mode, bad pressure sensor mode,
+       bad IV sensor flag and a bad visited mask are rejected. */
+    save_ok = save_ok && save_game() == 1 &&
+              test_file_replace("HEAT 0 1 1 0 1 0 1 1 0 0 0 0 0 0 0 0 0",
+                                "HEAT 0 1 1 0 1 4 1 1 0 0 0 0 0 0 0 0 0") &&
+              save_valid() == 0 && save_load() == 0 &&
+              shift_minutes_elapsed() == 12;
+    save_ok = save_ok && save_game() == 1 &&
+              test_file_replace("HEAT 0 1 1 0 1 0 1 1 0 0 0 0 0 0 0 0 0",
+                                "HEAT 0 1 1 0 1 0 1 1 0 0 3 0 0 0 0 0 0") &&
+              save_valid() == 0 && save_load() == 0 &&
+              shift_minutes_elapsed() == 12;
+    save_ok = save_ok && save_game() == 1 &&
+              test_file_replace("IV 0 0 0 0 0\n", "IV 0 0 0 0 2\n") &&
+              save_valid() == 0 && save_load() == 0 &&
+              shift_minutes_elapsed() == 12;
+    save_ok = save_ok && save_game() == 1 &&
+              test_file_replace("VISITED 1048576\n", "VISITED 16777216\n") &&
+              save_valid() == 0 && save_load() == 0 &&
+              shift_minutes_elapsed() == 12;
+    save_ok = save_ok && save_game() == 1 &&
+              test_file_replace("VISITED 1048576\n", "") &&
               save_valid() == 0 && save_load() == 0 &&
               shift_minutes_elapsed() == 12;
 
@@ -3650,11 +3691,11 @@ static void run_test(void)
                 shift_spent_total() == 2960 && shift_budget_left() == 1040 &&
                 shift_is_last_night() == 0 &&
                 strcmp(shift_campaign_grade_text(),
-                       "KAMPANJA HOIDETTU HYVIN.") == 0;
+                       "KAMPANJA MENI KOHTUULLISESTI.") == 0;
         shift_finish_night();
     night_try = shift_next_night();
     nights_ok = nights_ok && night_try == 1 && shift_night() == 5 &&
-                shift_is_last_night() == 1 &&
+                shift_is_last_night() == 0 &&
                 shift_minutes_elapsed() == 0 &&
                 shift_budget_left() == 2040 && shift_budget_spent() == 0 &&
                 shift_handled_total() == 25 && shift_spent_total() == 2960;
@@ -3883,22 +3924,273 @@ static void run_test(void)
     shift_log_task(5, 0);
     nights_ok = nights_ok && shift_minutes_elapsed() == 292;
 
-    /* All seven tasks handled: the campaign is complete at 32/32. */
+    /* All seven tasks handled on night 5: campaign totals 32/39 and the
+       campaign continues to night 6 (0.22.0). */
     shift_finish_night();
     nights_ok = nights_ok && shift_handled_total() == 32 &&
                 shift_best_night_handled() == 7 &&
                 shift_spent_total() == 3200 && shift_budget_left() == 1800 &&
-                shift_is_last_night() == 1 &&
+                shift_is_last_night() == 0 &&
                 shift_task_consequence(0) == SHIFT_CONS_NONE &&
                 shift_task_consequence(1) == SHIFT_CONS_NONE &&
                 shift_task_consequence(4) == SHIFT_CONS_NONE &&
                 strcmp(shift_campaign_grade_text(),
-                       "KAMPANJA HOIDETTU ERINOMAISESTI.") == 0 &&
-                shift_campaign_tasks() == 32;
+                       "KAMPANJA HOIDETTU HYVIN.") == 0 &&
+                shift_campaign_tasks() == 39;
     shift_finish_night();
     night_try = shift_next_night();
-    nights_ok = nights_ok && night_try == 0 && shift_night() == 5 &&
+    nights_ok = nights_ok && night_try == 1 && shift_night() == 6 &&
+                shift_is_last_night() == 1 &&
+                shift_minutes_elapsed() == 0 &&
+                shift_nights_played() == 6 &&
+                shift_budget_available() == 2800 &&
+                shift_budget_left() == 2800 && shift_budget_spent() == 0 &&
                 shift_handled_total() == 32 && shift_spent_total() == 3200;
+
+    /* Night 6 (0.22.0): sensor and wiring faults. Template
+       28 29 30 0 10 23 27. */
+    shift_get_state(&got_ss);
+    nights_ok = nights_ok && got_ss.defs[0] == 28 && got_ss.defs[1] == 29 &&
+                got_ss.defs[2] == 30 && got_ss.defs[3] == 0 &&
+                got_ss.defs[4] == 10 && got_ss.defs[5] == 23 &&
+                got_ss.defs[6] == 27 &&
+                strcmp(shift_task_title(0),
+                       "1. PATTERIT HEHKUVAT (ASUNTO 8)") == 0 &&
+                strcmp(shift_task_title(1),
+                       "2. ILMA TUNTUU TUKEVALTA (ASUNTO 9)") == 0 &&
+                strcmp(shift_task_title(2),
+                       "3. PATTERIT OVAT HAALEITA (ASUNTO 2)") == 0 &&
+                strcmp(shift_task_title(3),
+                       "4. PATTERI ON KYLMA (ASUNTO 12)") == 0 &&
+                strcmp(shift_task_title(4),
+                       "5. PUMPPU SEISOO (ASUNTO 4)") == 0 &&
+                strcmp(shift_task_title(5),
+                       "6. PATTERIT OVAT HAALEITA (ASUNTO 1)") == 0 &&
+                strcmp(shift_task_title(6),
+                       "7. NAAPURIN ILMOITUS (ASUNTO 10)") == 0 &&
+                shift_task_urgency(0) == SHIFT_URG_NORMAL &&
+                shift_task_urgency(1) == SHIFT_URG_NORMAL &&
+                shift_task_urgency(2) == SHIFT_URG_URGENT &&
+                shift_task_urgency(3) == SHIFT_URG_NORMAL &&
+                shift_task_urgency(4) == SHIFT_URG_URGENT &&
+                shift_task_urgency(5) == SHIFT_URG_URGENT &&
+                shift_task_urgency(6) == SHIFT_URG_NORMAL &&
+                shift_task_severe(0) == 0 && shift_task_severe(1) == 0 &&
+                shift_task_severe(2) == 0 && shift_task_severe(3) == 0 &&
+                shift_task_severe(4) == 0 && shift_task_severe(5) == 0 &&
+                shift_task_severe(6) == 0 &&
+                shift_report_minute(0) == 40 &&
+                shift_report_minute(1) == 80 &&
+                shift_report_minute(2) == 100 &&
+                shift_report_minute(3) == 0 &&
+                shift_report_minute(4) == 45 &&
+                shift_report_minute(5) == 40 &&
+                shift_report_minute(6) == 120 &&
+                strcmp(shift_pro_name(0), "AUTOMAATIOASENTAJA") == 0 &&
+                shift_pro_base_price(0) == 150 &&
+                shift_pro_work_minutes(0) == 60 &&
+                strcmp(shift_pro_name(1), "LVI-ASENTAJA") == 0 &&
+                shift_pro_base_price(1) == 140 &&
+                shift_pro_work_minutes(1) == 45 &&
+                strcmp(shift_pro_name(2), "LVI-ASENTAJA") == 0 &&
+                shift_pro_base_price(2) == 190 &&
+                shift_pro_work_minutes(2) == 90 &&
+                heating_return_sensor_mode() == 3 &&
+                heating_return_wire_fault() == 1 &&
+                heating_auto_return_temp() == 0 &&
+                heating_auto_supply_target() == 80 &&
+                heating_pump_running() == 0 &&
+                heating_strainer_clogged() == 1 &&
+                heating_radiator_valve_open() == 0 &&
+                iv_pressure_sensor_fault() == 1 &&
+                iv_filter_clogged() == 0 && iv_hose_loose() == 0 &&
+                iv_fan_running() == 1 && iv_pressure_diff_pa() == 80 &&
+                iv_auto_pressure_diff_pa() == 240 &&
+                heating_pressure_sensor_fault() == 1 &&
+                heating_pressure_sensor_mode() == 2 &&
+                heating_pressure_dbar() == 7 &&
+                heating_auto_pressure_dbar() == 14 &&
+                heating_auto_pressure_alarm() == 0 &&
+                shift_task_room(0) == ROOM_HEAT &&
+                shift_task_room(1) == ROOM_VENT &&
+                shift_task_room(2) == ROOM_HEAT &&
+                shift_task_room(3) == ROOM_APT12 &&
+                shift_task_room(4) == ROOM_HEAT &&
+                shift_task_room(5) == ROOM_HEAT &&
+                shift_task_room(6) == ROOM_APT10 &&
+                shift_task_room(7) == -1;
+    sensor_note = 0;
+    for (i = 0; i < shift_note_count(); ++i) {
+        if (strcmp(shift_note_text(i),
+                   "PALUUVEDEN ANTURIN JOHDINVIKA: AUTOMAATIO NAYTTAA 0 C.") == 0)
+            ++sensor_note;
+        if (strcmp(shift_note_text(i),
+                   "ILMANVAIHDON PAINE-EROANTURI ON VIALLINEN.") == 0)
+            ++sensor_note;
+        if (strcmp(shift_note_text(i),
+                   "PAINEANTURI VIALLINEN: AUTOMAATIO 1.4 BAR, MITTARI 0.7 BAR.") == 0)
+            ++sensor_note;
+    }
+    nights_ok = nights_ok && sensor_note == 3;
+    map_set_room(ROOM_VENT);
+    nights_ok = nights_ok &&
+                strcmp(world_object_line(world_object_at(8, 3), 0),
+                       "KONE KAYNNISSA. AUTOMAATIO HALYTTAA.") == 0 &&
+                strcmp(world_object_line(world_object_at(8, 3), 1),
+                       "PAINE-ERO 240 PA. SUODATIN PUHDAS, LETKU KIINNI.") == 0 &&
+                world_object_action_label(world_object_at(8, 3)) == 0;
+    shift_advance_minutes(120);
+    for (i = 0; i < 6; ++i)
+        shift_ack_report(i);
+    nights_ok = nights_ok && shift_pending_report() == 6;
+    shift_advance_minutes(15);         /* 135: neighbour calls back */
+    nights_ok = nights_ok && shift_minutes_elapsed() == 135 &&
+                shift_pending_report() == 6;
+    shift_ack_report(6);
+
+    /* Self-fixes: open the radiator valve (5 min), restart the pump
+       (5 min), clean the strainer (10 min), check the false alarm. */
+    map_set_room(ROOM_APT12);
+    nights_ok = nights_ok &&
+                strcmp(world_object_action_label(world_object_at(2, 1)),
+                       "AVAA PATTERIVENTTIILI") == 0;
+    restart_text = world_do_action(world_object_at(2, 1));
+    nights_ok = nights_ok &&
+                strcmp(restart_text,
+                       "VENTTIILI AVATTU. PATTERI ALKAA LAMMETA.") == 0 &&
+                heating_radiator_valve_open() == 1 &&
+                shift_minutes_elapsed() == 140 &&
+                shift_task_status(3) == SHIFT_TASK_DONE;
+    map_set_room(ROOM_HEAT);
+    nights_ok = nights_ok &&
+                strcmp(world_object_action_label(world_object_at(17, 1)),
+                       "KAYNNISTA PUMPPU") == 0;
+    restart_text = world_do_action(world_object_at(17, 1));
+    nights_ok = nights_ok &&
+                strcmp(restart_text,
+                       "PUMPPU KAYNNISTYI UUDELLEEN.") == 0 &&
+                heating_pump_running() == 1 &&
+                shift_minutes_elapsed() == 145 &&
+                shift_task_status(4) == SHIFT_TASK_DONE;
+    nights_ok = nights_ok &&
+                strcmp(world_object_action_label(world_object_at(16, 1)),
+                       "PUHDISTA SIHTI") == 0;
+    restart_text = world_do_action(world_object_at(16, 1));
+    nights_ok = nights_ok &&
+                strcmp(restart_text,
+                       "SIHTI PUHDISTETTU. VIRTAUS PALAUTUI.") == 0 &&
+                heating_strainer_clogged() == 0 &&
+                shift_minutes_elapsed() == 155 &&
+                shift_task_status(5) == SHIFT_TASK_DONE;
+    shift_log_task(3, 0);
+    shift_log_task(4, 0);
+    shift_log_task(5, 0);
+    shift_log_task(6, 0);
+    nights_ok = nights_ok && shift_minutes_elapsed() == 159 &&
+                shift_task_status(3) == SHIFT_TASK_DONE &&
+                shift_task_status(4) == SHIFT_TASK_DONE &&
+                shift_task_status(5) == SHIFT_TASK_DONE &&
+                shift_task_status(6) == SHIFT_TASK_DONE &&
+                shift_log_option_good(6, 0) == 1;
+
+    /* Three professionals: 150 + 140 + 190 = 480 EUR. */
+    shift_log_task(0, 1);
+    shift_log_task(1, 1);
+    shift_log_task(2, 1);
+    nights_ok = nights_ok && shift_minutes_elapsed() == 168 &&
+                strcmp(shift_log_option_text(0, 1),
+                       "AUTOMAATIO NAYTTAA PALUUVETTA 0 C, MITTARI 72 C. JOHDINVIKA. TILAA AUTOMAATIOASENTAJA.") == 0 &&
+                strcmp(shift_log_option_text(1, 0),
+                       "PAINE-EROANTURI NAYTTAA 240 PA, SUODATIN PUHDAS.") == 0 &&
+                strcmp(shift_log_option_text(2, 0),
+                       "AUTOMAATIO 1.4 BAR, MITTARI 0.7 BAR.") == 0;
+    order_try = shift_order_do(0);
+    nights_ok = nights_ok && order_try == 1 &&
+                shift_order_price(0) == 150 &&
+                shift_order_finish_minute(0) == 168 + 60 + 60;
+    order_try = shift_order_do(1);
+    nights_ok = nights_ok && order_try == 1 &&
+                shift_order_price(1) == 140 &&
+                shift_order_finish_minute(1) == 168 + 60 + 45;
+    order_try = shift_order_do(2);
+    nights_ok = nights_ok && order_try == 1 &&
+                shift_order_price(2) == 190 &&
+                shift_order_finish_minute(2) == 168 + 60 + 90 &&
+                shift_budget_spent() == 480 && shift_budget_left() == 2320;
+    shift_advance_minutes(105);         /* 273: IV sensor replaced */
+    nights_ok = nights_ok && shift_minutes_elapsed() == 273 &&
+                shift_order_state(1) == SHIFT_ORDER_DONE &&
+                shift_task_status(1) == SHIFT_TASK_PRO &&
+                iv_pressure_sensor_fault() == 0 &&
+                iv_auto_pressure_diff_pa() == 80 &&
+                iv_pressure_diff_pa() == 80 &&
+                iv_fan_running() == 1 &&
+                heating_return_sensor_mode() == 3 &&
+                heating_auto_supply_target() == 80 &&
+                heating_auto_return_temp() == 0 &&
+                heating_auto_supply_temp() == 56 &&
+                heating_supply_temp() == 56 && heating_return_temp() == 54 &&
+                heating_valve_position() == 81 &&
+                heating_energy_power_kw() == 31 &&
+                heating_primary_flow_dl_h() == 6 &&
+                heating_pressure_dbar() == 7 &&
+                heating_auto_pressure_dbar() == 14 &&
+                heating_auto_pressure_alarm() == 0 &&
+                shift_order_state(0) == SHIFT_ORDER_ACTIVE &&
+                shift_order_state(2) == SHIFT_ORDER_ACTIVE;
+    shift_ack_pro_event(1);
+    shift_advance_minutes(15);          /* 288: return sensor fixed */
+    nights_ok = nights_ok && shift_minutes_elapsed() == 288 &&
+                shift_order_state(0) == SHIFT_ORDER_DONE &&
+                shift_task_status(0) == SHIFT_TASK_PRO &&
+                heating_return_sensor_mode() == 0 &&
+                heating_return_wire_fault() == 0 &&
+                heating_auto_return_temp() == 32 &&
+                heating_auto_supply_target() == 43 &&
+                heating_supply_temp() == 34 && heating_return_temp() == 32 &&
+                heating_auto_supply_temp() == 34 &&
+                heating_pressure_sensor_mode() == 2 &&
+                heating_auto_pressure_dbar() == 14 &&
+                heating_auto_pressure_alarm() == 0 &&
+                shift_order_state(2) == SHIFT_ORDER_ACTIVE;
+    shift_ack_pro_event(0);
+    shift_advance_minutes(30);          /* 318: pressure sensor fixed */
+    nights_ok = nights_ok && shift_minutes_elapsed() == 318 &&
+                shift_order_state(2) == SHIFT_ORDER_DONE &&
+                shift_task_status(2) == SHIFT_TASK_PRO &&
+                heating_pressure_sensor_fault() == 0 &&
+                heating_pressure_sensor_mode() == 0 &&
+                heating_pressure_dbar() == 14 &&
+                heating_auto_pressure_dbar() == 14 &&
+                heating_auto_pressure_alarm() == 0 &&
+                heating_auto_outdoor_temp() == -9 &&
+                heating_supply_temp() == 45 && heating_return_temp() == 41 &&
+                heating_valve_position() == 9 &&
+                heating_energy_power_kw() == 58 &&
+                heating_primary_flow_dl_h() == 11 &&
+                shift_task_status(0) == SHIFT_TASK_PRO &&
+                shift_task_status(1) == SHIFT_TASK_PRO &&
+                shift_task_status(2) == SHIFT_TASK_PRO &&
+                shift_task_status(3) == SHIFT_TASK_DONE &&
+                shift_task_status(4) == SHIFT_TASK_DONE &&
+                shift_task_status(5) == SHIFT_TASK_DONE &&
+                shift_task_status(6) == SHIFT_TASK_DONE;
+    shift_ack_pro_event(2);
+    nights_ok = nights_ok && shift_pending_pro_event() == -1;
+
+    /* All seven tasks handled: campaign complete at 39/39. */
+    shift_finish_night();
+    nights_ok = nights_ok && shift_handled_total() == 39 &&
+                shift_best_night_handled() == 7 &&
+                shift_spent_total() == 3680 && shift_budget_left() == 2320 &&
+                shift_is_last_night() == 1 &&
+                strcmp(shift_campaign_grade_text(),
+                       "KAMPANJA HOIDETTU ERINOMAISESTI.") == 0 &&
+                shift_campaign_tasks() == 39;
+    shift_finish_night();
+    night_try = shift_next_night();
+    nights_ok = nights_ok && night_try == 0 && shift_night() == 6 &&
+                shift_handled_total() == 39 && shift_spent_total() == 3680;
     
     /* U1-U8 standalone heating checks. */
     heating_init();
@@ -4033,11 +4325,120 @@ static void run_test(void)
     nights_ok = nights_ok && heating_auto_supply_temp() == 42 &&
                 heating_supply_temp() == 42 && heating_return_temp() == 38;
 
+    /* 0.22.0 sensor phase 3: return sensor wiring fault (mode 3, the
+       automation reads 0 C) raises the target to the maximum. */
+    heating_init();
+    heating_set_return_sensor_mode(3);
+    heating_open_radiator_valve();
+    nights_ok = nights_ok && heating_return_sensor_mode() == 3 &&
+                heating_return_wire_fault() == 1 &&
+                heating_return_sensor_fault() == 1 &&
+                heating_auto_return_temp() == 0 &&
+                heating_auto_supply_target() == 80 &&
+                heating_auto_supply_temp() == 80 &&
+                heating_supply_temp() == 80 && heating_return_temp() == 76 &&
+                heating_valve_position() == 9 &&
+                heating_auto_valve_position() == 9 &&
+                heating_energy_power_kw() == 50 &&
+                heating_primary_flow_dl_h() == 11 &&
+                heating_radiator_temp() == 78 &&
+                strcmp(world_measure_pipes(),
+                       "MITTAUS: MENOVESI 80 C PALUUVESI 76 C") == 0;
+    heating_set_return_sensor_mode(0);
+    nights_ok = nights_ok && heating_return_wire_fault() == 0 &&
+                heating_return_sensor_fault() == 0 &&
+                heating_auto_return_temp() == 38 &&
+                heating_auto_supply_target() == 42 &&
+                heating_supply_temp() == 42 && heating_return_temp() == 38 &&
+                heating_valve_position() == 9;
+
+    /* Pressure sensor mode 2 hides low pressure: the automation reads
+       1.4 bar with no alarm while the true pressure is 0.7 bar. */
+    heating_init();
+    heating_set_pressure_sensor_mode(2);
+    nights_ok = nights_ok && heating_pressure_sensor_fault() == 1 &&
+                heating_pressure_sensor_mode() == 2 &&
+                heating_pressure_dbar() == 7 &&
+                heating_auto_pressure_dbar() == 14 &&
+                heating_auto_pressure_alarm() == 0 &&
+                heating_supply_temp() == 34 && heating_return_temp() == 32 &&
+                heating_valve_position() == 33 &&
+                heating_auto_supply_target() == 42 &&
+                heating_auto_supply_temp() == 34 &&
+                heating_energy_power_kw() == 30 &&
+                heating_primary_flow_dl_h() == 6 &&
+                strcmp(world_measure_pipes(),
+                       "MITTAUS: MENOVESI 34 C PALUUVESI 32 C") == 0;
+    heating_set_pressure_sensor_mode(0);
+    nights_ok = nights_ok && heating_pressure_sensor_fault() == 0 &&
+                heating_pressure_dbar() == 14 &&
+                heating_auto_pressure_dbar() == 14 &&
+                heating_supply_temp() == 42 && heating_return_temp() == 38 &&
+                heating_valve_position() == 9;
+    heating_set_pressure_sensor_mode(1);
+    nights_ok = nights_ok && heating_pressure_sensor_fault() == 1 &&
+                heating_auto_pressure_dbar() == 7 &&
+                heating_auto_pressure_alarm() == 1 &&
+                heating_valve_position() == 0;
+    heating_set_pressure_sensor_mode(0);
+
+    /* IV pressure difference sensor fault: filter clean and hose
+       attached, true difference 80 Pa, automation reads 240 Pa. */
+    iv_init();
+    iv_set_pressure_sensor_fault(1);
+    nights_ok = nights_ok && iv_pressure_sensor_fault() == 1 &&
+                iv_filter_clogged() == 0 && iv_hose_loose() == 0 &&
+                iv_fan_running() == 1 && iv_pressure_diff_pa() == 80 &&
+                iv_auto_pressure_diff_pa() == 240;
+    iv_set_pressure_sensor_fault(0);
+    nights_ok = nights_ok && iv_pressure_sensor_fault() == 0 &&
+                iv_auto_pressure_diff_pa() == 80;
+    iv_init();
+
+    /* 0.22.0 floor map: visited rooms are tracked per room bit and a
+       room is not marked visited by map_set_room alone. */
+    map_reset_visited();
+    map_set_room(ROOM_APT5);
+    nights_ok = nights_ok && map_visited_count() == 0 &&
+                map_visited_mask() == 0UL &&
+                map_room_visited(ROOM_APT5) == 0 &&
+                map_room_visited(-1) == 0 &&
+                map_room_visited(ROOM_COUNT) == 0;
+    map_visit_room(ROOM_HEAT);
+    map_visit_room(ROOM_HEAT);
+    map_visit_room(ROOM_VENT);
+    map_visit_room(-1);
+    map_visit_room(ROOM_COUNT);
+    nights_ok = nights_ok && map_visited_count() == 2 &&
+                map_room_visited(ROOM_HEAT) == 1 &&
+                map_room_visited(ROOM_VENT) == 1 &&
+                map_room_visited(ROOM_APT5) == 0 &&
+                map_visited_mask() == ((1UL << ROOM_HEAT) | (1UL << ROOM_VENT));
+    nights_ok = nights_ok && map_set_visited_mask(1UL << ROOM_APT1) == 1 &&
+                map_visited_count() == 1 &&
+                map_room_visited(ROOM_APT1) == 1 &&
+                map_room_visited(ROOM_HEAT) == 0;
+    nights_ok = nights_ok && map_set_visited_mask(1UL << ROOM_COUNT) == 0 &&
+                map_visited_count() == 1 &&
+                map_room_visited(ROOM_APT1) == 1;
+    map_reset_visited();
+    nights_ok = nights_ok && map_visited_count() == 0 &&
+                map_visited_mask() == 0UL;
+
+    /* Task rooms for the map: night 1 defaults and empty slot. */
+    shift_set_start_night(1);
+    shift_init();
+    nights_ok = nights_ok && shift_task_room(0) == ROOM_APT12 &&
+                shift_task_room(1) == ROOM_HEAT &&
+                shift_task_room(5) == ROOM_HEAT &&
+                shift_task_room(6) == -1 && shift_task_room(7) == -1 &&
+                shift_task_room(-1) == -1;
+
     /* 0.20.0: new standalone behaviours, tools, difficulty, worsening,
        save v2 with slots and backup, version 1 fixture and stats. */
-    extra_ok = (shift_task_count() == 7 && SHIFT_NIGHTS == 5 &&
-                SHIFT_DEF_COUNT == 28 && SHIFT_CAMPAIGN_TASKS == 32 &&
-                shift_campaign_tasks() == 32 && shift_nights_played() == 5);
+    extra_ok = (shift_task_count() == 7 && SHIFT_NIGHTS == 6 &&
+                SHIFT_DEF_COUNT == 31 && SHIFT_CAMPAIGN_TASKS == 39 &&
+                shift_campaign_tasks() == 39 && shift_nights_played() == 6);
 
     /* Leaking radiator valve: the radiator heats and leaks until the
        player closes the valve (5 minutes). */
@@ -4218,6 +4619,28 @@ static void run_test(void)
     tools_ok = tools_ok &&
         strcmp(world_multimeter_test(),
                "YLEISMITTARI: MENOANTURIN PIIRI AUKI. JOHDINVIKA.") == 0;
+    heating_set_supply_wire_fault(0);
+    heating_set_return_sensor_mode(3);
+    tools_ok = tools_ok &&
+        strcmp(world_multimeter_test(),
+               "YLEISMITTARI: PALUUANTURIN PIIRI AUKI. JOHDINVIKA.") == 0;
+    heating_set_return_sensor_mode(0);
+    heating_set_pressure_sensor_mode(2);
+    tools_ok = tools_ok &&
+        strcmp(world_multimeter_test(),
+               "YLEISMITTARI: PAINEANTURI VIALLINEN.") == 0;
+    heating_set_pressure_sensor_fault(1);
+    tools_ok = tools_ok &&
+        strcmp(world_multimeter_test(),
+               "YLEISMITTARI: PAINEANTURI VIALLINEN.") == 0;
+    heating_set_pressure_sensor_mode(0);
+    iv_set_pressure_sensor_fault(1);
+    map_set_room(ROOM_VENT);
+    tools_ok = tools_ok &&
+        strcmp(world_multimeter_test(),
+               "YLEISMITTARI: PAINE-EROANTURI VIALLINEN.") == 0;
+    iv_set_pressure_sensor_fault(0);
+    map_set_room(ROOM_HEAT);
     restart_text = world_buy_tool(WORLD_TOOL_CAMERA);
     tools_ok = tools_ok &&
         strcmp(restart_text, "OMISTAT JO TAMAN TYOKALUN.") == 0 &&
@@ -4380,7 +4803,7 @@ static void run_test(void)
         v2_ok = v2_ok && exp_ss.elapsed_min == 50 &&
         exp_ss.difficulty == SHIFT_DIFF_CALM &&
         order_try == 1 && save_valid() == 1 && save_night() == 1 &&
-        test_file_has("HUOLTO-SAVE 3\n") &&
+        test_file_has("HUOLTO-SAVE 4\n") &&
         test_file_has("NIGHT 1\n") &&
         test_file_has("ELAPSED 50\n") &&
         test_file_has("BESTNIGHT 0\n") &&
@@ -4395,7 +4818,7 @@ static void run_test(void)
         test_file_has("HEAT 0 1 1 0 1 0 1 1 0 1 1 1 1 1 0 0 0\n") &&
         test_file_has("AUDIO 1 1\n") &&
         test_file_has("WORLD 1 1 1 1\n") &&
-        test_file_has("IV 1 0 0 0\n") &&
+        test_file_has("IV 1 0 0 0 0\n") &&
         test_file_has("PLAYER 18 292 324 0\n");
     shift_set_difficulty(SHIFT_DIFF_NORMAL);
     world_reset();
@@ -4457,14 +4880,14 @@ static void run_test(void)
         save_slot_night(1) == 1 && save_slot_night(2) == 0 &&
         save_slot_night(3) == 0 &&
         named_file_has("HT.SAV", "ELAPSED 10\n") &&
-        named_file_has("HT.SAV", "HUOLTO-SAVE 3\n") &&
+        named_file_has("HT.SAV", "HUOLTO-SAVE 4\n") &&
         !file_exists("HT.BAK");
     shift_advance_minutes(25);
     order_try = save_game();
         v2_ok = v2_ok && order_try == 1 &&
         named_file_has("HT.SAV", "ELAPSED 35\n") &&
         named_file_has("HT.BAK", "ELAPSED 10\n") &&
-        named_file_has("HT.BAK", "HUOLTO-SAVE 3\n");
+        named_file_has("HT.BAK", "HUOLTO-SAVE 4\n");
     save_select_slot(2);
     shift_advance_minutes(5);
     order_try = save_game();
@@ -4472,7 +4895,7 @@ static void run_test(void)
         save_slot_valid(1) == 1 && save_slot_valid(2) == 1 &&
         save_slot_valid(3) == 0 &&
         named_file_has("HT1.SAV", "ELAPSED 40\n") &&
-        named_file_has("HT1.SAV", "HUOLTO-SAVE 3\n") &&
+        named_file_has("HT1.SAV", "HUOLTO-SAVE 4\n") &&
         save_slot_night(1) == 1 && save_slot_night(2) == 1;
     save_select_slot(3);
     shift_advance_minutes(6);
@@ -4650,8 +5073,8 @@ static void run_test(void)
     shift_set_seed(0);
     shift_init();
     extra_ok = extra_ok && shift_start_night() == 5 && shift_night() == 5 &&
-        shift_is_last_night() == 1 && shift_nights_played() == 1 &&
-        shift_campaign_tasks() == 7 && shift_handled_total() == 0 &&
+        shift_is_last_night() == 0 && shift_nights_played() == 2 &&
+        shift_campaign_tasks() == 14 && shift_handled_total() == 0 &&
         shift_spent_total() == 0 && shift_budget_left() == 1000 &&
         shift_budget_spent() == 0;
     shift_get_state(&got_ss);
@@ -4661,10 +5084,18 @@ static void run_test(void)
         got_ss.defs[6] == 27 &&
         iv_fuse_blown() == 1 && heating_apartment_leak() == 1 &&
         heating_apt_valve_closed() == 6 && heating_strainer_clogged() == 1;
+    shift_set_start_night(6);
+    shift_init();
+    extra_ok = extra_ok && shift_night() == 6 && shift_is_last_night() == 1 &&
+        shift_nights_played() == 1 && shift_campaign_tasks() == 7 &&
+        heating_return_sensor_mode() == 3 && iv_pressure_sensor_fault() == 1 &&
+        heating_pressure_sensor_mode() == 2 && heating_pump_running() == 0 &&
+        shift_report_minute(0) == 40 && shift_report_minute(1) == 80 &&
+        shift_report_minute(2) == 100 && shift_report_minute(6) == 120;
     shift_set_start_night(4);
     shift_init();
     extra_ok = extra_ok && shift_night() == 4 && shift_is_last_night() == 0 &&
-        shift_nights_played() == 2 && shift_campaign_tasks() == 14 &&
+        shift_nights_played() == 3 && shift_campaign_tasks() == 21 &&
         heating_radiator_leak() == 1 && heating_motor_tripped() == 1 &&
         heating_pump_running() == 0 &&
         shift_report_minute(0) == 0 && shift_report_minute(6) == 120;
@@ -4674,7 +5105,7 @@ static void run_test(void)
     shift_set_start_night(1);
     shift_init();
     extra_ok = extra_ok && shift_night() == 1 && shift_start_night() == 1 &&
-        shift_nights_played() == 5 && shift_campaign_tasks() == 32 &&
+        shift_nights_played() == 6 && shift_campaign_tasks() == 39 &&
         shift_seed() == 0;
 
     /* Consequences: a severe fault left untreated costs extra at the
@@ -4790,7 +5221,7 @@ static void run_test(void)
             exp_ss.report_min[6]);
     extra_ok = extra_ok && save_game() == 1 && save_valid() == 1 &&
         save_night() == 5 &&
-        test_file_has("HUOLTO-SAVE 3\n") &&
+        test_file_has("HUOLTO-SAVE 4\n") &&
         test_file_has("NIGHT 5\n") &&
         test_file_has("STARTNIGHT 5\n") &&
         test_file_has("SEED 4242\n") &&
@@ -4800,7 +5231,7 @@ static void run_test(void)
         test_file_has(tbuf) &&
         test_file_has("HEAT 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 6 1\n") &&
         test_file_has("AUDIO 0 2\n") &&
-        test_file_has("IV 0 1 1 1\n");
+        test_file_has("IV 0 1 1 1 0\n");
 
     /* Slot summary for the save slot menu. */
     save_set_slot_base("HV");
@@ -4865,11 +5296,13 @@ static void run_test(void)
     audio_set_muted(0);
     audio_set_volume(AUDIO_VOL_NORMAL);
     shift_init();
+    map_reset_visited();
     map_set_room(ROOM_HEAT);
+    map_visit_room(ROOM_HEAT);
     player_init(2, 2);
     player_set_dir(DIR_DOWN);
     extra_ok = extra_ok && save_game() == 1 &&
-        test_file_replace("HUOLTO-SAVE 3", "HUOLTO-SAVE 2") &&
+        test_file_replace("HUOLTO-SAVE 4", "HUOLTO-SAVE 2") &&
         test_file_replace("STARTNIGHT 1\n", "") &&
         test_file_replace("SEED 0\n", "") &&
         test_file_replace("REPORT 0 10 30 60 90 120 0\n", "") &&
@@ -4877,7 +5310,8 @@ static void run_test(void)
         test_file_replace("HEAT 0 1 1 0 1 0 1 1 0 0 0 0 0 0 0 0 0\n",
                           "HEAT 0 1 1 0 1 0 1 1 0 0 0 0 0 0\n") &&
         test_file_replace("AUDIO 0 1\n", "AUDIO 0\n") &&
-        test_file_replace("IV 0 0 0 0\n", "IV 0\n") &&
+        test_file_replace("IV 0 0 0 0 0\n", "IV 0\n") &&
+        test_file_replace("VISITED 1048576\n", "") &&
         save_valid() == 1;
     shift_set_difficulty(SHIFT_DIFF_CALM);
     shift_set_seed(4242);
@@ -4891,7 +5325,20 @@ static void run_test(void)
         iv_hose_loose() == 0 && heating_strainer_clogged() == 0 &&
         heating_apt_valve_closed() == 0 && heating_apartment_leak() == 0 &&
         shift_task_consequence(0) == SHIFT_CONS_NONE &&
-        shift_task_consequence(4) == SHIFT_CONS_NONE;
+        shift_task_consequence(4) == SHIFT_CONS_NONE &&
+        map_visited_count() == 1 && map_room_visited(ROOM_HEAT) == 1;
+
+    /* A version 3 save (0.21.0) is still read: the IV pressure sensor
+       field and the visited mask get default values. */
+    save_clear();
+    extra_ok = extra_ok && save_game() == 1 &&
+        test_file_replace("HUOLTO-SAVE 4", "HUOLTO-SAVE 3") &&
+        test_file_replace("IV 0 0 0 0 0\n", "IV 0 0 0 0\n") &&
+        test_file_replace("VISITED 1048576\n", "") &&
+        save_valid() == 1 && save_load() == 1 &&
+        iv_pressure_sensor_fault() == 0 &&
+        heating_pressure_sensor_mode() == 0 &&
+        map_visited_count() == 1 && map_room_visited(ROOM_HEAT) == 1;
 
     shift_set_start_night(1);
     shift_set_seed(0);
@@ -5530,7 +5977,7 @@ static void run_shots(void)
     draw_start_menu(0, 0);
     video_save_raw("SHOT70.RAW");
 
-    shift_set_start_night(SHIFT_NIGHTS);
+    shift_set_start_night(5);
     shift_set_seed(0);
     shift_init();
     shift_advance_minutes(120);
@@ -5608,7 +6055,7 @@ static void run_shots(void)
     stats_set_file("HUOLTO.REC");
 
     /* Night 5 summary with the consequences of untreated severe faults. */
-    shift_set_start_night(SHIFT_NIGHTS);
+    shift_set_start_night(5);
     shift_set_seed(0);
     shift_init();
     shift_advance_minutes(120);
@@ -5618,8 +6065,88 @@ static void run_shots(void)
     summary_view_draw();
     video_save_raw("SHOT81.RAW");
 
+    /* 0.22.0: floor map, return sensor wiring fault, masked low
+       pressure, faulty IV pressure sensor, night 6 task list and
+       night 6 summary. */
+    shift_set_start_night(5);
+    shift_set_seed(0);
+    shift_init();
+    map_reset_visited();
+    map_visit_room(ROOM_HEAT);
+    map_visit_room(ROOM_KELLARI);
+    map_visit_room(ROOM_VENT);
+    map_visit_room(ROOM_ELECTRIC);
+    map_visit_room(ROOM_APT4);
+    map_visit_room(ROOM_APT6);
+    map_visit_room(ROOM_APT10);
+    map_visit_room(ROOM_STAIR_A1);
+    map_visit_room(ROOM_STAIR_A2);
+    map_visit_room(ROOM_STAIR_B1);
+    map_visit_room(ROOM_STAIR_B2);
+    map_visit_room(ROOM_PIHA);
+    map_set_room(ROOM_VENT);
+    floormap_draw();
+    video_save_raw("SHOT82.RAW");
+
+    heating_init();
+    heating_set_return_sensor_mode(3);
+    meter_view_draw();
+    video_save_raw("SHOT83.RAW");
+
+    heating_init();
+    heating_set_pressure_sensor_mode(2);
+    meter_view_draw();
+    video_save_raw("SHOT84.RAW");
+
+    heating_init();
+    iv_init();
+    iv_set_pressure_sensor_fault(1);
+    map_set_room(ROOM_VENT);
+    player_init(8, 4);
+    player_set_dir(DIR_UP);
+    draw_room();
+    draw_object_panel(world_object_at(8, 3), 0,
+                      "YLEISMITTARI: PAINE-EROANTURI VIALLINEN.");
+    video_save_raw("SHOT85.RAW");
+
+    shift_set_start_night(SHIFT_NIGHTS);
+    shift_set_seed(0);
+    shift_init();
+    shift_advance_minutes(120);
+    for (i = 0; i < 7; ++i)
+        shift_ack_report(i);
+    map_set_room(ROOM_HEAT);
+    player_init(2, 2);
+    player_set_dir(DIR_DOWN);
+    draw_room();
+    draw_tasks_panel();
+    video_save_raw("SHOT86.RAW");
+
+    /* Night 6 summary: all seven tasks handled. */
+    shift_log_task(0, 1);
+    shift_log_task(1, 1);
+    shift_log_task(2, 1);
+    shift_order_do(0);
+    shift_order_do(1);
+    shift_order_do(2);
+    heating_open_radiator_valve();
+    heating_restart_pump();
+    heating_set_strainer_clogged(0);
+    shift_log_task(3, 0);
+    shift_log_task(4, 0);
+    shift_log_task(5, 0);
+    shift_log_task(6, 0);
+    shift_advance_minutes(240);
+    shift_ack_pro_event(0);
+    shift_ack_pro_event(1);
+    shift_ack_pro_event(2);
+    shift_finish_night();
+    summary_view_draw();
+    video_save_raw("SHOT87.RAW");
+
     shift_set_start_night(1);
     shift_set_seed(0);
+    map_reset_visited();
     map_set_room(ROOM_HEAT);
     video_set_mode(0x03);
     printf("SHOTS OK\n");
@@ -5723,6 +6250,12 @@ int main(int argc, char *argv[])
             if ((key & 0xFF) == 'h' || (key & 0xFF) == 'H') {
                 pending = 0;
                 help_view_show();
+                draw_room();
+                continue;
+            }
+            if ((key & 0xFF) == 'p' || (key & 0xFF) == 'P') {
+                pending = 0;
+                floormap_show();
                 draw_room();
                 continue;
             }

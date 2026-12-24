@@ -1,10 +1,13 @@
 # Anturiviat ja mittausten ristiintarkistus – suunnitelma
 
-Tila: vaihe 1 toteutettu 2026-12-23 (versio 0.12.0) ja vaihe 2
-toteutettu 2026-12-23 (versio 0.13.0). Käyttäjä hyväksyi vaiheen 1
+Tila: vaihe 1 toteutettu 2026-12-23 (versio 0.12.0), vaihe 2
+toteutettu 2026-12-23 (versio 0.13.0) ja vaihe 3 toteutettu
+2026-12-24 (versio 0.22.0). Käyttäjä hyväksyi vaiheen 1
 suunnitelman sellaisenaan ja pyysi 2026-12-23 suunnittelemaan ja
 toteuttamaan lisää vikoja (vaihe 2). Vaihe 2 yhdistettiin
 `main`-haaraan 2026-12-23 (merge-commit ace2a77, PR #5 suljettu).
+Käyttäjä valitsi 2026-12-24 vaiheen 3 ja karttanäkymän
+prioriteettilistan kohdista 2 ja 3.
 
 Lähtökohta: [Jatkokehitys](jatkokehitys.md) kohta 3. Pelissä erotetaan
 kolme kerrosta: todellinen tila, järjestelmän ilmoittama tila ja pelaajan
@@ -377,6 +380,62 @@ Alustavia ideoita, tarkennetaan omana suunnitelmanaan:
   koko pelin pelaaminen (liikkuminen, paneelit, kirjaus, tilaus).
   Ne pitää kokeilla pelaamalla.
 
+## Vaihe 3 (0.22.0): paluuveden johdinvika, piilotettu matala paine
+## ja IV:n paine-eroanturi
+
+Vaihe 3 toteutettiin 2026-12-24 yhdessä yön 6 ja karttanäkymän kanssa
+(versio 0.22.0). Kolme uutta vikatyyppiä ovat yön 6 mallipohjassa
+`28 29 30 0 10 23 27`:
+
+- **28 Paluuveden anturin johdinvika** (`return_sensor_mode` 3):
+automaatio lukee paluuvedeksi 0 C ja nostaa menoveden tavoitteen
+80 C:een (todellinen meno 80 C, paluu 76 C, venttiili 9 %, teho
+50 kW). Yleismittari kertoo `PALUUANTURIN PIIRI AUKI. JOHDINVIKA.`
+Huomio: `PALUUVEDEN ANTURIN JOHDINVIKA: AUTOMAATIO NAYTTAA 0 C.`
+Tehtävä: PATTERIT HEHKUVAT (ASUNTO 8), AUTOMAATIOASENTAJA
+150 EUR / 60 min.
+- **29 IV:n paine-eroanturi viallinen** (`iv pressure_sensor_fault`):
+suodatin on puhdas ja letku kiinni, todellinen paine-ero 80 Pa,
+automaatio näyttää 240 Pa ja hälyttää. Paneeli: `KONE KAYNNISSA.
+AUTOMAATIO HALYTTAA.` / `PAINE-ERO 240 PA. SUODATIN PUHDAS,
+LETKU KIINNI.` Yleismittari: `PAINE-EROANTURI VIALLINEN.`
+Tehtävä: ILMA TUNTUU TUKEVALTA (ASUNTO 9), LVI-ASENTAJA
+140 EUR / 45 min.
+- **30 Paineanturi piilottaa matalan paineen** (`pressure_sensor_mode`
+2): todellinen paine 0.7 bar, automaatio näyttää 1.4 bar eikä hälytä.
+Todellinen meno 34 C, paluu 32 C, venttiili 33 %, teho 30 kW ja
+virtaus 0.6 m3/h (sama 60 %:n lämmönsiirto kuin vikatyyppissä 1).
+Yleismittari: `PAINEANTURI VIALLINEN.` Huomio: `PAINEANTURI
+VIALLINEN: AUTOMAATIO 1.4 BAR, MITTARI 0.7 BAR.` Tehtävä:
+PATTERIT OVAT HAALEITA (ASUNTO 2), LVI-ASENTAJA 190 EUR / 90 min.
+
+Toteutus:
+
+- `heating.c/h`: `return_sensor_mode` 0–3, `pressure_sensor_mode`
+  0–2, `heating_return_wire_fault()`, `heating_pressure_sensor_mode()`,
+  `heating_set_pressure_sensor_mode()`. Olemassa olevat tilat 1
+  säilyttävät vanhan toiminnan; tallennuksen HEAT-rivillä paluuanturin
+  tila sallitaan 0–3 ja paineanturin tila 0–2.
+- `iv.c/h`: `pressure_sensor_fault` ja `iv_pressure_sensor_fault()` /
+  `iv_set_pressure_sensor_fault()`; `iv_auto_pressure_diff_pa()`
+  palauttaa 240 Pa myös anturivian aikana.
+- `shift.c/h`: vikatyypit 28–30, yön 6 mallipohja, itse korjausten
+  tunnistus (`task_self_fixed`), kirjaustekstit, huomiot,
+  `shift_task_room()`, `SHIFT_DEF_COUNT` 31, `SHIFT_NIGHTS` 6 ja
+  `SHIFT_CAMPAIGN_TASKS` 39.
+- `world.c`: IV-paneelin rivit ja yleismittarin uudet ilmoitukset.
+- `save.c/h`: HUOLTO-SAVE 4, IV-rivillä viides kenttä
+  (`pressure_sensor_fault`) ja VISITED-rivi. Lukee v1–v4.
+- `main.c`: testit (paluuanturin johdinvika 80/76 C, paineanturin
+  tila 2: 34/32 C, IV-anturi 80/240 Pa, yleismittari, yön 6 koko
+  peluu 39/39 tehtävään, v3- ja v2-tallennusten yhteensopivuus,
+  kielteiset tallennustestit), kuvat SHOT83–SHOT87 ja karttanäkymä
+  (SHOT82, S2B).
+- Testaus: OPEN WATCOM 0 varoitusta, TEST OK; SMOKE.TXT 25/25,
+  LOAD.TXT 11/11 (`RESULT OK`); SHOTS OK (87 kuvaa). Kuvat
+  SHOT82–SHOT87, S2B ja S4/S4B tarkistettiin silmin. Äänet ja vapaa
+  pelaaminen jäivät käyttäjän kokeiltaviksi.
+
 ## Muutosloki
 
 - 2026-12-23: Suunnitelma kirjoitettu kehityssuunnan 3 pohjalta.
@@ -390,3 +449,8 @@ Alustavia ideoita, tarkennetaan omana suunnitelmanaan:
 - 2026-12-23: Käyttäjä kokeili uusinta versiota. Versiot 0.13.0 ja
   0.14.0 yhdistettiin `main`-haaraan (merge-commit ace2a77,
   PR #5 suljettu).
+- 2026-12-24: Vaihe 3 (0.22.0) toteutettu yhdessä yön 6 ja
+  karttanäkymän kanssa: vikatyypit 28–30, paluuanturin johdinvika,
+  piilotettu matala paine ja IV:n paine-eroanturi, tallennus v4.
+  Testattu: TEST OK, SHOTS OK (87 kuvaa), SMOKE 25/25 ja LOAD 11/11
+  (`RESULT OK`).

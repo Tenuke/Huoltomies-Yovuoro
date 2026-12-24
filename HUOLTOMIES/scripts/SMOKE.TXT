@@ -1,4 +1,4 @@
-# Smoke test for scripted playtest input (0.21.0 menus).
+# Smoke test for scripted playtest input (0.22.0: map key P).
 # Start menu -> new game -> difficulty (KIIREINEN) -> save slot 2 ->
 # report -> move to door -> kellari -> task list -> help -> wait for a
 # report -> log view -> Esc menu -> mute on -> volume LOUD -> help ->
@@ -41,8 +41,14 @@ CHECK PLAYER_Y 328
 KEY ENTER
 WAIT 5
 CHECK ROOM 19
+CHECK VISITED 2
 DUMP S2.TXT
 SHOT S2.RAW
+KEY P
+WAIT 10
+SHOT S2B.RAW
+KEY ESC
+WAIT 5
 KEY M
 WAIT 10
 SHOT S3.RAW

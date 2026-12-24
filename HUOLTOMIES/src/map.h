@@ -57,6 +57,16 @@ void map_set_room(int room);
 int map_room(void);
 const char *map_room_name(int room);
 
+/* Visited rooms for the floor map view (0.22.0). The mask has one bit
+   per room (bit 0 = ROOM_PIHA). A new game clears the mask; entering a
+   room marks it visited. */
+void map_reset_visited(void);
+void map_visit_room(int room);
+int map_room_visited(int room);
+int map_visited_count(void);
+unsigned long map_visited_mask(void);
+int map_set_visited_mask(unsigned long mask);
+
 void map_draw(void);
 void map_draw_tile(int col, int row);
 void map_redraw_area(int x, int y, int w, int h);

@@ -973,6 +973,37 @@ Tila: toteutettu 2026-12-23 (versio 0.14.0).
   Testattu: 18 moduulia, 0 varoitusta, TEST OK, SHOTS OK (81 kuvaa,
   uudet SHOT69-SHOT81), SMOKE.TXT 24/24 ja LOAD.TXT 10/10 RESULT OK.
 
+- Versio 0.22.0 (anturivikojen vaihe 3, kuudes yö ja karttanäkymä) on
+  toteutettu: heating.c: return_sensor_mode 0-3 (3 = johdinvika,
+  auto lukee 0 C, tavoite 80 C) ja pressure_sensor_mode 0-2 (2 =
+  piilottaa matalan paineen, todellinen 0.7 bar / auto 1.4 bar),
+  heating_return_wire_fault, heating_pressure_sensor_mode ja
+  heating_set_pressure_sensor_mode. iv.c: pressure_sensor_fault,
+  iv_pressure_sensor_fault ja iv_set_pressure_sensor_fault
+  (todellinen 80 Pa, auto 240 Pa). shift.c: vikatyypit 28-30, yö 6
+  (28 29 30 0 10 23 27), SHIFT_NIGHTS 6, SHIFT_DEF_COUNT 31,
+  SHIFT_CAMPAIGN_TASKS 39, shift_task_room (defect_room-taulukko) ja
+  itse korjausten tunnistus 28-30. map.c: kayty-API (map_visit_room,
+  map_room_visited, map_visited_count, map_visited_mask,
+  map_set_visited_mask, map_reset_visited); map_set_room ei merkitse
+  kaydyksi. Uusi moduuli floormap.c/floormap.h (19. moduuli):
+  floormap_draw ja floormap_show, kerrospiirros (3./2./1. krs,
+  kellarikerros, ulkona), boxes[] ja short_names[24], kaydyt huoneet
+  sinisina nimineen, kaymattomat ?-laatikoina, oma huone keltaisella
+  reunalla ja OLET TASSA, porrashuoneissa PORTAAT, avoimien
+  tehtavien numerot (task paikka 0-6 -> shift_task_room -> huone).
+  main.c: P avaa/sulkee kartan (myos Enter ja Esc), HUD-rivilla
+  P = KARTTA (x=76) ja F-teksti (x=220), Esc-valikon vihje ja
+  help.c:n P = KARTTA. save.c: HUOLTO-SAVE 4 (IV 5 kenttaa,
+  VISITED-rivi PLAYER-rivin jalkeen; lukee v1-v4, versioittain
+  IV-rivin kentat 1/4/5). world.c: IV-paneelin ja yleismittarin
+  uudet tekstit. script.c: CHECK RETURN_WIRE, PRESSURE_SENSOR_MODE,
+  IV_PRESSURE_SENSOR, VISITED, TASKROOM0-TASKROOM6; DUMP-rivit HEAT
+  SENSORS2 (RETURN_WIRE, PRESSURE_SENSOR_MODE), IV PRESSURE_SENSOR
+  ja MAP VISITED n MASK m ROOM_VISITED 0/1. Testattu: 19 moduulia,
+  0 varoitusta, TEST OK, SHOTS OK (87 kuvaa, uudet SHOT82-SHOT87),
+  SMOKE.TXT 25/25 ja LOAD.TXT 11/11 RESULT OK.
+
 ## Avoimet kysymykset (tekniikka)
 
 - Tallennuspaikat: kolme tallennuspaikkaa (HUOLTO.SAV, HUOLTO1.SAV,
@@ -1232,3 +1263,12 @@ Tila: toteutettu 2026-12-23 (versio 0.14.0).
   korjattiin script.c:ssä: arvo luetaan nyt `arg`-kentästä) ja kuittaa
   ilmoituksen ennen huoltokirjaa. Kuvat SHOT69–SHOT81 ja skriptikuvat
   tarkistettiin.
+- 2026-12-24: Versio 0.22.0 (anturivikojen vaihe 3, kuudes yö ja
+  karttanäkymä) toteutettu. Uusi moduuli floormap.c/floormap.h
+  (19 moduulia), karttanäkymä P-näppäimellä, käytyjen huoneiden
+  maski (map.c) ja VISITED-rivi, tallennus HUOLTO-SAVE 4 (lukee
+  v1–v4), vikatyypit 28–30 ja yö 6 (39 tehtävää). Testattu
+  DOSBox-Stagingissa: Open Watcom -käännös ilman varoituksia, TEST OK,
+  SHOTS OK (87 kuvaa, uudet SHOT82–SHOT87), SMOKE.TXT 25/25 ja
+  LOAD.TXT 11/11 PASS (`RESULT OK`). Kuvat SHOT82–SHOT87 ja
+  skriptikuva S2B tarkistettiin.

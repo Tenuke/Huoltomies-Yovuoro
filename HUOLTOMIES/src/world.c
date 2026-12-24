@@ -197,6 +197,11 @@ static const char *build_line(int index, int line)
                 return "KONE KAYNNISSA. AUTOMAATIO HALYTTAA.";
             return "PAINE-ERO 240 PA. SUODATIN NAYTTAA PUHTAALTA.";
         }
+        if (iv_pressure_sensor_fault()) {
+            if (line == 0)
+                return "KONE KAYNNISSA. AUTOMAATIO HALYTTAA.";
+            return "PAINE-ERO 240 PA. SUODATIN PUHDAS, LETKU KIINNI.";
+        }
         if (line == 0)
             return "KONE KAYNNISSA. PUHALTAA TASAISESTI.";
         if (line == 1)
@@ -341,10 +346,16 @@ const char *world_multimeter_test(void)
             return "YLEISMITTARI: IV-KONEEN SULAKE F1 PALANUT.";
         if (iv_contactor_broken())
             return "YLEISMITTARI: IV-KONEEN KONTAKTORI RIKKI.";
+        if (iv_pressure_sensor_fault())
+            return "YLEISMITTARI: PAINE-EROANTURI VIALLINEN.";
         return "YLEISMITTARI: IV-KONEEN SYOTTO EHJA.";
     }
     if (heating_supply_wire_fault())
         return "YLEISMITTARI: MENOANTURIN PIIRI AUKI. JOHDINVIKA.";
+    if (heating_return_wire_fault())
+        return "YLEISMITTARI: PALUUANTURIN PIIRI AUKI. JOHDINVIKA.";
+    if (heating_pressure_sensor_fault())
+        return "YLEISMITTARI: PAINEANTURI VIALLINEN.";
     return "YLEISMITTARI: MENOANTURIN PIIRI EHJA.";
 }
 

@@ -30,8 +30,8 @@ käyttäjältä ensin varmistus.
 - [MVP](muistiot/mvp.md) – ensimmäisen pelattavan version tavoitteet.
 - [Ammattilaiset](muistiot/ammattilaiset.md) – ammattilaisten hinnat, kestot ja vianrajaus.
 - [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin: äänten viilaus, useampi yö ja tallennus sekä anturiviat ja mittausten ristiintarkistus. Osion 4 kymmenen ideaa toteutettiin 0.20.0:ssa ja osion 5 kaikki ideat seka IV-koneen sähköviat 0.21.0:ssa (2026-12-24).
-- [Anturiviat](muistiot/anturiviat.md) – kehityssuunta 3: anturiviat ja mittausten ristiintarkistus (vaiheet 1 ja 2 toteutettu versioissa 0.12.0 ja 0.13.0).
-- [Useampi yö ja tallennus](muistiot/useampi-yo.md) – tallennus ja lataus (0.16.0), usean yön kampanja (0.17.0), neljäs yö (0.20.0) ja viides yö seka tallennus v3 (0.21.0) toteutettu; öiden 2–5 uudet viat.
+- [Anturiviat](muistiot/anturiviat.md) – kehityssuunta 3: anturiviat ja mittausten ristiintarkistus (vaiheet 1 ja 2 toteutettu versioissa 0.12.0 ja 0.13.0, vaihe 3 versiossa 0.22.0).
+- [Useampi yö ja tallennus](muistiot/useampi-yo.md) – tallennus ja lataus (0.16.0), usean yön kampanja (0.17.0), neljäs yö (0.20.0), viides yö seka tallennus v3 (0.21.0) ja kuudes yö seka tallennus v4 (0.22.0) toteutettu; öiden 2–6 uudet viat.
 - [AI-agentin pelitestaus](muistiot/ai-testaus.md) – ohjeet ja työkalut agentille pelin itsenäiseen testaamiseen (skriptattu pelisilmukka, tilaloki ja kuvat).
 
 ## Päätökset
@@ -371,6 +371,22 @@ vahvistusta:
   kova), taustaäänet (IV-hurina, tuuli), uudet asukassävyt ASUKAS ITSE
   ja NAAPURI. Tallennus HUOLTO-SAVE 3 (lukee v1/v2/v3). Öiden 1–3
   sisältö, 6 tehtävää/yö ja aiemmat säännöt säilyvät ennallaan.
+- Anturivikojen vaihe 3 ja karttanäkymä (0.22.0, toteutettu
+  2026-12-24, käyttäjä valitsi prioriteettilistan kohdat 2 ja 3):
+  uudet vikatyypit 28 (paluuveden anturin johdinvika, automaatio lukee
+  0 C ja nostaa tavoitteen 80 C:een), 29 (IV:n paine-eroanturi
+  viallinen, 80 Pa / 240 Pa) ja 30 (paineanturi piilottaa matalan
+  paineen, todellinen 0.7 bar / automaatio 1.4 bar). Uudet viat
+  sijoitettiin kuudennelle yölle (mallipohja 28 29 30 0 10 23 27),
+  koska ne jakavat tilamuuttujia aiempien vikojen kanssa:
+  SHIFT_NIGHTS 6, SHIFT_DEF_COUNT 31, SHIFT_CAMPAIGN_TASKS 39.
+  Karttanäkymä (P, uusi moduuli floormap.c/h): kerrospiirros,
+  käydyt huoneet nimineen, käymättömät ?-laatikoina, oma sijainti
+  keltaisella reunalla (OLET TASSA), porrashuoneissa PORTAAT ja
+  avoimien tehtävien numerot huoneissaan; käydyt huoneet tallentuvat
+  VISITED-riville. Tallennus HUOLTO-SAVE 4 (lukee v1–v4).
+  Käyttäjän aiemmin sopimat säännöt (yöt 1–3, 6 tehtävää/yö,
+  vikojen deterministisyys, hinnat ja budjetti) säilyvät ennallaan.
 
 ## Avoin idea: työkaverit
 
@@ -387,15 +403,16 @@ Tulevat kehityssuunnat on koottu muistioon
 tallennus sekä anturiviat ja mittausten ristiintarkistus.
 
 Kehityssuunta 3 (anturiviat ja mittausten ristiintarkistus) on
-aloitettu: vaihe 1 toteutettiin versiossa 0.12.0 ja vaihe 2
-versiossa 0.13.0 (ks. [Anturiviat](muistiot/anturiviat.md)).
-Paine- ja paluuvesianturin viat sekä johdotus- ja monimutkaisemmat
-viat ovat vielä ideoita. Paineanturivialle ei ole toistaiseksi hyvää
-asukasilmoitusta.
+aloitettu: vaihe 1 toteutettiin versiossa 0.12.0, vaihe 2
+versiossa 0.13.0 ja vaihe 3 versiossa 0.22.0 (ks.
+[Anturiviat](muistiot/anturiviat.md)). Paluuvesianturin johdinvika,
+paineanturin piilottama matala paine ja IV:n paine-eroanturi on nyt
+toteutettu; monimutkaisemmat anturiviat ovat yhä ideoita.
 
 Tallennus ja lataus (0.16.0), usean yön kampanja (0.17.0), osion 4
-ideat ja neljäs yö (0.20.0) sekä osion 5 ideat, viides yö ja IV-koneen
-sähköviat (0.21.0) on toteutettu. Käyttäjä hyväksyi 2026-12-24 kaikki
+ideat ja neljäs yö (0.20.0), osion 5 ideat, viides yö ja IV-koneen
+sähköviat (0.21.0) sekä anturivikojen vaihe 3, kuudes yö ja
+karttanäkymä (0.22.0) on toteutettu. Käyttäjä hyväksyi 2026-12-24 kaikki
 muistion [Jatkokehitys](muistiot/jatkokehitys.md) osion 5 ideat ja
 pyysi lisäksi IV-koneen sähkövikoja (palanut sulake, hajonnut
 kontaktori); ne toteutettiin versiona 0.21.0 (ks. README.TXT ja
@@ -426,8 +443,8 @@ Pelisuunnittelu:
   seuraaviin öihin?
 - Miten puutteellinen kirjaus näkyy pelissä konkreettisesti?
   (0.8.0: puutteellinen kirjaus nostaa ammattilaisen hintaa 50 €.)
-- Useat yöt: viisi yötä samassa talossa (0.21.0, päätetty
-  2026-12-24; 0.20.0:ssa neljä yötä).
+- Useat yöt: kuusi yötä samassa talossa (0.22.0; 0.21.0:ssa viisi
+  yötä, 0.20.0:ssa neljä yötä).
 - Vaikeustasot: rauhallinen, tavallinen ja kiireinen (0.20.0,
   päätetty 2026-12-24). Peli ei käytä satunnaislukuja.
 - Yövuoron tulos siirtyy seuraavaan yöhön: budjetin säästö ja
@@ -764,3 +781,12 @@ sovelluksen sulkemista ja uudelleenkäynnistystä ei voi testata
   tarkistaa ELAPSED 10 ja ACTIVE 1 sekä avaa huoltokirjan tehtävällä
   (S4B.RAW). Testattu: make 0 varoitusta, SMOKE.TXT 24/24 PASS,
   LOAD.TXT 10/10 PASS (`RESULT OK`); S4, S4B ja S5 tarkistettiin silmin.
+- 2026-12-24: Käyttäjä valitsi prioriteettilistan kohdat 2 ja 3
+  (anturivikojen vaihe 3 ja karttanäkymä). Versio 0.22.0 toteutettu:
+  vikatyypit 28–30, kuudes yö (39 tehtävää), karttanäkymä (P,
+  floormap.c/h), tallennus HUOLTO-SAVE 4 (IV:n viides kenttä ja
+  VISITED-rivi), uudet testit ja kuvat SHOT82–SHOT87. Testattu:
+  Open Watcom 19 moduulia, 0 varoitusta, TEST OK, SHOTS OK (87 kuvaa),
+  SMOKE.TXT 25/25 ja LOAD.TXT 11/11 PASS (`RESULT OK`). Kuvat
+  SHOT82–SHOT87 ja S2B tarkistettiin silmin. Ääniä ja vapaata
+  pelaamista ei testattu; käyttäjä voi kokeilla niitä pelaamalla.

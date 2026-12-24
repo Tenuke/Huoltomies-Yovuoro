@@ -42,10 +42,13 @@ int heating_valve_stuck(void);
    curve target. */
 int heating_outdoor_sensor_fault(void);
 
-/* Pressure sensor fault (automation sensor layer, 0.20.0): the
-   automation reads 0.7 bar and alarms while the true pressure is
-   normal (1.4 bar). The automation closes the control valve. */
+/* Pressure sensor fault (automation sensor layer, 0.20.0, modes 0.22.0).
+   Mode 1: the automation reads 0.7 bar and alarms while the true
+   pressure is normal (1.4 bar); the automation closes the valve.
+   Mode 2: the true pressure is low (0.7 bar) but the automation reads
+   1.4 bar and shows no alarm, so the network runs weak. */
 int heating_pressure_sensor_fault(void);
+int heating_pressure_sensor_mode(void);
 
 /* Pump flow switch fault (automation sensor layer): the pump runs but
    the automation reads "pump stopped". The true state is normal. */
@@ -54,6 +57,11 @@ int heating_flow_switch_fault(void);
 /* Supply sensor wiring fault: the automation reads 0 C and closes the
    valve, so the true network cools to 22 C. */
 int heating_supply_wire_fault(void);
+
+/* Return sensor wiring fault (0.22.0, return sensor mode 3): the
+   automation reads 0 C and raises the supply target to the maximum,
+   so the true network overheats. */
+int heating_return_wire_fault(void);
 
 /* Leaking radiator valve in apartment 12: the radiator heats and
    leaks until the valve is closed. */
@@ -135,7 +143,7 @@ void heating_set_valve_stuck(int on);
 void heating_set_supply_sensor_fault(int on);
 void heating_set_supply_sensor_mode(int mode); /* 0 ok, 1 45 C, 2 60 C */
 void heating_set_return_sensor_fault(int on);
-void heating_set_return_sensor_mode(int mode); /* 0 ok, 1 45 C, 2 25 C */
+void heating_set_return_sensor_mode(int mode); /* 0 ok, 1 45 C, 2 25 C, 3 wiring fault (0 C) */
 int heating_return_sensor_fault(void);
 int heating_return_sensor_mode(void);
 void heating_set_outdoor_sensor_fault(int on);
@@ -144,6 +152,7 @@ void heating_set_outdoor_sensor_mode(int mode);   /* 0 ok, 1 stuck +10, 2 cold -
 void heating_set_dhw_sensor_mode(int mode);       /* 0 ok, 1 stuck at target, 2 overheated 75 C, 3 shows 45 C */
 void heating_set_radiator_valve_open(int open);
 void heating_set_pressure_sensor_fault(int on);
+void heating_set_pressure_sensor_mode(int mode); /* 0 ok, 1 false low, 2 low pressure masked */
 void heating_set_flow_switch_fault(int on);
 void heating_set_supply_wire_fault(int on);
 void heating_set_radiator_leak(int on);
@@ -153,8 +162,8 @@ void heating_set_apt_valve_closed(int apt);  /* 0 or apartment 1-12 */
 void heating_set_apartment_leak(int on);
 
 /* Raw state for saving and loading. The fields supply_sensor_fault,
-   return_sensor_fault and dhw_sensor_mode hold the sensor mode
-   (0..2, 0..2 and 0..3). */
+   return_sensor_fault, dhw_sensor_mode and pressure_sensor_fault hold
+   the sensor mode (0..2, 0..3, 0..3 and 0..2). */
 typedef struct {
     int pump_stopped;
     int pump_noise_fault;

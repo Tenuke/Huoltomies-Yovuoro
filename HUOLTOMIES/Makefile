@@ -12,7 +12,7 @@ OBJS = build/main.obj build/video.obj build/input.obj \
        build/ui.obj build/world.obj build/heating.obj build/iv.obj \
        build/meter_view.obj build/shift.obj build/shift_view.obj \
        build/audio.obj build/save.obj build/help.obj build/stats.obj \
-       build/script.obj
+       build/script.obj build/floormap.obj
 
 all: $(OUT)
 

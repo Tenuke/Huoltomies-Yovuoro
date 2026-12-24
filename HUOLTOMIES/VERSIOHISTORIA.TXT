@@ -16,6 +16,64 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.22.0 - 2026-12-24
+-------------------
+
+Anturivikojen vaihe 3, kuudes yo ja karttanakyma.
+
+- heating.c/heating.h: paluuveden anturin johdinvika (return_sensor_mode
+  0-3): automaatio lukee paluuvedeksi 0 C ja nostaa menoveden
+  tavoitteen 80 C:een (todellinen meno 80 C, paluu 76 C, venttiili
+  9 %, teho 50 kW); yleismittari kertoo piirin olevan auki. Paine-
+anturin tila 0-2: tila 1 on vanha vaara matala halytys, tila 2
+  piilottaa matalan paineen (todellinen 0.7 bar, automaatio 1.4 bar
+  ilman halytysta; meno 34 C, paluu 32 C, venttiili 33 %, teho
+  30 kW, virtaus 0.6 m3/h). Uudet funktiot heating_return_wire_fault,
+  heating_pressure_sensor_mode ja heating_set_pressure_sensor_mode.
+- iv.c/iv.h: paine-eroanturin vika (pressure_sensor_fault): suodatin
+  puhdas ja letku kiinni, todellinen paine-ero 80 Pa, automaatio
+  nayttaa 240 Pa ja halyttaa. Uudet funktiot iv_pressure_sensor_fault
+  ja iv_set_pressure_sensor_fault.
+- shift.c/shift.h: vikatyypit 28-30 (28 paluuveden anturin
+  johdinvika, asunto 8, AUTOMAATIOASENTAJA 150 EUR/60 min; 29 IV:n
+  paine-eroanturi viallinen, asunto 9, LVI 140 EUR/45 min; 30
+  paineanturi piilottaa matalan paineen, asunto 2, LVI 190 EUR/
+  90 min), yo 6:n mallipohja 28 29 30 0 10 23 27, SHIFT_NIGHTS 6,
+  SHIFT_DEF_COUNT 31 ja SHIFT_CAMPAIGN_TASKS 39 (kampanja 39
+  tehtavaa). Kirjaustekstit, huomiot, itse korjausten tunnistus ja
+  uusi funktio shift_task_room (tehtavan huone karttaa varten).
+- map.c/map.h: kaytyjen huoneiden maski ja funktiot
+  map_reset_visited, map_visit_room, map_room_visited,
+  map_visited_count, map_visited_mask ja map_set_visited_mask.
+  Uusi moduuli floormap.c/floormap.h: kerrospiirros (3., 2. ja
+  1. krs, kellari ja piha), kaydyt huoneet nimineen, kaymattomat
+  "?"-laatikot, oma sijainti keltaisella reunalla ja tekstilla
+  OLET TASSA, porrashuoneissa PORTAAT, avoimien tehtavien numerot
+  huoneissaan ja kaytyjen huoneiden laskuri. P avaa ja sulkee kartan
+  (myos Enter ja Esc); HUD:n alapalkissa lukee P = KARTTA.
+- world.c: IV-paneelin tekstit anturivian aikana ja yleismittarin
+  uudet ilmoitukset (paluuanturin piiri auki, paineanturi viallinen,
+  paine-eroanturi viallinen).
+- save.c/save.h: tallennus HUOLTO-SAVE 4: IV-rivilla viides kentta
+  (paine-eroanturi) ja PLAYER-rivin jälkeen VISITED-rivi. Lukee
+  edelleen v1-, v2- ja v3-tallennukset (puuttuvat kentat saavat
+  oletusarvot 0). HEAT-rivilla sallitaan paluuanturin tila 0-3 ja
+  paineanturin tila 0-2.
+- main.c: kartan avaus pelisilmukassa, kaytyjen huoneiden merkinta
+  (uusi peli, huoneeseen siirtyminen, uusi yo, tallennuksen lataus),
+  yon 6 valikko ja harjoittelu (aloitusyo 1-6), tallennus v4,
+  testit ja kuvat. help.c: P = KARTTA ja karttaohje. stats.c:
+  tekstia "PELAA KOKO KAMPANJA YOSTA 1 YOLLE 6".
+- script.c: uudet kentat RETURN_WIRE, PRESSURE_SENSOR_MODE,
+  IV_PRESSURE_SENSOR, VISITED ja TASKROOM0-TASKROOM6; DUMPiin rivit
+  HEAT SENSORS2, IV PRESSURE_SENSOR ja MAP VISITED.
+- Testit: 0 varoitusta, TEST OK (rivit TEST save=1, TEST nights=1,
+  TEST extra=1 tools=1 diff=1 worse=1 save2=1 stats=1), SHOTS OK
+  (87 kuvaa, uudet SHOT82-SHOT87), SMOKE.TXT 25/25 PASS ja LOAD.TXT
+  11/11 PASS (PLAY.LOG: RESULT OK). Kuvat SHOT82-SHOT87 ja
+  skriptikuva S2B tarkistettiin silmin. Aania ja vapaata pelaamista
+  ei testattu; kayttaja voi kokeilla niita pelaamalla.
+
 0.21.0 - 2026-12-24
 -------------------
 

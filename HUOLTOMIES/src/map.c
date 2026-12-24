@@ -477,11 +477,54 @@ static const MapDoor doors[] = {
 #define STYLE_OUT   3
 
 static int current_room = ROOM_HEAT;
+static unsigned long visited_mask = 0;
 
 void map_set_room(int room)
 {
     if (room >= 0 && room < ROOM_COUNT)
         current_room = room;
+}
+
+void map_reset_visited(void)
+{
+    visited_mask = 0;
+}
+
+void map_visit_room(int room)
+{
+    if (room >= 0 && room < ROOM_COUNT)
+        visited_mask |= (1UL << room);
+}
+
+int map_room_visited(int room)
+{
+    if (room < 0 || room >= ROOM_COUNT)
+        return 0;
+    return (visited_mask & (1UL << room)) ? 1 : 0;
+}
+
+int map_visited_count(void)
+{
+    int i, n;
+
+    n = 0;
+    for (i = 0; i < ROOM_COUNT; ++i)
+        if (map_room_visited(i))
+            ++n;
+    return n;
+}
+
+unsigned long map_visited_mask(void)
+{
+    return visited_mask;
+}
+
+int map_set_visited_mask(unsigned long mask)
+{
+    if (mask >> ROOM_COUNT)
+        return 0;
+    visited_mask = mask;
+    return 1;
 }
 
 int map_room(void)
