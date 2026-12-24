@@ -1,16 +1,15 @@
 # Ohjeet seuraavalle agentille – Huoltomies – Yövuoro
 
-Tila: 2026-12-23, versio 0.16.0 (työhaarassa
-`freebuff/07f49c24e966222862f0575a-016`, PR #7). Versio 0.16.0
-toteutti tallennuksen ja latauksen: tiedosto HUOLTO.SAV,
-aloitusvalikko (UUSI PELI / JATKA PELIA / LOPETA), Esc-valikon
-TALLENNA PELI, automaattinen tallennus uuden pelin alussa ja
-uusi moduuli save.c/save.h. Versio 0.15.0 (koko talo) on jo
-yhdistetty päähaaraan (merge-commit 2bf5e60, PR #6). Seuraava
-vaihe on usean yön kampanja 0.17.0; suunnitelma on muistiossa
-useampi-yo.md ja öiden 2–3 uusien vikojen ehdotus odottaa käyttäjän
-vahvistusta ennen 0.17.0:n toteutusta. Lue ensin AGENTS.md ja
-PROJEKTI.md.
+Tila: 2026-12-23, versio 0.17.0 (työhaarassa
+`freebuff/07f49c24e966222862f0575a-016`, PR #7). Versio 0.17.0
+toteutti usean yön kampanjan (3 yötä), 18 tehtävää, loppuyhteenvedon,
+kahdeksan uutta vikaa öille 2 ja 3 (U1–U8) sekä skriptatun
+pelitestauksen (script.c, `HUOLTO.EXE play <skripti>`). Versio 0.16.0
+toteutti tallennuksen ja latauksen (HUOLTO.SAV, aloitusvalikko,
+Esc-valikon TALLENNA PELI, save.c/save.h). Versio 0.15.0 (koko talo)
+on yhdistetty päähaaraan (merge-commit 2bf5e60, PR #6). PR #7
+pidetään avoinna, kunnes käyttäjä on tyytyväinen. Lue ensin
+AGENTS.md ja PROJEKTI.md.
 
 ## Tilanne nyt
 
@@ -36,6 +35,11 @@ PROJEKTI.md.
   (HUOLTO.SAV). Uusi peli tallentaa automaattisesti yön alussa.
 - Pelissä on 24 huonetta (20 x 12 ruutua kukin). Hahmo liikkuu
   2 pikselin askelin.
+- Usean yön kampanja (0.17.0): yönumero, siirtyvät tehtävät ja
+  budjetti, loppuyhteenveto, 14 vikatyyppiä (0–13) ja öiden 2–3
+  mallipohjat `6 7 10 3 4 12` ja `0 11 2 13 8 9`. U5:n pumppu
+  käynnistetään paneelista; muut U1–U8 korjataan tarkalla
+  kirjauksella ja ammattilaisella. Tarkat luvut: useampi-yo.md.
 - Hahmon piirto: `player_draw` (player.c) rakentaa vanhan ja uuden
   spriten alueen muistiin ja kirjoittaa sen kerralla `video_save_block`
   / `video_restore_block` -funktioilla. Älä riko tätä: hahmon kuva ei
@@ -112,9 +116,9 @@ PROJEKTI.md.
   `WorldState`/`world_get_state`/`world_set_state`/`world_reset`,
   `player_place` ja `map_room_is_solid`. Testit käyttävät tiedostoa
   HUOLTO.TST.
-- Makefile: 14 moduulia (save.obj) ja medium-malli `-mm`; small-malli
-  `-ms` ylitti 64 kt:n koodirajan 0.16.0:ssa. Pidä `-mm` molemmissa
-  kohdissa (CFLAGS ja linkitys).
+- Makefile: 15 moduulia (save.obj ja script.obj) ja medium-malli
+  `-mm`; small-malli `-ms` ylitti 64 kt:n koodirajan 0.16.0:ssa.
+  Pidä `-mm` molemmissa kohdissa (CFLAGS ja linkitys).
 - Päähaarassa `main` ovat versiot 0.1.0–0.15.0. Versio 0.15.0
   yhdistettiin 2026-12-23 (merge-commit 2bf5e60, PR #6). Uusi
   kehitystyö tehdään työhaarassa `freebuff/07f49c24e966222862f0575a-016`
@@ -204,8 +208,8 @@ PROJEKTI.md.
 - heating.c: paluuveden anturivika (U2) ja anturitilat 0/1/2
   ulkoanturille (+10 / -25 C) ja käyttövesianturille (58 / 22 C ja
   vesi 75 C) sekä HeatingState-get/set. U2/U3/U4-laskenta ja
-  testit ovat valmiina, mutta 0.17.0:n tehtävät ja vikatyypit 6–9
-  eivät ole vielä käytössä pelissä.
+  testit olivat valmiina 0.16.0:ssa; 0.17.0:n tehtävät ja vikatyypit
+  6–13 otettiin käyttöön 0.17.0:ssa.
 - main.c: aloitusvalikko (UUSI PELI / JATKA PELIA / LOPETA),
   vahvistus vanhan tallennuksen päälle, automaattitallennus uuden
   pelin alussa, Esc-valikko JATKA / TALLENNA PELI / LOPETA,
@@ -221,41 +225,57 @@ PROJEKTI.md.
   pelisilmukassa ei voi testata automaattisesti; pyydä käyttäjää
   kokeilemaan pelaamalla.
 
-## Seuraava vaihe: usean yön kampanja (0.17.0)
+## Valmis: usean yön kampanja ja uudet viat (0.17.0)
 
-Tallennus ja lataus (0.16.0) on tehty. Seuraavaksi toteutetaan
-usean yön kampanja 0.17.0 suunnitelman
-[Useampi yö ja tallennus](muistiot/useampi-yo.md) mukaan.
-Käyttäjän valinnat (2026-12-23): kolme yötä, 1000 €/yö
-siirtyvällä säästöllä, automaattinen tallennus yön alussa +
-TALLENNA PELI Esc-valikosta, uusia vikoja öille 2 ja 3 sekä
-väsymys pois.
+Toteutettu 2026-12-23 samaan työhaaraan. Käyttäjän valinnat: kolme
+yötä, 1000 €/yö siirtyvällä säästöllä, automaattinen tallennus yön
+alussa + TALLENNA PELI Esc-valikosta, uusia vikoja öille 2 ja 3
+sekä väsymys pois. Käyttäjä pyysi myöhemmin lisää uusia vikoja
+uusille öille, joten niitä on nyt kahdeksan (U1–U8, neljä kummallakin
+yöllä). Tarkempi kuvaus: [Useampi yö](muistiot/useampi-yo.md).
 
-- 0.17.0 Useampi yö: kolme yötä samassa talossa, yönumero ja
-  yhteenveto, budjetin ja hoitamattomien tehtävien siirto
-  seuraavalle yölle, yön päättäminen shift_finish_night()- ja
-  yönvaihto shift_next_night()-funktioilla, loppuyhteenveto ja
-  tallennuksen poisto kampanjan lopussa. Öillä 2 ja 3 on uudet
-  tehtäväpaikkakohtaiset mallipohjat ja neljä uutta vikaa (U1–U4,
-  ks. suunnitelma).
-- Uusien vikojen ehdotus (U1 säätöventtiili jumissa, U2 paluuveden
-  anturi 45 C, U3 ulkoanturi -25 C, U4 käyttövesianturi 22 C /
-  vesi 75 C) odottaa käyttäjän vahvistusta. U2–U4:n lämpötekniikka
-  on jo heating.c:ssä; 0.17.0 lisää tehtävät, vikatyypit 6–9 ja
-  yönvaihdon. Jos käyttäjä muuttaa ehdotusta, päivitä suunnitelma
-  ennen toteutusta.
+- Kolme yötä, yönumero näkymissä, `shift_finish_night()` ja
+  `shift_next_night()`, siirtyvät tehtävät ja budjetti,
+  loppuyhteenveto `URAN YHTEENVETO` ja tallennuksen poisto vasta
+  kampanjan lopussa.
+- Tuoreet mallipohjat: yö 1 `0 1 2 3 4 5`, yö 2 `6 7 10 3 4 12`,
+  yö 3 `0 11 2 13 8 9`. Jokainen laite pysyy omassa paikassaan.
+- Uudet viat: U1 säätöventtiili jumissa (150 €/60 min), U2 paluuveden
+  anturi 45 C (110 €/45 min, ilmoitus 22:30), U3 ulkoanturi -25 C
+  (140 €/60 min), U4 käyttövesianturi 22 C / vesi 75 C (110 €/45 min),
+  U5 pumppu pysähtynyt (250 €/90 min, pelaaja voi käynnistää
+  paneelista), U6 paluuveden anturi 25 C (150 €/60 min, tavoite 55 C),
+  U7 käyttövesianturi 45 C / vesi 75 C (190 €/75 min) ja U8
+  menoanturi 60 C (200 €/90 min, venttiili 0 %, verkko kylmä).
+- heating.c: anturitilat meno 0–2, paluu 0–2, ulko 0–2, käyttövesi
+  0–3. save.c: DEFS 0–13 ja HEAT-validointi.
+- script.c/script.h: `HUOLTO.EXE play <skripti>`, komennot WAIT,
+  KEY, HOLD, SHIFT, ADVANCE, SHOT, DUMP, CHECK ja QUIT. Skriptit
+  scripts/SMOKE.TXT ja scripts/LOAD.TXT. Skriptitilassa seinäkello
+  on pysäytetty. Ohjeet: [AI-testaus](muistiot/ai-testaus.md).
+- Testit: Open Watcom 15 moduulia (script.obj), 0 varoitusta,
+  TEST OK (`TEST nights=1`), SHOTS OK (57 kuvaa, uudet SHOT46–SHOT57
+  ja päivitetty SHOT44), SMOKE.TXT 9/9 PASS ja LOAD.TXT 4/4 PASS
+  (`RESULT OK`). Kuvat SHOT44, SHOT46–SHOT57 ja skriptikuvat S1–S3
+  tarkistettiin silmin.
+- Kehitysideat 0.18.0:ta varten (H-ohjeet, äänten mykistys,
+  tallennuksen varmuuskopio, lisäviat, vaikeustasot, tilastot) ovat
+  muistiossa [Jatkokehitys](muistiot/jatkokehitys.md), osiossa 4.
 
-Kun käyttäjä on vahvistanut uusien vikojen ehdotuksen ja 0.16.0 on
-hyväksytty, toteuta 0.17.0 samaan työhaaraan
-(freebuff/07f49c24e966222862f0575a-016). Testaa (make,
-HUOLTO.EXE test, HUOLTO.EXE shots), committaa ja pushaa. PR #7 on
-avoinna:
-https://github.com/Tenuke/Huoltomies-Yovuoro/pull/7
-Pidä PR #7 avoinna, kunnes käyttäjä on tyytyväinen, ja kysy sitten
-varmistus päähaaraan yhdistämisestä.
+## Seuraavat askeleet
 
-Muut kehityssuunnat (äänten viilaus ja anturiviat vaihe 3) jäävät
-odottamaan myöhempää vaihetta (muistiot/jatkokehitys.md).
+- Pyydä käyttäjää testaamaan 0.17.0 pelaamalla: yö 1:n jälkeen
+  jatkaminen yöhön 2, uudet viat U5–U8, U5:n pumpun käynnistys
+  paneelista, tallennus ja lataus kesken kampanjan sekä yö 3 ja
+  loppuyhteenveto.
+- Pidä PR #7 avoinna:
+  https://github.com/Tenuke/Huoltomies-Yovuoro/pull/7
+  Kysy käyttäjältä varmistus päähaaraan yhdistämisestä vasta, kun
+  käyttäjä on tyytyväinen.
+- Kun käyttäjä pyytää lisää, toteuta muistion jatkokehitys.md
+  ideoita järjestyksessä (esim. H-ohjeruutu, äänten mykistys,
+  tallennuksen varmuuskopio, lisäviat). Älä muuta aiemmin sovittua
+  (hintoja, budjettia, ääniä) kysymättä.
 
 ## Säännöt ja tavat
 
@@ -264,11 +284,12 @@ odottamaan myöhempää vaihetta (muistiot/jatkokehitys.md).
 - Päivitä aina: README.TXT (versio), VERSIOHISTORIA.TXT, PROJEKTI.md
   ja muistiot/tekniikka.md (muutosloki).
 - Testaa: `make WATCOM=...` ilman varoituksia, DOSBox-Stagingilla
-  `HUOLTO.EXE test` (TEST OK) ja `HUOLTO.EXE shots` (SHOTS OK,
-  45 kuvaa).
-- Liikkumista, ovien käyttöä, mittarinäkymän L-näppäintä, paneelien
-  toimintoja ja ääniä ei voi testata automaattisesti kunnolla; kerro se
-  rehellisesti ja pyydä käyttäjää kokeilemaan pelaamalla.
+  `HUOLTO.EXE test` (TEST OK), `HUOLTO.EXE shots` (SHOTS OK,
+  57 kuvaa) ja skriptit `HUOLTO.EXE play SMOKE.TXT` /
+  `HUOLTO.EXE play LOAD.TXT` (PLAY.LOG: RESULT OK; ks.
+  muistiot/ai-testaus.md). Tarkista kuvien visuaalinen ulkoasu
+  silmin ja kerro rehellisesti, mitä ei voi testata
+  automaattisesti (äänet, vapaa pelaaminen).
 - Onnistunut testi ei riitä kuvaukseksi: kerro loppuvastauksessa
   mitä muuttui, miten testattiin, mitä ei voitu testata ja anna
   linkki uusimpaan HUOLTO.EXE-tiedostoon.

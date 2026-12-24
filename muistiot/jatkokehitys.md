@@ -6,11 +6,13 @@ Tähän muistioon on koottu kehityssuunnat, joita ei ole vielä
 toteutettu:
 
 1. Äänten viilaus
-2. Useampi yö ja tallennus (valittu seuraavaksi vaiheeksi; suunnitelma:
-   [Useampi yö ja tallennus](useampi-yo.md))
+2. Useampi yö ja tallennus (tallennus 0.16.0 ja usean yön kampanja
+   0.17.0 toteutettu; ks. [Useampi yö ja tallennus](useampi-yo.md))
 3. Anturiviat ja mittausten ristiintarkistus (vaiheet 1 ja 2
-   toteutettu 0.12.0:ssa ja 0.13.0:ssa; ks.
-   [Anturiviat](anturiviat.md))
+   toteutettu 0.12.0:ssa ja 0.13.0:ssa; öiden 2–3 uudet viat U1–U8
+   toteutettu 0.17.0:ssa; ks. [Anturiviat](anturiviat.md) ja
+   [Useampi yö](useampi-yo.md))
+4. Seuraavat pienet parannukset ja uudet viat (ehdotukset alla)
 
 Järjestys on ehdotus, ei päätös. Jokaisesta vaiheesta sovitaan
 käyttäjän kanssa ennen toteutusta.
@@ -42,12 +44,11 @@ Avoin kysymys: kuka tekee äänet ja millä työkaluilla?
 
 ## 2. Useampi yö ja tallennus
 
-Tila: tallennus ja lataus (0.16.0) toteutettu 2026-12-23; usean yön
-kampanja (0.17.0) suunniteltu. Suunnitelma on muistiossa
-[Useampi yö ja tallennus](useampi-yo.md). Käyttäjän valinnat on
-kirjattu; öiden 2–3 uusien vikojen ehdotus (U1–U4) odottaa
-yhä vahvistusta ennen 0.17.0:n toteutusta. U2–U4:n lämpötekniikka
-ja tallennusmuodon kentät on jo valmisteltu 0.16.0:ssa.
+Tila: tallennus ja lataus (0.16.0) ja usean yön kampanja (0.17.0)
+toteutettu 2026-12-23. Suunnitelma ja toteutuksen kuvaus ovat
+muistiossa [Useampi yö ja tallennus](useampi-yo.md). Öiden 2–3 uudet
+viat laajennettiin käyttäjän pyynnöstä kahdeksaan (U1–U8, neljä
+kummallakin yöllä); kaikki on toteutettu ja testattu.
 
 Lähtökohta: pelin tavoite on selvitä useampi yö. Versiossa 0.16.0
 peli tallentaa tilan tiedostoon HUOLTO.SAV ja jatkaa tallennuksesta,
@@ -63,15 +64,15 @@ Päätetyt asiat (2026-12-23):
 - Tallennus: automaattinen tallennus jokaisen yön alussa ja
   TALLENNA PELI Esc-valikosta. Myös kesken yön voi tallentaa.
 - Tallennuspaikka: yksi tiedosto HUOLTO.SAV pelin kansioon.
-- Öinä 2 ja 3 on uusia vikoja. Ehdotus U1–U4 on muistiossa
-  useampi-yo.md ja odottaa vahvistusta.
+- Öinä 2 ja 3 on uusia vikoja: neljä uutta vikaa kummallakin yöllä
+  (U1–U8, ks. useampi-yo.md).
 - Väsymys (kunto) jätetään pois.
 - Aloitusvalikko: UUSI PELI / JATKA PELIÄ / LOPETA (JATKA PELIÄ
   näytetään vain, jos tallennus on olemassa).
 
-Toteutus tehtiin vaiheittain: tallennus ja lataus (0.16.0) on tehty,
-ja seuraavaksi toteutetaan useampi yö ja öiden välinen siirtymä
-(0.17.0).
+Toteutus tehtiin vaiheittain: tallennus ja lataus (0.16.0) ja useampi
+yö sekä öiden välinen siirtymä (0.17.0) on tehty. Pelissä on nyt
+kolmen yön kampanja, 18 tehtävää ja loppuyhteenveto.
 
 ## 3. Anturiviat ja mittausten ristiintarkistus
 
@@ -179,6 +180,36 @@ pelaajan pitää kävellä mittarilta toiselle.
   keskuksen simulaatiosta. Katso [Tekniikka](tekniikka.md),
   suunnitelma 0.5.0.
 
+## 4. Seuraavat pienet parannukset ja uudet viat (idea)
+
+Tila: idea, ei toteutettu. Agentti toteuttaa näitä järjestyksessä
+käyttäjän pyynnöstä.
+
+- **Ohjeet H-näppäimellä:** oma ohjeruutu (liikkuminen, Enter,
+  M, I, K, L, F, Shift+nuoli, Esc) sekä aloitusvalikkoon ohjeet.
+- **Äänten mykistys:** Esc-valikkoon äänet päälle/pois -valinta ja
+  muistutus asetuksesta; äänet tallentuvat tallennukseen.
+- **Tallennuksen varmuuskopio:** ennen uuden tallennuksen
+  kirjoittamista vanha HUOLTO.SAV kopioidaan (esim. HUOLTO.BAK),
+  jos kirjoitus epäonnistuu.
+- **Uusia vikoja (ehdotuksia):**
+  - anturin johdotus- tai liitosvika (katkos antaa 0 C tai
+    ääriarvon, oikosulku kiinteän lukeman);
+  - verkoston paineanturin vika (automaatio luulee painetta
+    matalaksi tai korkeaksi, vaikka analoginen painemittari on
+    normaali);
+  - pumpun virtauskytkimen vika (pumppu käy, mutta automaatio ei
+    näe virtausta);
+  - uv-koneen suodatinvika ja paine-eroanturin vika;
+  - patteriventtiili vuotaa (patteri lämpenee, vaikka venttiili on
+    kiinni).
+- **Vaikeustasot:** esim. kiireinen yö (enemmän ilmoituksia
+  samaan aikaan) ja rauhallinen yö (pidempi aika tutkia).
+- **Tilastot:** kampanjan kulut, hoidetut tehtävät, käytetty aika ja
+  paras yö tallennettuna erilliseen tiedostoon.
+- **Useampi tallennuspaikka:** nimetty tallennus tai kolme
+  tallennuspaikkaa.
+
 ## Muutosloki
 
 - 2026-12-22: Anturien, mittareiden ja automaation virhetilanteet sekä
@@ -223,3 +254,14 @@ pelaajan pitää kävellä mittarilta toiselle.
   HUOLTO.SAV, aloitusvalikko, Esc-valikon TALLENNA PELI,
   automaattitallennus ja tilannekuvat. Testattu: TEST OK ja SHOTS OK
   (45 kuvaa). Usean yön kampanja (0.17.0) on seuraava vaihe.
+- 2026-12-23: Versio 0.17.0 (usean yön kampanja) toteutettu:
+  kolme yötä, yönvaihto, siirtyvät tehtävät ja budjetti,
+  loppuyhteenveto ja uudet viat öille 2 ja 3. Käyttäjän pyynnöstä
+  lisättiin kahdeksan uutta vikaa (U1–U8, neljä kummallekin yölle):
+  säätöventtiili jumissa, paluuveden anturi 45 C, ulkoanturi -25 C,
+  käyttövesianturi 22 C / vesi 75 C, pumppu pysähtynyt (pelaaja voi
+  käynnistää paneelista), paluuveden anturi 25 C, käyttövesianturi
+  45 C / vesi 75 C ja menoanturi 60 C. Skriptattu pelitestaus
+  (SCRIPT.C, SMOKE.TXT, LOAD.TXT) otettu käyttöön. Testattu: 15
+  moduulia, TEST OK, SHOTS OK (57 kuvaa), SMOKE/LOAD RESULT OK.
+  Seuraavat ideat kirjattu tämän muistion osioon 4.

@@ -247,7 +247,7 @@ static int parse_save(ShiftState *ss, HeatingState *hs, WorldState *ws,
                &a[0], &a[1], &a[2], &a[3], &a[4], &a[5], &tail) != 6)
         goto done;
     for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
-        if (a[i] < 0 || a[i] > 9)
+        if (a[i] < 0 || a[i] > 13)
             goto done;
         for (j = i + 1; j < SHIFT_TASK_COUNT; ++j)
             if (a[i] == a[j])
@@ -295,12 +295,14 @@ static int parse_save(ShiftState *ss, HeatingState *hs, WorldState *ws,
                &a[0], &a[1], &a[2], &a[3], &a[4], &a[5], &a[6],
                &a[7], &a[8], &tail) != 9)
         goto done;
-    for (i = 0; i < 6; ++i)
-        if (a[i] < 0 || a[i] > 1)
-            goto done;
+    if (a[0] < 0 || a[0] > 1 || a[1] < 0 || a[1] > 1 ||
+        a[2] < 0 || a[2] > 1 || a[3] < 0 || a[3] > 1)
+        goto done;
+    if (a[4] < 0 || a[4] > 2 || a[5] < 0 || a[5] > 2)
+        goto done;
     if (a[8] < 0 || a[8] > 1)
         goto done;
-    if (a[6] < 0 || a[6] > 2 || a[7] < 0 || a[7] > 2)
+    if (a[6] < 0 || a[6] > 2 || a[7] < 0 || a[7] > 3)
         goto done;
     hs->pump_stopped = (int)a[0];
     hs->pump_noise_fault = (int)a[1];
@@ -386,6 +388,18 @@ int save_valid(void)
     int room, x, y, dir;
 
     return parse_save(&ss, &hs, &ws, &room, &x, &y, &dir, 0);
+}
+
+int save_night(void)
+{
+    ShiftState ss;
+    HeatingState hs;
+    WorldState ws;
+    int room, x, y, dir;
+
+    if (!parse_save(&ss, &hs, &ws, &room, &x, &y, &dir, 0))
+        return 0;
+    return ss.night;
 }
 
 void save_clear(void)

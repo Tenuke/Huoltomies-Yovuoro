@@ -1,6 +1,25 @@
 HUOLTOMIES - YOVUORO
 ====================
 
+Versio 0.17.0: usean yon kampanja ja kahdeksan uutta vikaa.
+Peli kestaa kolme yota (YO 1/3 - 3/3). Yo 1 on entinen vuoro. Yoilla
+2 ja 3 on kummallakin nelja uutta vikaa ja kaksi vanhaa vikaa:
+  Yo 2: U1 saatoventtiili jumissa (asunto 6), U2 paluuveden anturi
+  45 C (asunto 2), U5 pumppu pysahtynyt (asunto 4) ja U7
+  kayttovesianturi 45 C / vesi 75 C (asunto 10) seka vanhat viat
+  menoanturi 45 C (asunto 5) ja ulkoanturi +10 C (asunto 8).
+  Yo 3: U6 paluuveden anturi 25 C (asunto 4), U8 menoanturi 60 C
+  (asunto 7), U3 ulkoanturi -25 C (asunto 11) ja U4 kayttovesianturi
+  22 C / vesi 75 C (asunto 1) seka vanhat viat patteriventtiili
+  kiinni (asunto 12) ja pumpun kolina (asunto 9).
+Kesken jaaneet tehtavat, kirjaukset ja saastynyt huoltobudjetti
+siirtyvat seuraavalle yolle (1000 EUR/uusi yo). Yhteenvedon jalkeen
+Enter aloittaa seuraavan yon ja tallentaa pelin; kolmannen yon
+yhteenvedon Enter avaa loppuyhteenvedon URAN YHTEENVETO ja poistaa
+tallennuksen. Yo 1-2 yhteenvedosta Esc lopettaa pelin ja tallennus
+jaa voimaan. Lisaksi HUOLTO.EXE play <skripti> -tila agentin
+skriptattuun pelitestaukseen (ks. muistiot/ai-testaus.md).
+
 Versio 0.16.0: tallennus ja lataus. Peli kaynnistyy nyt
 aloitusvalikkoon (UUSI PELI / JATKA PELIA / LOPETA). JATKA PELIA
 nakyy vain, jos ehja tallennus HUOLTO.SAV on olemassa. Uusi peli
@@ -237,7 +256,10 @@ Vikailmoitukset ja kiireellisyys
 Asukkaat ilmoittavat vioista puhelimitse. Ilmoitus tulee koko
 ruudulle: asunto, kiireellisyysluokka, asukkaan oma kuvaus ja
 ilmoitusta vastaava tehtava. Enter kuittaa ilmoituksen. Ilmoitukset
-tulevat kello 22:00, 22:10, 22:30, 23:00, 23:30 ja 00:00.
+tulevat yon aikana tehtavakohtaisten ilmoitusaikojen mukaan. Yo 1:
+kello 22:00, 22:10, 22:30, 23:00, 23:30 ja 00:00. Yo 2: 22:00,
+22:30, 22:45, 23:00, 23:30 ja 00:00. Yo 3: 22:00, 22:20, 22:30,
+23:00, 23:30 ja 00:00.
 
 Kiireellisyysluokat ovat VALITON, KIIREELLINEN, NORMAALI ja EI
 KIIREELLINEN. Luokka naytetaan seka tekstina etta varina: VALITON
@@ -294,6 +316,66 @@ Vuoron alussa on kuusi vikaa:
    venttiilin, joten hanasta tulee vain kylmaa vetta. Paneeli ei
    auta: kirjaa havainto ja tilaa AUTOMAATIOASENTAJA. Asukas
    ilmoittaa asiasta kello 00:00 (ASUNTO 3).
+
+Usean yon kampanja
+------------------
+
+Peli kestaa kolme yota (YO 1/3, 2/3 ja 3/3). Yo alkaa klo 22:00
+ja paattyy klo 06:00. Jokainen yo tuo 1000 EUR lisaa
+huoltobudjettia; kayttamatta jaanyt raha siirtyy seuraavalle
+yolle. Kun yo paattyy, yhteenveto nayttaa yon tehtavat, huomiot
+ja arvion. Yoilla 1 ja 2 Enter aloittaa seuraavan yon (peli
+tallentaa sen automaattisesti) ja Esc lopettaa pelin tallennus
+jaa voimaan. Yo 3:n yhteenvedon Enter avaa loppuyhteenvedon URAN
+YHTEENVETO (hoidetut tehtavat, kaytetty raha, jaljella oleva
+budjetti ja arvio); sen Enter lopettaa pelin ja poistaa
+tallennuksen. Esc yo 3:n yhteenvedosta jattaa tallennuksen, joten
+yo 3:n voi pelata uudelleen.
+
+Seuraavalle yolle siirtyvat keskeneraiset tehtavat (AVOIN,
+KIRJATTU ja LUOVUTETTU) kirjauksineen; ne nakyvat listassa heti
+ja niissa on merkinta JATKUU EDELTA YOLTA. Korjatut tehtavapaikat
+saavat uuden yon vian. Viat ovat aina omissa paikoissaan, joten
+siirretty vanha vika ja uusi vika eivat koskaan osu samaan
+anturiin, pumppuun tai venttiiliin.
+
+Yon 1 kuusi tehtavaa ja perushinnat (150 + 190 + 250 + 160 + 140
++ 110 = 1000 EUR) ovat ennallaan. Uudet viat ja yojen mallipohjat:
+
+Yo 2 (paikat 1-6):
+1. U1: Saatoventtiili jumissa, asunto 6, LVI-asentaja 150 EUR /
+   60 min. PATTERIT EIVAT LAMPEA (ASUNTO 6).
+2. U2: Paluuveden anturi nayttaa 45 C, asunto 2,
+   AUTOMAATIOASENTAJA 110 EUR / 45 min. PATTERIT OVAT HAALEITA
+   (ASUNTO 2). Ilmoitus klo 22:30.
+3. U5: Kiertovesipumppu pysahtynyt, asunto 4, LVI-asentaja
+   250 EUR / 90 min. PUMPPU SEISOO (ASUNTO 4). Pelaaja voi
+   kaynnistaa pumpun itse pumpun paneelista (5 min); silloin
+   tehtava on VALMIS eika pumppu pysahdy enaa uudelleen.
+4. Vanha: Menoanturi 45 C, asunto 5, AUTOMAATIOASENTAJA 160 EUR /
+   60 min.
+5. Vanha: Ulkoanturi +10 C, asunto 8, AUTOMAATIOASENTAJA
+   140 EUR / 60 min.
+6. U7: Kayttovesianturi nayttaa 45 C, todellinen vesi 75 C,
+   asunto 10, AUTOMAATIOASENTAJA 190 EUR / 75 min. KUUMA VESI
+   POLTTAA (ASUNTO 10).
+
+Yo 3 (paikat 1-6):
+1. Vanha: Patteriventtiili kiinni, asunto 12 (avaa itse).
+2. U6: Paluuveden anturi nayttaa 25 C, asunto 4,
+   AUTOMAATIOASENTAJA 150 EUR / 60 min. PATTERIT LIIAN KUUMIA
+   (ASUNTO 4). Automaatio nostaa menoveden tavoitteen 55 C:een.
+3. Vanha: Pumpun kolina, asunto 9, LVI-asentaja 250 EUR / 150 min.
+4. U8: Menoanturi nayttaa 60 C, asunto 7, AUTOMAATIOASENTAJA
+   200 EUR / 90 min. PATTERIT OVAT KYLMIA (ASUNTO 7).
+5. U3: Ulkoanturi nayttaa -25 C, asunto 11, AUTOMAATIOASENTAJA
+   140 EUR / 60 min. PATTERIT HEHKUVAT (ASUNTO 11).
+6. U4: Kayttovesianturi nayttaa 22 C, todellinen vesi 75 C,
+   asunto 1, AUTOMAATIOASENTAJA 110 EUR / 45 min. KUUMA VESI
+   POLTTAA (ASUNTO 1).
+
+Uusien vikojen tarkat lukemat ja kirjaukset ovat muistiossa
+muistiot/useampi-yo.md.
 
 Menoveden lampotila-anturin vian huomaa ristiriidasta: automaation
 naytto nayttaa MENOVESI 45 C ja VENTTIILI 0 %, mutta analogiset
@@ -365,8 +447,10 @@ Enter vahvistaa tilauksen. Peruttu tilaus ei maksa mitaan.
 
 Kun kello on 06:00, peli nayttaa yhteenvedon: tehtavien tilat,
 huomiot (esim. pysahtynyt pumppu, alhainen paine, puutteellinen
-kirjaus) ja sanallisen arvion. Enter lopettaa vuoron. Yhteenvedon
-jalkeen tallennus poistetaan, koska vuoroa ei voi viela jatkaa.
+kirjaus) ja sanallisen arvion. Katso kohta Usean yon kampanja:
+Enter jatkaa seuraavaan yoon (tai avaa loppuyhteenvedon yo 3:n
+jalkeen) ja Esc lopettaa pelin. Tallennus poistetaan vasta
+loppuyhteenvedon jalkeen.
 
 Tallennus ja lataus
 -------------------
@@ -377,9 +461,10 @@ HUOLTO.TMP; kun kirjoitus on onnistunut, vanha HUOLTO.SAV poistetaan
 ja HUOLTO.TMP nimetetaan uudelleen. Jos kirjoitus epaonnistuu, vanha
 tallennus jaa paikalleen.
 
-- Automaattinen tallennus: uuden pelin alussa. Jos tallennus
-  epaonnistuu, peli nayttaa ilmoituksen "TALLENNUS EPAONNISTUI.
-  TARKISTA LEVY JA KANSIO." ja jatkaa vasta Enterin jalkeen.
+- Automaattinen tallennus: uuden pelin alussa ja jokaisen uuden
+  yon alussa. Jos tallennus epaonnistuu, peli nayttaa ilmoituksen
+  "TALLENNUS EPAONNISTUI. TARKISTA LEVY JA KANSIO." ja jatkaa
+  vasta Enterin jalkeen.
 - Esc-valikko: JATKA, TALLENNA PELI ja LOPETA. TALLENNA PELI
   tallentaa nykyisen tilan ja nayttaa "PELI TALLENNETTU." tai
   virheen "TALLENNUS EPAONNISTUI.". Valikko muistuttaa
@@ -416,6 +501,8 @@ src/shift.c       yovuoron kello, viat, tehtavien tilat, kirjaukset,
 src/shift_view.c  huoltokirja, ilmoitusnakyma, ammattilaisen
 tilausnakyma, ASENTAJA KAYNYT -ilmoitus ja yhteenvetonakyma
 src/save.c        tallennus ja lataus (HUOLTO.SAV), tilannekuvat
+src/script.c      skriptattu pelitestaus (HUOLTO.EXE play)
+scripts/          esimerkkiskriptit SMOKE.TXT ja LOAD.TXT
 Makefile          kaannos (Open Watcom, medium-malli -mm)
 build/            kaannoksen tulos (HUOLTO.EXE)
 
@@ -483,12 +570,28 @@ rikkinaisen tiedoston (vaara otsikko, tuntematon rivi, puuttuva END,
 vaara arvo, puuttuva DEFS-rivi, vaara tai kahdesti oleva vikakoodi,
 HEAT-rivin anturitila 3), save_valid- ja save_clear-toiminnot,
 kirjoitusvirheen seka uuden pelin nollauksen (uusi rivi
-"TEST save=1").
+"TEST save=1"). Usean yon testit (uusi rivi "TEST nights=1")
+tarkistavat yon paattamisen ja idempotenttisuuden, keskeneraisen
+tilauksen valmistumisen, siirretyt tehtavat, yon 2 ja 3 tuoreet
+mallipohjat (DEFS 6 7 10 3 4 12 ja 0 11 2 13 8 9), viat U1-U8,
+kirjaukset, hinnat, korjaukset, huomiot, budjetin, kellon
+nollauksen, usean yon tallennuksen ja latauksen, 0.16.0-tallennuksen,
+kaikkien kahdeksantoista tehtavan kampanjan seka loppuyhteenvedon
+arvosanan.
+
+    HUOLTO.EXE play <skripti>
+
+Ajaa pelia skriptatulla nappaimisto-ohjauksella (esim. SMOKE.TXT)
+ja kirjoittaa tuloksen tiedostoon PLAY.LOG. Skripti voi painaa
+nappaimia, odottaa ruutuja, siirtaa kelloa (ADVANCE), ottaa kuvia
+(RAW), kirjoittaa tilan (DUMP) ja tarkistaa pelin arvoja (CHECK).
+Skriptitilassa seinakello ei juokse, joten ajo on toistettava.
+Ohjeet: muistiot/ai-testaus.md.
 
     HUOLTO.EXE shots
 
-Piirtaa neljakymmentaviisi nayttokuvaa tiedostoihin SHOT1.RAW -
-SHOT45.RAW. Kuvat 1-30: lammanjakohuone, tehtavalista, inventaario,
+Piirtaa viisikymmentaseitseman nayttokuvaa tiedostoihin SHOT1.RAW -
+SHOT57.RAW. Kuvat 1-30: lammanjakohuone, tehtavalista, inventaario,
 pumpun paneeli, patterin paneeli asunnossa 12 ennen korjausta ja
 korjauksen jalkeen, mittarinakyma terveessa tilassa, mittarinakyma
 matalalla paineella, mittarinakyma pysahtyneella pumpulla, huoltokirjan
@@ -517,3 +620,13 @@ tallennusviestilla "PELI TALLENNETTU." (SHOT45). Huonekuvissa nakyy
 huoneen nimi. Suunnitelmassa olleet SHOT31 ja SHOT32 siirtyivat
 kuviksi SHOT44 ja SHOT45, koska versio 0.15.0 kaytti kuvat 31-43. SHOT3 (inventaario) ja
 SHOT4 (pumpun paneeli) nayttavat lampomittarin kaytto-ohjeen.
+Kuvat 46-57 (0.17.0): yon 2 tehtavalista siirretyilla tehtavilla
+(SHOT46), huoltokirja yon 2 alussa (SHOT47), U1: saatoventtiili
+jumissa (SHOT48), U2: paluuveden anturi 45 C (SHOT49), U3:
+ulkoanturi -25 C (SHOT50), U4: kayttovesianturi 22 C ja vesi 75 C
+(SHOT51), loppuyhteenveto URAN YHTEENVETO (SHOT52), yon 2 tuore
+mallipohja 6 7 10 3 4 12 (SHOT53: U1, U2, U5 ja U7), U5: pumppu
+pysahtynyt (SHOT54), U6: paluuveden anturi 25 C (SHOT55), U7:
+kayttovesianturi 45 C ja vesi 75 C (SHOT56) ja U8: menoanturi 60 C
+ja todellinen meno 22 C (SHOT57). Aloitusvalikon JATKA PELIA
+-rivilla on myos yonumero (YO 1/3).

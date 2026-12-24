@@ -1,0 +1,415 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "script.h"
+#include "input.h"
+#include "video.h"
+#include "map.h"
+#include "player.h"
+#include "heating.h"
+#include "shift.h"
+#include "save.h"
+
+#define SCRIPT_LINE_MAX 160
+
+static FILE *script_fp;
+static FILE *log_fp;
+static int active;
+static int finished;
+static int passed;
+static int shift_down;
+static int wait_frames;
+static int hold_key;
+static int hold_count;
+static int check_count;
+static int fail_count;
+
+static void upper_str(char *s)
+{
+    int i;
+
+    for (i = 0; s[i] != 0; ++i)
+        if (s[i] >= 'a' && s[i] <= 'z')
+            s[i] = (char)(s[i] - 'a' + 'A');
+}
+
+/* Remove leading and trailing whitespace and line endings. */
+static void trim_line(char *s)
+{
+    int len, start, end;
+
+    len = (int)strlen(s);
+    while (len > 0 && (s[len - 1] == '\n' || s[len - 1] == '\r' ||
+                       s[len - 1] == ' ' || s[len - 1] == '\t'))
+        --len;
+    s[len] = 0;
+    start = 0;
+    while (s[start] == ' ' || s[start] == '\t')
+        ++start;
+    if (start > 0) {
+        end = 0;
+        while (s[start + end] != 0) {
+            s[end] = s[start + end];
+            ++end;
+        }
+        s[end] = 0;
+    }
+}
+
+static void finish_script(void)
+{
+    if (finished)
+        return;
+    finished = 1;
+    if (log_fp != 0) {
+        fprintf(log_fp, "CHECKS %d FAILED %d\n", check_count, fail_count);
+        fprintf(log_fp, "RESULT %s\n", passed ? "OK" : "FAIL");
+        fflush(log_fp);
+        if (script_fp != 0) {
+            fclose(script_fp);
+            script_fp = 0;
+        }
+        fclose(log_fp);
+        log_fp = 0;
+    }
+}
+
+int script_start(const char *path)
+{
+    if (path == 0 || path[0] == 0)
+        return 0;
+    script_fp = fopen(path, "rb");
+    if (script_fp == 0)
+        return 0;
+    log_fp = fopen("PLAY.LOG", "wb");
+    if (log_fp == 0) {
+        fclose(script_fp);
+        script_fp = 0;
+        return 0;
+    }
+    active = 1;
+    finished = 0;
+    passed = 1;
+    shift_down = 0;
+    wait_frames = 0;
+    hold_key = 0;
+    hold_count = 0;
+    check_count = 0;
+    fail_count = 0;
+    fprintf(log_fp, "PLAYTEST %s\n", path);
+    fflush(log_fp);
+    return 1;
+}
+
+void script_stop(void)
+{
+    if (!active)
+        return;
+    finish_script();
+    active = 0;
+}
+
+int script_active(void)
+{
+    return active;
+}
+
+int script_finished(void)
+{
+    return finished;
+}
+
+int script_passed(void)
+{
+    return passed;
+}
+
+int script_shift_down(void)
+{
+    return shift_down;
+}
+
+static int parse_key(const char *name, int *out)
+{
+    char up[16];
+    int i;
+
+    for (i = 0; name[i] != 0 && i < 15; ++i)
+        up[i] = name[i];
+    up[i] = 0;
+    upper_str(up);
+    if (strcmp(up, "ENTER") == 0)
+        *out = KEY_ENTER;
+    else if (strcmp(up, "ESC") == 0)
+        *out = KEY_ESC;
+    else if (strcmp(up, "UP") == 0)
+        *out = KEY_UP;
+    else if (strcmp(up, "DOWN") == 0)
+        *out = KEY_DOWN;
+    else if (strcmp(up, "LEFT") == 0)
+        *out = KEY_LEFT;
+    else if (strcmp(up, "RIGHT") == 0)
+        *out = KEY_RIGHT;
+    else if (up[0] != 0 && up[1] == 0)
+        *out = (unsigned char)up[0];
+    else
+        return 0;
+    return 1;
+}
+
+static int state_field(const char *field, int *out)
+{
+    char up[24];
+    int i, task;
+
+    for (i = 0; field[i] != 0 && i < 23; ++i)
+        up[i] = field[i];
+    up[i] = 0;
+    upper_str(up);
+    if (strcmp(up, "NIGHT") == 0)
+        *out = shift_night();
+    else if (strcmp(up, "ELAPSED") == 0)
+        *out = shift_minutes_elapsed();
+    else if (strcmp(up, "ROOM") == 0)
+        *out = map_room();
+    else if (strcmp(up, "PLAYER_X") == 0)
+        *out = player_x();
+    else if (strcmp(up, "PLAYER_Y") == 0)
+        *out = player_y();
+    else if (strcmp(up, "HANDLED_TOTAL") == 0 ||
+             strcmp(up, "HANDLED") == 0)
+        *out = shift_handled_total();
+    else if (strcmp(up, "BUDGET_LEFT") == 0)
+        *out = (int)shift_budget_left();
+    else if (strcmp(up, "BUDGET_SPENT") == 0)
+        *out = (int)shift_budget_spent();
+    else if (strcmp(up, "BUDGET_AVAILABLE") == 0)
+        *out = (int)shift_budget_available();
+    else if (strcmp(up, "SPENT_TOTAL") == 0)
+        *out = (int)shift_spent_total();
+    else if (strcmp(up, "SAVE_VALID") == 0)
+        *out = save_valid();
+    else if (strcmp(up, "SAVE_NIGHT") == 0)
+        *out = save_night();
+    else if (strcmp(up, "PUMP_RUNNING") == 0)
+        *out = heating_pump_running();
+    else if (strcmp(up, "PUMP_NOISE") == 0)
+        *out = heating_pump_noise();
+    else if (strcmp(up, "RADIATOR_OPEN") == 0)
+        *out = heating_radiator_valve_open();
+    else if (strcmp(up, "VALVE_STUCK") == 0)
+        *out = heating_valve_stuck();
+    else if (strcmp(up, "SUPPLY_SENSOR_FAULT") == 0)
+        *out = heating_supply_sensor_fault();
+    else if (strcmp(up, "SUPPLY_MODE") == 0)
+        *out = heating_supply_sensor_mode();
+    else if (strcmp(up, "RETURN_SENSOR_FAULT") == 0)
+        *out = heating_return_sensor_fault();
+    else if (strcmp(up, "RETURN_MODE") == 0)
+        *out = heating_return_sensor_mode();
+    else if (strcmp(up, "OUTDOOR_SENSOR_FAULT") == 0)
+        *out = heating_outdoor_sensor_fault();
+    else if (strcmp(up, "DHW_SENSOR_FAULT") == 0)
+        *out = heating_dhw_sensor_fault();
+    else if (strcmp(up, "OUTDOOR_MODE") == 0)
+        *out = heating_outdoor_sensor_mode();
+    else if (strcmp(up, "DHW_MODE") == 0)
+        *out = heating_dhw_sensor_mode();
+    else if (strcmp(up, "DHW_TEMP") == 0)
+        *out = heating_dhw_temp();
+    else if (strcmp(up, "AUTO_DHW_TEMP") == 0)
+        *out = heating_auto_dhw_temp();
+    else if (strcmp(up, "ACTIVE") == 0)
+        *out = shift_active_count();
+    else if (strncmp(up, "TASK", 4) == 0 && up[4] >= '0' && up[4] <= '5' &&
+             up[5] == 0) {
+        task = up[4] - '0';
+        *out = shift_task_status(task);
+    } else if (strncmp(up, "CARRIED", 7) == 0 && up[7] >= '0' &&
+               up[7] <= '5' && up[8] == 0) {
+        task = up[7] - '0';
+        *out = shift_task_carried(task);
+    } else
+        return 0;
+    return 1;
+}
+
+static int write_dump(const char *name)
+{
+    FILE *f;
+    char clk[8];
+    int i;
+
+    f = fopen(name, "wb");
+    if (f == 0)
+        return 0;
+    shift_clock_text(clk);
+    fprintf(f, "HUOLTO PLAYTEST STATE\n");
+    fprintf(f, "NIGHT %d\n", shift_night());
+    fprintf(f, "TIME %s\n", clk);
+    fprintf(f, "ELAPSED %d\n", shift_minutes_elapsed());
+    fprintf(f, "ROOM %d\n", map_room());
+    fprintf(f, "ROOM_NAME %s\n", map_room_name(map_room()));
+    fprintf(f, "PLAYER %d %d %d\n", player_x(), player_y(),
+            player_dir());
+    fprintf(f, "HANDLED_TOTAL %d\n", shift_handled_total());
+    fprintf(f, "BUDGET_LEFT %ld\n", shift_budget_left());
+    fprintf(f, "BUDGET_SPENT %ld\n", shift_budget_spent());
+    fprintf(f, "BUDGET_AVAILABLE %ld\n", shift_budget_available());
+    fprintf(f, "SPENT_TOTAL %ld\n", shift_spent_total());
+    fprintf(f, "SAVE_VALID %d\n", save_valid());
+    fprintf(f, "SAVE_NIGHT %d\n", save_night());
+    for (i = 0; i < SHIFT_TASK_COUNT; ++i)
+        fprintf(f, "TASK %d %d %d %d %d\n", i, shift_task_status(i),
+                shift_task_logged(i), shift_task_carried(i),
+                shift_order_state(i));
+    fprintf(f, "HEAT PUMP %d NOISE %d RADIATOR %d VALVE_STUCK %d\n",
+            heating_pump_running(), heating_pump_noise(),
+            heating_radiator_valve_open(), heating_valve_stuck());
+    fprintf(f, "HEAT SENSORS SUPPLY %d/%d RETURN %d/%d OUTDOOR %d DHW %d\n",
+            heating_supply_sensor_fault(), heating_supply_sensor_mode(),
+            heating_return_sensor_fault(), heating_return_sensor_mode(),
+            heating_outdoor_sensor_mode(), heating_dhw_sensor_mode());
+    fprintf(f, "DHW %d AUTO_DHW %d\n", heating_dhw_temp(),
+            heating_auto_dhw_temp());
+    fflush(f);
+    fclose(f);
+    return 1;
+}
+
+int script_read_key(void)
+{
+    char line[SCRIPT_LINE_MAX];
+    char cmd[16];
+    char arg[80];
+    char up[16];
+    int n, key, value, actual, ok;
+
+    if (!active || finished)
+        return 0;
+    for (;;) {
+        if (wait_frames > 0) {
+            --wait_frames;
+            return 0;
+        }
+        if (hold_count > 0) {
+            --hold_count;
+            return hold_key;
+        }
+        if (script_fp == 0 || fgets(line, SCRIPT_LINE_MAX, script_fp) == 0) {
+            finish_script();
+            return 0;
+        }
+        trim_line(line);
+        if (line[0] == 0 || line[0] == '#' || line[0] == ';')
+            continue;
+        arg[0] = 0;
+        value = 0;
+        n = sscanf(line, "%15s %79s %d", cmd, arg, &value);
+        if (n < 1)
+            continue;
+        upper_str(cmd);
+
+        if (strcmp(cmd, "WAIT") == 0) {
+            if (n >= 2) {
+                wait_frames = atoi(arg);
+                if (wait_frames < 0)
+                    wait_frames = 0;
+            }
+            continue;
+        }
+        if (strcmp(cmd, "KEY") == 0) {
+            if (n >= 2 && parse_key(arg, &key))
+                return key;
+            passed = 0;
+            ++fail_count;
+            fprintf(log_fp, "ERROR bad KEY line\n");
+            fflush(log_fp);
+            continue;
+        }
+        if (strcmp(cmd, "HOLD") == 0) {
+            if (n >= 3 && parse_key(arg, &key) && value > 0) {
+                hold_key = key;
+                hold_count = value;
+                continue;
+            }
+            passed = 0;
+            ++fail_count;
+            fprintf(log_fp, "ERROR bad HOLD line\n");
+            fflush(log_fp);
+            continue;
+        }
+        if (strcmp(cmd, "ADVANCE") == 0) {
+            if (n >= 2 && value >= 0) {
+                shift_advance_minutes(value);
+                fprintf(log_fp, "ADVANCE %d\n", value);
+            } else {
+                passed = 0;
+                ++fail_count;
+                fprintf(log_fp, "ERROR bad ADVANCE line\n");
+            }
+            fflush(log_fp);
+            continue;
+        }
+        if (strcmp(cmd, "SHIFT") == 0) {
+            for (up[0] = 0, n = 0; arg[n] != 0 && n < 15; ++n)
+                up[n] = arg[n];
+            up[n] = 0;
+            upper_str(up);
+            shift_down = (strcmp(up, "ON") == 0) ? 1 : 0;
+            fprintf(log_fp, "SHIFT %s\n", shift_down ? "ON" : "OFF");
+            fflush(log_fp);
+            continue;
+        }
+        if (strcmp(cmd, "SHOT") == 0) {
+            if (n < 2) {
+                passed = 0;
+                ++fail_count;
+                fprintf(log_fp, "ERROR SHOT without file\n");
+            } else {
+                video_save_raw(arg);
+                fprintf(log_fp, "SHOT %s\n", arg);
+            }
+            fflush(log_fp);
+            continue;
+        }
+        if (strcmp(cmd, "DUMP") == 0) {
+            if (n < 2 || !write_dump(arg)) {
+                passed = 0;
+                ++fail_count;
+                fprintf(log_fp, "ERROR DUMP %s\n", arg);
+            } else
+                fprintf(log_fp, "DUMP %s\n", arg);
+            fflush(log_fp);
+            continue;
+        }
+        if (strcmp(cmd, "CHECK") == 0) {
+            ++check_count;
+            ok = 0;
+            actual = 0;
+            if (n >= 3 && state_field(arg, &actual)) {
+                ok = (actual == value);
+                fprintf(log_fp, "CHECK %s %d %s (actual %d)\n",
+                        arg, value, ok ? "PASS" : "FAIL", actual);
+            } else {
+                fprintf(log_fp, "CHECK %s %d UNKNOWN FIELD\n", arg, value);
+            }
+            if (!ok) {
+                passed = 0;
+                ++fail_count;
+            }
+            fflush(log_fp);
+            continue;
+        }
+        if (strcmp(cmd, "QUIT") == 0) {
+            fprintf(log_fp, "QUIT\n");
+            fflush(log_fp);
+            finish_script();
+            return 0;
+        }
+        passed = 0;
+        ++fail_count;
+        fprintf(log_fp, "ERROR unknown command %s\n", cmd);
+        fflush(log_fp);
+    }
+}

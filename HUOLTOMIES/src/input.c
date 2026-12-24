@@ -1,5 +1,6 @@
 #include <i86.h>
 #include "input.h"
+#include "script.h"
 
 void input_init(void)
 {
@@ -24,6 +25,8 @@ int input_read_key(void)
     volatile unsigned short __far *tail =
         (volatile unsigned short __far *)MK_FP(0x40, 0x1C);
 
+    if (script_active())
+        return script_read_key();
     if (*head == *tail)
         return 0;
 
@@ -49,6 +52,9 @@ int input_read_key(void)
 int input_shift_down(void)
 {
     union REGS r;
+
+    if (script_active())
+        return script_shift_down();
 
     /* INT 16h AH=02h: BIOS shift flags in AL. Bits 0-1 are the
        right and left Shift keys. */

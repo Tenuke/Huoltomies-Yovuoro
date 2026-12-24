@@ -16,6 +16,114 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.17.0 - 2026-12-23
+-------------------
+
+Usean yon kampanja ja agentin skriptattu pelitestaus.
+
+- shift.c/shift.h: vikatyypit 0-13 yhtena taulukkona (otsikot,
+  ilmoitustiedot, ammattilaiset, hinnat, tyoajat, tapahtumat ja
+  kirjaukset) ja yokohtaiset tehtavapaikkamallipohjat: yo 1
+  (0 1 2 3 4 5), yo 2 (6 7 10 3 4 12) ja yo 3 (0 11 2 13 8 9).
+  Kahdeksan uutta vikaa (U1-U8): U1 saatoventtiili jumissa, U2
+  paluuveden anturi 45 C, U3 ulkoanturi -25 C, U4 kayttovesianturi
+  22 C / vesi 75 C, U5 kiertovesipumppu pysahtynyt (pelaaja voi
+  kaynnistaa sen paneelista; tehtava on silloin VALMIS eika pumppu
+  enaa pysahdy itsestaan), U6 paluuveden anturi 25 C (tavoite
+  nousee 55 C:een), U7 kayttovesianturi 45 C / vesi 75 C ja U8
+  menoanturi 60 C (automaatio sulkee venttiilin, todellinen meno
+  22 C). Yoilla 2 ja 3 on kummallakin nelja uutta ja kaksi vanhaa
+  vikaa. Jokainen laite pysyy omassa paikassaan, joten siirretty
+  vika ja uusi vika eivat voi osua samaan anturiin, pumppuun tai
+  venttiiliin. U2:n ilmoitusaika on nyt 22:30 (yo 2, paikka 2).
+  Tehtavan otsikkoon tulee paikan numero (1.-6.). Uusi rajapinta:
+  shift_finish_night (idempotenttinen; keskeneraiset tilaukset
+  valmistuvat, handled_total ja spent_total paivitetaan),
+  shift_next_night (siirtää keskeneraiset tehtavat ja kirjaukset,
+  uudet viat korvatuille paikoille, budjetti +1000 EUR, kello 0,
+  pumpun ajastus 240 tai NO_MORE_STOP, palauttaa 1/0),
+  shift_is_last_night, shift_night, shift_night_text,
+  shift_task_carried, shift_handled_total, shift_spent_total,
+  shift_budget_available ja shift_campaign_grade_text.
+  Kaikkien U1-U8-vikojen tunnistus tehtavanumeron sijaan
+  vikatyypista. Huomiot saivat U1-U8-tekstit; U5:n tehtava on
+  VALMIS heti, kun pumppu käy, ja kirjaus on silloin lyhyt.
+- heating.c/heating.h: U4:n automaatiolukema korjattu: anturin
+  nayttama arvo on 22 C (heating_auto_dhw_temp) ja todellinen vesi
+  75 C (heating_dhw_temp), kuten suunnitelmassa. Uudet kyselyt
+  heating_valve_stuck, heating_outdoor_sensor_mode,
+  heating_dhw_sensor_mode, heating_supply_sensor_mode ja
+  heating_return_sensor_mode. Anturitilat: menoanturi 0/1/2 (ehja,
+  45 C, 60 C), paluuvesianturi 0/1/2 (ehja, 45 C, 25 C) ja
+  kayttovesianturi 0/1/2/3 (ehja, 58 C / kylma vesi, 22 C / kuuma
+  vesi, 45 C / kuuma vesi). Toimii myos tallennuksen HEAT-rivilla.
+- shift_view.c/shift_view.h: yonumero (YO n/3) huoltokirjan,
+  ilmoituksen, tilausnakyman ja asentajailmoituksen vasempaan
+  ylakulmaan; siirretty tehtava merkitaan huoltokirjassa rivilla
+  JATKUU EDELTA YOLTA; yhteenvedon otsikko YOVUORON YHTEENVETO -
+  YO n/3 ja alatteksti ENTER = SEURAAVA YO / ESC = LOPETA tai
+  ENTER = LOPPUSUMMAUS / ESC = LOPETA; uusi loppuyhteenveto
+  URAN YHTEENVETO (PALVELIT 3 YOTA, TEHTAVIA HOIDETTU x / 18,
+  RAHAA KAYTETTY y EUR, BUDJETTIA JALJELLA z EUR, sanallinen arvio
+  ja ENTER = LOPETA PELI).
+- map.c: yonumero YO n/3 pienessa kilvessa peliruudun oikeassa
+  ylakulmassa. main.c: yo-merkinta tehtavalistassa seka siirretyn
+  tehtavan merkinta tilan yhteydessa; JATKA PELIA (YO n/3)
+  -aloitusvalikko save_night-funktiolla; yon paatyminen,
+  yhteenveto, seuraava yo, automaattitallennus, ilmoitus
+  SEURAAVA YO, loppuyhteenveto ja tallennuksen poisto vasta
+  loppuyhteenvedon jalkeen. Hahmo palaa seuraavan yon alussa
+  lammanjakohuoneeseen ruutuun (2,2); tyokalut sailyvat.
+- save.c/save.h: save_night() (viimeisen kelvollisen tallennuksen
+  yo, 0 jos ei tallennusta). Tallennusmuoto HUOLTO-SAVE 1 sisaltaa
+  yon 1-3, DEFS-rivin ja siirrettyjen tehtavien tiedot; 0.16.0:n
+  NIGHT 1 -tallennus luetaan yon 1 tilana.
+- Uusi kehitystyo: skriptattu pelitestaus (script.c/script.h,
+  komento HUOLTO.EXE play <skripti>). Skripti ohjaa oikeaa
+  pelisilmukkaa (aloitusvalikko, liikkuminen, ovet, paneelit,
+  Esc-valikko, tallennus/lataus) ilman nappaimistoa. Komennot:
+  WAIT, KEY, HOLD, SHIFT, ADVANCE, SHOT, DUMP, CHECK, QUIT. Tulos kirjoitetaan
+  tiedostoon PLAY.LOG (CHECK-rivit ja RESULT OK / RESULT FAIL).
+  Esimerkkiskriptit HUOLTOMIES/scripts/SMOKE.TXT ja LOAD.TXT.
+  Ohjeet agentille: muistiot/ai-testaus.md.
+- Makefile: build/script.obj (15 moduulia, medium-malli -mm).
+- main.c testit: uusi rivi "TEST nights=1". Testit kattavat yon
+  paattamisen ja idempotenttisuuden, keskeneraisen tilauksen
+  valmistumisen paivalla, siirretyt tehtavat, yo-2- ja yo-3-mallipohjat
+  (siirretyilla tehtavilla 6 1 2 3 4 12 ja 0 1 2 3 8 9),
+  tuoreiden mallipohjien 6 7 10 3 4 12 (yo 2) ja 0 11 2 13 8 9
+  (yo 3), U1-U8:n laskennan ja tekstien, kirjaukset, hinnat,
+  korjaukset ja huomiot, budjetin ja kokonaisluvut, kellon
+  nollauksen (yli 1 s odotus ennen shift_next_night-kutsua), usean
+  yon tallennuksen/latauksen (myos anturitilat 2 ja 3),
+  0.16.0-tallennuksen, U5:n pelaajakorjauksen ja kaikkien 18
+  tehtavan kampanjan arvosanan. U4:n automaatiolukeman testi
+  muutettu arvoon 22 C. Testien tiedostopuskurit muutettiin
+  staattisiksi, ettei DOSin pieni pino ylittynyt pitkassa testissa.
+- Kuvat: SHOT44:n aloitusvalikko nayttaa JATKA PELIA (YO 1/3);
+  uudet SHOT46 (yon 2 tehtavalista, YO 2/3 ja siirretyt tehtavat),
+  SHOT47 (huoltokirja yo 2, JATKUU EDELTA YOLTA), SHOT48 (U1),
+  SHOT49 (U2), SHOT50 (U3), SHOT51 (U4), SHOT52 (URAN
+  YHTEENVETO), SHOT53 (yon 2 tuore mallipohja 6 7 10 3 4 12),
+  SHOT54 (U5), SHOT55 (U6), SHOT56 (U7) ja SHOT57 (U8).
+  Yhteensa 57 kuvaa.
+- Skriptattu pelitestaus: skriptitilassa seinakello ei juokse, vaan
+  aikaa siirretaan vain ADVANCE-komennolla ja toimilla (kirjaus,
+  tilaus). Siksi hidas emulaattori ei avaa yllattavia popupeita
+  kesken liikkeen. SMOKE.TXT ja LOAD.TXT ajettiin lapi RESULT OK:
+  aloitusvalikko, uusi peli, puhelinilmoitus, liikkuminen ovelle,
+  ovi kellariin, tehtavalista, huoltokirja, Esc-valikon tallennus ja
+  lopetus seka tallennuksen lataus aloitusvalikosta.
+
+Testattu: Open Watcom -kaannos ilman varoituksia (15 moduulia,
+medium-malli -mm). DOSBox-Stagingilla TEST OK (uusi rivi
+"TEST nights=1") ja SHOTS OK (57 kuvaa). Skriptattu pelitestaus
+(SMOKE.TXT ja LOAD.TXT) ajettiin lapi: aloitusvalikko, uusi peli,
+puhelinilmoitus, liikkuminen, ovi kellariin, tehtavalista,
+huoltokirja, Esc-valikon tallennus ja lopetus seka tallennuksen
+lataus aloitusvalikosta. Kuvat SHOT44, SHOT46-SHOT57 ja
+skriptikuvat tarkistettiin silmin.
+
 0.16.0 - 2026-12-23
 -------------------
 
@@ -45,7 +153,7 @@ Tallennus ja lataus.
   Ulkoanturin tila 0/1/2 (heating_set_outdoor_sensor_mode): tila 2
   naky -25 C, tavoite 58 C, meno/paluu 58/54 C, venttiili 9 %.
   Kayttovesianturin tila 0/1/2 (heating_set_dhw_sensor_mode): tila
-  2 naky 75 C (automaatio 75 C, todellinen vesi 75 C). Vanhat
+  2 naky 22 C (automaatio 22 C, todellinen vesi 75 C). Vanhat
   asetusfunktiot toimivat edelleen (tila 1/0). Patteriventtiilin
   tila palautetaan heating_set_radiator_valve_open-funktiolla.
 - world.c/world.h: WorldState, world_get_state, world_set_state ja

@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <string.h>
+#include <time.h>
 #include "video.h"
 #include "font.h"
 #include "input.h"
@@ -13,6 +14,7 @@
 #include "shift_view.h"
 #include "audio.h"
 #include "save.h"
+#include "script.h"
 
 #define PLAYER_SPEED 4
 #define MOVE_STEP    2   /* pixels drawn per frame while a key repeats */
@@ -22,7 +24,7 @@
 #define FAST_STEP    (MOVE_STEP * FAST_FACTOR)
 #define FAST_KEY_STEP (KEY_STEP * FAST_FACTOR)
 #define FAST_PENDING (MOVE_PENDING * FAST_FACTOR)
-#define GAME_VERSION "0.16.0"
+#define GAME_VERSION "0.17.0"
 
 static const char *HUD_TEXT = "M=TEHTAVAT I=INVENTAARIO K=KIRJAUS ESC=VALIKKO";
 static char hud_shown[64] = "";
@@ -161,11 +163,15 @@ static void draw_room(void)
 static void draw_tasks_panel(void)
 {
     int i, n, open, st, task, urg;
-    char buf[80];
+    char buf[96];
     char clk[8];
+    char nightbuf[12];
     unsigned char color;
 
     ui_panel(16, 12, 608, 400, "TEHTAVAT");
+    shift_night_text(nightbuf);
+    font_draw_text(604 - font_text_width(nightbuf, 2), 20, nightbuf,
+                   UI_TITLE, 2);
     n = shift_active_count();
     open = 0;
     for (i = 0; i < n; ++i) {
@@ -187,8 +193,9 @@ static void draw_tasks_panel(void)
                        56 + i * 55, shift_urgency_text(urg),
                        (unsigned char)shift_urgency_color(urg), 1);
         shift_report_time_text(task, clk);
-        sprintf(buf, "TILA: %s   ILMOITUS KLO %s",
-                shift_task_status_text(task), clk);
+        sprintf(buf, "TILA: %s   ILMOITUS KLO %s%s",
+                shift_task_status_text(task), clk,
+                shift_task_carried(task) ? "   JATKUU EDELTA YOLTA" : "");
         font_draw_text(48, 71 + i * 55, buf, UI_HINT, 1);
         sprintf(buf, "%s: %s", shift_report_place(task),
                 shift_report_line(task, 0));
@@ -411,10 +418,11 @@ static int run_menu(void)
 
 /* Start menu shown before the first night: UUSI PELI, JATKA PELIA
    (only when a valid save exists) and LOPETA. */
-static void draw_start_menu(int sel, int can_continue)
+static void draw_start_menu(int sel, int can_continue, int night)
 {
     int i, count, y;
     const char *label;
+    char cont[40];
 
     video_clear(0);
     center_text(56, "HUOLTOMIES - YOVUORO", UI_TITLE, 2);
@@ -424,9 +432,10 @@ static void draw_start_menu(int sel, int can_continue)
     for (i = 0; i < count; ++i) {
         if (i == 0)
             label = "UUSI PELI";
-        else if (can_continue && i == 1)
-            label = "JATKA PELIA";
-        else
+        else if (can_continue && i == 1) {
+            sprintf(cont, "JATKA PELIA (YO %d/%d)", night, SHIFT_NIGHTS);
+            label = cont;
+        } else
             label = "LOPETA";
         y = 194 + i * 36;
         ui_text(192, y, ">", i == sel ? UI_TITLE : UI_BG);
@@ -439,13 +448,14 @@ static void draw_start_menu(int sel, int can_continue)
 /* Returns 0 = new game, 1 = continue, 2 = quit. */
 static int run_start_menu(void)
 {
-    int key, sel, can, count;
+    int key, sel, can, count, night;
 
     can = save_valid();
+    night = can ? save_night() : 0;
     count = can ? 3 : 2;
     sel = can ? 1 : 0;
     for (;;) {
-        draw_start_menu(sel, can);
+        draw_start_menu(sel, can, night);
         key = ui_wait_key();
         if (key == KEY_UP)
             sel = (sel + count - 1) % count;
@@ -477,6 +487,36 @@ static void notice_show(const char *title, const char *line1,
         if (key == KEY_ENTER || key == KEY_ESC)
             return;
     }
+}
+
+/* End of a night: summary, next night or final campaign summary.
+   Returns 1 if the next night started, 0 if the game ends. */
+static int night_end_flow(void)
+{
+    char buf[64];
+
+    shift_finish_night();
+    audio_shutdown();
+    if (!summary_view_show())
+        return 0;
+    if (shift_is_last_night()) {
+        final_view_show();
+        save_clear();
+        return 0;
+    }
+    if (!shift_next_night())
+        return 0;
+    map_set_room(ROOM_HEAT);
+    player_init(2, 2);
+    player_set_dir(DIR_DOWN);
+    player_forget();
+    audio_init();
+    if (!save_game())
+        notice_show("TALLENNUS", "TALLENNUS EPAONNISTUI.",
+                    "TARKISTA LEVY JA KANSIO.");
+    sprintf(buf, "YO %d/%d ALKAA.", shift_night(), SHIFT_NIGHTS);
+    notice_show("SEURAAVA YO", buf, "AVOIMET TEHTAVAT JATKUVAT.");
+    return 1;
 }
 
 static int confirm_new_game(void)
@@ -578,7 +618,7 @@ static int world_states_equal(const WorldState *a, const WorldState *b)
 static int test_file_has(const char *needle)
 {
     FILE *f;
-    char buf[1024];
+    static char buf[1024];
     int n;
 
     f = fopen("HUOLTO.TST", "rb");
@@ -593,8 +633,8 @@ static int test_file_has(const char *needle)
 static int test_file_replace(const char *from, const char *to)
 {
     FILE *f;
-    char buf[1024];
-    char out[1024];
+    static char buf[1024];
+    static char out[1024];
     int n, i, j, k, flen, tlen;
     char *pos;
 
@@ -663,7 +703,8 @@ static void run_test(void)
     int sensor_ok, pipes_ok, task4_ok, sensor_note;
     int sensor2_ok, task56_ok, order_try;
     int fast_ok, move_pending, move_fast;
-    int save_ok;
+    int save_ok, nights_ok, night_try;
+    unsigned long wait_start, wait_end;
     static ShiftState exp_ss, got_ss;
     static HeatingState exp_hs, got_hs;
     static WorldState exp_ws, got_ws;
@@ -2077,7 +2118,7 @@ static void run_test(void)
               player_y() == exp_y && player_dir() == exp_dir &&
               shift_time_fast() == 0 && save_error_text()[0] == 0;
     save_ok = save_ok && heating_dhw_temp() == 75 &&
-              heating_auto_dhw_temp() == 75 &&
+              heating_auto_dhw_temp() == 22 &&
               heating_auto_return_temp() == 45 &&
               heating_auto_outdoor_temp() == 10 &&
               world_has_thermometer() == 1 && save_valid() == 1;
@@ -2109,8 +2150,9 @@ static void run_test(void)
     heating_init();
     heating_set_dhw_sensor_mode(2);
     save_ok = save_ok && heating_dhw_temp() == 75 &&
-              heating_auto_dhw_temp() == 75 &&
-              heating_dhw_target_temp() == 58;
+              heating_auto_dhw_temp() == 22 &&
+              heating_dhw_target_temp() == 58 &&
+              heating_dhw_sensor_mode() == 2;
     heating_init();
 
     /* Corrupted save files are rejected and leave the current state
@@ -2153,7 +2195,7 @@ static void run_test(void)
               shift_minutes_elapsed() == 12;
 
     save_ok = save_ok && save_game() == 1 &&
-              test_file_replace("DEFS 0 1 2 3 4 5", "DEFS 0 1 2 3 4 10") &&
+              test_file_replace("DEFS 0 1 2 3 4 5", "DEFS 0 1 2 3 4 14") &&
               save_valid() == 0 && save_load() == 0 &&
               shift_minutes_elapsed() == 12;
 
@@ -2182,6 +2224,812 @@ static void run_test(void)
               player_dir() == DIR_UP;
     save_clear();
     save_ok = save_ok && save_valid() == 0;
+    save_set_file("HUOLTO.SAV");
+
+    /* 0.17.0: three-night campaign. Tests use HUOLTO.TST. */
+    nights_ok = 1;
+    save_set_file("HUOLTO.TST");
+    save_clear();
+
+    /* Night end: an unfinished order completes during the day, totals
+       are collected once, and unfinished tasks carry over. */
+    shift_init();
+    shift_advance_minutes(120);
+    for (i = 0; i < 6; ++i)
+        shift_ack_report(i);
+    shift_log_task(1, 1);          /* HANDED, carries over */
+    shift_log_task(2, 0);          /* LOGGED, pump fault carries over */
+    shift_log_task(5, 1);
+    order_try = shift_order_do(5); /* completes at 127 + 105 = 232 */
+    nights_ok = nights_ok && order_try == 1 &&
+                shift_budget_spent() == 110 && shift_budget_left() == 890;
+    shift_advance_minutes(273);    /* elapsed 400; pump stopped at 240 */
+    nights_ok = nights_ok && heating_pump_running() == 0 &&
+                shift_order_state(5) == SHIFT_ORDER_DONE &&
+                heating_dhw_sensor_fault() == 0;
+    shift_ack_pro_event(5);
+    heating_set_pump_stopped(0);
+    shift_notify_pump_restarted(); /* next stop 520, still running at 479 */
+    shift_log_task(3, 1);          /* elapsed 403 */
+    order_try = shift_order_do(3); /* finishes after the shift, at 523 */
+    nights_ok = nights_ok && order_try == 1 &&
+                shift_budget_spent() == 270 && shift_budget_left() == 730;
+    shift_advance_minutes(77);     /* elapsed 480 = 06:00 */
+    nights_ok = nights_ok && shift_is_over() == 1 &&
+                shift_minutes_left() == 0 &&
+                shift_order_state(3) == SHIFT_ORDER_ACTIVE &&
+                shift_order_finish_minute(3) == 523 &&
+                heating_pump_running() == 1 &&
+                heating_supply_sensor_fault() == 1 &&
+                shift_minutes_elapsed() == 480;
+    shift_finish_night();
+    nights_ok = nights_ok && shift_order_state(3) == SHIFT_ORDER_DONE &&
+                shift_task_status(3) == SHIFT_TASK_PRO &&
+                heating_supply_sensor_fault() == 0 &&
+                shift_handled_total() == 3 &&
+                shift_spent_total() == 270 &&
+                shift_pending_pro_event() == -1 &&
+                shift_minutes_elapsed() == 480 &&
+                shift_budget_left() == 730;
+    shift_finish_night();          /* idempotent */
+    nights_ok = nights_ok && shift_handled_total() == 3 &&
+                shift_spent_total() == 270;
+
+    /* Wait over a second, then start night 2. The clock must stay at 0
+       after shift_tick() because last_real is reset. */
+    wait_start = (unsigned long)time(0);
+    wait_end = wait_start + 2;
+    while ((unsigned long)time(0) < wait_end)
+        ;
+    night_try = shift_next_night();
+    shift_tick();
+    shift_get_state(&got_ss);
+    nights_ok = nights_ok && night_try == 1 && shift_night() == 2 &&
+                shift_minutes_elapsed() == 0 && shift_time_fast() == 0 &&
+                shift_is_last_night() == 0 &&
+                got_ss.next_pump_stop == 240 &&
+                (unsigned long)time(0) >= wait_end &&
+                shift_budget_start() == 1000 &&
+                shift_budget_available() == 1730 &&
+                shift_budget_left() == 1730 &&
+                shift_budget_spent() == 0 &&
+                shift_handled_total() == 3 &&
+                shift_spent_total() == 270 &&
+                shift_task_carried(0) == 1 && shift_task_carried(1) == 1 &&
+                shift_task_carried(2) == 1 && shift_task_carried(3) == 0 &&
+                shift_task_carried(4) == 1 && shift_task_carried(5) == 0 &&
+                shift_task_arrived(0) == 1 && shift_task_arrived(2) == 1 &&
+                shift_task_arrived(3) == 0 && shift_task_arrived(5) == 0 &&
+                shift_active_count() == 4 &&
+                shift_task_status(0) == SHIFT_TASK_OPEN &&
+                shift_task_status(1) == SHIFT_TASK_HANDED &&
+                shift_task_status(2) == SHIFT_TASK_LOGGED &&
+                shift_task_status(3) == SHIFT_TASK_OPEN &&
+                heating_pump_running() == 1 && heating_pump_noise() == 1 &&
+                heating_radiator_valve_open() == 0 &&
+                heating_valve_stuck() == 0 &&
+                heating_supply_sensor_fault() == 1 &&
+                heating_dhw_sensor_mode() == 3 &&
+                heating_dhw_temp() == 75 && heating_auto_dhw_temp() == 45 &&
+                shift_pending_report() == -1 &&
+                strcmp(shift_task_title(0),
+                       "1. PATTERI ON KYLMA (ASUNTO 12)") == 0 &&
+                strcmp(shift_task_title(3),
+                       "4. PATTERIT OVAT KYLMIA (ASUNTO 5)") == 0 &&
+                strcmp(shift_task_title(5),
+                       "6. KUUMA VESI POLTTAA (ASUNTO 10)") == 0 &&
+                strcmp(shift_task_log_text(2), "PUMPPU PITAA KOLINAA.") == 0;
+
+    /* Multi-night save and load: night 2 with carried tasks, U2 and
+       the campaign totals. */
+    nights_ok = nights_ok && save_game() == 1 && save_valid() == 1 &&
+                save_night() == 2 &&
+                test_file_has("NIGHT 2\n") &&
+                test_file_has("BUDGET_LEFT 1730\n") &&
+                test_file_has("BUDGET_SPENT 0\n") &&
+                test_file_has("SPENT_TOTAL 270\n") &&
+                test_file_has("HANDLED_TOTAL 3\n") &&
+                test_file_has("DEFS 0 1 2 3 4 12\n") &&
+                test_file_has("TASK 0 -1 1 0 -1 -1 0 0 1\n") &&
+                test_file_has("TASK 1 1 1 0 -1 -1 0 0 1\n") &&
+                test_file_has("TASK 2 0 1 0 -1 -1 0 0 1\n") &&
+                test_file_has("TASK 3 -1 0 0 -1 -1 0 0 0\n") &&
+                test_file_has("TASK 5 -1 0 0 -1 -1 0 0 0\n");
+    shift_get_state(&exp_ss);
+    heating_get_state(&exp_hs);
+    shift_init();
+    heating_init();
+    nights_ok = nights_ok && save_load() == 1 && shift_night() == 2 &&
+                heating_dhw_sensor_mode() == 3 &&
+                heating_dhw_temp() == 75 && heating_auto_dhw_temp() == 45 &&
+                heating_supply_sensor_fault() == 1 &&
+                heating_pump_running() == 1 && heating_pump_noise() == 1 &&
+                shift_task_carried(0) == 1 && shift_task_carried(5) == 0;
+    shift_get_state(&got_ss);
+    heating_get_state(&got_hs);
+    nights_ok = nights_ok && shift_states_equal(&exp_ss, &got_ss) &&
+                heating_states_equal(&exp_hs, &got_hs);
+
+    /* The carried pump stops at 02:00 (240 minutes). */
+    shift_advance_minutes(239);
+    nights_ok = nights_ok && heating_pump_running() == 1;
+    shift_advance_minutes(1);
+    nights_ok = nights_ok && heating_pump_running() == 0;
+
+    /* A 0.16.0 save (NIGHT 1) is read as night 1. */
+    nights_ok = nights_ok &&
+                test_file_replace("NIGHT 2", "NIGHT 1") &&
+                test_file_replace("DEFS 0 1 2 3 4 12",
+                                  "DEFS 0 1 2 3 4 5") &&
+                save_valid() == 1 && save_night() == 1 &&
+                save_load() == 1 && shift_night() == 1 &&
+                shift_is_last_night() == 0;
+
+    /* Night 2: the fixed slots 0 and 5 get the new template faults
+       (U1 = 6, U7 = 12); the carried slots keep their night 1 faults.
+       The exact fresh template 6 7 10 3 4 12 is tested below. */
+    shift_init();
+    shift_advance_minutes(120);
+    for (i = 0; i < 6; ++i)
+        shift_ack_report(i);
+    heating_open_radiator_valve();  /* slot 0 DONE */
+    shift_log_task(5, 1);
+    order_try = shift_order_do(5);  /* 110, done at 228 */
+    shift_advance_minutes(105);
+    shift_ack_pro_event(5);
+    nights_ok = nights_ok && order_try == 1 &&
+                shift_task_status(0) == SHIFT_TASK_DONE &&
+                shift_task_status(5) == SHIFT_TASK_PRO &&
+                heating_pump_running() == 1;
+    shift_finish_night();
+    night_try = shift_next_night();
+    shift_get_state(&got_ss);
+    nights_ok = nights_ok && night_try == 1 && shift_night() == 2 &&
+                got_ss.next_pump_stop == 240 &&
+                got_ss.defs[0] == 6 && got_ss.defs[1] == 1 &&
+                got_ss.defs[2] == 2 && got_ss.defs[3] == 3 &&
+                got_ss.defs[4] == 4 && got_ss.defs[5] == 12 &&
+                shift_handled_total() == 2 && shift_spent_total() == 110 &&
+                shift_budget_available() == 1890 &&
+                shift_budget_left() == 1890 && shift_budget_spent() == 0 &&
+                shift_task_carried(0) == 0 && shift_task_carried(5) == 0 &&
+                shift_task_carried(1) == 1 &&
+                shift_pending_report() == 0 &&
+                heating_valve_stuck() == 1 &&
+                heating_dhw_sensor_mode() == 3 &&
+                heating_dhw_temp() == 75 && heating_auto_dhw_temp() == 45 &&
+                heating_outdoor_sensor_mode() == 1 &&
+                strcmp(shift_task_title(0),
+                       "1. PATTERIT EIVAT LAMPEA (ASUNTO 6)") == 0 &&
+                shift_task_urgency(0) == SHIFT_URG_URGENT &&
+                strcmp(shift_report_place(0), "ASUNTO 6") == 0 &&
+                strcmp(shift_report_line(0, 0),
+                       "PATTERIT OVAT AIVAN KYLMIA.") == 0 &&
+                strcmp(shift_report_line(0, 1),
+                       "EIKA LAMPOA TUNNU TULEVAN.") == 0 &&
+                strcmp(shift_pro_name(0), "LVI-ASENTAJA") == 0 &&
+                shift_pro_base_price(0) == 150 &&
+                shift_pro_work_minutes(0) == 60 &&
+                shift_pro_price_now(0) == 200 &&
+                strcmp(shift_log_option_text(0, 0),
+                       "SAATOVENTTIILI EI LIIKU.") == 0 &&
+                strcmp(shift_log_option_text(0, 1),
+                       "TAVOITE 42 C, MENOVESI 22 C, VENTTIILI 0 %. SAATOVENTTIILI JUMMISSA. TILAA LVI-ASENTAJA.") == 0 &&
+                shift_log_option_good(0, 0) == 0 &&
+                shift_log_option_good(0, 1) == 1 &&
+                strcmp(shift_task_title(5),
+                       "6. KUUMA VESI POLTTAA (ASUNTO 10)") == 0 &&
+                shift_task_urgency(5) == SHIFT_URG_NOW &&
+                shift_report_minute(5) == 120 &&
+                strcmp(shift_report_place(5), "ASUNTO 10") == 0 &&
+                strcmp(shift_report_line(5, 0),
+                       "HANASTA TULEE KIEHUVA VETTA.") == 0 &&
+                strcmp(shift_report_line(5, 1),
+                       "VESI POLTTAA KASIA.") == 0 &&
+                strcmp(shift_pro_name(5), "AUTOMAATIOASENTAJA") == 0 &&
+                shift_pro_base_price(5) == 190 &&
+                shift_pro_work_minutes(5) == 75 &&
+                shift_pro_price_now(5) == 240 &&
+                strcmp(shift_log_option_text(5, 0),
+                       "KAYTTOVESI ON LIIAN KUUMAA.") == 0 &&
+                strcmp(shift_log_option_text(5, 1),
+                       "KAYTTOVESI 75 C, AUTOMAATIO 45 C. ANTURI VIALLINEN. TILAA AUTOMAATIOASENTAJA.") == 0;
+    sensor_note = 0;
+    for (i = 0; i < shift_note_count(); ++i) {
+        if (strcmp(shift_note_text(i),
+                   "SAATOVENTTIILI ON JUMMISSA.") == 0)
+            ++sensor_note;
+        if (strcmp(shift_note_text(i),
+                   "KAYTTOVEDEN LAMPOTILA-ANTURI NAYTTAA 45 C.") == 0)
+            ++sensor_note;
+    }
+    nights_ok = nights_ok && sensor_note == 2;
+
+    /* U1 ordered with a short log costs the base price of 150 EUR.
+       Its repair clears the stuck valve. */
+    shift_log_task(0, 0);
+    nights_ok = nights_ok && shift_task_status(0) == SHIFT_TASK_LOGGED &&
+                shift_pro_price_now(0) == 200;
+    shift_log_task(0, 1);
+    nights_ok = nights_ok && shift_task_status(0) == SHIFT_TASK_HANDED &&
+                shift_pro_price_now(0) == 150;
+    order_try = shift_order_do(0);
+    nights_ok = nights_ok && order_try == 1 &&
+                shift_order_price(0) == 150 &&
+                shift_budget_spent() == 150 && shift_budget_left() == 1740;
+    shift_advance_minutes(119);
+    nights_ok = nights_ok && shift_order_state(0) == SHIFT_ORDER_ACTIVE &&
+                heating_valve_stuck() == 1 &&
+                heating_supply_temp() == 22 && heating_return_temp() == 22;
+    shift_advance_minutes(1);
+    nights_ok = nights_ok && shift_order_state(0) == SHIFT_ORDER_DONE &&
+                shift_task_status(0) == SHIFT_TASK_PRO &&
+                heating_valve_stuck() == 0 &&
+                strcmp(shift_pro_event_line(0, 0),
+                       "SAATOVENTTIILI VAIHDETTU.") == 0 &&
+                strcmp(shift_pro_event_line(0, 1),
+                       "VESI KIERTAA JALLEEN.") == 0;
+    shift_ack_pro_event(0);
+
+    /* U7 ordered with a careful log removes the hot water sensor fault.
+       It costs 190 EUR and takes 60 + 75 minutes from the order. */
+    shift_log_task(5, 1);
+    order_try = shift_order_do(5);
+    nights_ok = nights_ok && order_try == 1 &&
+                shift_order_price(5) == 190 &&
+                shift_budget_spent() == 340 && shift_budget_left() == 1550;
+    shift_advance_minutes(135);
+    nights_ok = nights_ok && shift_order_state(5) == SHIFT_ORDER_DONE &&
+                heating_dhw_sensor_mode() == 0 &&
+                heating_dhw_temp() == 58 && heating_auto_dhw_temp() == 58 &&
+                strcmp(shift_pro_event_line(5, 0),
+                       "KAYTTOVEDEN LAMPOTILA-ANTURI VAIHDETTU.") == 0 &&
+                strcmp(shift_pro_event_line(5, 1),
+                       "LAMMINVESI VIILENEE.") == 0;
+    shift_ack_pro_event(5);
+
+    /* Finish outdoor sensor task 4, then start night 3 with template
+       0 1 2 3 8 9 (U3 and U4). The pump was stopped by the carried
+       pump fault, so the next stop is NO_MORE_STOP (30000). */
+    shift_log_task(4, 1);
+    order_try = shift_order_do(4);
+    nights_ok = nights_ok && order_try == 1 &&
+                shift_order_price(4) == 140 &&
+                shift_budget_spent() == 480 && shift_budget_left() == 1410 &&
+                heating_outdoor_sensor_fault() == 1;
+    shift_advance_minutes(120);
+    nights_ok = nights_ok && shift_order_state(4) == SHIFT_ORDER_DONE &&
+                heating_outdoor_sensor_mode() == 0 &&
+                heating_pump_running() == 0;
+    shift_ack_pro_event(4);
+    shift_finish_night();
+    nights_ok = nights_ok && shift_handled_total() == 5 &&
+                shift_spent_total() == 590 &&
+                shift_budget_left() == 1410;
+    night_try = shift_next_night();
+    shift_get_state(&got_ss);
+    nights_ok = nights_ok && night_try == 1 && shift_night() == 3 &&
+                shift_is_last_night() == 1 &&
+                got_ss.next_pump_stop == 30000 &&
+                got_ss.defs[0] == 0 && got_ss.defs[1] == 1 &&
+                got_ss.defs[2] == 2 && got_ss.defs[3] == 3 &&
+                got_ss.defs[4] == 8 && got_ss.defs[5] == 9 &&
+                shift_budget_available() == 2410 &&
+                shift_budget_left() == 2410 && shift_budget_spent() == 0 &&
+                shift_handled_total() == 5 && shift_spent_total() == 590 &&
+                shift_task_carried(4) == 0 && shift_task_carried(5) == 0 &&
+                heating_outdoor_sensor_mode() == 2 &&
+                heating_dhw_sensor_mode() == 2 &&
+                heating_dhw_temp() == 75 && heating_auto_dhw_temp() == 22 &&
+                heating_pump_running() == 0 &&
+                heating_radiator_valve_open() == 0 &&
+                strcmp(shift_task_title(4),
+                       "5. PATTERIT HEHKUVAT (ASUNTO 11)") == 0 &&
+                shift_task_urgency(4) == SHIFT_URG_NORMAL &&
+                shift_report_minute(4) == 90 &&
+                strcmp(shift_report_place(4), "ASUNTO 11") == 0 &&
+                strcmp(shift_report_line(4, 0),
+                       "ASUNNOISSA ON LIIAN KUUMAA.") == 0 &&
+                strcmp(shift_report_line(4, 1),
+                       "ULKONA ON VAIN -5 C.") == 0 &&
+                strcmp(shift_pro_name(4), "AUTOMAATIOASENTAJA") == 0 &&
+                shift_pro_base_price(4) == 140 &&
+                shift_pro_work_minutes(4) == 60 &&
+                shift_pro_price_now(4) == 190 &&
+                strcmp(shift_log_option_text(4, 0),
+                       "ULKOLAMPOTILA-ANTURI NAYTTAA -25 C.") == 0 &&
+                strcmp(shift_log_option_text(4, 1),
+                       "ULKOLAMPO -25 C, ULKONA -5 C. TAVOITE 58 C. ANTURI VIALLINEN. TILAA AUTOMAATIOASENTAJA.") == 0 &&
+                shift_log_option_good(4, 0) == 0 &&
+                shift_log_option_good(4, 1) == 1 &&
+                strcmp(shift_task_title(5),
+                       "6. KUUMA VESI POLTTAA (ASUNTO 1)") == 0 &&
+                shift_task_urgency(5) == SHIFT_URG_NOW &&
+                shift_report_minute(5) == 120 &&
+                strcmp(shift_report_place(5), "ASUNTO 1") == 0 &&
+                strcmp(shift_report_line(5, 0),
+                       "HANASTA TULEE KIEHUVA VETTA.") == 0 &&
+                strcmp(shift_report_line(5, 1),
+                       "VESI POLTTAA KASIA.") == 0 &&
+                strcmp(shift_pro_name(5), "AUTOMAATIOASENTAJA") == 0 &&
+                shift_pro_base_price(5) == 110 &&
+                shift_pro_work_minutes(5) == 45 &&
+                shift_pro_price_now(5) == 160 &&
+                strcmp(shift_log_option_text(5, 0),
+                       "KAYTTOVESI ON LIIAN KUUMAA.") == 0 &&
+                strcmp(shift_log_option_text(5, 1),
+                       "KAYTTOVESI 75 C, AUTOMAATIO 22 C. ANTURI VIALLINEN. TILAA AUTOMAATIOASENTAJA.") == 0;
+    sensor_note = 0;
+    for (i = 0; i < shift_note_count(); ++i) {
+        if (strcmp(shift_note_text(i),
+                   "ULKOLAMPOTILA-ANTURI NAYTTAA LIIAN KYLMAA.") == 0)
+            ++sensor_note;
+        if (strcmp(shift_note_text(i),
+                   "KAYTTOVEDEN LAMPOTILA-ANTURI NAYTTAA LIIAN KYLMAA.") == 0)
+            ++sensor_note;
+    }
+    nights_ok = nights_ok && sensor_note == 2;
+
+    /* Night 3: order U3 and U4 with careful logs; both repairs remove
+       the correct fault. Finishing night 3 updates the totals and
+       shift_next_night() returns 0. */
+    shift_advance_minutes(120);
+    for (i = 0; i < 6; ++i)
+        shift_ack_report(i);
+    shift_log_task(4, 1);
+    order_try = shift_order_do(4);
+    nights_ok = nights_ok && order_try == 1 &&
+                shift_order_price(4) == 140 &&
+                shift_budget_spent() == 140 && shift_budget_left() == 2270;
+    shift_log_task(5, 1);
+    order_try = shift_order_do(5);
+    nights_ok = nights_ok && order_try == 1 &&
+                shift_order_price(5) == 110 &&
+                shift_budget_spent() == 250 && shift_budget_left() == 2160 &&
+                heating_dhw_sensor_mode() == 2 &&
+                heating_outdoor_sensor_mode() == 2;
+    shift_advance_minutes(123);
+    nights_ok = nights_ok && shift_order_state(4) == SHIFT_ORDER_DONE &&
+                shift_order_state(5) == SHIFT_ORDER_DONE &&
+                heating_outdoor_sensor_mode() == 0 &&
+                heating_dhw_sensor_mode() == 0 &&
+                heating_outdoor_sensor_fault() == 0 &&
+                heating_dhw_temp() == 58 &&
+                heating_auto_dhw_temp() == 58 &&
+                strcmp(shift_pro_event_line(4, 0),
+                       "ULKOLAMPOTILA-ANTURI VAIHDETTU.") == 0 &&
+                strcmp(shift_pro_event_line(4, 1),
+                       "LAMPO PALAA NORMAALIKSI.") == 0 &&
+                strcmp(shift_pro_event_line(5, 0),
+                       "KAYTTOVEDEN LAMPOTILA-ANTURI VAIHDETTU.") == 0 &&
+                strcmp(shift_pro_event_line(5, 1),
+                       "LAMMINVESI VIILENEE.") == 0;
+    shift_ack_pro_event(4);
+    shift_ack_pro_event(5);
+    shift_finish_night();
+    nights_ok = nights_ok && shift_handled_total() == 7 &&
+                shift_spent_total() == 840 &&
+                shift_budget_left() == 2160 &&
+                shift_is_last_night() == 1 &&
+                strcmp(shift_campaign_grade_text(),
+                       "KAMPANJA MENI KOHTUULLISESTI.") == 0;
+    shift_finish_night();
+    night_try = shift_next_night();
+    nights_ok = nights_ok && night_try == 0 && shift_night() == 3 &&
+                shift_handled_total() == 7 && shift_spent_total() == 840;
+
+    /* Fresh templates: fix all six tasks on night 1; the next night
+       then uses the exact night 2 template 6 7 10 3 4 12. Fix all six
+       on night 2 to reach the exact night 3 template 0 11 2 13 8 9. */
+    shift_init();
+    shift_advance_minutes(120);
+    for (i = 0; i < 6; ++i)
+        shift_ack_report(i);
+    heating_open_radiator_valve();          /* slot 0 DONE */
+    for (i = 1; i < 6; ++i)
+        shift_log_task(i, 1);               /* +15 -> elapsed 135 */
+    for (i = 1; i < 6; ++i) {
+        order_try = shift_order_do(i);
+        nights_ok = nights_ok && order_try == 1;
+    }
+    nights_ok = nights_ok && shift_budget_spent() == 850 &&
+                shift_budget_left() == 150;
+    shift_advance_minutes(210);             /* elapsed 345; pump finishes 345 */
+    for (i = 1; i < 6; ++i) {
+        nights_ok = nights_ok && shift_order_state(i) == SHIFT_ORDER_DONE &&
+                    shift_task_status(i) == SHIFT_TASK_PRO;
+        shift_ack_pro_event(i);
+    }
+    nights_ok = nights_ok && shift_task_status(0) == SHIFT_TASK_DONE &&
+                heating_pump_running() == 1 && heating_pump_noise() == 0;
+    shift_finish_night();
+    nights_ok = nights_ok && shift_handled_total() == 6 &&
+                shift_spent_total() == 850 && shift_budget_left() == 150;
+    night_try = shift_next_night();
+    shift_get_state(&got_ss);
+    nights_ok = nights_ok && night_try == 1 && shift_night() == 2 &&
+                shift_minutes_elapsed() == 0 &&
+                shift_budget_available() == 1150 &&
+                shift_budget_left() == 1150 && shift_budget_spent() == 0 &&
+                shift_handled_total() == 6 && shift_spent_total() == 850 &&
+                got_ss.next_pump_stop == 30000 &&
+                got_ss.defs[0] == 6 && got_ss.defs[1] == 7 &&
+                got_ss.defs[2] == 10 && got_ss.defs[3] == 3 &&
+                got_ss.defs[4] == 4 && got_ss.defs[5] == 12 &&
+                shift_task_carried(0) == 0 && shift_task_carried(1) == 0 &&
+                shift_task_carried(2) == 0 && shift_task_carried(3) == 0 &&
+                shift_task_carried(4) == 0 && shift_task_carried(5) == 0 &&
+                heating_valve_stuck() == 1 &&
+                heating_return_sensor_mode() == 1 &&
+                heating_pump_running() == 0 && heating_pump_noise() == 0 &&
+                heating_supply_sensor_mode() == 1 &&
+                heating_outdoor_sensor_mode() == 1 &&
+                heating_dhw_sensor_mode() == 3 &&
+                heating_dhw_temp() == 75 && heating_auto_dhw_temp() == 45 &&
+                strcmp(shift_task_title(1),
+                       "2. PATTERIT OVAT HAALEITA (ASUNTO 2)") == 0 &&
+                strcmp(shift_task_title(2),
+                       "3. PUMPPU SEISOO (ASUNTO 4)") == 0 &&
+                strcmp(shift_task_title(5),
+                       "6. KUUMA VESI POLTTAA (ASUNTO 10)") == 0 &&
+                shift_task_urgency(1) == SHIFT_URG_NORMAL &&
+                shift_report_minute(1) == 30 &&
+                strcmp(shift_report_place(1), "ASUNTO 2") == 0 &&
+                strcmp(shift_report_line(1, 0),
+                       "PATTERIT OVAT VAIN HAALEITA.") == 0 &&
+                strcmp(shift_report_line(1, 1),
+                       "LAMPINTA VETTA TULEE KYLLA.") == 0 &&
+                strcmp(shift_pro_name(1), "AUTOMAATIOASENTAJA") == 0 &&
+                shift_pro_base_price(1) == 110 &&
+                shift_pro_work_minutes(1) == 45 &&
+                shift_pro_price_now(1) == 160 &&
+                strcmp(shift_log_option_text(1, 0),
+                       "PALUUVEDEN LAMPOTILA-ANTURI NAYTTAA 45 C.") == 0 &&
+                strcmp(shift_log_option_text(1, 1),
+                       "AUTOMAATIO NAYTTAA PALUUVETTA 45 C, MITTARI 31 C. ANTURI VIALLINEN. TILAA AUTOMAATIOASENTAJA.") == 0 &&
+                shift_log_option_good(1, 0) == 0 &&
+                shift_log_option_good(1, 1) == 1 &&
+                shift_task_urgency(2) == SHIFT_URG_URGENT &&
+                shift_report_minute(2) == 45 &&
+                strcmp(shift_report_place(2), "ASUNTO 4") == 0 &&
+                strcmp(shift_report_line(2, 0),
+                       "PATTERIT OVAT KYLMIA.") == 0 &&
+                strcmp(shift_report_line(2, 1),
+                       "MISTAAN EI KUULU MITAAN AANIA.") == 0 &&
+                strcmp(shift_pro_name(2), "LVI-ASENTAJA") == 0 &&
+                shift_pro_base_price(2) == 250 &&
+                shift_pro_work_minutes(2) == 90 &&
+                shift_pro_price_now(2) == 300 &&
+                strcmp(shift_log_option_text(2, 0),
+                       "PUMPPU SEISOO.") == 0 &&
+                strcmp(shift_log_option_text(2, 1),
+                       "PUMPPU SEISOO. PATTERIT KYLMIA. TILAA LVI-ASENTAJA.") == 0 &&
+                shift_log_option_good(2, 0) == 0 &&
+                shift_log_option_good(2, 1) == 1 &&
+                shift_order_can_order(2) == 0;
+
+    /* Night 2: all six tasks handled. U5 is fixed by the player from
+       the pump panel; the others are ordered with careful logs. */
+    shift_advance_minutes(120);
+    for (i = 0; i < 6; ++i)
+        shift_ack_report(i);
+    nights_ok = nights_ok && shift_task_status(2) == SHIFT_TASK_OPEN &&
+                shift_order_can_order(2) == 1;
+    order_try = heating_restart_pump();
+    shift_notify_pump_restarted();
+    nights_ok = nights_ok && order_try == 1 &&
+                heating_pump_running() == 1 && heating_pump_noise() == 0 &&
+                shift_task_status(2) == SHIFT_TASK_DONE &&
+                shift_order_can_order(2) == 0 &&
+                strcmp(shift_log_option_text(2, 0),
+                       "PUMPPU KAY, KAYNNISTETTY UUDELLEEN.") == 0 &&
+                shift_log_option_good(2, 0) == 1 &&
+                strcmp(shift_log_option_text(2, 1),
+                       "PUMPPU SEISOO. KAYNNISTIN PUMPUN PANEELISTA. PUMPPU KAY.") == 0;
+    shift_get_state(&got_ss);
+    nights_ok = nights_ok && got_ss.next_pump_stop == 30000;
+    for (i = 0; i < 6; ++i)
+        shift_log_task(i, 1);               /* +18 -> elapsed 138 */
+    for (i = 0; i < 6; ++i) {
+        if (i == 2)
+            continue;
+        order_try = shift_order_do(i);
+        nights_ok = nights_ok && order_try == 1;
+    }
+    nights_ok = nights_ok && shift_budget_spent() == 750 &&
+                shift_budget_left() == 400;
+    shift_advance_minutes(135);             /* elapsed 273; U7 finishes 273 */
+    for (i = 0; i < 6; ++i) {
+        if (i == 2)
+            continue;
+        nights_ok = nights_ok && shift_order_state(i) == SHIFT_ORDER_DONE &&
+                    shift_task_status(i) == SHIFT_TASK_PRO;
+        shift_ack_pro_event(i);
+    }
+    nights_ok = nights_ok && shift_task_status(2) == SHIFT_TASK_DONE &&
+                heating_valve_stuck() == 0 &&
+                heating_return_sensor_mode() == 0 &&
+                heating_supply_sensor_fault() == 0 &&
+                heating_outdoor_sensor_mode() == 0 &&
+                heating_dhw_sensor_mode() == 0 && heating_dhw_temp() == 58 &&
+                heating_pump_running() == 1 && heating_pump_noise() == 0 &&
+                shift_handled_total() == 6;
+    shift_finish_night();
+    nights_ok = nights_ok && shift_handled_total() == 12 &&
+                shift_spent_total() == 1600 && shift_budget_left() == 400;
+
+    /* Night 3 fresh template 0 11 2 13 8 9: U6, U8, U3 and U4. */
+    night_try = shift_next_night();
+    shift_get_state(&got_ss);
+    nights_ok = nights_ok && night_try == 1 && shift_night() == 3 &&
+                shift_is_last_night() == 1 &&
+                got_ss.defs[0] == 0 && got_ss.defs[1] == 11 &&
+                got_ss.defs[2] == 2 && got_ss.defs[3] == 13 &&
+                got_ss.defs[4] == 8 && got_ss.defs[5] == 9 &&
+                got_ss.next_pump_stop == 240 &&
+                shift_budget_left() == 1400 &&
+                shift_budget_available() == 1400 &&
+                shift_budget_spent() == 0 &&
+                shift_handled_total() == 12 && shift_spent_total() == 1600 &&
+                heating_radiator_valve_open() == 0 &&
+                heating_return_sensor_mode() == 2 &&
+                heating_return_sensor_fault() == 1 &&
+                heating_pump_running() == 1 && heating_pump_noise() == 1 &&
+                heating_supply_sensor_mode() == 2 &&
+                heating_outdoor_sensor_mode() == 2 &&
+                heating_dhw_sensor_mode() == 2 &&
+                heating_dhw_temp() == 75 && heating_auto_dhw_temp() == 22 &&
+                heating_auto_return_temp() == 25 &&
+                heating_auto_supply_temp() == 60 &&
+                heating_auto_supply_target() == 80 &&
+                heating_supply_temp() == 80 && heating_return_temp() == 76 &&
+                strcmp(shift_task_title(1),
+                       "2. PATTERIT LIIAN KUUMIA (ASUNTO 4)") == 0 &&
+                strcmp(shift_task_title(3),
+                       "4. PATTERIT OVAT KYLMIA (ASUNTO 7)") == 0 &&
+                strcmp(shift_task_title(4),
+                       "5. PATTERIT HEHKUVAT (ASUNTO 11)") == 0 &&
+                strcmp(shift_task_title(5),
+                       "6. KUUMA VESI POLTTAA (ASUNTO 1)") == 0 &&
+                shift_task_urgency(1) == SHIFT_URG_NORMAL &&
+                shift_report_minute(1) == 20 &&
+                strcmp(shift_report_place(1), "ASUNTO 4") == 0 &&
+                strcmp(shift_report_line(1, 0),
+                       "ASUNNOSSA ON LIIAN KUUMAA.") == 0 &&
+                strcmp(shift_report_line(1, 1),
+                       "LAPSI HERASI HIKISENA.") == 0 &&
+                strcmp(shift_pro_name(1), "AUTOMAATIOASENTAJA") == 0 &&
+                shift_pro_base_price(1) == 150 &&
+                shift_pro_work_minutes(1) == 60 &&
+                shift_pro_price_now(1) == 200 &&
+                strcmp(shift_log_option_text(1, 0),
+                       "PALUUVEDEN LAMPOTILA-ANTURI NAYTTAA 25 C.") == 0 &&
+                strcmp(shift_log_option_text(1, 1),
+                       "AUTOMAATIO NAYTTAA PALUUVETTA 25 C, MITTARI 51 C. ANTURI VIALLINEN. TILAA AUTOMAATIOASENTAJA.") == 0 &&
+                shift_log_option_good(1, 0) == 0 &&
+                shift_log_option_good(1, 1) == 1 &&
+                shift_task_urgency(3) == SHIFT_URG_URGENT &&
+                shift_report_minute(3) == 60 &&
+                strcmp(shift_report_place(3), "ASUNTO 7") == 0 &&
+                strcmp(shift_report_line(3, 0),
+                       "PATTERIT OVAT AIVAN KYLMIA.") == 0 &&
+                strcmp(shift_report_line(3, 1),
+                       "LAMMINTAA EI TUNNU TULEVAN.") == 0 &&
+                strcmp(shift_pro_name(3), "AUTOMAATIOASENTAJA") == 0 &&
+                shift_pro_base_price(3) == 200 &&
+                shift_pro_work_minutes(3) == 90 &&
+                shift_pro_price_now(3) == 250 &&
+                strcmp(shift_log_option_text(3, 0),
+                       "MENOVEDEN LAMPOTILA-ANTURI NAYTTAA 60 C.") == 0 &&
+                strcmp(shift_log_option_text(3, 1),
+                       "AUTOMAATIO NAYTTAA MENOVETTA 60 C, MITTARI 22 C. ANTURI VIALLINEN. TILAA AUTOMAATIOASENTAJA.") == 0 &&
+                shift_log_option_good(3, 0) == 0 &&
+                shift_log_option_good(3, 1) == 1;
+    sensor_note = 0;
+    for (i = 0; i < shift_note_count(); ++i) {
+        if (strcmp(shift_note_text(i),
+                   "PALUUVEDEN LAMPOTILA-ANTURI NAYTTAA 25 C.") == 0)
+            ++sensor_note;
+        if (strcmp(shift_note_text(i),
+                   "MENOVEDEN LAMPOTILA-ANTURI NAYTTAA 60 C.") == 0)
+            ++sensor_note;
+        if (strcmp(shift_note_text(i),
+                   "ULKOLAMPOTILA-ANTURI NAYTTAA LIIAN KYLMAA.") == 0)
+            ++sensor_note;
+        if (strcmp(shift_note_text(i),
+                   "KAYTTOVEDEN LAMPOTILA-ANTURI NAYTTAA LIIAN KYLMAA.") == 0)
+            ++sensor_note;
+    }
+    nights_ok = nights_ok && sensor_note == 4;
+
+    /* Save and load all three sensor modes on night 3. */
+    nights_ok = nights_ok && save_game() == 1 && save_valid() == 1 &&
+                save_night() == 3 &&
+                test_file_has("NIGHT 3\n") &&
+                test_file_has("HEAT 0 1 0 0 2 2 2 2 0\n");
+    shift_init();
+    heating_init();
+    nights_ok = nights_ok && save_load() == 1 && shift_night() == 3 &&
+                heating_supply_sensor_mode() == 2 &&
+                heating_return_sensor_mode() == 2 &&
+                heating_outdoor_sensor_mode() == 2 &&
+                heating_dhw_sensor_mode() == 2 &&
+                heating_pump_noise() == 1 && heating_pump_running() == 1;
+    save_clear();
+
+    /* Night 3: all six tasks handled; campaign totals reach 18/18. */
+    shift_advance_minutes(120);
+    for (i = 0; i < 6; ++i)
+        shift_ack_report(i);
+    heating_open_radiator_valve();          /* slot 0 DONE */
+    for (i = 1; i < 6; ++i)
+        shift_log_task(i, 1);               /* +15 -> elapsed 135 */
+    for (i = 1; i < 6; ++i) {
+        order_try = shift_order_do(i);
+        nights_ok = nights_ok && order_try == 1;
+    }
+    nights_ok = nights_ok && shift_budget_spent() == 850 &&
+                shift_budget_left() == 550;
+    shift_advance_minutes(210);             /* elapsed 345; pump finishes 345 */
+    for (i = 1; i < 6; ++i) {
+        nights_ok = nights_ok && shift_order_state(i) == SHIFT_ORDER_DONE &&
+                    shift_task_status(i) == SHIFT_TASK_PRO;
+        shift_ack_pro_event(i);
+    }
+    nights_ok = nights_ok && shift_task_status(0) == SHIFT_TASK_DONE &&
+                heating_return_sensor_mode() == 0 &&
+                heating_supply_sensor_fault() == 0 &&
+                heating_outdoor_sensor_mode() == 0 &&
+                heating_dhw_sensor_mode() == 0 &&
+                heating_pump_running() == 1 && heating_pump_noise() == 0 &&
+                heating_supply_temp() == 42 && heating_return_temp() == 38 &&
+                heating_radiator_valve_open() == 1 &&
+                shift_handled_total() == 12;
+    shift_finish_night();
+    nights_ok = nights_ok && shift_handled_total() == 18 &&
+                shift_spent_total() == 2450 && shift_budget_left() == 550 &&
+                shift_is_last_night() == 1 &&
+                strcmp(shift_campaign_grade_text(),
+                       "KOLME YOTA HOIDETTU ERINOMAISESTI.") == 0;
+    shift_finish_night();
+    night_try = shift_next_night();
+    nights_ok = nights_ok && night_try == 0 && shift_night() == 3 &&
+                shift_handled_total() == 18 && shift_spent_total() == 2450;
+
+    /* U1-U8 standalone heating checks. */
+    heating_init();
+    heating_set_valve_stuck(1);
+    nights_ok = nights_ok && heating_valve_stuck() == 1 &&
+                heating_auto_supply_target() == 42 &&
+                heating_auto_supply_temp() == 22 &&
+                heating_supply_temp() == 22 && heating_return_temp() == 22 &&
+                heating_valve_position() == 0 &&
+                heating_energy_power_kw() == 0 &&
+                heating_primary_flow_dl_h() == 0 &&
+                heating_pump_running() == 1 &&
+                heating_pressure_dbar() == 14;
+    heating_set_valve_stuck(0);
+    nights_ok = nights_ok && heating_supply_temp() == 42 &&
+                heating_return_temp() == 38 &&
+                heating_valve_position() == 9;
+
+    heating_init();
+    heating_set_return_sensor_fault(1);
+    heating_open_radiator_valve();
+    nights_ok = nights_ok && heating_return_sensor_fault() == 1 &&
+                heating_auto_return_temp() == 45 &&
+                heating_auto_supply_target() == 35 &&
+                heating_auto_supply_temp() == 35 &&
+                heating_supply_temp() == 35 && heating_return_temp() == 31 &&
+                heating_valve_position() == 15 &&
+                heating_auto_valve_position() == 15 &&
+                heating_energy_power_kw() == 50 &&
+                heating_primary_flow_dl_h() == 11 &&
+                heating_radiator_temp() == 33;
+    heating_set_return_sensor_fault(0);
+    nights_ok = nights_ok && heating_return_sensor_fault() == 0 &&
+                heating_auto_return_temp() == 38 &&
+                heating_auto_supply_target() == 42 &&
+                heating_supply_temp() == 42 && heating_return_temp() == 38;
+
+    heating_init();
+    heating_set_outdoor_sensor_mode(2);
+    nights_ok = nights_ok && heating_outdoor_sensor_fault() == 1 &&
+                heating_outdoor_sensor_mode() == 2 &&
+                heating_auto_outdoor_temp() == -25 &&
+                heating_auto_supply_target() == 58 &&
+                heating_auto_supply_temp() == 58 &&
+                heating_supply_temp() == 58 && heating_return_temp() == 54 &&
+                heating_valve_position() == 9 &&
+                heating_energy_power_kw() == 50 &&
+                heating_primary_flow_dl_h() == 11;
+    heating_open_radiator_valve();
+    nights_ok = nights_ok && heating_radiator_temp() == 56;
+    heating_set_outdoor_sensor_mode(1);
+    nights_ok = nights_ok && heating_auto_outdoor_temp() == 10 &&
+                heating_auto_supply_target() == 30 &&
+                heating_supply_temp() == 30;
+
+    heating_init();
+    heating_set_dhw_sensor_mode(2);
+    nights_ok = nights_ok && heating_dhw_sensor_fault() == 1 &&
+                heating_dhw_sensor_mode() == 2 &&
+                heating_auto_dhw_temp() == 22 && heating_dhw_temp() == 75 &&
+                heating_dhw_target_temp() == 58 &&
+                heating_supply_temp() == 42 && heating_return_temp() == 38;
+    heating_set_dhw_sensor_mode(0);
+    nights_ok = nights_ok && heating_dhw_temp() == 58 &&
+                heating_auto_dhw_temp() == 58;
+    heating_set_dhw_sensor_mode(1);
+    nights_ok = nights_ok &&                 heating_auto_dhw_temp() == 58 &&
+                heating_dhw_temp() == 22;
+
+    /* U5 pump stopped: no circulation or heat; restart returns it. */
+    heating_init();
+    heating_set_pump_stopped(1);
+    nights_ok = nights_ok && heating_pump_running() == 0 &&
+                heating_pump_noise() == 0 &&
+                heating_auto_supply_target() == 42 &&
+                heating_supply_temp() == 22 && heating_return_temp() == 22 &&
+                heating_energy_power_kw() == 0 &&
+                heating_primary_flow_dl_h() == 0 &&
+                heating_pump_temp() == 22 &&
+                heating_network_radiator_temp() == 22 &&
+                heating_restart_pump() == 1 &&
+                heating_pump_running() == 1 &&
+                heating_supply_temp() == 42 && heating_return_temp() == 38 &&
+                heating_restart_pump() == 0;
+
+    /* U6 return sensor stuck at 25 C raises the target to 55 C. */
+    heating_init();
+    heating_set_return_sensor_mode(2);
+    heating_open_radiator_valve();
+    nights_ok = nights_ok && heating_return_sensor_fault() == 1 &&
+                heating_return_sensor_mode() == 2 &&
+                heating_auto_return_temp() == 25 &&
+                heating_auto_supply_target() == 55 &&
+                heating_auto_supply_temp() == 55 &&
+                heating_supply_temp() == 55 && heating_return_temp() == 51 &&
+                heating_valve_position() == 9 &&
+                heating_auto_valve_position() == 9 &&
+                heating_energy_power_kw() == 50 &&
+                heating_primary_flow_dl_h() == 11 &&
+                heating_radiator_temp() == 53;
+    heating_set_return_sensor_mode(0);
+    nights_ok = nights_ok && heating_auto_return_temp() == 38 &&
+                heating_auto_supply_target() == 42 &&
+                heating_supply_temp() == 42 && heating_return_temp() == 38;
+
+    /* U7 hot water sensor stuck at 45 C: real water is 75 C. */
+    heating_init();
+    heating_set_dhw_sensor_mode(3);
+    nights_ok = nights_ok && heating_dhw_sensor_fault() == 1 &&
+                heating_dhw_sensor_mode() == 3 &&
+                heating_auto_dhw_temp() == 45 && heating_dhw_temp() == 75 &&
+                heating_dhw_target_temp() == 58 &&
+                heating_supply_temp() == 42 && heating_return_temp() == 38;
+    heating_set_dhw_sensor_mode(0);
+    nights_ok = nights_ok && heating_auto_dhw_temp() == 58 &&
+                heating_dhw_temp() == 58;
+
+    /* U8 supply sensor stuck at 60 C: the automation closes the valve
+       and real supply falls to 22 C while the display shows 60 C. */
+    heating_init();
+    heating_set_supply_sensor_mode(2);
+    nights_ok = nights_ok && heating_supply_sensor_fault() == 1 &&
+                heating_supply_sensor_mode() == 2 &&
+                heating_auto_supply_temp() == 60 &&
+                heating_auto_supply_target() == 42 &&
+                heating_supply_temp() == 22 && heating_return_temp() == 22 &&
+                heating_valve_position() == 0 &&
+                heating_energy_power_kw() == 0 &&
+                heating_primary_flow_dl_h() == 0 &&
+                heating_pump_running() == 1;
+    heating_set_supply_sensor_mode(0);
+    nights_ok = nights_ok && heating_auto_supply_temp() == 42 &&
+                heating_supply_temp() == 42 && heating_return_temp() == 38;
+
+    save_clear();
     save_set_file("HUOLTO.SAV");
     shift_init();
     heating_init();
@@ -2253,6 +3101,7 @@ static void run_test(void)
            sensor2_ok, task56_ok);
     printf("TEST fast=%d (want 1)\n", fast_ok);
     printf("TEST save=%d (want 1)\n", save_ok);
+    printf("TEST nights=%d (want 1)\n", nights_ok);
     if (x_wall == 520 && y_wall == 328 && y_block == 72 &&
         front == 0 && picked1 == 1 && count1 == 1 &&
         picked2 == 0 && count2 == 1 && thermo_ok && measure_ok &&
@@ -2266,7 +3115,7 @@ static void run_test(void)
         reports_ok && pro_price_ok && pro_order_ok && pro_done_ok &&
         pro_cancel_ok && pro_budget_ok && pro_pump_ok && pro_rad_ok &&
         pro_note_ok && sensor_ok && pipes_ok && task4_ok &&
-        sensor2_ok && task56_ok && fast_ok && save_ok)
+        sensor2_ok && task56_ok && fast_ok && save_ok && nights_ok)
         printf("TEST OK\n");
     else
         printf("TEST FAIL\n");
@@ -2274,6 +3123,8 @@ static void run_test(void)
 
 static void run_shots(void)
 {
+    int i;
+
     video_set_mode(0x12);
     shift_init();
     map_set_room(ROOM_HEAT);
@@ -2536,7 +3387,7 @@ static void run_shots(void)
 
     /* 0.16.0: start menu with a save (JATKA PELIA visible) and the
        Esc menu with TALLENNA PELI and the saved message. */
-    draw_start_menu(1, 1);
+    draw_start_menu(1, 1, 1);
     video_save_raw("SHOT44.RAW");
 
     map_set_room(ROOM_HEAT);
@@ -2546,6 +3397,131 @@ static void run_shots(void)
     draw_menu(1, "PELI TALLENNETTU.");
     video_save_raw("SHOT45.RAW");
 
+    /* 0.17.0: night 2 task list and log view with carried tasks. */
+    shift_init();
+    shift_advance_minutes(120);
+    for (i = 0; i < 6; ++i)
+        shift_ack_report(i);
+    heating_open_radiator_valve();  /* slot 0 fixed */
+    shift_log_task(1, 1);           /* slot 1 HANDED, carries */
+    shift_log_task(2, 0);           /* slot 2 LOGGED, carries */
+    shift_log_task(5, 1);
+    shift_order_do(5);              /* slot 5 PRO at 232 */
+    shift_advance_minutes(105);
+    shift_ack_pro_event(5);
+    shift_finish_night();
+    shift_next_night();
+    map_set_room(ROOM_HEAT);
+    player_init(2, 2);
+    player_set_dir(DIR_DOWN);
+    draw_room();
+    draw_tasks_panel();
+    video_save_raw("SHOT46.RAW");
+    log_view_draw(0, 0, 1);
+    video_save_raw("SHOT47.RAW");
+
+    /* U1: stuck control valve. */
+    heating_init();
+    heating_set_valve_stuck(1);
+    meter_view_draw();
+    video_save_raw("SHOT48.RAW");
+
+    /* U2: return sensor stuck at 45 C, real return 31 C. */
+    heating_init();
+    heating_set_return_sensor_fault(1);
+    heating_open_radiator_valve();
+    meter_view_draw();
+    video_save_raw("SHOT49.RAW");
+
+    /* U3: outdoor sensor stuck at -25 C. */
+    heating_init();
+    heating_set_outdoor_sensor_mode(2);
+    meter_view_draw();
+    video_save_raw("SHOT50.RAW");
+
+    /* U4: hot water sensor shows 22 C, real water 75 C. */
+    heating_init();
+    heating_set_dhw_sensor_mode(2);
+    meter_view_draw();
+    video_save_raw("SHOT51.RAW");
+
+    /* Final campaign summary after three nights. */
+    shift_init();
+    shift_advance_minutes(120);
+    for (i = 0; i < 6; ++i)
+        shift_ack_report(i);
+    for (i = 1; i < 6; ++i)
+        shift_log_task(i, 1);
+    heating_open_radiator_valve();
+    shift_finish_night();
+    shift_next_night();
+    shift_ack_report(0);
+    shift_log_task(0, 1);
+    shift_order_do(0);
+    shift_advance_minutes(123);
+    shift_ack_pro_event(0);
+    shift_finish_night();
+    shift_next_night();
+    shift_ack_report(0);
+    shift_log_task(0, 1);
+    shift_order_do(0);
+    shift_advance_minutes(123);
+    shift_ack_pro_event(0);
+    shift_finish_night();
+    final_view_draw();
+    video_save_raw("SHOT52.RAW");
+
+    /* Night 2 fresh template 6 7 10 3 4 12 (U1, U2, U5, U7). It is
+       reached by fixing all six tasks on night 1. */
+    shift_init();
+    shift_advance_minutes(120);
+    for (i = 0; i < 6; ++i)
+        shift_ack_report(i);
+    heating_open_radiator_valve();
+    for (i = 1; i < 6; ++i) {
+        shift_log_task(i, 1);
+        shift_order_do(i);
+    }
+    shift_advance_minutes(210);
+    for (i = 1; i < 6; ++i)
+        shift_ack_pro_event(i);
+    shift_finish_night();
+    shift_next_night();
+    shift_advance_minutes(120);
+    for (i = 0; i < 6; ++i)
+        shift_ack_report(i);
+    map_set_room(ROOM_HEAT);
+    player_init(2, 2);
+    player_set_dir(DIR_DOWN);
+    draw_room();
+    draw_tasks_panel();
+    video_save_raw("SHOT53.RAW");
+
+    /* U5: pump stopped. */
+    heating_init();
+    heating_set_pump_stopped(1);
+    meter_view_draw();
+    video_save_raw("SHOT54.RAW");
+
+    /* U6: return sensor stuck at 25 C. */
+    heating_init();
+    heating_set_return_sensor_mode(2);
+    heating_open_radiator_valve();
+    meter_view_draw();
+    video_save_raw("SHOT55.RAW");
+
+    /* U7: hot water sensor shows 45 C, real water 75 C. */
+    heating_init();
+    heating_set_dhw_sensor_mode(3);
+    meter_view_draw();
+    video_save_raw("SHOT56.RAW");
+
+    /* U8: supply sensor shows 60 C, real supply 22 C. */
+    heating_init();
+    heating_set_supply_sensor_mode(2);
+    meter_view_draw();
+    video_save_raw("SHOT57.RAW");
+
     map_set_room(ROOM_HEAT);
     video_set_mode(0x03);
     printf("SHOTS OK\n");
@@ -2554,6 +3530,7 @@ static void run_shots(void)
 int main(int argc, char *argv[])
 {
     int key, old_x, old_y;
+    int script_mode = 0;
     int running = 1;
     int pending = 0;
     int move_dx = 0, move_dy = 0;
@@ -2569,6 +3546,13 @@ int main(int argc, char *argv[])
         run_shots();
         return 0;
     }
+    if (argc > 2 && strcmp(argv[1], "play") == 0) {
+        if (!script_start(argv[2])) {
+            printf("HUOLTO.EXE %s - playtest: script error\n", GAME_VERSION);
+            return 2;
+        }
+        script_mode = 1;
+    }
 
     video_set_mode(0x12);
     input_init();
@@ -2576,19 +3560,34 @@ int main(int argc, char *argv[])
     if (!start_session()) {
         audio_shutdown();
         video_set_mode(0x03);
+        if (script_mode) {
+            script_stop();
+            printf("HUOLTO.EXE %s - playtest %s\n", GAME_VERSION,
+                   script_passed() ? "OK" : "FAIL");
+            return script_passed() ? 0 : 1;
+        }
         return 0;
     }
     draw_room();
 
     while (running) {
+        if (script_mode && script_finished())
+            break;
         video_wait_vsync();
         audio_refresh();
-        shift_tick();
+        if (!script_mode)
+            shift_tick();
         if (shift_is_over()) {
-            audio_shutdown();
-            summary_view_show();
-            save_clear();
-            break;
+            if (!night_end_flow()) {
+                running = 0;
+                break;
+            }
+            pending = 0;
+            move_dx = 0;
+            move_dy = 0;
+            move_fast = 0;
+            draw_room();
+            continue;
         }
         if (check_reports())
             draw_room();
@@ -2700,6 +3699,12 @@ int main(int argc, char *argv[])
 
     audio_shutdown();
     video_set_mode(0x03);
+    if (script_mode) {
+        script_stop();
+        printf("HUOLTO.EXE %s - playtest %s\n", GAME_VERSION,
+               script_passed() ? "OK" : "FAIL");
+        return script_passed() ? 0 : 1;
+    }
     printf("HUOLTO.EXE %s - peli paattyi. x=%d y=%d\n",
            GAME_VERSION, player_x(), player_y());
     return 0;

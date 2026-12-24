@@ -1,15 +1,14 @@
-# Tallennus ja useampi yö – suunnitelma
+# Tallennus ja useampi yö – suunnitelma ja toteutus
 
 Tila: 0.16.0 (tallennus ja lataus) toteutettu 2026-12-23; 0.17.0
-(useampi yö) suunniteltu. Käyttäjän valinnat kirjattu 2026-12-23.
-Versio 0.15.0 käytettiin koko talon rakentamiseen (piha, porrashuoneet,
-asunnot ja kellaritilat), joten tallennus ja useampi yö siirrettiin
-versioihin 0.16.0 ja 0.17.0. Öiden 2–3 uusien vikojen ehdotus (ks.
-Uudet viat öille 2 ja 3) odottaa käyttäjän vahvistusta ennen
-0.17.0:n toteutusta. U2–U4:n lämpötekniikka (paluuveden anturi,
-ulkoanturi -25 C ja käyttövesianturi 22 C / vesi 75 C) sekä
-HEAT-rivin anturitilat 0/1/2 on jo valmisteltu 0.16.0:ssa, koska
-tallennusmuoto tarvitsee ne.
+(useampi yö) toteutettu 2026-12-23 agentin itsenäisellä
+päätöksellä. Käyttäjä pyysi 2026-12-23 lisää uusia vikoja uusille
+öille, joten öiden 2 ja 3 mallipohjia laajennettiin: kummallakin
+yöllä on nyt neljä uutta vikaa ja kaksi vanhaa vikaa, yhteensä
+kahdeksan uutta vikatyppiä (U1–U8). Toteutuksen kuvaus ja tulokset
+ovat jäljempänä. Versio 0.15.0 käytettiin koko talon rakentamiseen
+(piha, porrashuoneet, asunnot ja kellaritilat), joten tallennus ja
+useampi yö siirrettiin versioihin 0.16.0 ja 0.17.0.
 
 Lähtökohta: [Jatkokehitys](jatkokehitys.md) kohta 2 ja PROJEKTI.md.
 Pelin tavoite on selvitä useampi yö, mutta nyt pelissä on yksi yövuoro
@@ -23,9 +22,10 @@ seuraavalle vuorolle, huoltobudjetti ja työkalut tukevat valmiiksi
   mihin edellinen yö jäi.
 - Tallennus: yksi tallennuspaikka, tiedosto `HUOLTO.SAV` pelin
   kansiossa (DOSin nykyinen hakemisto). Ei useita tallennuspaikkoja.
-- Öille 2 ja 3 lisätään neljä uutta vikaa (U1–U4, ks. jäljempää).
-  Muita uusia vikoja (esimerkiksi johdotus- ja paineanturiviat) ei
-  lisätä tässä vaiheessa. Väsymystä (kuntoa) ei lisätä.
+- Öille 2 ja 3 lisätään kahdeksan uutta vikaa (U1–U8, neljä
+  kummallekin yölle; ks. jäljempää). Muita uusia vikoja (esimerkiksi
+  johdotus- ja paineanturiviat) ei lisätä tässä vaiheessa.
+  Väsymystä (kuntoa) ei lisätä.
 - Peli ei huijaa eikä käytä satunnaislukuja. Tallennus sisältää vain
   pelin tilan.
 - Rikkinäinen tai vanhentunut tallennus ei saa kaataa peliä eikä
@@ -42,9 +42,10 @@ Käyttäjä valitsi seuraavat:
 - **Tallennus:** automaattinen tallennus jokaisen yön alussa ja
   erillinen TALLENNA PELI Esc-valikossa. Yksi tallennus
   (HUOLTO.SAV).
-- **Yöt 2 ja 3:** uusia vikoja. Ehdotus: kaksi uutta vikaa kummallekin
-  yölle, yhteensä neljä uutta vikatyppiä (U1–U4, ks. jäljempää).
-  Ehdotus odottaa käyttäjän vahvistusta ennen toteutusta.
+- **Yöt 2 ja 3:** uusia vikoja. Alun ehdotus oli kaksi uutta vikaa
+  kummallekin yölle (U1–U4). Agentti päätti 2026-12-23 käyttäjän
+  "lisää vikoja uusia vikoja uusille öille" -pyynnön perusteella
+  nostaa määrän neljään uuteen vikaan kummallekin yölle (U1–U8).
 - **Väsymys:** pelaajan väsymys (kunto) jätetään pois.
 
 ## Vaihe 0.16.0: tallennus ja lataus (toteutettu 2026-12-23)
@@ -67,7 +68,7 @@ Käyttäjä valitsi seuraavat:
 | Moduuli | Tila |
 | --- | --- |
 | shift.c | yönumero, tehtäväpaikkojen vikatyypit, kulunut aika, pumpun seuraava pysähdys, kuuden tehtävän kirjaukset, kuittaukset, tilaukset ja ajat, budjetit, kokonaisluvut ja siirretyt tehtävät |
-| heating.c | vikakytkimet (pumppu seis, pumpun kolina, painevika, säätöventtiili jumissa, menoanturivika, paluuveden anturivika), ulko- ja käyttövesianturin tilat (0/1/2) ja patteriventtiilin tila |
+| heating.c | vikakytkimet (pumppu seis, pumpun kolina, painevika, säätöventtiili jumissa), menoanturin tila (0/1/2), paluuveden anturin tila (0/1/2), ulkoanturin tila (0/1/2), käyttövesianturin tila (0/1/2/3) ja patteriventtiilin tila |
 | world.c | työkalukärryn käyttö ja inventaario (lämpömittari) |
 | map.c / player.c | huone, hahmon x, y ja suunta |
 
@@ -105,21 +106,28 @@ END
 ```
 
 - `DEFS <d0> <d1> <d2> <d3> <d4> <d5>`: tehtäväpaikkojen vikatyypit
-  (0–9, kaikki eri). Vikatyypit: 0 patteriventtiili, 1 verkon paine,
-  2 pumppu, 3 menoanturi 45 C, 4 ulkoanturi +10 C, 5 käyttövesianturi
-  58 C, 6 säätöventtiili jumissa, 7 paluuveden anturi 45 C, 8
-  ulkoanturi -25 C ja 9 käyttövesianturi 22 C. Yöllä 1 `DEFS 0 1 2 3
-  4 5`. Siirretty paikka säilyttää vikatyypin, joten rivi tarvitaan
-  myös kesken kampanjan tallennettaessa.
+  (0–13, kaikki eri). Vikatyypit: 0 patteriventtiili (asunto 12),
+  1 verkon paine, 2 pumpun kolina, 3 menoanturi 45 C, 4 ulkoanturi
+  +10 C, 5 käyttövesianturi 58 C, 6 säätöventtiili jumissa (U1),
+  7 paluuveden anturi 45 C (U2), 8 ulkoanturi -25 C (U3), 9
+  käyttövesianturi 22 C / vesi 75 C (U4), 10 pumppu pysähtynyt
+  (U5), 11 paluuveden anturi 25 C (U6), 12 käyttövesianturi 45 C /
+  vesi 75 C (U7) ja 13 menoanturi 60 C (U8). Yöllä 1 `DEFS 0 1 2 3
+  4 5`, tuore yö 2 `6 7 10 3 4 12` ja tuore yö 3 `0 11 2 13 8 9`.
+  Siirretty paikka säilyttää vikatyypin, joten rivi tarvitaan myös
+  kesken kampanjan tallennettaessa.
 - `TASK i <log_opt> <report_acked> <order_state> <order_arrive>
   <order_finish> <order_price> <pro_event_pending> <carried>`.
   Kuusi riviä (i = 0..5).
 - `HEAT <pump_stopped> <pump_noise_fault> <pressure_fault>
   <valve_stuck> <supply_sensor_fault> <return_sensor_fault>
   <outdoor_sensor_mode> <dhw_sensor_mode> <radiator_valve_open>`.
-  Anturitilat: `outdoor_sensor_mode` 0 = ehjä, 1 = jumissa +10 C,
-  2 = jumissa -25 C; `dhw_sensor_mode` 0 = ehjä, 1 = jumissa 58 C
-  (vesi kylmää), 2 = jumissa 22 C (vesi liian kuumaa).
+  Anturitilat: `supply_sensor_fault` 0 = ehjä, 1 = jumissa 45 C,
+  2 = jumissa 60 C; `return_sensor_fault` 0 = ehjä, 1 = jumissa
+  45 C, 2 = jumissa 25 C; `outdoor_sensor_mode` 0 = ehjä, 1 = jumissa
+  +10 C, 2 = jumissa -25 C; `dhw_sensor_mode` 0 = ehjä, 1 = jumissa
+  58 C (vesi kylmää), 2 = jumissa 22 C (vesi liian kuumaa), 3 =
+  jumissa 45 C (vesi liian kuumaa).
 - `WORLD <cart_used> <has_thermometer>`.
 - `PLAYER <room> <x> <y> <dir>`.
 - Versio 1 sisältää jo kaikki 0.17.0:n kentät. Versiossa 0.16.0
@@ -130,12 +138,14 @@ END
 - Tarkistukset: otsikko ja versio, `END`-rivi ja arvot sallituilla
   väleillä. `NIGHT` 1–3 (eli 1–`SHIFT_NIGHTS`), `ELAPSED` 0–479,
   `PUMP_STOP` 0–30000, budjetit 0–100000, `HANDLED_TOTAL` 0–18 ja
-  `DEFS`-rivillä kuusi vikakoodia 0–9 (kaikki eri).
+  `DEFS`-rivillä kuusi vikakoodia 0–13 (kaikki eri).
   Tehtävä­rivillä `log_opt` -1/0/1,
   `report_acked`/`pro_event_pending`/`carried` 0/1, `order_state`
   0–2, `order_arrive`/`order_finish` -1–30000 ja `order_price`
-  0–1000. `HEAT`-rivillä kytkimet 0/1 ja anturitilat 0–2,
-  `WORLD`-arvot 0/1, `PLAYER`-huone 0–23 (`ROOM_COUNT`),
+  0–1000. `HEAT`-rivillä pumppu-, kolina-, paine- ja venttiilikytkimet
+  0/1, menoanturi ja paluuvesianturi 0–2, ulkoanturi 0–2 ja
+  käyttövesianturi 0–3, `WORLD`-arvot 0/1, `PLAYER`-huone 0–23
+  (`ROOM_COUNT`),
   hahmon koordinaatit kartan sisällä ja hahmo kokonaan lattialla.
   Tuntematon rivi, puuttuva kenttä tai väärä arvo hylkää tiedoston.
   Tarkistus tehdään väliaikaiseen rakenteeseen; moduulien tila
@@ -232,8 +242,8 @@ Tilannekuvat moduuleihin:
 - Kolme yötä samassa talossa: `YO 1/3`, `YO 2/3` ja `YO 3/3`.
   Yömäärä on vakio `SHIFT_NIGHTS` (3).
 - Jokainen yö on kello 22:00–06:00 ja sisältää kuusi tehtävää.
-- Yö 1 on nykyinen kuusi tehtävää. Öillä 2 ja 3 on kummallakin kaksi
-  uutta vikaa ja neljä nykyistä vikaa (ks. jäljempää).
+- Yö 1 on nykyinen kuusi tehtävää. Öillä 2 ja 3 on kummallakin
+  neljä uutta vikaa ja kaksi nykyistä vikaa (ks. jäljempää).
 - Yönvaihto tapahtuu vasta, kun pelaaja kuittaa yhteenvedon
   Enterillä. Esc yhteenvedossa lopettaa pelin DOSiin.
 
@@ -241,7 +251,7 @@ Tilannekuvat moduuleihin:
 
 - Kuusi tehtäväpaikkaa (0–5). Jokaisessa paikassa on yksi vikatyyppi
   ja yksi tehtävä.
-- Jokaisella vikatyypillä (0–9) on oma määritys: otsikko ilman
+- Jokaisella vikatyypillä (0–13) on oma määritys: otsikko ilman
   numeroa, ilmoitusaika (minuutteja klo 22:00:sta), kiireellisyys,
   ilmoituspaikka, kaksi asukkaan riviä, ammattilainen, perushinta,
   työaika, kaksi valmistumistekstiä, kaksi kirjausvaihtoehtoa (lyhyt
@@ -254,29 +264,37 @@ Tilannekuvat moduuleihin:
 | Paikka | Yö 1 | Yö 2 | Yö 3 |
 | --- | --- | --- | --- |
 | 0 | 0 Patteriventtiili kiinni | 6 Säätöventtiili jumissa (U1) | 0 Patteriventtiili kiinni |
-| 1 | 1 Verkon paine alhaalla | 1 Verkon paine alhaalla | 1 Verkon paine alhaalla |
-| 2 | 2 Pumppu pitää kolinaa | 2 Pumppu pitää kolinaa | 2 Pumppu pitää kolinaa |
-| 3 | 3 Menoanturi 45 C | 3 Menoanturi 45 C | 3 Menoanturi 45 C |
+| 1 | 1 Verkon paine alhaalla | 7 Paluuveden anturi 45 C (U2) | 11 Paluuveden anturi 25 C (U6) |
+| 2 | 2 Pumppu pitää kolinaa | 10 Pumppu pysähtynyt (U5) | 2 Pumppu pitää kolinaa |
+| 3 | 3 Menoanturi 45 C | 3 Menoanturi 45 C | 13 Menoanturi 60 C (U8) |
 | 4 | 4 Ulkoanturi +10 C | 4 Ulkoanturi +10 C | 8 Ulkoanturi -25 C (U3) |
-| 5 | 5 Käyttövesianturi 58 C | 7 Paluuveden anturi 45 C (U2) | 9 Käyttövesianturi 22 C (U4) |
+| 5 | 5 Käyttövesianturi 58 C | 12 Käyttövesianturi 45 C (U7) | 9 Käyttövesianturi 22 C (U4) |
 
 - Tehtäväpaikka säilyy yönvaihdossa. Siirtynyt paikka säilyttää
   edellisen yön vikatyypin ja tehtävän; vapaa paikka saa uuden yön
-  mallipohjan vikatyypin. Koska samat vikatyypit ovat samoissa
-  paikoissa (paikat 1–3) ja uudet viat ovat eri vikoja kuin edellisen
-  yön paikan vika (paikat 0, 4 ja 5), vikoja ei tule tuplana.
+  mallipohjan vikatyypin. Jokainen laite pysyy aina omassa
+  paikassaan: menoanturi paikassa 3, ulkoanturi paikassa 4,
+  käyttövesianturi paikassa 5, pumppu paikassa 2, paluuveden anturi
+  paikassa 1 (uusi laite) ja säätöventtiili paikassa 0 (uusi laite).
+  Siksi siirretty vanha vika ja muualle tuleva uusi vika eivät voi
+  osua samaan anturiin, pumppuun tai venttiiliin.
+- U2:n ilmoitusaika on 22:30 (minuutti 30), jotta ilmoitusajat ovat
+  paikkajärjestyksessä: yö 2 klo 22:00, 22:30, 22:45, 23:00, 23:30
+  ja 00:00; yö 3 klo 22:00, 22:20, 22:30, 23:00, 23:30 ja 00:00.
 - Tehtävälistat, huoltokirja ja tilausnäkymä käyttävät paikan
   määritystä indeksin sijaan: esimerkiksi patteriventtiilin valmis-tila
   ja lyhyen kirjauksen salliminen tunnistetaan vikatyypistä 0, ei
   paikasta 0.
-- Yön 2 perushinnat: 150 + 190 + 250 + 160 + 140 + 110 = 1000 €.
-  Yön 3 perushinnat: 150 + 190 + 250 + 160 + 140 + 110 = 1000 €.
+- Yön 2 perushinnat (U1, U2, U5, vanha menoanturi, vanha ulkoanturi,
+  U7): 150 + 110 + 250 + 160 + 140 + 190 = 1000 €.
+  Yön 3 perushinnat (vanha patteriventtiili, U6, vanha pumppu, U8,
+  U3, U4): 150 + 150 + 250 + 200 + 140 + 110 = 1000 €.
 
-### Uudet viat öille 2 ja 3 (ehdotus)
+### Uudet viat öille 2 ja 3 (toteutettu)
 
-Kaksi uutta vikaa kummallekin yölle, yhteensä neljä uutta vikatyppiä
-(U1–U4). Tarkat luvut on laskettu nykyisellä kokonaislukusimulaatiolla
-ja varmistetaan testeillä.
+Neljä uutta vikaa kummallekin yölle, yhteensä kahdeksan uutta
+vikatyyppiä (U1–U8). Tarkat luvut on laskettu nykyisellä
+kokonaislukusimulaatiolla ja varmistettu testeillä.
 
 #### U1: Säätöventtiili jumissa (vikatyyppi 6, yö 2, paikka 0)
 
@@ -301,7 +319,7 @@ ja varmistetaan testeillä.
 - Toteutus: käyttää olemassa olevaa `heating_set_valve_stuck(1/0)`
   -kytkintä.
 
-#### U2: Paluuveden lämpötila-anturi jumissa 45 C (vikatyyppi 7, yö 2, paikka 5)
+#### U2: Paluuveden lämpötila-anturi jumissa 45 C (vikatyyppi 7, yö 2, paikka 1)
 
 - Vika: paluuveden anturi näyttää 45 C. Automaatio pitää paluuvettä
   liian kuumana ja rajoittaa menoveden tavoitetta: säätökäyrän
@@ -313,9 +331,9 @@ ja varmistetaan testeillä.
   (suurempi kuin mitattu meno), VENTTIILI 15 %. Analoginen paluumittari
   ja kiekkomittari 31 C, kosketusmittari putket 35/31 C. Ristiriita:
   sama paluuvesi on automaatiolla 45 C ja mittarilla 31 C.
-- Ilmoitus: klo 00:00, ASUNTO 2, NORMAALI: "PATTERIT OVAT VAIN
+- Ilmoitus: klo 22:30, ASUNTO 2, NORMAALI: "PATTERIT OVAT VAIN
   HAALEITA." / "LAMPINTA VETTA TULEE KYLLA."
-- Tehtävä: "PATTERIT OVAT HAALEITA (ASUNTO 2)" (paikan numero 6).
+- Tehtävä: "PATTERIT OVAT HAALEITA (ASUNTO 2)" (paikan numero 2).
 - Ammattilainen: AUTOMAATIOASENTAJA, 110 €, 45 min.
 - Kirjaus: lyhyt "PALUUVEDEN LAMPOTILA-ANTURI NAYTTAA 45 C." (ei
   kelpaa); tarkka "AUTOMAATIO NAYTTAA PALUUVETTA 45 C, MITTARI 31 C.
@@ -388,18 +406,123 @@ ja varmistetaan testeillä.
   vesi 75 C). Vanha `heating_set_dhw_sensor_fault(on)` asettaa tilan
   1/0. `heating_dhw_sensor_fault()` palauttaa 1 myös tilassa 2.
 
+#### U5: Kiertovesipumppu pysähtynyt (vikatyyppi 10, yö 2, paikka 2)
+
+- Vika: kiertovesipumppu on pysähtynyt itse eikä käy. Vika on
+  erillinen pumpun kolinaviasta (tyyppi 2): ääntä ei kuulu ja pumppu
+  ei käynnisty itsestään.
+- Havainnot: automaatio TAVOITE 42 C, MENOVESI 22 C, PALUUVESI 22 C,
+  VENTTIILI 69 % (automaatio yrittää avata venttiiliä, mutta pumppu
+  ei kierrätä vettä), pumpputila 0. Analogiset mittarit 22/22 C, teho
+  0 kW ja virtaus 0. Patterien pinta 22 C ja pumpun runko 22 C.
+- Ilmoitus: klo 22:45, ASUNTO 4, KIIREELLINEN: "PATTERIT OVAT
+  KYLMIA." / "MISTAAN EI KUULU MITAAN AANIA."
+- Tehtävä: "PUMPPU SEISOO (ASUNTO 4)" (paikan numero 3).
+- Pelaaja voi korjata vian itse: pumpun paneelista KAYNNISTA PUMPPU
+  (5 min, ilmainen). Silloin pumppu käy, meno 42 C ja paluu 38 C,
+  tehtävä on heti VALMIS, eikä pumppu enää pysähdy itsestään.
+  Lyhyt kirjaus on tällöin kelvollinen: "PUMPPU KAY, KAYNNISTETTY
+  UUDELLEEN."
+- Ammattilainen: LVI-ASENTAJA, 250 €, 90 min. Tapahtuma: "PUMPPU
+  KAYNNISTETTY." / "VESI KIERTAA JALLEEN."
+- Kirjaus ennen korjausta: lyhyt "PUMPPU SEISOO." (ei kelpaa),
+  tarkka "PUMPPU SEISOO. PATTERIT KYLMIA. TILAA LVI-ASENTAJA."
+  (kelpaa). Kun pumppu on käynnistetty, tarkka on "PUMPPU SEISOO.
+  KAYNNISTIN PUMPUN PANEELISTA. PUMPPU KAY."
+- Huomio: "KIERTOVESIPUMPPU SEISOO. LAMMITYSVERKKO JAHTYY."
+- Toteutus: `apply_fault(10)` asettaa pumpun seisomaan ja poistaa
+  kolinavian; `repair_fault(10)` ja pelaajan käynnistys palauttavat
+  pumpun. `shift_task_status()` palauttaa VALMIS, kun pumppu käy.
+
+#### U6: Paluuveden lämpötila-anturi jumissa 25 C (vikatyyppi 11, yö 3, paikka 1)
+
+- Vika: paluuveden anturi näyttää 25 C. Automaatio luulee paluuvettä
+  liian kylmäksi ja nostaa menoveden tavoitetta. Säätökäyrän tavoite
+  42 C, paluun normaali arvo 42 - 4 = 38 C; ero 38 - 25 = 13 C
+  lisätään tavoitteeseen, jolloin tavoite on 55 C (katto 80 C).
+  Todellinen meno 55 C, paluu 51 C, venttiili 9 %, teho 50 kW,
+  virtaus 1.1 m3/h ja patterin pinta 53 C.
+- Havainnot: automaatio TAVOITE 55 C, MENOVESI 55 C, PALUUVESI 25 C,
+  VENTTIILI 9 %. Analoginen paluumittari 51 C, kosketusmittari
+  putket 55/51 C. Ristiriita: automaatio näyttää paluuvedeksi 25 C,
+  vaikka mitattu paluuvesi on 51 C ja meno 55 C.
+- Ilmoitus: klo 22:20, ASUNTO 4, NORMAALI: "ASUNNOSSA ON LIIAN
+  KUUMAA." / "LAPSI HERASI HIKISENA."
+- Tehtävä: "PATTERIT LIIAN KUUMIA (ASUNTO 4)" (paikan numero 2).
+- Ammattilainen: AUTOMAATIOASENTAJA, 150 €, 60 min.
+- Kirjaus: lyhyt "PALUUVEDEN LAMPOTILA-ANTURI NAYTTAA 25 C." (ei
+  kelpaa); tarkka "AUTOMAATIO NAYTTAA PALUUVETTA 25 C, MITTARI
+  51 C. ANTURI VIALLINEN. TILAA AUTOMAATIOASENTAJA." (kelpaa).
+- Korjaus: tavoite palaa 42 C:een, meno 42 C ja paluu 38 C.
+  Tapahtuma: "PALUUVEDEN LAMPOTILA-ANTURI VAIHDETTU." / "SAATO
+  TOIMII JALLEEN."
+- Huomio: "PALUUVEDEN LAMPOTILA-ANTURI NAYTTAA 25 C."
+- Toteutus: `heating_set_return_sensor_mode(2)`; tila 1 on vanha U2
+  (45 C) ja tila 0 ehjä. `heating_return_sensor_mode()` palauttaa
+  tilan; vanha `heating_set_return_sensor_fault(on)` asettaa tilan
+  1/0.
+
+#### U7: Käyttöveden lämpötila-anturi jumissa 45 C (vikatyyppi 12, yö 2, paikka 5)
+
+- Vika: käyttöveden anturi näyttää 45 C, vaikka todellinen
+  käyttövesi on 75 C. Automaatio luulee veden olevan alle tavoitearvon
+  58 C ja lämmittää jatkuvasti. Vika on eri kuin U4 (anturi 22 C):
+  tässä automaation näyttämä lukema on 45 C.
+- Havainnot: KAYTTOVESI-laatikon LAMPOTILA näyttää 45 C,
+  kiekkomittari 75 C ja tavoitearvo 58 C. Lämmitysverkko on
+  normaali 42/38 C.
+- Ilmoitus: klo 00:00, ASUNTO 10, VALITON: "HANASTA TULEE KIEHUVA
+  VETTA." / "VESI POLTTAA KASIA."
+- Tehtävä: "KUUMA VESI POLTTAA (ASUNTO 10)" (paikan numero 6).
+- Ammattilainen: AUTOMAATIOASENTAJA, 190 €, 75 min.
+- Kirjaus: lyhyt "KAYTTOVESI ON LIIAN KUUMAA." (ei kelpaa); tarkka
+  "KAYTTOVESI 75 C, AUTOMAATIO 45 C. ANTURI VIALLINEN. TILAA
+  AUTOMAATIOASENTAJA." (kelpaa).
+- Korjaus: anturi vaihtuu, todellinen vesi 58 C ja automaatio 58 C.
+  Tapahtuma: "KAYTTOVEDEN LAMPOTILA-ANTURI VAIHDETTU." /
+  "LAMMINVESI VIILENEE."
+- Huomio: "KAYTTOVEDEN LAMPOTILA-ANTURI NAYTTAA 45 C."
+- Toteutus: `heating_set_dhw_sensor_mode(3)`; tilat 0 = ehjä,
+  1 = 58 C / kylmä vesi (vanha vika 5), 2 = 22 C / kuuma vesi (U4),
+  3 = 45 C / kuuma vesi (U7).
+
+#### U8: Menoveden lämpötila-anturi jumissa 60 C (vikatyyppi 13, yö 3, paikka 3)
+
+- Vika: menoveden anturi näyttää 60 C, vaikka todellinen menovesi on
+  22 C. Automaatio luulee veden olevan liian kuumaa ja sulkee
+  säätöventtiilin kokonaan (0 %), jolloin verkko jäähtyy. Vika on
+  eri kuin vanha menoanturivika (tyyppi 3, anturi 45 C).
+- Havainnot: automaatio TAVOITE 42 C, MENOVESI 60 C, PALUUVESI 22 C,
+  VENTTIILI 0 %. Analogiset mittarit 22/22 C, teho 0 kW, virtaus 0.
+  Pumppu käy ja paine on normaali. Ristiriita: automaatio näyttää
+  menovedeksi 60 C, mittari 22 C.
+- Ilmoitus: klo 23:00, ASUNTO 7, KIIREELLINEN: "PATTERIT OVAT AIVAN
+  KYLMIA." / "LAMMINTAA EI TUNNU TULEVAN."
+- Tehtävä: "PATTERIT OVAT KYLMIA (ASUNTO 7)" (paikan numero 4).
+- Ammattilainen: AUTOMAATIOASENTAJA, 200 €, 90 min.
+- Kirjaus: lyhyt "MENOVEDEN LAMPOTILA-ANTURI NAYTTAA 60 C." (ei
+  kelpaa); tarkka "AUTOMAATIO NAYTTAA MENOVETTA 60 C, MITTARI 22 C.
+  ANTURI VIALLINEN. TILAA AUTOMAATIOASENTAJA." (kelpaa).
+- Korjaus: anturi vaihtuu, meno 42 C ja paluu 38 C. Tapahtuma:
+  "MENOVEDEN LAMPOTILA-ANTURI VAIHDETTU." / "SAATO TOIMII JALLEEN."
+- Huomio: "MENOVEDEN LAMPOTILA-ANTURI NAYTTAA 60 C."
+- Toteutus: `heating_set_supply_sensor_mode(2)`; tilat 0 = ehjä,
+  1 = 45 C (vanha vika 3), 2 = 60 C (U8).
+
 #### Yhteiset huomiot uusista vioista
 
 - Uudet viat eivät vaikuta toisiinsa eivätkä vanhoihin vikoihin
   odottamattomasti: jokainen käyttää omaa kytkintä tai saman anturin
-  tilaa, ja saman anturin kahta tilaa ei ole yhtä aikaa päällä
-  (mallipohjat ja paikan säilyminen takaavat tämän).
+  tilaa, ja saman laitteen kahta tilaa ei ole yhtä aikaa päällä
+  (mallipohjat ja laitteen oma paikka takaavat tämän myös
+  siirretyissä tehtävissä).
 - Yöllä 2 ja 3 kaikki kuusi vikaa ovat alussa päällä, kuten yöllä 1.
   Kun tehtävä korjataan, vain sen vika poistuu.
 - Yhteenvedon huomiot: uudet huomiot lisätään huomiolistaan
-  (säätöventtiili, paluuveden anturi, ulkoanturin kylmä tila ja
-  käyttöveden kuuma tila). Näkymä piirtää edelleen enintään 12
-  huomiota, kuten ennenkin.
+  (säätöventtiili, paluuveden anturin tilat 45 C ja 25 C,
+  ulkoanturin kylmä tila, menoanturin 60 C tila ja käyttöveden
+  tilat 22 C ja 45 C). Näkymä piirtää edelleen enintään 12
+  huomiota; tuoreella yöllä 2 ja 3 huomioita on enintään 11.
 
 ### Yön päättäminen (shift_finish_night)
 
@@ -467,10 +590,18 @@ yössä.
      - 7 Paluuveden anturi: `heating_set_return_sensor_fault(1)`.
      - 8 Ulkoanturi -25 C: `heating_set_outdoor_sensor_mode(2)`.
      - 9 Käyttövesianturi 22 C: `heating_set_dhw_sensor_mode(2)`.
-4. Pumpun ajastus: jos pumppuvika jatkuu ja pumppu käy,
-   `next_pump_stop = 240` (kello 02:00). Jos pumppu on
-   seisahtuneena, `next_pump_stop = NO_MORE_STOP`; uudelleen
-   käynnistyksen jälkeen pysähdys 120 min kuluttua kuten ennenkin.
+     - 10 Pumppu pysähtynyt: `heating_set_pump_noise(0)` ja
+       `heating_set_pump_stopped(1)`, `next_pump_stop = NO_MORE_STOP`.
+     - 11 Paluuveden anturi 25 C: `heating_set_return_sensor_mode(2)`.
+     - 12 Käyttövesianturi 45 C: `heating_set_dhw_sensor_mode(3)`.
+     - 13 Menoanturi 60 C: `heating_set_supply_sensor_mode(2)`.
+4. Pumpun ajastus: jos pumpun kolinavika (tyyppi 2) jatkuu ja pumppu
+   käy, `next_pump_stop = 240` (kello 02:00). Jos pumppu on
+   seisahtuneena tai käynnissä on pysähtynyt pumppu (tyyppi 10),
+   `next_pump_stop = NO_MORE_STOP`. Kun pelaaja käynnistää pumpun
+   paneelista (`shift_notify_pump_restarted`), koliseva pumppu
+   pysähtyy taas 120 min kuluttua, mutta pysähtyneen pumpun vika
+   (U5) ei enää pysäytä pumppua uudelleen.
 5. Ajan nollaus: `elapsed_min = 0`, `time_fast = 0` ja
    `last_real = time(0)`. Viimeinen on tärkeä: yhteenvedon
    lukemiseen kulunut reaalisekunti ei saa siirtyä uudelle yölle
@@ -547,9 +678,10 @@ yössä.
 ### Rajaukset
 
 - Väsymys (kunto) jätetään pois.
-- Ei uusia huoneita eikä työkaluja. Öiden 2–3 uudet viat U1–U4
-  toteutetaan; muita uusia vikoja (esimerkiksi johdotus- ja
-  paineanturiviat) ei lisätä tässä vaiheessa.
+- Ei uusia huoneita eikä työkaluja. Öiden 2–3 uudet viat U1–U8
+  toteutetaan (neljä kummallekin yölle); muita uusia vikoja
+  (esimerkiksi johdotus- ja paineanturiviat) ei lisätä tässä
+  vaiheessa.
 - Tallennus tehdään peliruudusta Esc-valikon kautta. Avaamattomat
   ilmoitukset ja asentajailmoitukset säilyvät tallennuksessa ja
   näytetään latauksen jälkeen.
@@ -598,9 +730,15 @@ yössä.
   uudelleen ja jatka tallennuksesta. Varmista, että `HUOLTO.SAV`
   syntyy pelin kansioon.
 
-### 0.17.0
+### 0.17.0 (toteutettu 2026-12-23)
 
-- `HUOLTO.EXE test`: uusi rivi `TEST nights=1` (tai vastaava).
+Toteutunut: 15 moduulia (myös script.obj), TEST OK (uusi rivi
+`TEST nights=1`), SHOTS OK (57 kuvaa) ja skriptattu pelitestaus
+(SMOKE.TXT ja LOAD.TXT, RESULT OK). Kuvat SHOT44, SHOT46–SHOT57 ja
+skriptikuvat tarkistettiin. Alla suunnitelman testit ja toteutuksen
+lisäykset.
+
+- `HUOLTO.EXE test`: uusi rivi `TEST nights=1`.
   - Yön päättäminen: yö 1, jossa osa tehtävistä on hoidettu, osa
     kesken (kirjaus säilyy) ja yksi tilaus kesken. Aja kello loppuun
     ja `shift_finish_night()`. Tarkista: aktiivinen tilaus on
@@ -616,17 +754,21 @@ yössä.
     tehtävät uusia, kesken jäänyt tehtävä ja kirjaus säilyvät
     (`carried = 1`, `report_acked = 1`, saapunut heti), päivällä
     valmistunut tilaus on HOIDETTU ja sen vika palaa uutena
-    tehtävänä, pumpun ajastus 240. Yön 2 vikatyypit ovat
-    `6 1 2 3 4 7`: uudet tehtävät 1 ja 6 ovat U1 ja U2, ja niiden
-    otsikot, ammattilaiset, hinnat (150 € ja 110 €), työajat (60 ja
-    45 min) ja kirjaukset toimivat. Siirretty paikka säilyttää
-    vikatyypin ja tehtävänsä (esim. siirretty patteriventtiili
-    paikassa 0 pysyy patteriventtiilinä eikä muutu U1:ksi).
-  - Yö 3: kun yö 2 päätetään ja siirrytään yöhön 3, vikatyypit ovat
-    `0 1 2 3 8 9` (U3 ja U4 uusina tehtävinä 5 ja 6, hinnat 140 € ja
-    110 €). Siirretty paikka säilyttää edellisen vikatyypin myös
-    silloin, kun uuden yön mallipohjassa samassa paikassa on eri
-    vikayyppi. `shift_is_last_night()` on tosi ja
+    tehtävänä, pumpun ajastus 240. Tuoreen yön 2 mallipohja on
+    `6 7 10 3 4 12`: U1, U2, U5 ja U7 uusina tehtävinä sekä vanhat
+    menoanturi ja ulkoanturi paikoissa 3 ja 4. Jos osa tehtävistä
+    siirtyy, siirretyt paikat säilyttävät vanhan vikatyypin ja
+    tehtävänsä (esim. siirretty patteriventtiili paikassa 0 pysyy
+    patteriventtiilinä eikä muutu U1:ksi), ja vain vapautuneet paikat
+    saavat uudet viat. Testi tarkistaa sekä siirretyn yhdistelmän
+    että tuoreen mallipohjan ja U2:n otsikon, hinnan, työajan,
+    kirjaukset ja ilmoitusajan 22:30.
+  - Yö 3: kun kaikki yön 2 tehtävät on hoidettu ja siirrytään yöhön
+    3, tuore mallipohja on `0 11 2 13 8 9` (vanha patteriventtiili,
+    U6, vanha pumpun kolina, U8, U3 ja U4; hinnat 150 + 150 + 250 +
+    200 + 140 + 110 = 1000 €). Siirretty paikka säilyttää edellisen
+    vikatyypin myös silloin, kun uuden yön mallipohjassa samassa
+    paikassa on eri vikatyyppi. `shift_is_last_night()` on tosi ja
     `shift_next_night()` palauttaa 0.
   - Uudet viat erikseen (heating.c):
     - U1: `heating_set_valve_stuck(1)` -> auto TAVOITE 42 C, MENOVESI
@@ -647,9 +789,19 @@ yössä.
       `heating_dhw_temp()` 75 C, tavoitearvo 58 C; lämmitysverkko
       42/38 C. Vanha käyttövesivika (58 C, todellinen 22 C) toimii
       ennallaan.
+  - U5–U8 erikseen (heating.c): U5 pumppu seisoo -> meno/paluu
+    22/22 C, teho 0, virtaus 0, venttiili 69 %; käynnistys palauttaa
+    42/38 C. U6 paluuveden anturi 25 C -> TAVOITE 55 C, meno/paluu
+    55/51 C, venttiili 9 %, patterin pinta 53 C. U7 käyttövesianturi
+    45 C -> todellinen vesi 75 C. U8 menoanturi 60 C -> venttiili
+    0 %, todellinen meno/paluu 22/22 C, teho 0. Lisäksi tallennus ja
+    lataus anturitiloilla 2 ja 3 (HEAT-rivi) sekä kaikkien 18 tehtävän
+    tuore kampanja (6 + 6 + 6 hoidettua, arvosana KOLME YOTA HOIDETTU
+    ERINOMAISESTI).
   - Uusien tehtävien kirjaukset ja tilaukset: lyhyt kirjaus ei kelpaa
     vianrajaukseksi, tarkka kelpaa, ja ammattilaisen valmistuminen
-    poistaa oikean vian (U1–U4).
+    poistaa oikean vian (U1–U8). U5:n pelaajakorjaus pumpun paneelista
+    muuttaa tehtävän VALMIS-tilaan ja sallii lyhyen kirjauksen.
   - Kellon jatkuminen: odota yli sekunti ennen `shift_next_night()`-
     kutsua ja varmista, että uusi yö alkaa ajasta 0 eikä
     `shift_tick()` hyppäytä kelloa (`last_real` asetetaan uudelleen).
@@ -659,26 +811,32 @@ yössä.
   - 0.16.0:n tallennus (NIGHT 1) luetaan yön 1 tilana.
   - Vanhat testit (yön 1 alku, kuusi vikaa, budjetti 1000 €) toimivat
     ennallaan oletusbudjetilla.
-- `HUOLTO.EXE shots`: 32 -> 39 kuvaa. Uudet: SHOT33 yön 2
-  tehtävälista (M), jossa U1 ja U2 uusina tehtävinä ja `YO 2/3`;
-  SHOT34 huoltokirja (K) yön 2 alussa, jossa siirretty tehtävä ja
-  merkintä `JATKUU EDELTA YOLTA`; SHOT35 U1:n mittarinäkymä
-  (säätöventtiili jumissa); SHOT36 U2:n mittarinäkymä (paluuveden
-  anturi 45 C, mittari 31 C); SHOT37 U3:n mittarinäkymä (ulkoanturi
-  -25 C, tavoite 58 C); SHOT38 U4:n mittarinäkymä (käyttövesi 22 C /
-  75 C); SHOT39 loppuyhteenveto `URAN YHTEENVETO`. Tarkistetaan myös
-  yönumero muissa näkymissä ja uusien otsikoiden mahtuminen
-  tehtävälistaan, huoltokirjaan ja ilmoituksiin.
+- `HUOLTO.EXE shots`: 57 kuvaa (uudet SHOT44 ja SHOT46–SHOT57;
+  SHOT44 aloitusvalikko JATKA PELIA (YO 1/3) -rivillä). SHOT46 yön 2
+  tehtävälista siirretyillä tehtävillä ja `YO 2/3`; SHOT47 yön 2
+  huoltokirja ja `JATKUU EDELTA YOLTA`; SHOT48–SHOT51 U1–U4:n
+  mittarinäkymät; SHOT52 `URAN YHTEENVETO`; SHOT53 yön 2 tuore
+  mallipohja 6 7 10 3 4 12; SHOT54 U5, SHOT55 U6, SHOT56 U7 ja
+  SHOT57 U8. Kuvat SHOT44, SHOT46–SHOT57 tarkistettiin silmin.
+- Skriptattu pelitestaus (ks. [AI-testaus](ai-testaus.md)): SMOKE.TXT
+  ja LOAD.TXT ajettiin DOSBox-Stagingissa RESULT OK. Skripti kulki
+  aloitusvalikon, uuden pelin, puhelinilmoituksen, liikkumisen ovelle,
+  oven kellariin, tehtävälistan, huoltokirjan, Esc-valikon
+  tallennuksen, lopetuksen ja tallennuksen latauksen. Skriptitilassa
+  seinäkello ei juokse, vaan aikaa siirretään ADVANCE-komennolla.
 - Käsin DOSBoxissa: pelaa yö 1 loppuun (F:llä nopeasti), jatka
   yöhön 2, tarkista siirtyneet tehtävät ja budjetti, tallenna ja
   lataa kesken yön, pelaa yö 3 loppuun ja tarkista loppuyhteenveto.
-- Automaattisesti ei voi testata valikkojen näppäilyä eikä koko pelin
-  pelaamista; ne pyydetään käyttäjää kokeilemaan.
+- Koko pelin vapaata pelaamista, hiiren kaltaista valintalogiikkaa ja
+  äänten kuuntelua ei voi testata automaattisesti; ne pyydetään
+  käyttäjää kokeilemaan pelaamalla.
 
 ## Tiedostot, joihin tulee muutoksia
 
-- Uusi: `HUOLTOMIES/src/save.c` ja `save.h`.
-- `shift.c/h`: vikatyyppien määritystaulukko (0–9), yökohtaiset
+- Uusi (0.16.0): `HUOLTOMIES/src/save.c` ja `save.h`.
+- Uusi (0.17.0): `HUOLTOMIES/src/script.c` ja `script.h`,
+  `HUOLTOMIES/scripts/SMOKE.TXT` ja `LOAD.TXT`, `muistiot/ai-testaus.md`.
+- `shift.c/h`: vikatyyppien määritystaulukko (0–13), yökohtaiset
   tehtäväpaikkamallipohjat, yönumero, siirretyt tehtävät,
   budjettimalli, kokonaisluvut, `shift_next_night()` ja
   tilannekuvat.
@@ -705,9 +863,10 @@ Käyttäjä valitsi 2026-12-23: 3 yötä, 1000 €/yö siirtyvällä säästöll
 automaattinen tallennus yön alussa + TALLENNA PELI Esc-valikosta,
 uusia vikoja öihin 2 ja 3 sekä väsymys pois.
 
-Avoinna ennen toteutusta: öiden 2–3 uusien vikojen ehdotuksen
-vahvistus (U1–U4 yllä). Kun käyttäjä vahvistaa ehdotuksen tai kertoo
-muutokset, toteutus alkaa 0.16.0:sta.
+Agentti päätti 2026-12-23 toteuttaa 0.17.0:n itsenäisesti ja
+laajensi uudet viat käyttäjän pyynnöstä kahdeksaan (U1–U8, neljä
+kummallekin yölle). Toteutus on valmis ja testattu; käyttäjä voi
+testata pelaamalla ja antaa palautetta.
 
 ## Muutosloki
 
@@ -716,8 +875,9 @@ muutokset, toteutus alkaa 0.16.0:sta.
 - 2026-12-23: Käyttäjän valinnat kirjattu (3 yötä, 1000 €/yö
   siirtyvällä säästöllä, automaattinen + manuaalinen tallennus, uusia
   vikoja öille 2 ja 3, ei väsymystä). Suunnitelmaan lisätty
-  tehtäväpaikkakohtaiset yömallipohjat, vikatyypit 0–9, uusien
-  vikojen ehdotus U1–U4, DEFS- ja HEAT-rivien päivitys
+  tehtäväpaikkakohtaiset yömallipohjat, vikatyypit 0–9 (laajennettu
+  myöhemmin 0–13), uusien vikojen ehdotus U1–U4 (laajennettu
+  myöhemmin U1–U8), DEFS- ja HEAT-rivien päivitys
   tallennusmuotoon sekä päivitetyt testit ja kuvat. Odottaa uusien
   vikojen vahvistusta.
 - 2026-12-23: Versio 0.15.0 käytettiin koko talon rakentamiseen, joten
@@ -735,3 +895,17 @@ muutokset, toteutus alkaa 0.16.0:sta.
   "TEST save=1"), SHOTS OK (45 kuvaa; SHOT30, SHOT44 ja SHOT45
   tarkistettu). Öiden 2–3 vikojen ehdotus odottaa yhä käyttäjän
   vahvistusta 0.17.0:aa varten.
+- 2026-12-23: 0.17.0 (usean yön kampanja) toteutettu agentin
+  päätöksellä. Käyttäjä pyysi lisää uusia vikoja uusille öille,
+  joten öiden 2 ja 3 mallipohjat ovat nyt `6 7 10 3 4 12` ja
+  `0 11 2 13 8 9`: neljä uutta vikaa kummallakin yöllä (U1–U8).
+  Uusina: U5 pumppu pysähtynyt (pelaaja voi käynnistää paneelista),
+  U6 paluuveden anturi 25 C (tavoite 55 C), U7 käyttövesianturi
+  45 C / vesi 75 C ja U8 menoanturi 60 C. heating.c:n anturitilat
+  laajennettiin (meno 0–2, paluu 0–2, käyttövesi 0–3); tallennuksen
+  HEAT-rivi ja DEFS (0–13) päivitettiin. U2 siirrettiin yön 2
+  paikkaan 1 ja sen ilmoitusaika on 22:30. Testattu: 15 moduulia,
+  TEST OK (`TEST nights=1`), SHOTS OK (57 kuvaa), skriptit SMOKE.TXT
+  ja LOAD.TXT RESULT OK (skriptitilassa seinäkello pysäytetty,
+  ADVANCE-komento). Kuvat SHOT44, SHOT46–SHOT57 ja skriptikuvat
+  tarkistettiin.

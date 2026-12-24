@@ -5,7 +5,7 @@
    log and shift summary. Kept separate from graphics. */
 
 #define SHIFT_TASK_COUNT 6
-#define SHIFT_NIGHTS     3    /* campaign length (0.17.0 uses all three) */
+#define SHIFT_NIGHTS     3    /* campaign length */
 #define SHIFT_ELAPSED_MAX 479 /* last minute of the shift, 22:00 -> 06:00 */
 
 /* Urgency classes of a phone report (the resident's initial estimate). */
@@ -26,7 +26,7 @@
    The price is paid from the maintenance budget (huoltobudjetti). A
    proper handover log gives the base price; without fault isolation a
    search fee is added. The work happens in the background. */
-#define SHIFT_BUDGET_START   1000  /* EUR, game balance */
+#define SHIFT_BUDGET_START   1000  /* EUR / night, game balance */
 #define SHIFT_PRO_ARRIVE_MIN 60    /* night call-out time */
 #define SHIFT_PRO_SEARCH_FEE 50    /* EUR without fault isolation */
 
@@ -46,6 +46,22 @@ int shift_minutes_left(void);
 int shift_is_over(void);
 void shift_clock_text(char *buf);   /* "HH:MM", buf at least 6 bytes */
 
+/* Night campaign (0.17.0). */
+int shift_night(void);
+void shift_night_text(char *buf);   /* "YO 1/3", buf at least 8 bytes */
+int shift_is_last_night(void);
+/* End the current night: finish active orders and collect the totals.
+   Idempotent. Does not change the budget or the clock. */
+void shift_finish_night(void);
+/* Start the next night. Returns 1 if a new night started, 0 on the
+   last night. Carries unfinished tasks and adds the next night's
+   budget. Resets the clock and the fast-time mode. */
+int shift_next_night(void);
+int shift_task_carried(int task);   /* 1 if carried from an earlier night */
+int shift_handled_total(void);      /* handled tasks over the campaign */
+long shift_spent_total(void);       /* professional costs over the campaign */
+const char *shift_campaign_grade_text(void);
+
 /* Fast clock for testing: F toggles between normal speed and 8x. */
 #define SHIFT_TIME_FAST 8
 int shift_time_fast(void);          /* 1 if fast clock is on */
@@ -54,7 +70,8 @@ void shift_toggle_time_fast(void);
 /* Advance the clock by real seconds at the current speed. */
 void shift_tick_seconds(int real_seconds);
 
-/* Tasks. */
+/* Tasks. Task index is the task slot (0-5); its fault type comes from
+   the night template and is kept when a task is carried over. */
 int shift_task_count(void);
 const char *shift_task_title(int task);
 int shift_task_status(int task);
@@ -105,6 +122,7 @@ void shift_order_finish_time_text(int task, char *buf); /* "HH:MM" */
 int shift_budget_start(void);
 long shift_budget_spent(void);
 long shift_budget_left(void);
+long shift_budget_available(void);       /* this night's total budget */
 int shift_pending_pro_event(void);       /* task done, popup not seen */
 void shift_ack_pro_event(int task);
 const char *shift_pro_event_line(int task, int line); /* 0, 1 or "" */
@@ -117,8 +135,8 @@ int shift_note_count(void);
 const char *shift_note_text(int index);
 const char *shift_grade_text(void);
 
-/* Full shift state for saving and loading (0.16.0). The format already
-   carries the fields added for the three-night campaign in 0.17.0. */
+/* Full shift state for saving and loading (0.16.0, campaign fields
+   0.17.0). The format is version 1 and carries all three nights. */
 typedef struct {
     int night;
     int elapsed_min;

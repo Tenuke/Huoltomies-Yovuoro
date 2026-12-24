@@ -15,6 +15,10 @@ int save_load(void);
 /* Is there a valid, loadable save file? Does not change the game state. */
 int save_valid(void);
 
+/* Night number of the last valid save file (0 if none). Used for the
+   "JATKA PELIA (YO n/3)" menu label. */
+int save_night(void);
+
 /* Delete the save file (used when a new game starts or the night ends). */
 void save_clear(void);
 

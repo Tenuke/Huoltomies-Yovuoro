@@ -23,6 +23,10 @@ void pro_event_view_draw(int task);
 void pro_event_view_show(int task);
 
 void summary_view_draw(void);
-void summary_view_show(void);
+/* Returns 1 for Enter (next night or final summary), 0 for Esc. */
+int summary_view_show(void);
+
+void final_view_draw(void);
+void final_view_show(void);
 
 #endif

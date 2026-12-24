@@ -31,7 +31,8 @@ käyttäjältä ensin varmistus.
 - [Ammattilaiset](muistiot/ammattilaiset.md) – ammattilaisten hinnat, kestot ja vianrajaus.
 - [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin: äänten viilaus, useampi yö ja tallennus sekä anturiviat ja mittausten ristiintarkistus.
 - [Anturiviat](muistiot/anturiviat.md) – kehityssuunta 3: anturiviat ja mittausten ristiintarkistus (vaiheet 1 ja 2 toteutettu versioissa 0.12.0 ja 0.13.0).
-- [Useampi yö ja tallennus](muistiot/useampi-yo.md) – tallennus ja lataus (0.16.0) toteutettu 2026-12-23; usean yön kampanja (0.17.0) suunniteltu. Käyttäjän valinnat kirjattu 2026-12-23; öiden 2–3 uudet viat (U1–U4) odottavat vahvistusta.
+- [Useampi yö ja tallennus](muistiot/useampi-yo.md) – tallennus ja lataus (0.16.0) ja usean yön kampanja (0.17.0) toteutettu 2026-12-23; öiden 2–3 uudet viat U1–U8.
+- [AI-agentin pelitestaus](muistiot/ai-testaus.md) – ohjeet ja työkalut agentille pelin itsenäiseen testaamiseen (skriptattu pelisilmukka, tilaloki ja kuvat).
 
 ## Päätökset
 
@@ -53,6 +54,10 @@ vahvistusta:
   sekä piha-alue.
 - Aluksi pelaaja työskentelee yksin.
 - Pelaaja selviää lopulta useampi yö. Raha ja työkalut liittyvät tähän.
+- Kolmen yön kampanja (0.17.0, päätetty 2026-12-23): öillä 2 ja 3 on
+  uusia vikoja, yhteensä kahdeksan uutta vikatyppiä (U1–U8, neljä
+  kummallekin yölle). Agentti toteutti ne itsenäisesti käyttäjän
+  pyydettyä lisää vikoja uusille öille.
 - Resurssit: työaika, huoltobudjetti, rakennuksen kunto,
   asukastyytyväisyys ja työkalut. Tarkat kuvaukset ovat
   talousmalli-tiedostossa.
@@ -314,20 +319,26 @@ vahvistusta:
   Tiedosto on puhdasta tekstiä (muoto HUOLTO-SAVE 1) ja sisältää jo
   0.17.0:n kentät (NIGHT, DEFS, TASK, HEAT, WORLD, PLAYER).
   Rikkinäinen tai puuttuva tallennus ei muuta nykyistä tilaa eikä
-  kaada peliä. Yhteenvedon sulkemisen jälkeen tallennus poistetaan,
-  koska vuoroa ei voi vielä jatkaa. Yöllä 1 peli on ennallaan.
+  kaada peliä. 0.17.0:ssa tallennus poistetaan vasta loppuyhteenvedon
+  sulkemisen jälkeen. Yöllä 1 peli on ennallaan.
   Uudet kuvat SHOT30 (Esc-valikko), SHOT44 (aloitusvalikko
   tallennuksella) ja SHOT45 (Esc-valikko tallennusviestillä);
   yhteensä 45 kuvaa. Kääntö siirtyi medium-malliin (-mm), koska
   ohjelmakoodi ylitti 64 kt:n small-mallin rajan.
-- Tallennus ja useampi yö (suunnitelma 0.16.0–0.17.0, päätökset
-  2026-12-23): kolme yötä samassa talossa; huoltobudjetti 1000 €/yö ja
-  säästö siirtyy seuraavalle yölle; tallennus automaattisesti yön
-  alussa ja TALLENNA PELI Esc-valikosta tiedostoon HUOLTO.SAV; öinä 2
-  ja 3 on uusia vikoja (ehdotus U1–U4 odottaa vahvistusta); väsymys
-  (kunto) jätetään pois. Versio 0.15.0 käytettiin koko talon
-  rakentamiseen, joten tallennus on 0.16.0 ja usean yön kampanja
-  0.17.0. Ks. [Useampi yö ja tallennus](muistiot/useampi-yo.md).
+- Usean yön kampanja (0.17.0, toteutettu 2026-12-23): kolme yötä
+  samassa talossa; huoltobudjetti 1000 €/yö ja säästö siirtyy
+  seuraavalle yölle; tallennus automaattisesti yön alussa ja TALLENNA
+  PELI Esc-valikosta tiedostoon HUOLTO.SAV. Yönvaihto siirtää
+  hoitamattomat tehtävät ja kirjaukset seuraavalle yölle, ja
+  loppuyhteenveto (URAN YHTEENVETO) kokoaa 18 tehtävää. Öiden 2 ja 3
+  tuoreet mallipohjat ovat `6 7 10 3 4 12` ja `0 11 2 13 8 9`, eli
+  kummallakin yöllä on neljä uutta vikaa ja kaksi vanhaa. Uudet viat:
+  U1 säätöventtiili jumissa, U2 paluuveden anturi 45 C, U3 ulkoanturi
+  -25 C, U4 käyttövesianturi 22 C / vesi 75 C, U5 pumppu pysähtynyt
+  (pelaaja voi käynnistää paneelista), U6 paluuveden anturi 25 C
+  (tavoite 55 C), U7 käyttövesianturi 45 C / vesi 75 C ja U8
+  menoanturi 60 C (venttiili 0 %, verkko kylmä). Väsymys (kunto)
+  jätettiin pois. Ks. [Useampi yö ja tallennus](muistiot/useampi-yo.md).
 
 ## Avoin idea: työkaverit
 
@@ -350,15 +361,16 @@ Paine- ja paluuvesianturin viat sekä johdotus- ja monimutkaisemmat
 viat ovat vielä ideoita. Paineanturivialle ei ole toistaiseksi hyvää
 asukasilmoitusta.
 
-Tallennus ja lataus (0.16.0) on toteutettu. Seuraava vaihe on usean
-yön kampanja (0.17.0). Suunnitelma on muistiossa
-[Useampi yö ja tallennus](muistiot/useampi-yo.md). Käyttäjä valitsi:
-kolme yötä, 1000 €/yö siirtyvällä säästöllä, automaattinen tallennus
-yön alussa + TALLENNA PELI Esc-valikosta, uusia vikoja öille 2 ja 3
-sekä väsymys pois. Uusien vikojen ehdotus (U1–U4) odottaa
-yhä vahvistusta ennen 0.17.0:n toteutusta. Tallennusmuodon kentät
-(NIGHT, DEFS, TASK, HEAT, WORLD, PLAYER) ja anturitilat 0/1/2 sekä
-paluuveden anturivika on jo valmisteltu 0.16.0:ssa.
+Tallennus ja lataus (0.16.0) sekä usean yön kampanja (0.17.0) on
+toteutettu. Agentti toteutti 0.17.0:n itsenäisesti ja laajensi
+käyttäjän pyynnöstä uudet viat kahdeksaan (U1–U8). Agentin oma
+pelitestausmenetelmä on käytössä: `HUOLTO.EXE play <skripti>`,
+CHECK- ja DUMP-komennot sekä SMOKE.TXT ja LOAD.TXT (ks.
+[AI-agentin pelitestaus](muistiot/ai-testaus.md)). Uudet
+kehitysideat (ohjeet H-näppäimellä, äänten mykistys, lisäviat,
+vaikeustasot, tilastot) ovat muistiossa
+[Jatkokehitys](muistiot/jatkokehitys.md); agentti toteuttaa niitä
+järjestyksessä käyttäjän pyynnöstä.
 
 Peli ja tekniikka:
 
@@ -657,4 +669,19 @@ varoituksia (14 moduulia, medium-malli -mm), TEST OK (uusi rivi
 "TEST save=1") ja SHOTS OK (45 kuvaa). Kuvat SHOT30, SHOT44 ja
 SHOT45 tarkistettiin. Aloitus- ja Esc-valikkojen näppäilyä sekä
 sovelluksen sulkemista ja uudelleenkäynnistystä ei voi testata
-automaattisesti; pyydetään käyttäjää kokeilemaan pelaamalla.
+  automaattisesti; pyydetään käyttäjää kokeilemaan pelaamalla.
+- 2026-12-23: Versio 0.17.0 (usean yön kampanja ja uudet viat)
+  toteutettu agentin itsenäisellä päätöksellä. Käyttäjä pyysi lisää
+  uusia vikoja uusille öille, joten öiden 2 ja 3 mallipohjat ovat
+  `6 7 10 3 4 12` ja `0 11 2 13 8 9` (neljä uutta vikaa kummallakin
+  yöllä, U1–U8). Uudet viat: U1 säätöventtiili jumissa, U2 paluuveden
+  anturi 45 C (ilmoitus 22:30), U3 ulkoanturi -25 C, U4 käyttövesianturi
+  22 C / vesi 75 C, U5 pumppu pysähtynyt (pelaaja voi käynnistää
+  paneelista), U6 paluuveden anturi 25 C, U7 käyttövesianturi 45 C /
+  vesi 75 C ja U8 menoanturi 60 C. Uusi moduuli script.c/script.h
+  (HUOLTO.EXE play <skripti>), skriptit SMOKE.TXT ja LOAD.TXT,
+  skriptitilassa pysäytetty seinäkello ja ADVANCE-komento. Testattu
+  DOSBox-Stagingissa: Open Watcom -käännös ilman varoituksia (15
+  moduulia, medium-malli -mm), TEST OK (`TEST nights=1`), SHOTS OK
+  (57 kuvaa) ja SMOKE/LOAD RESULT OK (9/9 ja 4/4 CHECK PASS).
+  Kuvat SHOT44, SHOT46–SHOT57 ja skriptikuvat tarkistettiin.

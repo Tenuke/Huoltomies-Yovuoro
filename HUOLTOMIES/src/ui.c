@@ -2,6 +2,7 @@
 #include "video.h"
 #include "font.h"
 #include "audio.h"
+#include "script.h"
 
 #define UI_HEADER_H 34
 
@@ -54,6 +55,8 @@ int ui_wait_key(void)
     for (;;) {
         video_wait_vsync();
         audio_refresh();
+        if (script_active() && script_finished())
+            return KEY_ESC;
         key = input_read_key();
         if (key != 0)
             return key;

@@ -30,9 +30,12 @@ int heating_radiator_temp(void);     /* C, radiator surface */
 int heating_network_radiator_temp(void); /* C, other radiators */
 int heating_pump_temp(void);         /* C, pump body */
 
-/* Supply temperature sensor fault (automation sensor layer). When on,
-   the sensor is stuck at 45 C and the automation acts on that value. */
+/* Supply temperature sensor fault (automation sensor layer). Modes:
+   0 = ok, 1 = stuck at 45 C, 2 = stuck at 60 C. The automation acts
+   on the faulty value. */
 int heating_supply_sensor_fault(void);
+int heating_supply_sensor_mode(void);
+int heating_valve_stuck(void);
 
 /* Outdoor temperature sensor fault (automation sensor layer). When on,
    the sensor is stuck at +10 C and the automation lowers the heating
@@ -40,8 +43,9 @@ int heating_supply_sensor_fault(void);
 int heating_outdoor_sensor_fault(void);
 
 /* Domestic hot water temperature sensor fault (automation sensor
-   layer). When on, the sensor shows the target 58 C while the real
-   water is 22 C. */
+   layer). Modes: 0 = ok, 1 = shows target 58 C (real water 22 C),
+   2 = shows 22 C (real water 75 C), 3 = shows 45 C (real water
+   75 C). */
 int heating_dhw_sensor_fault(void);
 
 /* True state: district heating (primary side). */
@@ -65,6 +69,8 @@ int heating_auto_pressure_dbar(void);
 int heating_auto_outdoor_temp(void);
 int heating_auto_supply_target(void);  /* C, saatokayran tavoite */
 int heating_auto_dhw_temp(void);       /* C, kayttoveden anturilukema */
+int heating_outdoor_sensor_mode(void);  /* 0 ok, 1 +10 C, 2 -25 C */
+int heating_dhw_sensor_mode(void);      /* 0 ok, 1 58 C, 2 22 C, 3 45 C */
 int heating_auto_valve_position(void); /* % */
 int heating_auto_pump_running(void);   /* pumpun kayntitieto */
 int heating_auto_pressure_alarm(void); /* 1 = painehalytys */
@@ -81,15 +87,20 @@ void heating_set_pump_noise(int on);
 void heating_set_pressure_fault(int on);
 void heating_set_valve_stuck(int on);
 void heating_set_supply_sensor_fault(int on);
+void heating_set_supply_sensor_mode(int mode); /* 0 ok, 1 45 C, 2 60 C */
 void heating_set_return_sensor_fault(int on);
+void heating_set_return_sensor_mode(int mode); /* 0 ok, 1 45 C, 2 25 C */
 int heating_return_sensor_fault(void);
+int heating_return_sensor_mode(void);
 void heating_set_outdoor_sensor_fault(int on);
 void heating_set_dhw_sensor_fault(int on);
 void heating_set_outdoor_sensor_mode(int mode);   /* 0 ok, 1 stuck +10, 2 cold -25 */
-void heating_set_dhw_sensor_mode(int mode);       /* 0 ok, 1 stuck at target, 2 overheated 75 C */
+void heating_set_dhw_sensor_mode(int mode);       /* 0 ok, 1 stuck at target, 2 overheated 75 C, 3 shows 45 C */
 void heating_set_radiator_valve_open(int open);
 
-/* Raw state for saving and loading (0.16.0). */
+/* Raw state for saving and loading (0.16.0). The fields
+   supply_sensor_fault, return_sensor_fault and dhw_sensor_mode hold
+   the sensor mode (0..2, 0..2 and 0..3). */
 typedef struct {
     int pump_stopped;
     int pump_noise_fault;

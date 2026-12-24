@@ -42,6 +42,15 @@ static void draw_clock(void)
     font_draw_text(VGA_WIDTH - 68, 10, clk, C_YELLOW, 2);
 }
 
+/* Night number in the top left corner of full-screen views. */
+static void draw_night_badge(void)
+{
+    char buf[12];
+
+    shift_night_text(buf);
+    font_draw_text(10, 10, buf, C_YELLOW, 2);
+}
+
 static const char *option_label(int opt)
 {
     if (opt == 0)
@@ -57,6 +66,7 @@ void log_view_draw(int screen, int task, int sel)
 
     video_clear(C_BLACK);
     text_centered(VGA_WIDTH / 2, 8, "HUOLTOKIRJA", C_YELLOW, 2);
+    draw_night_badge();
     draw_clock();
 
     if (screen == 0) {
@@ -77,7 +87,9 @@ void log_view_draw(int screen, int task, int sel)
                            status_color(shift_task_status(row)), 1);
             if (shift_task_logged(row))
                 font_draw_text(60, y + 29, shift_task_log_text(row), C_GRAY, 1);
-            if (shift_order_state(row) == SHIFT_ORDER_ACTIVE) {
+            if (shift_task_carried(row)) {
+                font_draw_text(60, y + 40, "JATKUU EDELTA YOLTA", C_LCYAN, 1);
+            } else if (shift_order_state(row) == SHIFT_ORDER_ACTIVE) {
                 if (shift_order_arrived(row)) {
                     shift_order_finish_time_text(row, clk);
                     sprintf(buf, "ASENTAJA KOHTEESSA, VALMISTUU KLO %s", clk);
@@ -171,6 +183,7 @@ void report_view_draw(int task)
 
     video_clear(C_BLACK);
     text_centered(VGA_WIDTH / 2, 8, "PUHELINILMOITUS", C_YELLOW, 2);
+    draw_night_badge();
     draw_clock();
     ui_panel(16, 56, 608, 320, "VIKAILMOITUS");
 
@@ -212,6 +225,7 @@ void order_view_draw(int task)
 
     video_clear(C_BLACK);
     text_centered(VGA_WIDTH / 2, 8, "TILAA AMMATTILAINEN", C_YELLOW, 2);
+    draw_night_badge();
     draw_clock();
     ui_panel(16, 56, 608, 344, "AMMATTILAISAPU");
 
@@ -249,8 +263,8 @@ void order_view_draw(int task)
     font_draw_text(36, 234, buf, C_GRAY, 1);
     sprintf(buf, "TYON KESTO NOIN %d MIN.", shift_pro_work_minutes(task));
     font_draw_text(36, 250, buf, C_GRAY, 1);
-    sprintf(buf, "HUOLTOBUDJETTI %d EUR, JALJELLA %ld EUR.",
-            shift_budget_start(), shift_budget_left());
+    sprintf(buf, "HUOLTOBUDJETTI %ld EUR, JALJELLA %ld EUR.",
+            shift_budget_available(), shift_budget_left());
     font_draw_text(36, 266, buf, C_GRAY, 1);
 
     if (state == SHIFT_ORDER_ACTIVE) {
@@ -298,6 +312,7 @@ void pro_event_view_draw(int task)
 
     video_clear(C_BLACK);
     text_centered(VGA_WIDTH / 2, 8, "ASENTAJA KAYNYT", C_YELLOW, 2);
+    draw_night_badge();
     draw_clock();
     ui_panel(16, 56, 608, 320, "AMMATTILAISAPU");
 
@@ -330,9 +345,12 @@ void pro_event_view_show(int task)
 void summary_view_draw(void)
 {
     int i, y, n;
+    char title[48];
 
     video_clear(C_BLACK);
-    text_centered(VGA_WIDTH / 2, 8, "YOVUORON YHTEENVETO", C_YELLOW, 2);
+    sprintf(title, "YOVUORON YHTEENVETO - YO %d/%d",
+            shift_night(), SHIFT_NIGHTS);
+    text_centered(VGA_WIDTH / 2, 8, title, C_YELLOW, 2);
     text_centered(VGA_WIDTH / 2, 30, "TYOVUORO KLO 22:00 - 06:00", C_GRAY, 1);
 
     ui_panel(16, 42, 608, 222, "TEHTAVAT");
@@ -351,14 +369,54 @@ void summary_view_draw(void)
     }
 
     text_centered(VGA_WIDTH / 2, 438, shift_grade_text(), C_YELLOW, 2);
-    text_centered(VGA_WIDTH / 2, 460, "ENTER = LOPETA VUORO", C_GRAY, 2);
+    if (shift_is_last_night())
+        text_centered(VGA_WIDTH / 2, 460,
+                      "ENTER = LOPPUSUMMAUS   ESC = LOPETA", C_GRAY, 2);
+    else
+        text_centered(VGA_WIDTH / 2, 460,
+                      "ENTER = SEURAAVA YO   ESC = LOPETA", C_GRAY, 2);
 }
 
-void summary_view_show(void)
+int summary_view_show(void)
 {
     int key;
 
     summary_view_draw();
+    for (;;) {
+        key = ui_wait_key();
+        if (key == KEY_ENTER)
+            return 1;
+        if (key == KEY_ESC)
+            return 0;
+    }
+}
+
+void final_view_draw(void)
+{
+    char buf[64];
+
+    video_clear(C_BLACK);
+    text_centered(VGA_WIDTH / 2, 20, "URAN YHTEENVETO", C_YELLOW, 2);
+    ui_panel(16, 76, 608, 310, "KOLME YOTA");
+    sprintf(buf, "PALVELIT %d YOTA", SHIFT_NIGHTS);
+    font_draw_text(48, 136, buf, C_WHITE, 2);
+    sprintf(buf, "TEHTAVIA HOIDETTU %d / %d", shift_handled_total(),
+            SHIFT_NIGHTS * SHIFT_TASK_COUNT);
+    font_draw_text(48, 180, buf, C_WHITE, 2);
+    sprintf(buf, "RAHAA KAYTETTY %ld EUR", shift_spent_total());
+    font_draw_text(48, 224, buf, C_WHITE, 2);
+    sprintf(buf, "BUDJETTIA JALJELLA %ld EUR", shift_budget_left());
+    font_draw_text(48, 268, buf, C_WHITE, 2);
+    text_centered(VGA_WIDTH / 2, 326, shift_campaign_grade_text(),
+                  C_LGREEN, 2);
+    text_centered(VGA_WIDTH / 2, 432, "ENTER = LOPETA PELI", C_GRAY, 2);
+}
+
+void final_view_show(void)
+{
+    int key;
+
+    final_view_draw();
     for (;;) {
         key = ui_wait_key();
         if (key == KEY_ENTER || key == KEY_ESC)

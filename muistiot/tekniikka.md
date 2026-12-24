@@ -897,19 +897,31 @@ Tila: toteutettu 2026-12-23 (versio 0.14.0).
   HUOLTO-SAVE 1, kirjoitus HUOLTO.TMP:n kautta), tilannekuvat
   shift-, heating-, world- ja player-moduuleihin sekä
   map_room_is_solid-tarkistus tallennetulle hahmon sijainnille.
-  Tallennus sisältää jo 0.17.0:n kentät (NIGHT, DEFS, carried,
-  kokonaisluvut) ja HEAT-rivin anturitilat 0/1/2. heating.c:ssä on
-  myös paluuveden anturivika ja U2–U4-laskenta valmiina 0.17.0:aa
-  varten. Usean yön kampanja (0.17.0) on suunniteltu muistiossa
-  [Useampi yö ja tallennus](useampi-yo.md); käyttäjän valinnat on
-  kirjattu (3 yötä, 1000 €/yö siirtyvällä säästöllä, automaattinen
-  + manuaalinen tallennus, uusia vikoja öille 2–3, ei väsymystä) ja
-  uusien vikojen ehdotus U1–U4 odottaa vahvistusta.
+- Usean yön kampanja (0.17.0) on toteutettu: kolme yötä, yönumero,
+  siirtyvät tehtävät ja budjetti, loppuyhteenveto, automaattinen
+  tallennus yön alussa ja tallennuksen poisto vasta kampanjan
+  lopussa. Öiden 2 ja 3 tuoreet mallipohjat ovat `6 7 10 3 4 12` ja
+  `0 11 2 13 8 9` (U1–U8, neljä uutta vikaa kummallakin yöllä).
+  heating.c:n anturitilat: menoanturi 0/1(45 C)/2(60 C), paluuvesi
+  0/1(45 C)/2(25 C), ulkoanturi 0/1(+10 C)/2(-25 C) ja käyttövesi
+  0/1(58 C)/2(22 C)/3(45 C). Tallennus (HUOLTO-SAVE 1) sisältää
+  NIGHT 1–3, DEFS 0–13 ja HEAT-rivin nämä tilat; 0.16.0:n tallennus
+  luetaan yön 1 tilana. U5 (pumppu pysähtynyt) korjautuu pelaajan
+  käynnistyksellä paneelista tai LVI-asentajalla.
+- Skriptattu pelitestaus: uusi moduuli script.c/script.h ja tila
+  `HUOLTO.EXE play <skripti>` (SMOKE.TXT, LOAD.TXT). Skriptitilassa
+  seinäkello ei juokse; aikaa siirretään `ADVANCE`-komennolla ja
+  toimilla. CHECK-kentät kattavat yön, kellon, huoneen, pelaajan
+  sijainnin, tehtävät, budjetin, tallennuksen, pumpputilan, anturit,
+  tilaukset ja kirjaukset. Tulokset kirjoitetaan PLAY.LOG-tiedostoon
+  (CHECKS n FAILED m, RESULT OK/FAIL, exit-koodi 0/1). Ohjeet:
+  [AI-testaus](ai-testaus.md).
 - Koonnissa siirryttiin 0.16.0:ssa medium-malliin (`-mm`), koska
-  14 moduulin ohjelmakoodi ylitti small-mallin (`-ms`) 64 kt:n
-  koodirajan. Data pysyy near-muistissa; `-mm` on sekä CFLAGS- että
-  linkitysasetuksissa. Testit ja kuvatiloja ajetaan edelleen
-  komennoilla `HUOLTO.EXE test` ja `HUOLTO.EXE shots`.
+  koodi ylitti small-mallin (`-ms`) 64 kt:n koodirajan. Data pysyy
+  near-muistissa; `-mm` on sekä CFLAGS- että linkitysasetuksissa.
+  Moduuleja on 15 (myös script.obj). Testit ja kuvatiloja ajetaan
+  komennoilla `HUOLTO.EXE test`, `HUOLTO.EXE shots` ja
+  `HUOLTO.EXE play <skripti>`.
 
 ## Avoimet kysymykset (tekniikka)
 
@@ -1127,3 +1139,19 @@ Tila: toteutettu 2026-12-23 (versio 0.14.0).
   SHOTS OK (45 kuvaa). Kuvat SHOT30, SHOT44 ja SHOT45 tarkistettiin.
   Aloitus- ja Esc-valikkojen näppäilyä ei voitu testata
   automaattisesti; pyydettiin käyttäjää kokeilemaan pelaamalla.
+- 2026-12-23: Versio 0.17.0 (usean yön kampanja, uudet viat U1–U8
+  ja skriptattu pelitestaus) toteutettu. shift.c: vikatyypit 0–13,
+  yökohtaiset mallipohjat (yo 1: 0 1 2 3 4 5, yo 2: 6 7 10 3 4 12,
+  yo 3: 0 11 2 13 8 9), yönvaihto ja tehtävien siirto. U1–U8:
+  säätöventtiili jumissa, paluuveden anturi 45 C, ulkoanturi -25 C,
+  käyttövesianturi 22 C / vesi 75 C, pumppu pysähtynyt (pelaaja voi
+  käynnistää paneelista), paluuveden anturi 25 C (tavoite 55 C),
+  käyttövesianturi 45 C / vesi 75 C ja menoanturi 60 C. heating.c:
+  anturitilat meno 0–2, paluu 0–2, käyttövesi 0–3. save.c: DEFS
+  0–13 ja HEAT-validointi. script.c/script.h: play-tila, CHECK,
+  DUMP, ADVANCE, SHOT; seinäkello pysäytetty skriptitilassa.
+  Testattu DOSBox-Stagingissa: Open Watcom -käännös ilman
+  varoituksia (15 moduulia, -mm), TEST OK (`TEST nights=1`),
+  SHOTS OK (57 kuvaa) ja SMOKE/LOAD RESULT OK (9/9 ja 4/4 CHECK
+  PASS). Kuvat SHOT44, SHOT46–SHOT57 ja skriptikuvat SHOT S1–S3
+  tarkistettiin.
