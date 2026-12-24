@@ -137,10 +137,16 @@ kunnes käyttäjä on tyytyväinen. Lue ensin AGENTS.md ja PROJEKTI.md.
   https://github.com/Tenuke/Huoltomies-Yovuoro/pull/7
   Kysy käyttäjältä varmistus päähaaraan yhdistämisestä vasta, kun
   käyttäjä on tyytyväinen.
-- Jäljellä muistiossa jatkokehitys.md ovat lähinnä äänten viilaus
-  käyttäjän palautteen mukaan (uudet efektit lisättiin 0.20.0:ssa,
-  mutta niitä ei ole kuunneltu) sekä uudet ideat. Älä muuta aiemmin
-  sovittua (hintoja, budjettia, ääniä, öiden 1–3 sisältöä) kysymättä.
+- Jäljellä muistiossa jatkokehitys.md ovat äänten viilaus käyttäjän
+  palautteen mukaan (uudet efektit lisättiin 0.20.0:ssa, mutta niitä
+  ei ole kuunneltu) sekä osion 5 uudet ideat (kirjattu 2026-12-24):
+  ilmoitusaikojen vaihtelu, vakavien vikojen seuraukset, uudet itse
+  korjattavat viat, sää, pienet parannukset sekä äänet ja asukkaat.
+  Käyttäjä ei ole vielä valinnut seuraavaa versiota. Ilmoitusaikojen
+  vaihtelu (käyttäjän idea) odottaa päätöstä; siemenpohjainen tapa
+  muuttaisi periaatetta "peli ei käytä satunnaislukuja". Älä muuta
+  aiemmin sovittua (hintoja, budjettia, ääniä, öiden 1–3 sisältöä)
+  kysymättä.
 
 ## Säännöt ja tavat
 

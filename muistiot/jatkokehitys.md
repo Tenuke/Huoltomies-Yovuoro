@@ -1,8 +1,8 @@
 # Jatkokehitys – Huoltomies – Yövuoro
 
 Tila: kaikki osion 4 kymmenen ideaa toteutettiin versiona 0.20.0
-(2026-12-24). Jäljellä ovat lähinnä äänten viilaus palautteen mukaan
-ja uudet ideat.
+(2026-12-24). Osion 5 ideat seuraavaan versioon kirjattiin
+2026-12-24; niitä ei ole vielä päätetty eikä toteutettu.
 
 Tähän muistioon on koottu kehityssuunnat. Useimmat on jo toteutettu;
 tilanne näkyy alla:
@@ -336,6 +336,112 @@ on merkitty jokaisen idean kohdalle (pieni / keskisuuri / iso).
    tehtävästä yössä).
 4. Tämän jälkeen: kohdat 5, 6 ja 8.
 
+## 5. Ideat seuraavaan versioon (arvio 2026-12-24)
+
+Tila: ehdotuksia, ei päätöksiä. Käyttäjä kysyi 0.20.0:n jälkeen,
+olisiko tehtävien hyvä tulla satunnaisiin aikoihin, ja pyysi ideoita
+seuraavaan versioon. Mitään näistä ei ole vielä toteutettu.
+
+### 1. Ilmoitusajat vaihteleviksi — pieni–keskisuuri työ
+
+Nyt jokaisen vian ilmoitusaika on kiinteä ja ilmoitukset tulevat
+samoihin aikoihin joka pelissä: yö 1 klo 22:00, 22:10, 22:30, 23:00,
+23:30 ja 00:00; yö 2 klo 22:00, 22:30, 22:45, 23:00, 23:30 ja
+00:00; yö 3 klo 22:00, 22:20, 22:30, 23:00, 23:30 ja 00:00; yö 4
+klo 22:00–00:00 20 minuutin välein. KIIREINEN puolittaa ajat.
+Kaikki ilmoitukset tulevat siis ennen puoltayötä, vaikka vuoro
+jatkuu kello 06:00 asti.
+
+Ehdotus: aikoihin vaihtelua ja ilmoituksia myöhemmäksikin yöhön.
+Kaksi tapaa, joista kumpikin säilyttää testattavuuden ja reiluuden:
+
+- **Siemeneen perustuva vaihtelu (suositus):** uuden pelin alussa
+  valitaan siemen (esim. DOSin kellonajasta), ja pieni deterministinen
+  generaattori (esim. LCG) laskee jokaiselle tehtävälle
+  ilmoitusajan. Siemen tallennetaan peliin, joten sama tallennus
+  toistaa aina saman aikataulun. Testeissä ja skriptiajossa siemen
+  voidaan asettaa kiinteäksi, joten tulokset pysyvät toistettavina.
+  Myös ilmoitusajat tallennetaan tai lasketaan siemenestä, jotta
+  lataus jatkaa samalla aikataululla.
+- **Valmiit aikataulupohjat:** jokaiselle yölle 2–3 käsin kirjoitettua
+  aikataulua, joista valitaan esim. tallennuspaikan tai pelattujen
+  kampanjoiden määrän perusteella. Ei satunnaisgeneraattoria, mutta
+  vaihtelua on vähemmän.
+
+Reiluusrajat: tehtävien sisältö ja vikojen toiminta eivät muutu,
+vain ilmoituksen tulohetki. Aikojen pitää olla järjestyksessä ja
+niiden välissä pitää olla sen verran väliä, ettei puheluita tule
+päällekkäin. Myöhäisin aika pitää valita niin, että hitaankin
+ammattilaisen tilaus (saapuminen + työ) ehtii valmistua ennen klo
+06:00, ellei myöhäisiä tehtäviä tehdä tarkoituksella itse
+korjattaviksi. Tavallisella tasolla tämä tarkoittaisi, että viimeinen
+ilmoitus tulisi viimeistään noin klo 02:30. KIIREINEN voi edelleen
+tiivistää aikataulua. Huom: siemenpohjainen vaihtelu muuttaisi
+aiemmin sovittua periaatetta "peli ei käytä satunnaislukuja", joten
+käyttäjän varmistus tarvitaan.
+
+### 2. Vakavien vikojen seuraukset oikeiksi — keskisuuri työ
+
+Nyt hoitamatta jäänyt tehtävä siirtyy seuraavalle yölle merkinnällä
+VIKA PAHENTUNUT ja ammattilaisen tilaus maksaa +50 EUR. Seuraava
+askel: osa vioista aiheuttaisi oikean seurauksen, jos ne jätetään
+hoitamatta (esim. vuotava patteriventtiili aiheuttaa vesivahingon ja
+lisälaskun; 75 C käyttövesi aiheuttaa palovammavaaran ja
+kiireellisen huomion). Myös suunnitelmassa oleva periaate
+"välittömän vaaran tehtävää ei voi siirtää pelkällä kirjauksella"
+voitaisiin toteuttaa. Vaatii tasapainotusta, tallennuksen kenttiä ja
+testejä.
+
+### 3. Uudet vikatyypit ja itse korjattavat kohteet — keskisuuri työ
+
+Ideoita, jotka käyttäisivät nykyisiä tiloja tai toisivat uuden
+toimenpiteen:
+
+- tukkeutunut lämmitysverkon sihti (pumppu/verkko): puhdista itse.
+- palanut sulake sähköpääkeskuksessa: vaihda sulake itse.
+- IV-koneen paine-eroanturin letku irti: automaatio väittää
+  suodatinta tukkoon, vaikka suodatin on puhdas; kiinnitä letku.
+- asunnon vesivuoto: sulje asunnon pääventtiili ennen ammattilaista.
+- uusi yö 5 tai toinen talo, jos sisältöä halutaan lisää.
+
+### 4. Sää ja olosuhteet liikkeelle — keskisuuri–iso työ
+
+Ulkolämpötila voisi muuttua yön aikana (esim. pakkanen kiristyy
+-5 C:stä -18 C:een). Se muuttaa menoveden tavoitetta ja mittareita
+sekä tekee kylmän verkon vioista kiireellisempiä. Simulaatio on jo
+olemassa, joten muutos on mahdollinen, mutta vaatii tasapainotusta
+ja testejä.
+
+### 5. Pienet parannukset — pienet työt
+
+- Tallennuspaikkavalikossa näkyisi nykyisen yönumeron lisäksi
+  vaikeustaso, kello ja budjetti, jotta paikan valinta on helpompaa.
+- Tilastoruutu, jossa näkee HUOLTO.RECin koko historian ja
+  ennätykset (nyt aloitusvalikossa on vain yksi tiivistelmärivi).
+- Harjoittelutila: uuden pelin voisi aloittaa suoraan esim. yöltä 4
+  tai valita yön, jotta myöhempiä öitä voi kokeilla ilman koko
+  kampanjaa.
+- Tehtävälistassa tai karttanäkymässä näkyisi, missä päin taloa
+  kohde on (porrashuone ja kerros).
+
+### 6. Äänet ja asukkaat palautteen mukaan — pieni–keskisuuri työ
+
+- Äänenvoimakkuus (hiljainen/normaali/kova) tai erillinen
+  äänten voimakkuus valikkoon; taustaäänet (tuuli ulkona, IV-koneen
+  hurina) ja mahdollinen taustamusiikki ovat vielä avoimia.
+- Uudet asukassävyt ja ilmoitukset: useampia aiheettomia
+  ilmoituksia (esim. asukkaan oma venttiili kiinni), naapurin
+  ilmoitus tai asukkaan soitto takaisin. Sävyjen merkitystä voisi
+  syventää, mutta tekninen mittausdata pysyy aina oikeana.
+
+### Ehdotettu järjestys
+
+1. Ilmoitusajat vaihteleviksi (käyttäjän idea) ja pienet
+   tallennusvalikon ja tilastojen parannukset — nopea, näkyvä
+   parannus.
+2. Vakavien vikojen seuraukset ja uudet itse korjattavat viat.
+3. Sää, uusi yö tai talo ja äänet käyttäjän palautteen mukaan.
+
 ## Muutosloki
 
 - 2026-12-22: Anturien, mittareiden ja automaation virhetilanteet sekä
@@ -404,3 +510,9 @@ on merkitty jokaisen idean kohdalle (pieni / keskisuuri / iso).
   tallennuspaikkaa, tilastot (HUOLTO.REC) ja uudet efektiäänet.
   Testattu: 18 moduulia, TEST OK, SHOTS OK (68 kuvaa),
   SMOKE/LOAD RESULT OK.
+- 2026-12-24: 0.20.0:n jälkeen käyttäjä ehdotti ilmoitusaikojen
+  vaihtelua ja pyysi ideoita seuraavaan versioon. Osio 5 kirjattu:
+  ilmoitusaikojen vaihtelu (siemen tai valmiit aikataulut),
+  vakavien vikojen seuraukset, uudet itse korjattavat viat, sää,
+  pienet parannukset sekä äänet ja asukkaat. Ehdotuksia, ei
+  päätöksiä.

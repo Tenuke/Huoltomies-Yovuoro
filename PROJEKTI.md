@@ -29,7 +29,7 @@ käyttäjältä ensin varmistus.
 - [Tekniikka](muistiot/tekniikka.md) – kohdealusta, työkalut, ohjaus, rakenne ja suunnitelma: Mode 12h ja mittarinäkymä.
 - [MVP](muistiot/mvp.md) – ensimmäisen pelattavan version tavoitteet.
 - [Ammattilaiset](muistiot/ammattilaiset.md) – ammattilaisten hinnat, kestot ja vianrajaus.
-- [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin: äänten viilaus, useampi yö ja tallennus sekä anturiviat ja mittausten ristiintarkistus. Osion 4 kymmenen ideaa toteutettiin 0.20.0:ssa.
+- [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin: äänten viilaus, useampi yö ja tallennus sekä anturiviat ja mittausten ristiintarkistus. Osion 4 kymmenen ideaa toteutettiin 0.20.0:ssa. Osion 5 ideat seuraavaan versioon kirjattiin 2026-12-24.
 - [Anturiviat](muistiot/anturiviat.md) – kehityssuunta 3: anturiviat ja mittausten ristiintarkistus (vaiheet 1 ja 2 toteutettu versioissa 0.12.0 ja 0.13.0).
 - [Useampi yö ja tallennus](muistiot/useampi-yo.md) – tallennus ja lataus (0.16.0), usean yön kampanja (0.17.0) ja neljäs yö (0.20.0) toteutettu; öiden 2–4 uudet viat.
 - [AI-agentin pelitestaus](muistiot/ai-testaus.md) – ohjeet ja työkalut agentille pelin itsenäiseen testaamiseen (skriptattu pelisilmukka, tilaloki ja kuvat).
@@ -383,7 +383,21 @@ kaikki kymmenen kehitysideaa ja neljäs yö (0.20.0) on toteutettu.
 Käyttäjä valitsi 2026-12-24 kaikki muistion
 [Jatkokehitys](muistiot/jatkokehitys.md) osion 4 ideat, ja ne
 toteutettiin versiona 0.20.0 (ks. README.TXT ja
-VERSIOHISTORIA.TXT). Agentin oma pelitestausmenetelmä on käytössä:
+VERSIOHISTORIA.TXT). Seuraavan version ideat (mm. tehtävien
+ilmoitusajat vaihteleviksi, vakavien vikojen seuraukset, uudet itse
+korjattavat viat, sää, pienet parannukset sekä äänet ja asukkaat) on
+koottu saman muistion osioon 5. Käyttäjä ei ole vielä valinnut,
+mitä seuraavaksi toteutetaan.
+
+Ilmoitusaikojen vaihtelu (avoin kysymys, käyttäjän idea 2026-12-24):
+nyt ilmoitukset tulevat kiinteisiin aikoihin ja kaikki ennen
+puoltayötä. Jos ajat muutetaan vaihteleviksi, se voidaan tehdä
+siemenpohjaisella deterministisellä generaattorilla (siemen
+tallennetaan peliin) tai valmiilla aikataulupohjilla. Siemenpohjainen
+tapa muuttaisi päätöstä "peli ei käytä satunnaislukuja". Asia odottaa
+käyttäjän päätöstä.
+
+Agentin oma pelitestausmenetelmä on käytössä:
 `HUOLTO.EXE play <skripti>`, CHECK- ja DUMP-komennot sekä SMOKE.TXT
 ja LOAD.TXT (ks. [AI-agentin pelitestaus](muistiot/ai-testaus.md)).
 
