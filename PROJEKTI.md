@@ -29,9 +29,9 @@ käyttäjältä ensin varmistus.
 - [Tekniikka](muistiot/tekniikka.md) – kohdealusta, työkalut, ohjaus, rakenne ja suunnitelma: Mode 12h ja mittarinäkymä.
 - [MVP](muistiot/mvp.md) – ensimmäisen pelattavan version tavoitteet.
 - [Ammattilaiset](muistiot/ammattilaiset.md) – ammattilaisten hinnat, kestot ja vianrajaus.
-- [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin: äänten viilaus, useampi yö ja tallennus sekä anturiviat ja mittausten ristiintarkistus.
+- [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin: äänten viilaus, useampi yö ja tallennus sekä anturiviat ja mittausten ristiintarkistus. Osion 4 kymmenen ideaa toteutettiin 0.20.0:ssa.
 - [Anturiviat](muistiot/anturiviat.md) – kehityssuunta 3: anturiviat ja mittausten ristiintarkistus (vaiheet 1 ja 2 toteutettu versioissa 0.12.0 ja 0.13.0).
-- [Useampi yö ja tallennus](muistiot/useampi-yo.md) – tallennus ja lataus (0.16.0) ja usean yön kampanja (0.17.0) toteutettu 2026-12-23; öiden 2–3 uudet viat U1–U8.
+- [Useampi yö ja tallennus](muistiot/useampi-yo.md) – tallennus ja lataus (0.16.0), usean yön kampanja (0.17.0) ja neljäs yö (0.20.0) toteutettu; öiden 2–4 uudet viat.
 - [AI-agentin pelitestaus](muistiot/ai-testaus.md) – ohjeet ja työkalut agentille pelin itsenäiseen testaamiseen (skriptattu pelisilmukka, tilaloki ja kuvat).
 
 ## Päätökset
@@ -58,6 +58,15 @@ vahvistusta:
   uusia vikoja, yhteensä kahdeksan uutta vikatyppiä (U1–U8, neljä
   kummallekin yölle). Agentti toteutti ne itsenäisesti käyttäjän
   pyydettyä lisää vikoja uusille öille.
+- Neljän yön kampanja ja 0.20.0:n kymmenen ideaa (päätetty
+  2026-12-24, käyttäjä valitsi "Toteuta kaikki"): neljäs yö
+  (7 tehtävää, vikatyypit 14–20, yhteensä 25 tehtävää), asukassävyt,
+  itse korjattavat viat, uudet vikatyypit, erikoistyökalut
+  (lämpökamera 300 €, yleismittari 200 €), laiminlyönnin seuraukset
+  (pahentuminen +50 €), äänten mykistys, vaikeustasot
+  (rauhallinen/tavallinen/kiireinen), tallennuksen varmuuskopio,
+  kolme tallennuspaikkaa, tilastot (HUOLTO.REC) ja ohjeruutu.
+  Alkuperäiset yöt 1–3 ja 6 tehtävää/yö säilyvät ennallaan.
 - Resurssit: työaika, huoltobudjetti, rakennuksen kunto,
   asukastyytyväisyys ja työkalut. Tarkat kuvaukset ovat
   talousmalli-tiedostossa.
@@ -339,6 +348,14 @@ vahvistusta:
   (tavoite 55 C), U7 käyttövesianturi 45 C / vesi 75 C ja U8
   menoanturi 60 C (venttiili 0 %, verkko kylmä). Väsymys (kunto)
   jätettiin pois. Ks. [Useampi yö ja tallennus](muistiot/useampi-yo.md).
+- Kymmenen kehitysideaa ja neljäs yö (0.20.0, toteutettu
+  2026-12-24): kaikki muistion jatkokehitys.md osion 4 ideat
+  toteutettiin samassa versiossa. Uudet moduulit iv.c
+  (IV-suodatin), help.c (ohjeruutu) ja stats.c (tilastot
+  HUOLTO.REC). Tallennus HUOLTO-SAVE 2, kolme tallennuspaikkaa
+  (HUOLTO.SAV, HUOLTO1.SAV, HUOLTO2.SAV), varmuuskopio (*.BAK) ja
+  tuki vanhalle v1-tallennukselle. Yö 4: tehtäväpaikka 7,
+  vikatyypit 14–20. Ks. README.TXT ja VERSIOHISTORIA.TXT.
 
 ## Avoin idea: työkaverit
 
@@ -361,23 +378,19 @@ Paine- ja paluuvesianturin viat sekä johdotus- ja monimutkaisemmat
 viat ovat vielä ideoita. Paineanturivialle ei ole toistaiseksi hyvää
 asukasilmoitusta.
 
-Tallennus ja lataus (0.16.0) sekä usean yön kampanja (0.17.0) on
-toteutettu. Agentti toteutti 0.17.0:n itsenäisesti ja laajensi
-käyttäjän pyynnöstä uudet viat kahdeksaan (U1–U8). Agentin oma
-pelitestausmenetelmä on käytössä: `HUOLTO.EXE play <skripti>`,
-CHECK- ja DUMP-komennot sekä SMOKE.TXT ja LOAD.TXT (ks.
-[AI-agentin pelitestaus](muistiot/ai-testaus.md)). Uudet
-kehitysideat (ohjeet H-näppäimellä, äänten mykistys, lisäviat,
-vaikeustasot, tilastot) ovat muistiossa
-[Jatkokehitys](muistiot/jatkokehitys.md); agentti toteuttaa niitä
-järjestyksessä käyttäjän pyynnöstä. Osio 4 sisältää 2026-12-24
-arvioidun tärkeysjärjestyksen (10 ideaa, työmääräarviot ja ehdotettu
-toteutusjärjestys 0.18.0–0.20.0); odottaa käyttäjän valintaa.
+Tallennus ja lataus (0.16.0), usean yön kampanja (0.17.0) sekä
+kaikki kymmenen kehitysideaa ja neljäs yö (0.20.0) on toteutettu.
+Käyttäjä valitsi 2026-12-24 kaikki muistion
+[Jatkokehitys](muistiot/jatkokehitys.md) osion 4 ideat, ja ne
+toteutettiin versiona 0.20.0 (ks. README.TXT ja
+VERSIOHISTORIA.TXT). Agentin oma pelitestausmenetelmä on käytössä:
+`HUOLTO.EXE play <skripti>`, CHECK- ja DUMP-komennot sekä SMOKE.TXT
+ja LOAD.TXT (ks. [AI-agentin pelitestaus](muistiot/ai-testaus.md)).
 
 Peli ja tekniikka:
 
-- Tallennuspaikka: HUOLTO.SAV pelin kansioon (suunnitelma, ks.
-  useampi-yo.md).
+- Tallennuspaikat: kolme tallennuspaikkaa (HUOLTO.SAV, HUOLTO1.SAV,
+  HUOLTO2.SAV) ja varmuuskopio *.BAK (0.20.0).
 - Kuka tekee grafiikan ja äänet?
 - Miten peli jaetaan? (ladattava tiedosto GitHubissa)
 
@@ -390,7 +403,10 @@ Pelisuunnittelu:
   seuraaviin öihin?
 - Miten puutteellinen kirjaus näkyy pelissä konkreettisesti?
   (0.8.0: puutteellinen kirjaus nostaa ammattilaisen hintaa 50 €.)
-- Useat yöt: kolme yötä samassa talossa (päätetty 2026-12-23).
+- Useat yöt: neljä yötä samassa talossa (0.20.0, päätetty
+  2026-12-24).
+- Vaikeustasot: rauhallinen, tavallinen ja kiireinen (0.20.0,
+  päätetty 2026-12-24). Peli ei käytä satunnaislukuja.
 - Yövuoron tulos siirtyy seuraavaan yöhön: budjetin säästö ja
   hoitamattomat tehtävät jatkuvat; korjatut viat palaavat uusina
   (päätetty 2026-12-23).
@@ -692,3 +708,16 @@ sovelluksen sulkemista ja uudelleenkäynnistystä ei voi testata
   työmääräarviot, ehdotettu toteutusjärjestys 0.18.0–0.20.0).
   Käyttäjä pyysi arvion eikä vielä toteutusta; mitään koodia ei
   muutettu.
+- 2026-12-24: Käyttäjä valitsi "Toteuta kaikki". Versio 0.20.0
+  toteutettu: kaikki kymmenen kehitysideaa ja neljäs yö (7
+  tehtävää, vikatyypit 14–20, yhteensä 25 tehtävää), asukassävyt,
+  itse korjattavat viat, erikoistyökalut, pahentuminen, äänten
+  mykistys, vaikeustasot, kolme tallennuspaikkaa varmuuskopiolla,
+  tallennusmuoto HUOLTO-SAVE 2 (lukee myös v1:n), tilastot
+  HUOLTO.REC ja ohjeruutu. Uudet moduulit iv.c, help.c ja stats.c
+  (18 moduulia). Testattu DOSBox-Stagingissa: Open Watcom -käännös
+  ilman varoituksia, TEST OK (`TEST nights=1`,
+  `TEST extra=1 tools=1 diff=1 worse=1 save2=1 stats=1`), SHOTS OK
+  (68 kuvaa), SMOKE.TXT 16/16 PASS ja LOAD.TXT 8/8 PASS
+  (`RESULT OK`). Ääniä ei kuunneltu eikä vapaata pelaamista
+  testattu; käyttäjä voi kokeilla niitä pelaamalla.

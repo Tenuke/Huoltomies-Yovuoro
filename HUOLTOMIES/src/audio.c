@@ -25,6 +25,7 @@
 #define KNOCK_PERIOD 66   /* frames between pump knocks (~1.1 s) */
 
 static int audio_ready = 0;
+static int audio_muted = 0;
 
 /* Carrier total levels (TL) are kept low so that the sounds are clearly
    audible: TL 0 is the loudest, 63 is silent and each step is 0.75 dB. */
@@ -267,6 +268,12 @@ void audio_refresh(void)
 
     if (!audio_ready)
         return;
+    if (audio_muted) {
+        set_pump(0, 0);
+        alarm_wait = 0;
+        knock_wait = 0;
+        return;
+    }
     in_heat = (map_room() == ROOM_HEAT);
     running = heating_pump_running();
     noisy = heating_pump_noise();
@@ -274,9 +281,24 @@ void audio_refresh(void)
     audio_update();
 }
 
+void audio_set_muted(int on)
+{
+    audio_muted = on ? 1 : 0;
+    if (audio_muted && audio_ready) {
+        set_pump(0, 0);
+        alarm_wait = 0;
+        knock_wait = 0;
+    }
+}
+
+int audio_is_muted(void)
+{
+    return audio_muted;
+}
+
 void audio_footstep(void)
 {
-    if (!audio_ready || step_wait > 0)
+    if (!audio_ready || audio_muted || step_wait > 0)
         return;
     step_flip = !step_flip;
     one_shot(CH_STEP, step_flip ? 96 : 78, 0, 0x0A, 12);
@@ -285,7 +307,7 @@ void audio_footstep(void)
 
 void audio_door(void)
 {
-    if (!audio_ready)
+    if (!audio_ready || audio_muted)
         return;
     one_shot(CH_DOOR_LO, 62, 0, 0x04, 11);
     one_shot(CH_DOOR_HI, 480, 0, 0x0A, 14);
@@ -293,7 +315,7 @@ void audio_door(void)
 
 void audio_alarm(void)
 {
-    if (!audio_ready)
+    if (!audio_ready || audio_muted)
         return;
     one_shot(CH_ALARM_A, 880, 0, 0x00, 9);
     alarm_wait = ALARM_DELAY;
@@ -301,7 +323,21 @@ void audio_alarm(void)
 
 void audio_chime(void)
 {
-    if (!audio_ready)
+    if (!audio_ready || audio_muted)
         return;
     one_shot(CH_CHIME, 1047, 0, 0x02, 9);
+}
+
+void audio_paper(void)
+{
+    if (!audio_ready || audio_muted)
+        return;
+    one_shot(CH_CHIME, 196, 0, 0x12, 14);
+}
+
+void audio_order(void)
+{
+    if (!audio_ready || audio_muted)
+        return;
+    one_shot(CH_CHIME, 660, 0, 0x04, 10);
 }

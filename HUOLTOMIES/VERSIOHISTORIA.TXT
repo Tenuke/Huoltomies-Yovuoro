@@ -16,6 +16,85 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.20.0 - 2026-12-24
+-------------------
+
+Kymmenen kehitysideaa ja neljas yo.
+
+- shift.c/shift.h: vikatyypit 14-20 (PATTERIVENTTIILI VUOTAA,
+  paineanturin vika, virtauskytkimen vika, menoanturin johdinvika,
+  aiheeton ilmoitus, ilmanvaihdon suodatin tukossa, moottorinsuoja
+  lauennut), neljas yomallipohja 14 15 16 17 18 19 20 ja seitsemas
+  tehtavapaikka (tyhja yoilla 1-3, SHIFT_TASK_COUNT 7,
+  SHIFT_NIGHTS 4, SHIFT_CAMPAIGN_TASKS 25). Asukkaiden saevyt
+  (tone: HYSTERINEN, VALINPITAMATON, TEKNINEN, IKAANTYNYT,
+  JARJESTELMA) seka shift_report_tone. Itse korjattavat kohteet
+  (patteriventtiilin sulku, IV-suodattimen vaihto, moottorinsuojan
+  palautus) ja aiheettoman ilmoituksen sulkeva kirjaus. Paheneminen:
+  hoitamatta jaaanyt tehtava siirtyy seuraavalle yolle worsened-
+  merkinnalla, tilaus maksaa +50 EUR (SHIFT_WORSENED_FEE) ja
+  huomiot kertovat siita. Vaikeustasot: RAUHALLINEN (1200 EUR/yo,
+  asentaja 45 min), TAVALLINEN (1000 EUR/yo, 60 min) ja KIIREINEN
+  (900 EUR/yo, 90 min, ilmoitusajat puoliksi). shift_spend_tools,
+  shift_best_night_handled, shift_difficulty_text/-line.
+- iv.c/iv.h: ilmanvaihtokoneen suodatin (iv_filter_clogged,
+  iv_pressure_diff_pa 80/240 Pa) ja IvState.
+- heating.c/heating.h: paineanturin vika
+  (heating_pressure_sensor_fault), virtauskytkimen vika
+  (heating_flow_switch_fault), menoanturin johdinvika
+  (heating_supply_wire_fault), moottorinsuoja
+  (heating_motor_tripped, heating_set_motor_tripped),
+  patteriventtiilin vuoto (heating_radiator_leak,
+  heating_close_leaking_valve) seka HeatingState-get/set.
+- world.c/world.h: erikoistyokalut LAMPOKAMERA (300 EUR) ja
+  YLEISMITTARI (200 EUR) tyokalukarrysta, world_buy_tool,
+  world_multimeter_test, world_object_action_label/-do_action
+  (venttiilin avaus/sulku, pumpun kaynnistys, suodattimen vaihto,
+  moottorinsuojan palautus). WorldState sisaltaa tyokalut.
+- audio.c/audio.h: audio_set_muted/audio_is_muted; mykistys pysyy
+  yli audio_init-kutsun ja tallentuu AUDIO-riville.
+- save.c/save.h: tallennusmuoto HUOLTO-SAVE 2, kolme tallennuspaikkaa
+  (HUOLTO.SAV, HUOLTO1.SAV, HUOLTO2.SAV), varmuuskopio *.BAK ennen
+  uutta tallennusta, TMP->BAK->nimeaminen, v1-tallennusten luku
+  (oletusarvot uusille kentille), save_select_slot,
+  save_current_slot, save_slot_valid/-night/-clear,
+  save_set_slot_base (testit). Uudet rivit: BESTNIGHT, DIFFICULTY,
+  WORSE, AUDIO, IV; TASK-riveja 7 ja HEAT validoi uudet anturitilat.
+- stats.c/stats.h: tilastotiedosto HUOLTO.REC (HUOLTO-STATS 1:
+  CAMPAIGNS, BEST_HANDLED, BEST_NIGHT, LOWEST_SPENT), stats_load,
+  stats_record.
+- help.c/help.h: pikaohjeruutu (H pelissa, OHJEET valikoissa).
+- main.c: aloitusvalikko UUSI PELI/JATKA PELIA/OHJEET/LOPETA,
+  vaikeustasovalinta (RAUHALLINEN/TAVALLINEN/KIIREINEN),
+  tallennuspaikkavalinta (3 slottia, lataus- ja tallennustilat),
+  varmistus tallennuksen paalle, Esc-valikko JATKA/TALLENNA PELI/
+  AANET/OHJEET/LOPETA, H-ohje, tyokalukarryn ostot (1 = lampokamera,
+  2 = yleismittari), 7 rivin tehtavalistat ja inventaario,
+  shift_states_equal myos worsened/difficulty/best night,
+  world_states_equal tyokalut, heating_states_equal uudet viat,
+  tilastot aloitusvalikossa ja kampanjan paattyessa.
+- shift_view.c: PAHENTUNUT-merkinnat ja ILMOITTAJA-rivi,
+  +50 EUR -rivi tilausnakymassa, 7 tehtavaa, NELJA YOTA -yhteenveto.
+- meter_view.c: yleismittarin tulos ja lampokameran mittaus
+  alareunan viestissa; L-hint myos lampokameralla.
+- script.c/script.h: uudet CHECK-kentat (DIFFICULTY, BEST_NIGHT,
+  MUTED, CAMERA, MULTIMETER, THERMOMETER, RADIATOR_LEAK/LEAK,
+  PRESSURE_SENSOR_FAULT, FLOW_SWITCH_FAULT, SUPPLY_WIRE_FAULT,
+  MOTOR_TRIPPED, IV_FILTER, AUTO_PRESSURE, AUTO_PUMP, AUTO_SUPPLY,
+  TASK6, CARRIED6, WORSE0-WORSE6), komennot DIFF ja MUTE, DUMP-rivi
+  TASK sisaltaa worsened-tilan seka uudet TOOLS- ja FAULTS-rivit.
+  scripts/SMOKE.TXT (16 tarkistusta) ja LOAD.TXT (8 tarkistusta)
+  paivitetty uusille valikoille; SMOKE valitsee KIIREINEN-tason ja
+  tallennuspaikan 2 ja togglaa aanet mykiksi, LOAD jatkaa paikasta 2.
+- Makefile: iv.obj, help.obj ja stats.obj (18 moduulia).
+- Testit: 0 varoitusta, TEST OK (rivit TEST nights=1 ja
+  TEST extra=1 tools=1 diff=1 worse=1 save2=1 stats=1), SHOTS OK
+  (68 kuvaa, uudet SHOT58-SHOT68), SMOKE.TXT 16/16 PASS ja
+  LOAD.TXT 8/8 PASS (PLAY.LOG: RESULT OK). Kuvat SHOT58-SHOT68 ja
+  skriptikuvat tarkistettiin silmin.
+- Aidot OPL2-aanet (mykistys mukaan lukien) ja vapaa pelaaminen
+  oikeassa pelisilmukassa jaavat kayttajan kokeiltaviksi.
+
 0.17.0 - 2026-12-23
 -------------------
 

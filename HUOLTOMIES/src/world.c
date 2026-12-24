@@ -3,6 +3,7 @@
 #include "world.h"
 #include "heating.h"
 #include "shift.h"
+#include "iv.h"
 #include "map.h"
 
 #define OBJ_PUMP     0
@@ -58,6 +59,25 @@ static int inventory_count = 0;
 static const char *action_result = "";
 static char measure_result[32];
 static char pipe_result[64];
+static char buy_result[64];
+
+static int has_item(const char *name)
+{
+    int i;
+
+    for (i = 0; i < inventory_count; ++i)
+        if (strcmp(inventory[i], name) == 0)
+            return 1;
+    return 0;
+}
+
+static void add_item(const char *name)
+{
+    if (has_item(name) || inventory_count >= WORLD_MAX_ITEMS)
+        return;
+    inventory[inventory_count] = name;
+    ++inventory_count;
+}
 
 int world_object_at(int col, int row)
 {
@@ -112,6 +132,11 @@ static const char *build_line(int index, int line)
         }
         return "";
     case OBJ_RADIATOR:
+        if (heating_radiator_leak()) {
+            if (line == 0)
+                return "PATTERI ON LAMMIN. VENTTIILI VUOTAA.";
+            return "LATTIALLA ON VETTA. SULJE VENTTIILI.";
+        }
         if (line == 0)
             return heating_radiator_heats() ? "PATTERI ON LAMMIN."
                                             : "PATTERI ON KYLMA.";
@@ -134,16 +159,33 @@ static const char *build_line(int index, int line)
         }
         return "";
     case OBJ_IV:
+        if (iv_filter_clogged()) {
+            if (line == 0)
+                return "KONE KAYNNISSA. SUODATIN ON TUKOSSA.";
+            return "PAINE-ERO 240 PA. TULOILMA +16 C.";
+        }
         if (line == 0)
             return "KONE KAYNNISSA. PUHALTAA TASAISESTI.";
         if (line == 1)
             return "TULOILMA +18 C. POISTOILMA +22 C.";
         return "";
     case OBJ_ELECTRIC:
+        if (heating_motor_tripped()) {
+            if (line == 0)
+                return "PAASYOTTEET PAALLA. JANNITE 230 V.";
+            return "MOOTTORINSUOJA ON LAUENNUT.";
+        }
         if (line == 0)
             return "PAASYOTTEET PAALLA. JANNITE 230 V.";
         if (line == 1)
             return "EI HAVAINTOJA. EI TOIMENPITEITA.";
+        return "";
+    case OBJ_CART:
+        if (line == 0) {
+            if (objects[index].used)
+                return "LAMPOMITTARI ON OTETTU.";
+            return "LAMPOMITTARI JA ERIKOISTYOKALUT.";
+        }
         return "";
     case OBJ_STORAGE:
         if (line == 0)
@@ -162,11 +204,8 @@ const char *world_object_line(int index, int line)
         return "";
     if (line == 0)
         return build_line(index, 0);
-    if (line == 1) {
-        if (objects[index].used && objects[index].kind == OBJ_CART)
-            return "KARRY ON JO TYHJENNETTY.";
+    if (line == 1)
         return build_line(index, 1);
-    }
     return "";
 }
 
@@ -179,22 +218,95 @@ int world_use_object(int index)
     if (objects[index].used)
         return 0;
     objects[index].used = 1;
-    if (inventory_count < WORLD_MAX_ITEMS) {
-        inventory[inventory_count] = "LAMPOMITTARI";
-        ++inventory_count;
-    }
+    add_item("LAMPOMITTARI");
     return 1;
+}
+
+int world_object_tool_shop(int index)
+{
+    if (index < 0 || index >= WORLD_OBJECT_COUNT)
+        return 0;
+    return objects[index].kind == OBJ_CART;
+}
+
+int world_tool_price(int tool)
+{
+    if (tool == WORLD_TOOL_CAMERA)
+        return 300;
+    if (tool == WORLD_TOOL_MULTIMETER)
+        return 200;
+    return 0;
+}
+
+int world_tool_owned(int tool)
+{
+    if (tool == WORLD_TOOL_CAMERA)
+        return has_item("LAMPOKAMERA");
+    if (tool == WORLD_TOOL_MULTIMETER)
+        return has_item("YLEISMITTARI");
+    return 0;
+}
+
+int world_has_camera(void)
+{
+    return world_tool_owned(WORLD_TOOL_CAMERA);
+}
+
+int world_has_multimeter(void)
+{
+    return world_tool_owned(WORLD_TOOL_MULTIMETER);
+}
+
+const char *world_buy_tool(int tool)
+{
+    const char *name;
+    int price;
+
+    buy_result[0] = 0;
+    if (tool != WORLD_TOOL_CAMERA && tool != WORLD_TOOL_MULTIMETER)
+        return buy_result;
+    name = (tool == WORLD_TOOL_CAMERA) ? "LAMPOKAMERAN" : "YLEISMITTARIN";
+    if (world_tool_owned(tool)) {
+        strcpy(buy_result, "OMISTAT JO TAMAN TYOKALUN.");
+        return buy_result;
+    }
+    price = world_tool_price(tool);
+    if (!shift_spend_tools(price)) {
+        strcpy(buy_result, "BUDJETTI EI RIITA.");
+        return buy_result;
+    }
+    add_item((tool == WORLD_TOOL_CAMERA) ? "LAMPOKAMERA" : "YLEISMITTARI");
+    sprintf(buy_result, "OSTIT %s. BUDJETTIA JALJELLA %ld EUR.",
+            name, shift_budget_left());
+    return buy_result;
+}
+
+const char *world_multimeter_test(void)
+{
+    if (!world_has_multimeter())
+        return "";
+    if (heating_supply_wire_fault())
+        return "YLEISMITTARI: MENOANTURIN PIIRI AUKI. JOHDINVIKA.";
+    return "YLEISMITTARI: MENOANTURIN PIIRI EHJA.";
 }
 
 const char *world_object_action_label(int index)
 {
     if (index < 0 || index >= WORLD_OBJECT_COUNT)
         return 0;
-    if (objects[index].kind == OBJ_RADIATOR &&
-        !heating_radiator_valve_open())
-        return "AVAA PATTERIVENTTIILI";
+    if (objects[index].kind == OBJ_RADIATOR) {
+        if (heating_radiator_leak())
+            return "SULJE PATTERIVENTTIILI";
+        if (!heating_radiator_valve_open())
+            return "AVAA PATTERIVENTTIILI";
+        return 0;
+    }
     if (objects[index].kind == OBJ_PUMP && !heating_pump_running())
         return "KAYNNISTA PUMPPU";
+    if (objects[index].kind == OBJ_IV && iv_filter_clogged())
+        return "VAIHDA SUODATIN";
+    if (objects[index].kind == OBJ_ELECTRIC && heating_motor_tripped())
+        return "PALAUTA MOOTTORINSUOJA";
     return 0;
 }
 
@@ -204,15 +316,37 @@ const char *world_do_action(int index)
     if (world_object_action_label(index) == 0)
         return action_result;
     if (objects[index].kind == OBJ_RADIATOR) {
-        if (heating_open_radiator_valve()) {
+        if (heating_radiator_leak()) {
+            if (heating_close_leaking_valve()) {
+                shift_advance_minutes(5);
+                action_result = "VENTTIILI SULJETTU. VUOTO LAKKASI.";
+            }
+        } else if (heating_open_radiator_valve()) {
             shift_advance_minutes(5);
             action_result = "VENTTIILI AVATTU. PATTERI ALKAA LAMMETA.";
         }
     } else if (objects[index].kind == OBJ_PUMP) {
-        if (heating_restart_pump()) {
+        if (heating_motor_tripped()) {
+            action_result = "PUMPPU EI KAYNNISTY. TARKISTA SAHKOPAAKESKUS.";
+        } else if (heating_restart_pump()) {
             shift_advance_minutes(5);
             shift_notify_pump_restarted();
             action_result = "PUMPPU KAYNNISTYI UUDELLEEN.";
+        }
+    } else if (objects[index].kind == OBJ_IV) {
+        if (iv_filter_clogged()) {
+            iv_set_filter_clogged(0);
+            shift_advance_minutes(10);
+            action_result = "SUODATIN VAIHDETTU. ILMAVAIHTO TOIMII.";
+        }
+    } else if (objects[index].kind == OBJ_ELECTRIC) {
+        if (heating_motor_tripped()) {
+            heating_set_motor_tripped(0);
+            if (!heating_pump_running())
+                heating_set_pump_stopped(0);
+            shift_notify_pump_restarted();
+            shift_advance_minutes(5);
+            action_result = "MOOTTORINSUOJA PALAUTETTU. PUMPPU KAYNNISTYI.";
         }
     }
     return action_result;
@@ -232,12 +366,7 @@ const char *world_inventory_item(int index)
 
 int world_has_thermometer(void)
 {
-    int i;
-
-    for (i = 0; i < inventory_count; ++i)
-        if (strcmp(inventory[i], "LAMPOMITTARI") == 0)
-            return 1;
-    return 0;
+    return has_item("LAMPOMITTARI");
 }
 
 int world_object_can_measure(int index)
@@ -252,7 +381,8 @@ int world_object_can_measure(int index)
 const char *world_measure_object(int index)
 {
     measure_result[0] = 0;
-    if (!world_has_thermometer() || !world_object_can_measure(index))
+    if (!(world_has_thermometer() || world_has_camera()) ||
+        !world_object_can_measure(index))
         return measure_result;
     if (objects[index].kind == OBJ_RADIATOR)
         sprintf(measure_result, "PATTERIN PINTA: %d C",
@@ -269,7 +399,7 @@ const char *world_measure_object(int index)
 const char *world_measure_pipes(void)
 {
     pipe_result[0] = 0;
-    if (!world_has_thermometer())
+    if (!(world_has_thermometer() || world_has_camera()))
         return pipe_result;
     sprintf(pipe_result, "MITTAUS: MENOVESI %d C PALUUVESI %d C",
             heating_supply_temp(), heating_return_temp());
@@ -286,6 +416,7 @@ void world_reset(void)
     action_result = "";
     measure_result[0] = 0;
     pipe_result[0] = 0;
+    buy_result[0] = 0;
 }
 
 void world_get_state(WorldState *state)
@@ -299,6 +430,8 @@ void world_get_state(WorldState *state)
         if (objects[i].kind == OBJ_CART && objects[i].used)
             state->cart_used = 1;
     state->has_thermometer = world_has_thermometer();
+    state->has_camera = world_has_camera();
+    state->has_multimeter = world_has_multimeter();
 }
 
 int world_set_state(const WorldState *state)
@@ -308,7 +441,9 @@ int world_set_state(const WorldState *state)
     if (state == 0)
         return 0;
     if ((state->cart_used != 0 && state->cart_used != 1) ||
-        (state->has_thermometer != 0 && state->has_thermometer != 1))
+        (state->has_thermometer != 0 && state->has_thermometer != 1) ||
+        (state->has_camera != 0 && state->has_camera != 1) ||
+        (state->has_multimeter != 0 && state->has_multimeter != 1))
         return 0;
     for (i = 0; i < WORLD_OBJECT_COUNT; ++i)
         objects[i].used = 0;
@@ -316,10 +451,12 @@ int world_set_state(const WorldState *state)
         if (objects[i].kind == OBJ_CART)
             objects[i].used = state->cart_used ? 1 : 0;
     inventory_count = 0;
-    if (state->has_thermometer) {
-        inventory[0] = "LAMPOMITTARI";
-        inventory_count = 1;
-    }
+    if (state->has_thermometer)
+        add_item("LAMPOMITTARI");
+    if (state->has_camera)
+        add_item("LAMPOKAMERA");
+    if (state->has_multimeter)
+        add_item("YLEISMITTARI");
     action_result = "";
     measure_result[0] = 0;
     pipe_result[0] = 0;

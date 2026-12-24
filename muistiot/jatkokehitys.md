@@ -1,9 +1,11 @@
 # Jatkokehitys – Huoltomies – Yövuoro
 
-Tila: ideoita tuleviin versioihin (päivitetty 2026-12-24).
+Tila: kaikki osion 4 kymmenen ideaa toteutettiin versiona 0.20.0
+(2026-12-24). Jäljellä ovat lähinnä äänten viilaus palautteen mukaan
+ja uudet ideat.
 
-Tähän muistioon on koottu kehityssuunnat, joita ei ole vielä
-toteutettu:
+Tähän muistioon on koottu kehityssuunnat. Useimmat on jo toteutettu;
+tilanne näkyy alla:
 
 1. Äänten viilaus
 2. Useampi yö ja tallennus (tallennus 0.16.0 ja usean yön kampanja
@@ -182,9 +184,14 @@ pelaajan pitää kävellä mittarilta toiselle.
 
 ## 4. Seuraavien kehitysideoiden tärkeysjärjestys (arvio 2026-12-24)
 
-Tila: ehdotus, ei toteutettu. Arvio tehtiin käyttäjän pyynnöstä
-version 0.17.0:n pohjalta. Agentti ei aloita toteutusta ennen kuin
-käyttäjä valitsee, mitä tehdään.
+Tila: toteutettu versiona 0.20.0 (2026-12-24). Käyttäjä valitsi
+"Toteuta kaikki", ja kaikki kymmenen ideaa toteutettiin samassa
+versiossa: ohjeruutu, asukassävyt ja aiheeton ilmoitus, itse
+korjattavat viat, uudet vikatyypit ja neljäs yö, erikoistyökalut,
+paheneminen, äänten mykistys, vaikeustasot, varmuuskopio, kolme
+tallennuspaikkaa, tilastot ja äänten viilaus (uudet efektit).
+Toteutuksen kuvaus: README.TXT, VERSIOHISTORIA.TXT ja PROJEKTI.md.
+Arvio tehtiin käyttäjän pyynnöstä version 0.17.0:n pohjalta.
 
 Lähtökohta: pelin rakenne on valmis ja sisältöä on paljon (kolmen yön
 kampanja, 18 tehtävää, 14 vikatyyppiä, tallennus ja skriptattu
@@ -387,3 +394,13 @@ on merkitty jokaisen idean kohdalle (pieni / keskisuuri / iso).
 - 2026-12-24: Osio 4 järjestetty tärkeysjärjestykseen käyttäjän
   pyynnöstä (10 ideaa, työmääräarviot ja ehdotettu
   toteutusjärjestys 0.18.0–0.20.0). Ei toteutusta vielä.
+- 2026-12-24: Käyttäjä valitsi "Toteuta kaikki". Kaikki osion 4
+  kymmenen ideaa toteutettiin versiona 0.20.0: ohjeruutu, asukkaiden
+  sävyt ja aiheeton ilmoitus, itse korjattavat viat, vikatyypit
+  14–20 ja neljäs yö (7 tehtävää, 25 tehtävää kampanjassa),
+  erikoistyökalut (lämpökamera 300 €, yleismittari 200 €),
+  paheneminen (+50 €), äänten mykistys, vaikeustasot
+  (rauhallinen/tavallinen/kiireinen), varmuuskopio, kolme
+  tallennuspaikkaa, tilastot (HUOLTO.REC) ja uudet efektiäänet.
+  Testattu: 18 moduulia, TEST OK, SHOTS OK (68 kuvaa),
+  SMOKE/LOAD RESULT OK.

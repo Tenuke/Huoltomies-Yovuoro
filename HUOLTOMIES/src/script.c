@@ -7,6 +7,9 @@
 #include "map.h"
 #include "player.h"
 #include "heating.h"
+#include "iv.h"
+#include "world.h"
+#include "audio.h"
 #include "shift.h"
 #include "save.h"
 
@@ -221,14 +224,48 @@ static int state_field(const char *field, int *out)
         *out = heating_auto_dhw_temp();
     else if (strcmp(up, "ACTIVE") == 0)
         *out = shift_active_count();
-    else if (strncmp(up, "TASK", 4) == 0 && up[4] >= '0' && up[4] <= '5' &&
+    else if (strcmp(up, "DIFFICULTY") == 0)
+        *out = shift_difficulty();
+    else if (strcmp(up, "BEST_NIGHT") == 0)
+        *out = shift_best_night_handled();
+    else if (strcmp(up, "MUTED") == 0)
+        *out = audio_is_muted();
+    else if (strcmp(up, "CAMERA") == 0)
+        *out = world_has_camera();
+    else if (strcmp(up, "MULTIMETER") == 0)
+        *out = world_has_multimeter();
+    else if (strcmp(up, "THERMOMETER") == 0)
+        *out = world_has_thermometer();
+    else if (strcmp(up, "RADIATOR_LEAK") == 0 || strcmp(up, "LEAK") == 0)
+        *out = heating_radiator_leak();
+    else if (strcmp(up, "PRESSURE_SENSOR_FAULT") == 0)
+        *out = heating_pressure_sensor_fault();
+    else if (strcmp(up, "FLOW_SWITCH_FAULT") == 0)
+        *out = heating_flow_switch_fault();
+    else if (strcmp(up, "SUPPLY_WIRE_FAULT") == 0)
+        *out = heating_supply_wire_fault();
+    else if (strcmp(up, "MOTOR_TRIPPED") == 0)
+        *out = heating_motor_tripped();
+    else if (strcmp(up, "IV_FILTER") == 0)
+        *out = iv_filter_clogged();
+    else if (strcmp(up, "AUTO_PRESSURE") == 0)
+        *out = heating_auto_pressure_dbar();
+    else if (strcmp(up, "AUTO_PUMP") == 0)
+        *out = heating_auto_pump_running();
+    else if (strcmp(up, "AUTO_SUPPLY") == 0)
+        *out = heating_auto_supply_temp();
+    else if (strncmp(up, "TASK", 4) == 0 && up[4] >= '0' && up[4] <= '6' &&
              up[5] == 0) {
         task = up[4] - '0';
         *out = shift_task_status(task);
     } else if (strncmp(up, "CARRIED", 7) == 0 && up[7] >= '0' &&
-               up[7] <= '5' && up[8] == 0) {
+               up[7] <= '6' && up[8] == 0) {
         task = up[7] - '0';
         *out = shift_task_carried(task);
+    } else if (strncmp(up, "WORSE", 5) == 0 && up[5] >= '0' &&
+               up[5] <= '6' && up[6] == 0) {
+        task = up[5] - '0';
+        *out = shift_task_worsened(task);
     } else
         return 0;
     return 1;
@@ -253,6 +290,9 @@ static int write_dump(const char *name)
     fprintf(f, "PLAYER %d %d %d\n", player_x(), player_y(),
             player_dir());
     fprintf(f, "HANDLED_TOTAL %d\n", shift_handled_total());
+    fprintf(f, "BEST_NIGHT %d\n", shift_best_night_handled());
+    fprintf(f, "DIFFICULTY %d\n", shift_difficulty());
+    fprintf(f, "MUTED %d\n", audio_is_muted());
     fprintf(f, "BUDGET_LEFT %ld\n", shift_budget_left());
     fprintf(f, "BUDGET_SPENT %ld\n", shift_budget_spent());
     fprintf(f, "BUDGET_AVAILABLE %ld\n", shift_budget_available());
@@ -260,9 +300,9 @@ static int write_dump(const char *name)
     fprintf(f, "SAVE_VALID %d\n", save_valid());
     fprintf(f, "SAVE_NIGHT %d\n", save_night());
     for (i = 0; i < SHIFT_TASK_COUNT; ++i)
-        fprintf(f, "TASK %d %d %d %d %d\n", i, shift_task_status(i),
+        fprintf(f, "TASK %d %d %d %d %d %d\n", i, shift_task_status(i),
                 shift_task_logged(i), shift_task_carried(i),
-                shift_order_state(i));
+                shift_order_state(i), shift_task_worsened(i));
     fprintf(f, "HEAT PUMP %d NOISE %d RADIATOR %d VALVE_STUCK %d\n",
             heating_pump_running(), heating_pump_noise(),
             heating_radiator_valve_open(), heating_valve_stuck());
@@ -272,6 +312,13 @@ static int write_dump(const char *name)
             heating_outdoor_sensor_mode(), heating_dhw_sensor_mode());
     fprintf(f, "DHW %d AUTO_DHW %d\n", heating_dhw_temp(),
             heating_auto_dhw_temp());
+    fprintf(f, "TOOLS CAMERA %d MULTIMETER %d THERMOMETER %d\n",
+            world_has_camera(), world_has_multimeter(),
+            world_has_thermometer());
+    fprintf(f, "FAULTS LEAK %d PRESSURE_SENSOR %d FLOW_SWITCH %d WIRE %d MOTOR %d IV_FILTER %d\n",
+            heating_radiator_leak(), heating_pressure_sensor_fault(),
+            heating_flow_switch_fault(), heating_supply_wire_fault(),
+            heating_motor_tripped(), iv_filter_clogged());
     fflush(f);
     fclose(f);
     return 1;
@@ -358,6 +405,32 @@ int script_read_key(void)
             upper_str(up);
             shift_down = (strcmp(up, "ON") == 0) ? 1 : 0;
             fprintf(log_fp, "SHIFT %s\n", shift_down ? "ON" : "OFF");
+            fflush(log_fp);
+            continue;
+        }
+        if (strcmp(cmd, "DIFF") == 0) {
+            value = atoi(arg);
+            if (n >= 2 && value >= 0 && value < SHIFT_DIFF_COUNT) {
+                shift_set_difficulty(value);
+                fprintf(log_fp, "DIFF %d\n", value);
+            } else {
+                passed = 0;
+                ++fail_count;
+                fprintf(log_fp, "ERROR bad DIFF line\n");
+            }
+            fflush(log_fp);
+            continue;
+        }
+        if (strcmp(cmd, "MUTE") == 0) {
+            value = atoi(arg);
+            if (n >= 2 && (value == 0 || value == 1)) {
+                audio_set_muted(value);
+                fprintf(log_fp, "MUTE %d\n", value);
+            } else {
+                passed = 0;
+                ++fail_count;
+                fprintf(log_fp, "ERROR bad MUTE line\n");
+            }
             fflush(log_fp);
             continue;
         }

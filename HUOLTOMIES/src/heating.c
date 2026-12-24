@@ -32,6 +32,11 @@ static int supply_sensor_mode;    /* 0 ok, 1 stuck at 45 C, 2 stuck at 60 C */
 static int return_sensor_mode;    /* 0 ok, 1 stuck at 45 C, 2 stuck at 25 C */
 static int outdoor_sensor_mode;   /* 0 ok, 1 stuck at +10, 2 cold at -25 */
 static int dhw_sensor_mode;       /* 0 ok, 1 stuck at target, 2 shows 22 C, 3 shows 45 C */
+static int pressure_sensor_fault; /* automation reads 0.7 bar, valve closed */
+static int flow_switch_fault;     /* automation reads pump stopped */
+static int supply_wire_fault;     /* automation reads 0 C, valve closed */
+static int radiator_leak;         /* leaking radiator valve (apartment 12) */
+static int motor_tripped;         /* motor protection relay tripped */
 
 /* Sensor layer: values the automation reads and shows.
    Kept separate so sensor faults can be added later. */
@@ -127,7 +132,9 @@ static int outdoor_sensor_reading(void)
 
 static void update_sensors(void)
 {
-    if (supply_sensor_mode == 1)
+    if (supply_wire_fault)
+        auto_supply_temp = 0;
+    else if (supply_sensor_mode == 1)
         auto_supply_temp = SUPPLY_SENSOR_STUCK;
     else if (supply_sensor_mode == 2)
         auto_supply_temp = SUPPLY_SENSOR_HIGH;
@@ -139,11 +146,11 @@ static void update_sensors(void)
         auto_return_temp = RETURN_SENSOR_LOW;
     else
         auto_return_temp = return_temp;
-    auto_pressure_dbar = pressure_dbar;
+    auto_pressure_dbar = pressure_sensor_fault ? 7 : pressure_dbar;
     auto_outdoor_temp = outdoor_sensor_reading();
     auto_supply_target = supply_target;
     auto_valve_position = valve_position;
-    auto_pump_running = pump_running;
+    auto_pump_running = (pump_running && !flow_switch_fault) ? 1 : 0;
     auto_pressure_alarm =
         (auto_pressure_dbar < HEATING_PRESSURE_MIN_DBAR) ? 1 : 0;
     if (dhw_sensor_mode == 1)
@@ -171,7 +178,7 @@ static void heating_update(void)
     int error;
     int excess;
 
-    pump_running = pump_stopped ? 0 : 1;
+    pump_running = (pump_stopped || motor_tripped) ? 0 : 1;
     pump_noise = pump_noise_fault ? 1 : 0;
 
     /* True domestic hot water. With a faulty sensor the automation sees
@@ -246,13 +253,19 @@ static void heating_update(void)
     /* Feedback control: the automation corrects the valve position from
        the measured supply temperature and the target. */
     if (!valve_stuck) {
-        error = supply_target - auto_supply_temp;
-        valve_desired = VALVE_BASE + VALVE_GAIN * error;
-        if (valve_desired < 0)
-            valve_desired = 0;
-        if (valve_desired > 100)
-            valve_desired = 100;
-        valve_position = valve_desired;
+        if (supply_wire_fault || pressure_sensor_fault) {
+            /* A broken sensor circuit or a false pressure alarm puts
+               the automation in a safe state: the valve is closed. */
+            valve_position = 0;
+        } else {
+            error = supply_target - auto_supply_temp;
+            valve_desired = VALVE_BASE + VALVE_GAIN * error;
+            if (valve_desired < 0)
+                valve_desired = 0;
+            if (valve_desired > 100)
+                valve_desired = 100;
+            valve_position = valve_desired;
+        }
 
         /* Second pass: true state and sensors with the final valve. */
         update_true_state();
@@ -271,6 +284,11 @@ void heating_init(void)
     return_sensor_mode = 0;
     outdoor_sensor_mode = 0;
     dhw_sensor_mode = 0;
+    pressure_sensor_fault = 0;
+    flow_switch_fault = 0;
+    supply_wire_fault = 0;
+    radiator_leak = 0;
+    motor_tripped = 0;
 
     pump_noise = 0;
     supply_temp = 42;
@@ -384,6 +402,31 @@ int heating_return_sensor_fault(void)
     return return_sensor_mode != 0;
 }
 
+int heating_pressure_sensor_fault(void)
+{
+    return pressure_sensor_fault;
+}
+
+int heating_flow_switch_fault(void)
+{
+    return flow_switch_fault;
+}
+
+int heating_supply_wire_fault(void)
+{
+    return supply_wire_fault;
+}
+
+int heating_radiator_leak(void)
+{
+    return radiator_leak;
+}
+
+int heating_motor_tripped(void)
+{
+    return motor_tripped;
+}
+
 int heating_primary_supply_temp(void)
 {
     return primary_supply_temp;
@@ -489,9 +532,19 @@ int heating_open_radiator_valve(void)
 
 int heating_restart_pump(void)
 {
-    if (!pump_stopped)
+    if (!pump_stopped || motor_tripped)
         return 0;
     pump_stopped = 0;
+    heating_update();
+    return 1;
+}
+
+int heating_close_leaking_valve(void)
+{
+    if (!radiator_leak)
+        return 0;
+    radiator_leak = 0;
+    radiator_valve_open = 0;
     heating_update();
     return 1;
 }
@@ -588,6 +641,36 @@ void heating_set_radiator_valve_open(int open)
     radiator_valve_open = open ? 1 : 0;
 }
 
+void heating_set_pressure_sensor_fault(int on)
+{
+    pressure_sensor_fault = on ? 1 : 0;
+    heating_update();
+}
+
+void heating_set_flow_switch_fault(int on)
+{
+    flow_switch_fault = on ? 1 : 0;
+    heating_update();
+}
+
+void heating_set_supply_wire_fault(int on)
+{
+    supply_wire_fault = on ? 1 : 0;
+    heating_update();
+}
+
+void heating_set_radiator_leak(int on)
+{
+    radiator_leak = on ? 1 : 0;
+    heating_update();
+}
+
+void heating_set_motor_tripped(int on)
+{
+    motor_tripped = on ? 1 : 0;
+    heating_update();
+}
+
 void heating_get_state(HeatingState *state)
 {
     if (state == 0)
@@ -601,6 +684,11 @@ void heating_get_state(HeatingState *state)
     state->outdoor_sensor_mode = outdoor_sensor_mode;
     state->dhw_sensor_mode = dhw_sensor_mode;
     state->radiator_valve_open = radiator_valve_open;
+    state->radiator_leak = radiator_leak;
+    state->pressure_sensor_fault = pressure_sensor_fault;
+    state->flow_switch_fault = flow_switch_fault;
+    state->supply_wire_fault = supply_wire_fault;
+    state->motor_tripped = motor_tripped;
 }
 
 int heating_set_state(const HeatingState *state)
@@ -615,7 +703,12 @@ int heating_set_state(const HeatingState *state)
         state->return_sensor_fault < 0 || state->return_sensor_fault > 2 ||
         state->outdoor_sensor_mode < 0 || state->outdoor_sensor_mode > 2 ||
         state->dhw_sensor_mode < 0 || state->dhw_sensor_mode > 3 ||
-        state->radiator_valve_open < 0 || state->radiator_valve_open > 1)
+        state->radiator_valve_open < 0 || state->radiator_valve_open > 1 ||
+        state->radiator_leak < 0 || state->radiator_leak > 1 ||
+        state->pressure_sensor_fault < 0 || state->pressure_sensor_fault > 1 ||
+        state->flow_switch_fault < 0 || state->flow_switch_fault > 1 ||
+        state->supply_wire_fault < 0 || state->supply_wire_fault > 1 ||
+        state->motor_tripped < 0 || state->motor_tripped > 1)
         return 0;
     pump_stopped = state->pump_stopped;
     pump_noise_fault = state->pump_noise_fault;
@@ -626,6 +719,11 @@ int heating_set_state(const HeatingState *state)
     outdoor_sensor_mode = state->outdoor_sensor_mode;
     dhw_sensor_mode = state->dhw_sensor_mode;
     radiator_valve_open = state->radiator_valve_open;
+    radiator_leak = state->radiator_leak;
+    pressure_sensor_fault = state->pressure_sensor_fault;
+    flow_switch_fault = state->flow_switch_fault;
+    supply_wire_fault = state->supply_wire_fault;
+    motor_tripped = state->motor_tripped;
     pressure_dbar = pressure_fault ? 7 : 14;
     heating_update();
     return 1;

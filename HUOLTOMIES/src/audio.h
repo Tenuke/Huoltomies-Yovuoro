@@ -27,4 +27,15 @@ void audio_alarm(void);
 /* Short chime when an ordered professional has finished. */
 void audio_chime(void);
 
+/* Soft pen-and-paper sound when a log entry is written. */
+void audio_paper(void);
+
+/* Confirmation tone when a professional is ordered. */
+void audio_order(void);
+
+/* Sound mute setting (Esc menu). Kept across audio_init() so the
+   setting survives a night change. */
+void audio_set_muted(int on);
+int audio_is_muted(void);
+
 #endif

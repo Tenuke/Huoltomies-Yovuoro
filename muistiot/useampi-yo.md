@@ -2,7 +2,9 @@
 
 Tila: 0.16.0 (tallennus ja lataus) toteutettu 2026-12-23; 0.17.0
 (useampi yö) toteutettu 2026-12-23 agentin itsenäisellä
-päätöksellä. Käyttäjä pyysi 2026-12-23 lisää uusia vikoja uusille
+päätöksellä; 0.20.0 (neljäs yö, seitsemäs tehtäväpaikka, tallennus
+v2 ja kolme tallennuspaikkaa) toteutettu 2026-12-24 (ks. muistion
+loppu). Käyttäjä pyysi 2026-12-23 lisää uusia vikoja uusille
 öille, joten öiden 2 ja 3 mallipohjia laajennettiin: kummallakin
 yöllä on nyt neljä uutta vikaa ja kaksi vanhaa vikaa, yhteensä
 kahdeksan uutta vikatyppiä (U1–U8). Toteutuksen kuvaus ja tulokset
@@ -857,6 +859,47 @@ lisäykset.
   `muistiot/tekniikka.md`, `muistiot/jatkokehitys.md` ja
   tarvittaessa `muistiot/mvp.md`.
 
+## Versio 0.20.0: neljäs yö ja seitsemäs tehtäväpaikka (toteutettu 2026-12-24)
+
+Käyttäjä valitsi 2026-12-24 kaikki kymmenen kehitysideaa
+("Toteuta kaikki"). Useampi yö laajeni neljään yöhön:
+
+- `SHIFT_NIGHTS` 4, `SHIFT_TASK_COUNT` 7, `SHIFT_CAMPAIGN_TASKS` 25.
+  Yö 4:n mallipohja on `14 15 16 17 18 19 20`; yöillä 1–3 paikka 7
+  on tyhjä (`-1`). Yö 1: `0 1 2 3 4 5 -1`, yö 2: `6 7 10 3 4 12 -1`,
+  yö 3: `0 11 2 13 8 9 -1`.
+- Vikatyypit 14–20:
+  14 PATTERIVENTTIILI VUOTAA (ASUNTO 12), klo 22:00, KIIREELLINEN,
+  HYSTERINEN, LVI 150 €/60 min; itse suljettava patterin paneelista
+  (5 min).
+  15 PATTERIT OVAT HAALEITA (ASUNTO 7), klo 22:20, NORMAALI,
+  VALINPITAMATON, LVI 190 €/60 min; paineanturin vika: automaatio
+  0.7 bar + hälytys, mittari 1.4 bar, verkko kylmä.
+  16 PUMPPU SEISOO -HALYTYS (ETAVALVONTA), klo 22:40, KIIREELLINEN,
+  JARJESTELMA, LVI 150 €/45 min; virtauskytkimen vika: pumppu käy ja
+  patterit lämpimiä, automaatio näyttää pysähdyksen.
+  17 PATTERIT OVAT KYLMIA (ASUNTO 3), klo 23:00, KIIREELLINEN,
+  IKAANTYNYT, AUTOMAATIO 170 €/60 min; menoanturin johdinvika:
+  automaatio 0 C, mittari 22 C; yleismittari näyttää piirin auki.
+  18 PATTERIT OVAT KYLMIA (ASUNTO 9), klo 23:20, NORMAALI,
+  IKAANTYNYT, AUTOMAATIO 160 €/45 min (turha); aiheeton ilmoitus:
+  ei vikaa, kirjaus (lyhyt tai tarkka) sulkee tehtävän.
+  19 ILMA TUNTUU TUKEVALTA (ASUNTO 6), klo 23:40, NORMAALI,
+  VALINPITAMATON, LVI 180 €/60 min; IV-suodatin tukossa (paine-ero
+  240 Pa), vaihda itse ilmanvaihtokonehuoneessa (10 min).
+  20 PATTERIT OVAT KYLMIA (ASUNTO 2), klo 00:00, KIIREELLINEN,
+  VALINPITAMATON, LVI 220 €/75 min; moottorinsuoja lauennut, palauta
+  itse sähköpääkeskuksessa (5 min).
+- Paheneminen: seuraavalle yölle siirtyvä tehtävä saa worsened-
+  merkinnän, tilaus maksaa +50 € ja huomiot kertovat siitä.
+- Tallennus: HUOLTO-SAVE 2, kolme tallennuspaikkaa (HUOLTO.SAV,
+  HUOLTO1.SAV, HUOLTO2.SAV), varmuuskopio *.BAK, v1-tallennusten
+  luku. Uudet rivit: BESTNIGHT, DIFFICULTY, WORSE (7 arvoa), AUDIO,
+  IV; TASK-rivejä 7 ja DEFS 0–20.
+- Testattu: 18 moduulia, 0 varoitusta, TEST OK (`TEST nights=1`,
+  `TEST extra=1 tools=1 diff=1 worse=1 save2=1 stats=1`), SHOTS OK
+  (68 kuvaa), SMOKE.TXT 16/16 ja LOAD.TXT 8/8 RESULT OK.
+
 ## Valinnat ja vahvistus
 
 Käyttäjä valitsi 2026-12-23: 3 yötä, 1000 €/yö siirtyvällä säästöllä,
@@ -909,3 +952,9 @@ testata pelaamalla ja antaa palautetta.
   ja LOAD.TXT RESULT OK (skriptitilassa seinäkello pysäytetty,
   ADVANCE-komento). Kuvat SHOT44, SHOT46–SHOT57 ja skriptikuvat
   tarkistettiin.
+- 2026-12-24: Versio 0.20.0 toteutettu: neljäs yö (mallipohja
+  14 15 16 17 18 19 20), seitsemäs tehtäväpaikka, 25 tehtävää,
+  vikatyypit 14–20, itse korjattavat viat, pahentuminen, tallennus
+  HUOLTO-SAVE 2, kolme tallennuspaikkaa ja varmuuskopio. Testattu:
+  TEST OK, SHOTS OK (68 kuvaa), SMOKE.TXT 16/16 ja LOAD.TXT 8/8
+  RESULT OK. Ks. README.TXT ja VERSIOHISTORIA.TXT.

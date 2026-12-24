@@ -1,12 +1,30 @@
-# Smoke test for scripted playtest input.
-# Start menu -> new game -> report -> move to door -> kellari ->
-# task list -> log view -> Esc menu save -> quit from menu.
+# Smoke test for scripted playtest input (0.20.0 menus).
+# Start menu -> new game -> difficulty (KIIREINEN) -> save slot 2 ->
+# report -> move to door -> kellari -> task list -> log view -> help ->
+# Esc menu -> mute off -> help -> save to slot 2 -> quit from menu.
 CHECK SAVE_VALID 0
-SHOT S0.RAW
 KEY ENTER
 WAIT 30
+SHOT S0.RAW
+KEY DOWN
+WAIT 5
+KEY DOWN
+WAIT 5
+SHOT S0B.RAW
+KEY ENTER
+WAIT 20
+SHOT S0C.RAW
+KEY DOWN
+WAIT 5
+KEY ENTER
+WAIT 40
 CHECK ROOM 20
 CHECK NIGHT 1
+CHECK DIFFICULTY 2
+CHECK BUDGET_LEFT 900
+CHECK MUTED 0
+CHECK CAMERA 0
+CHECK MULTIMETER 0
 CHECK SAVE_VALID 1
 CHECK SAVE_NIGHT 1
 SHOT S1.RAW
@@ -31,9 +49,35 @@ WAIT 10
 SHOT S4.RAW
 KEY ESC
 WAIT 5
+KEY H
+WAIT 10
+SHOT S4B.RAW
+KEY ENTER
+WAIT 10
 KEY ESC
 WAIT 10
 SHOT S5.RAW
+KEY DOWN
+WAIT 5
+KEY DOWN
+WAIT 5
+KEY ENTER
+WAIT 10
+CHECK MUTED 1
+SHOT S5B.RAW
+KEY DOWN
+WAIT 5
+KEY ENTER
+WAIT 10
+SHOT S5C.RAW
+KEY ENTER
+WAIT 10
+KEY UP
+WAIT 5
+KEY UP
+WAIT 5
+KEY ENTER
+WAIT 10
 KEY DOWN
 WAIT 5
 KEY ENTER
@@ -41,14 +85,12 @@ WAIT 10
 SHOT S6.RAW
 CHECK SAVE_VALID 1
 CHECK SAVE_NIGHT 1
-KEY UP
-WAIT 5
-KEY ENTER
-WAIT 5
-KEY ESC
+CHECK MUTED 1
+KEY DOWN
 WAIT 5
 KEY DOWN
-WAIT 2
+WAIT 5
 KEY DOWN
-WAIT 2
+WAIT 5
 KEY ENTER
+WAIT 10

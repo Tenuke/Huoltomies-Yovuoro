@@ -4,6 +4,7 @@
 #include "font.h"
 #include "ui.h"
 #include "shift.h"
+#include "audio.h"
 
 #define C_BLACK  0
 #define C_BLUE   1
@@ -73,7 +74,7 @@ void log_view_draw(int screen, int task, int sel)
         ui_panel(16, 44, 608, 360, "TEHTAVAT JA KIRJAUKSET");
         for (i = 0; i < shift_active_count(); ++i) {
             row = shift_active_task(i);
-            y = 80 + i * 52;
+            y = 76 + i * 46;
             color = (sel == i) ? C_YELLOW : C_WHITE;
             font_draw_text(28, y, ">", (sel == i) ? C_YELLOW : C_BLUE, 2);
             font_draw_text(48, y, shift_task_title(row),
@@ -83,12 +84,17 @@ void log_view_draw(int screen, int task, int sel)
                            y + 4, shift_urgency_text(urg),
                            (unsigned char)shift_urgency_color(urg), 1);
             sprintf(buf, "TILA: %s", shift_task_status_text(row));
-            font_draw_text(48, y + 18, buf,
+            font_draw_text(48, y + 16, buf,
                            status_color(shift_task_status(row)), 1);
             if (shift_task_logged(row))
-                font_draw_text(60, y + 29, shift_task_log_text(row), C_GRAY, 1);
+                font_draw_text(60, y + 27, shift_task_log_text(row), C_GRAY, 1);
             if (shift_task_carried(row)) {
-                font_draw_text(60, y + 40, "JATKUU EDELTA YOLTA", C_LCYAN, 1);
+                if (shift_task_worsened(row))
+                    font_draw_text(60, y + 38,
+                                  "JATKUU EDELTA YOLTA, PAHENTUNUT",
+                                  C_RED, 1);
+                else
+                    font_draw_text(60, y + 38, "JATKUU EDELTA YOLTA", C_LCYAN, 1);
             } else if (shift_order_state(row) == SHIFT_ORDER_ACTIVE) {
                 if (shift_order_arrived(row)) {
                     shift_order_finish_time_text(row, clk);
@@ -97,11 +103,11 @@ void log_view_draw(int screen, int task, int sel)
                     shift_order_arrive_time_text(row, clk);
                     sprintf(buf, "ASENTAJA TILATTU, SAAPUU KLO %s", clk);
                 }
-                font_draw_text(60, y + 40, buf, C_LCYAN, 1);
+                font_draw_text(60, y + 38, buf, C_LCYAN, 1);
             } else if (shift_order_state(row) == SHIFT_ORDER_DONE) {
                 sprintf(buf, "ASENTAJA KAYNYT, LASKU %d EUR",
                         shift_order_price(row));
-                font_draw_text(60, y + 40, buf, C_GRAY, 1);
+                font_draw_text(60, y + 38, buf, C_GRAY, 1);
             }
         }
         text_centered(VGA_WIDTH / 2, 440,
@@ -167,6 +173,7 @@ void log_view_show(void)
                 opt = 1 - opt;
             else if (key == KEY_ENTER) {
                 shift_log_task(shift_active_task(sel), opt);
+                audio_paper();
                 screen = 0;
                 if (shift_is_over())
                     return;
@@ -198,6 +205,8 @@ void report_view_draw(int task)
         if (line[0] != 0)
             font_draw_text(36, 206 + i * 26, line, C_WHITE, 2);
     }
+    sprintf(buf, "ILMOITTAJA: %s", shift_report_tone(task));
+    font_draw_text(36, 268, buf, C_LCYAN, 1);
 
     sprintf(buf, "TEHTAVA: %s", shift_task_title(task));
     font_draw_text(36, 300, buf, C_GRAY, 1);
@@ -254,6 +263,9 @@ void order_view_draw(int task)
                     SHIFT_PRO_SEARCH_FEE);
             font_draw_text(36, 202, buf, C_GRAY, 1);
         }
+        if (shift_task_worsened(task))
+            font_draw_text(36, 218,
+                           "VIKA PAHENTUNUT: HINNASSA +50 EUR.", C_YELLOW, 1);
     } else {
         sprintf(buf, "MAKSETTU %d EUR.", shift_order_price(task));
         font_draw_text(36, 176, buf, C_WHITE, 2);
@@ -299,9 +311,10 @@ void order_view_show(int task)
         key = ui_wait_key();
         if (key == KEY_ESC)
             return;
-        if (key == KEY_ENTER)
-            shift_order_do(task);
-        else if ((key & 0xFF) == 'c' || (key & 0xFF) == 'C')
+        if (key == KEY_ENTER) {
+            if (shift_order_do(task))
+                audio_order();
+        } else if ((key & 0xFF) == 'c' || (key & 0xFF) == 'C')
             shift_order_cancel(task);
     }
 }
@@ -355,7 +368,7 @@ void summary_view_draw(void)
 
     ui_panel(16, 42, 608, 222, "TEHTAVAT");
     for (i = 0; i < shift_task_count(); ++i) {
-        y = 82 + i * 28;
+        y = 78 + i * 26;
         font_draw_text(36, y, shift_task_title(i), C_WHITE, 2);
         font_draw_text(48, y + 16, shift_task_status_text(i),
                        status_color(shift_task_status(i)), 1);
@@ -363,8 +376,8 @@ void summary_view_draw(void)
 
     ui_panel(16, 268, 608, 166, "HUOMIOT");
     n = shift_note_count();
-    for (i = 0; i < n && i < 12; ++i) {
-        y = 308 + i * 10;
+    for (i = 0; i < n && i < 14; ++i) {
+        y = 300 + i * 9;
         font_draw_text(36, y, shift_note_text(i), C_WHITE, 1);
     }
 
@@ -397,17 +410,19 @@ void final_view_draw(void)
 
     video_clear(C_BLACK);
     text_centered(VGA_WIDTH / 2, 20, "URAN YHTEENVETO", C_YELLOW, 2);
-    ui_panel(16, 76, 608, 310, "KOLME YOTA");
+    ui_panel(16, 76, 608, 310, "NELJA YOTA");
     sprintf(buf, "PALVELIT %d YOTA", SHIFT_NIGHTS);
-    font_draw_text(48, 136, buf, C_WHITE, 2);
+    font_draw_text(48, 128, buf, C_WHITE, 2);
     sprintf(buf, "TEHTAVIA HOIDETTU %d / %d", shift_handled_total(),
-            SHIFT_NIGHTS * SHIFT_TASK_COUNT);
-    font_draw_text(48, 180, buf, C_WHITE, 2);
+            SHIFT_CAMPAIGN_TASKS);
+    font_draw_text(48, 162, buf, C_WHITE, 2);
+    sprintf(buf, "PARAS YO: %d TEHTAVAA", shift_best_night_handled());
+    font_draw_text(48, 196, buf, C_WHITE, 2);
     sprintf(buf, "RAHAA KAYTETTY %ld EUR", shift_spent_total());
-    font_draw_text(48, 224, buf, C_WHITE, 2);
+    font_draw_text(48, 230, buf, C_WHITE, 2);
     sprintf(buf, "BUDJETTIA JALJELLA %ld EUR", shift_budget_left());
-    font_draw_text(48, 268, buf, C_WHITE, 2);
-    text_centered(VGA_WIDTH / 2, 326, shift_campaign_grade_text(),
+    font_draw_text(48, 264, buf, C_WHITE, 2);
+    text_centered(VGA_WIDTH / 2, 318, shift_campaign_grade_text(),
                   C_LGREEN, 2);
     text_centered(VGA_WIDTH / 2, 432, "ENTER = LOPETA PELI", C_GRAY, 2);
 }

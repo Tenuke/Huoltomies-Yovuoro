@@ -302,16 +302,28 @@ static void draw_dhw(void)
     font_draw_text(PANEL_X3 + 16, 328, buf, C_WHITE, 2);
 }
 
-/* Bottom line: contact measurement result or its hint on the left,
-   close hint on the right. */
+/* Bottom line: measurement result or its hint on the left, tool and
+   close hints on the right. The thermal camera shows the true pipe
+   temperatures automatically. */
 static void draw_footer(const char *result)
 {
+    const char *right;
+
+    if (result[0] == 0 && world_has_camera())
+        result = world_measure_pipes();
     if (result[0] != 0)
         font_draw_text(16, 456, result, C_YELLOW, 1);
     else if (world_has_thermometer())
         font_draw_text(16, 456, "L = MITTAA KOSKETUSMITTARILLA", C_GRAY, 1);
-    font_draw_text(VGA_WIDTH - 16 - font_text_width("ESC = SULJE", 1),
-                   456, "ESC = SULJE", C_GRAY, 1);
+    if (world_has_multimeter()) {
+        right = "M = YLEISMITTARI  ESC = SULJE";
+        font_draw_text(VGA_WIDTH - 16 - font_text_width(right, 1),
+                       456, right, C_GRAY, 1);
+    } else {
+        right = "ESC = SULJE";
+        font_draw_text(VGA_WIDTH - 16 - font_text_width(right, 1),
+                       456, right, C_GRAY, 1);
+    }
 }
 
 void meter_view_draw_with_result(const char *result)
@@ -342,5 +354,12 @@ void meter_view_show(void)
             return;
         if ((key & 0xFF) == 'l' || (key & 0xFF) == 'L')
             result = world_measure_pipes();
+        else if ((key & 0xFF) == 'm' || (key & 0xFF) == 'M') {
+            const char *test;
+
+            test = world_multimeter_test();
+            if (test[0] != 0)
+                result = test;
+        }
     }
 }

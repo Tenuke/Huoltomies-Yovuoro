@@ -42,6 +42,27 @@ int heating_valve_stuck(void);
    curve target. */
 int heating_outdoor_sensor_fault(void);
 
+/* Pressure sensor fault (automation sensor layer, 0.20.0): the
+   automation reads 0.7 bar and alarms while the true pressure is
+   normal (1.4 bar). The automation closes the control valve. */
+int heating_pressure_sensor_fault(void);
+
+/* Pump flow switch fault (automation sensor layer): the pump runs but
+   the automation reads "pump stopped". The true state is normal. */
+int heating_flow_switch_fault(void);
+
+/* Supply sensor wiring fault: the automation reads 0 C and closes the
+   valve, so the true network cools to 22 C. */
+int heating_supply_wire_fault(void);
+
+/* Leaking radiator valve in apartment 12: the radiator heats and
+   leaks until the valve is closed. */
+int heating_radiator_leak(void);
+
+/* Motor protection relay tripped in the electrical room: the pump
+   stops and cannot be restarted from the pump panel. */
+int heating_motor_tripped(void);
+
 /* Domestic hot water temperature sensor fault (automation sensor
    layer). Modes: 0 = ok, 1 = shows target 58 C (real water 22 C),
    2 = shows 22 C (real water 75 C), 3 = shows 45 C (real water
@@ -78,8 +99,12 @@ int heating_auto_pressure_alarm(void); /* 1 = painehalytys */
 /* Player actions. Return 1 if the state changed. */
 int heating_open_radiator_valve(void);
 
-/* Restart a stopped pump. Returns 1 if the pump was stopped. */
+/* Restart a stopped pump. Returns 1 if the pump was stopped and the
+   motor protection is not tripped. */
 int heating_restart_pump(void);
+
+/* Close the leaking radiator valve. Returns 1 if it was leaking. */
+int heating_close_leaking_valve(void);
 
 /* Fault settings for tests and timed faults (shift.c). */
 void heating_set_pump_stopped(int on);
@@ -97,10 +122,15 @@ void heating_set_dhw_sensor_fault(int on);
 void heating_set_outdoor_sensor_mode(int mode);   /* 0 ok, 1 stuck +10, 2 cold -25 */
 void heating_set_dhw_sensor_mode(int mode);       /* 0 ok, 1 stuck at target, 2 overheated 75 C, 3 shows 45 C */
 void heating_set_radiator_valve_open(int open);
+void heating_set_pressure_sensor_fault(int on);
+void heating_set_flow_switch_fault(int on);
+void heating_set_supply_wire_fault(int on);
+void heating_set_radiator_leak(int on);
+void heating_set_motor_tripped(int on);
 
-/* Raw state for saving and loading (0.16.0). The fields
-   supply_sensor_fault, return_sensor_fault and dhw_sensor_mode hold
-   the sensor mode (0..2, 0..2 and 0..3). */
+/* Raw state for saving and loading. The fields supply_sensor_fault,
+   return_sensor_fault and dhw_sensor_mode hold the sensor mode
+   (0..2, 0..2 and 0..3). */
 typedef struct {
     int pump_stopped;
     int pump_noise_fault;
@@ -111,6 +141,11 @@ typedef struct {
     int outdoor_sensor_mode;
     int dhw_sensor_mode;
     int radiator_valve_open;
+    int radiator_leak;
+    int pressure_sensor_fault;
+    int flow_switch_fault;
+    int supply_wire_fault;
+    int motor_tripped;
 } HeatingState;
 
 void heating_get_state(HeatingState *state);

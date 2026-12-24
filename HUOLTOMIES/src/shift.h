@@ -4,8 +4,9 @@
 /* Night shift logic: clock, faults, timed progression, maintenance
    log and shift summary. Kept separate from graphics. */
 
-#define SHIFT_TASK_COUNT 6
-#define SHIFT_NIGHTS     3    /* campaign length */
+#define SHIFT_TASK_COUNT 7    /* task slots; slot 6 is unused on nights 1-3 */
+#define SHIFT_NIGHTS     4    /* campaign length */
+#define SHIFT_CAMPAIGN_TASKS 25 /* 6 + 6 + 6 + 7 tasks in the campaign */
 #define SHIFT_ELAPSED_MAX 479 /* last minute of the shift, 22:00 -> 06:00 */
 
 /* Urgency classes of a phone report (the resident's initial estimate). */
@@ -16,19 +17,32 @@
 
 /* Task states. */
 #define SHIFT_TASK_OPEN    0   /* nothing done, no log entry */
-#define SHIFT_TASK_DONE    1   /* fixed by the player */
+#define SHIFT_TASK_DONE    1   /* fixed by the player (or checked: no fault) */
 #define SHIFT_TASK_LOGGED  2   /* short log entry only */
 #define SHIFT_TASK_HANDED  3   /* careful handover entry */
 #define SHIFT_TASK_ORDERED 4   /* professional ordered, work in progress */
 #define SHIFT_TASK_PRO     5   /* fixed by an ordered professional */
 
+/* Difficulty levels chosen when a new game starts (0.20.0). The game
+   does not use random numbers: each level is a fixed set of rules. */
+#define SHIFT_DIFF_CALM   0   /* rauhallinen: 1200 EUR/night, pro in 45 min */
+#define SHIFT_DIFF_NORMAL 1   /* tavallinen: 1000 EUR/night, pro in 60 min */
+#define SHIFT_DIFF_BUSY   2   /* kiireinen: 900 EUR/night, pro in 90 min,
+                                 reports arrive twice as fast */
+#define SHIFT_DIFF_COUNT  3
+
 /* Professionals (ammattilaiset). The order goes to one task at a time.
    The price is paid from the maintenance budget (huoltobudjetti). A
    proper handover log gives the base price; without fault isolation a
    search fee is added. The work happens in the background. */
-#define SHIFT_BUDGET_START   1000  /* EUR / night, game balance */
-#define SHIFT_PRO_ARRIVE_MIN 60    /* night call-out time */
-#define SHIFT_PRO_SEARCH_FEE 50    /* EUR without fault isolation */
+#define SHIFT_BUDGET_START     1000  /* EUR / night, game balance */
+#define SHIFT_BUDGET_CALM      1200  /* EUR / night, calm level */
+#define SHIFT_BUDGET_BUSY      900   /* EUR / night, busy level */
+#define SHIFT_PRO_ARRIVE_MIN   60    /* night call-out time */
+#define SHIFT_PRO_ARRIVE_CALM  45
+#define SHIFT_PRO_ARRIVE_BUSY  90
+#define SHIFT_PRO_SEARCH_FEE   50    /* EUR without fault isolation */
+#define SHIFT_WORSENED_FEE     50    /* EUR extra for a fault left untreated */
 
 #define SHIFT_ORDER_NONE   0   /* no professional ordered */
 #define SHIFT_ORDER_ACTIVE 1   /* ordered, on the way or working */
@@ -46,20 +60,28 @@ int shift_minutes_left(void);
 int shift_is_over(void);
 void shift_clock_text(char *buf);   /* "HH:MM", buf at least 6 bytes */
 
-/* Night campaign (0.17.0). */
+/* Difficulty. Set before shift_init() when a new game starts. */
+int shift_difficulty(void);
+void shift_set_difficulty(int difficulty);
+const char *shift_difficulty_text(int difficulty);
+const char *shift_difficulty_line(int difficulty);
+
+/* Night campaign (0.17.0, four nights 0.20.0). */
 int shift_night(void);
-void shift_night_text(char *buf);   /* "YO 1/3", buf at least 8 bytes */
+void shift_night_text(char *buf);   /* "YO 1/4", buf at least 8 bytes */
 int shift_is_last_night(void);
 /* End the current night: finish active orders and collect the totals.
    Idempotent. Does not change the budget or the clock. */
 void shift_finish_night(void);
 /* Start the next night. Returns 1 if a new night started, 0 on the
-   last night. Carries unfinished tasks and adds the next night's
-   budget. Resets the clock and the fast-time mode. */
+   last night. Carries unfinished tasks (marked as worsened) and adds
+   the next night's budget. Resets the clock and the fast-time mode. */
 int shift_next_night(void);
 int shift_task_carried(int task);   /* 1 if carried from an earlier night */
+int shift_task_worsened(int task);  /* 1 if left untreated over a night */
 int shift_handled_total(void);      /* handled tasks over the campaign */
-long shift_spent_total(void);       /* professional costs over the campaign */
+int shift_best_night_handled(void); /* most handled tasks in one night */
+long shift_spent_total(void);       /* costs over the campaign */
 const char *shift_campaign_grade_text(void);
 
 /* Fast clock for testing: F toggles between normal speed and 8x. */
@@ -70,8 +92,9 @@ void shift_toggle_time_fast(void);
 /* Advance the clock by real seconds at the current speed. */
 void shift_tick_seconds(int real_seconds);
 
-/* Tasks. Task index is the task slot (0-5); its fault type comes from
-   the night template and is kept when a task is carried over. */
+/* Tasks. Task index is the task slot (0-6); its fault type comes from
+   the night template and is kept when a task is carried over. A slot
+   with fault type -1 is empty (slot 6 on nights 1-3). */
 int shift_task_count(void);
 const char *shift_task_title(int task);
 int shift_task_status(int task);
@@ -86,6 +109,7 @@ int shift_active_task(int index);       /* display index -> task index */
 int shift_report_minute(int task);      /* minutes from shift start */
 void shift_report_time_text(int task, char *buf);  /* "HH:MM" */
 const char *shift_report_place(int task);
+const char *shift_report_tone(int task); /* resident type label */
 const char *shift_report_line(int task, int line); /* 0, 1 or "" */
 int shift_task_urgency(int task);
 const char *shift_urgency_text(int urgency);
@@ -104,7 +128,7 @@ const char *shift_task_log_text(int task);
 
 /* Professionals. */
 const char *shift_pro_name(int task);
-int shift_pro_base_price(int task);      /* price with a proper log entry */
+int shift_pro_base_price(int task);      /* list price with a proper log entry */
 int shift_pro_price_now(int task);       /* price if ordered now */
 int shift_pro_work_minutes(int task);
 int shift_pro_has_good_log(int task);    /* fault isolated in log */
@@ -127,6 +151,10 @@ int shift_pending_pro_event(void);       /* task done, popup not seen */
 void shift_ack_pro_event(int task);
 const char *shift_pro_event_line(int task, int line); /* 0, 1 or "" */
 
+/* Tool purchases from the maintenance budget (0.20.0). Returns 1 and
+   charges the budget when there is enough money left. */
+int shift_spend_tools(int cost);
+
 /* Called when the player restarts the pump from its panel. */
 void shift_notify_pump_restarted(void);
 
@@ -136,7 +164,7 @@ const char *shift_note_text(int index);
 const char *shift_grade_text(void);
 
 /* Full shift state for saving and loading (0.16.0, campaign fields
-   0.17.0). The format is version 1 and carries all three nights. */
+   0.17.0, difficulty/worsened/best night 0.20.0). */
 typedef struct {
     int night;
     int elapsed_min;
@@ -154,6 +182,9 @@ typedef struct {
     int order_price[SHIFT_TASK_COUNT];
     int pro_event_pending[SHIFT_TASK_COUNT];
     int carried[SHIFT_TASK_COUNT];
+    int worsened[SHIFT_TASK_COUNT];
+    int difficulty;
+    int best_night_handled;
 } ShiftState;
 
 void shift_get_state(ShiftState *state);

@@ -919,14 +919,40 @@ Tila: toteutettu 2026-12-23 (versio 0.14.0).
 - Koonnissa siirryttiin 0.16.0:ssa medium-malliin (`-mm`), koska
   koodi ylitti small-mallin (`-ms`) 64 kt:n koodirajan. Data pysyy
   near-muistissa; `-mm` on sekä CFLAGS- että linkitysasetuksissa.
-  Moduuleja on 15 (myös script.obj). Testit ja kuvatiloja ajetaan
-  komennoilla `HUOLTO.EXE test`, `HUOLTO.EXE shots` ja
-  `HUOLTO.EXE play <skripti>`.
+  Moduuleja on 18 (myös iv.obj, help.obj, stats.obj ja script.obj).
+  Testit ja kuvatiloja ajetaan komennoilla `HUOLTO.EXE test`,
+  `HUOLTO.EXE shots` ja `HUOLTO.EXE play <skripti>`.
+- Versio 0.20.0 (kymmenen kehitysideaa ja neljäs yö) on toteutettu:
+  uudet moduulit iv.c/iv.h (IV-suodatin, paine-ero 80/240 Pa),
+  help.c/help.h (pikahyje) ja stats.c/stats.h (HUOLTO.REC,
+  HUOLTO-STATS 1: CAMPAIGNS, BEST_HANDLED, BEST_NIGHT,
+  LOWEST_SPENT, kirjoitus HUOLTO.STX:n kautta). shift.c: vikatyypit
+  14–20, yö 4:n mallipohja `14 15 16 17 18 19 20`, 7 tehtäväpaikkaa
+  (paikka 7 tyhjä öillä 1–3), 25 tehtävää, asukkaiden sävyt (tone),
+  paheneminen (worsened, +50 €), vaikeustasot (RAUHALLINEN 1200 €/
+  yö ja 45 min, TAVALLINEN 1000 €/60 min, KIIREINEN 900 €/90 min ja
+  ilmoitusajat puoliksi), shift_spend_tools ja self-fix-tilat
+  (patteriventtiilin sulku, IV-suodatin, moottorinsuoja, aiheeton
+  ilmoitus). heating.c: paineanturin vika, virtauskytkimen vika,
+  menoanturin johdinvika, moottorinsuoja ja patteriventtiilin vuoto.
+  world.c: LAMPOKAMERA 300 € ja YLEISMITTARI 200 € työkalukärrystä,
+  itse tehtävät toimenpiteet (venttiilin avaus/sulku, pumpun
+  käynnistys, suodattimen vaihto, moottorinsuojan palautus).
+  audio.c: mykistys (audio_set_muted/audio_is_muted). save.c:
+  HUOLTO-SAVE 2, kolme tallennuspaikkaa (HUOLTO.SAV, HUOLTO1.SAV,
+  HUOLTO2.SAV), varmuuskopio *.BAK, v1-tallennusten luku; uudet rivit
+  BESTNIGHT, DIFFICULTY, WORSE, AUDIO, IV; TASK-rivejä 7.
+  main.c: vaikeustaso- ja tallennuspaikkavalinnat, OHJEET ja AANET
+  valikoissa, H-ohje, työkalukärryn ostot (1/2), 7 rivin paneelit.
+  Testattu: 18 moduulia, 0 varoitusta, TEST OK (`TEST nights=1`,
+  `TEST extra=1 tools=1 diff=1 worse=1 save2=1 stats=1`), SHOTS OK
+  (68 kuvaa, uudet SHOT58–SHOT68), SMOKE.TXT 16/16 ja LOAD.TXT 8/8
+  RESULT OK.
 
 ## Avoimet kysymykset (tekniikka)
 
-- Tallennuspaikka: HUOLTO.SAV pelin kansioon (suunnitelma, ks.
-  useampi-yo.md).
+- Tallennuspaikat: kolme tallennuspaikkaa (HUOLTO.SAV, HUOLTO1.SAV,
+  HUOLTO2.SAV) ja varmuuskopio *.BAK (0.20.0).
 - Kuka tekee grafiikan ja äänet?
 - Miten peli jaetaan? (ladattava tiedosto GitHubissa)
 
@@ -1154,4 +1180,17 @@ Tila: toteutettu 2026-12-23 (versio 0.14.0).
   varoituksia (15 moduulia, -mm), TEST OK (`TEST nights=1`),
   SHOTS OK (57 kuvaa) ja SMOKE/LOAD RESULT OK (9/9 ja 4/4 CHECK
   PASS). Kuvat SHOT44, SHOT46–SHOT57 ja skriptikuvat SHOT S1–S3
+  tarkistettiin.
+- 2026-12-24: Versio 0.20.0 (kymmenen kehitysideaa ja neljäs yö)
+  toteutettu. Uudet moduulit iv.c, help.c ja stats.c (18 moduulia).
+  Vikatyypit 14–20 ja yö 4:n mallipohja 14 15 16 17 18 19 20,
+  seitsemäs tehtäväpaikka, asukassävyt, itse korjattavat viat,
+  erikoistyökalut (lämpökamera, yleismittari), paheneminen (+50 €),
+  äänten mykistys, vaikeustasot, tallennus HUOLTO-SAVE 2, kolme
+  tallennuspaikkaa, varmuuskopio *.BAK, v1-tuki ja tilastot
+  HUOLTO.REC. Testattu DOSBox-Stagingissa: Open Watcom -käännös
+  ilman varoituksia, TEST OK (`TEST nights=1`,
+  `TEST extra=1 tools=1 diff=1 worse=1 save2=1 stats=1`), SHOTS OK
+  (68 kuvaa, uudet SHOT58–SHOT68), SMOKE.TXT 16/16 ja LOAD.TXT 8/8
+  PASS (`RESULT OK`). Kuvat SHOT58–SHOT68 ja skriptikuvat
   tarkistettiin.

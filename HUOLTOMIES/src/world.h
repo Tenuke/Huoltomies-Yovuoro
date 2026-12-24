@@ -4,6 +4,10 @@
 #define WORLD_OBJECT_COUNT 22
 #define WORLD_MAX_ITEMS    8
 
+/* Special tools bought from the maintenance budget at the tool cart. */
+#define WORLD_TOOL_CAMERA     0   /* thermal camera, 300 EUR */
+#define WORLD_TOOL_MULTIMETER 1   /* multimeter, 200 EUR */
+
 /* Object in the current room at (col, row), or -1. */
 int world_object_at(int col, int row);
 const char *world_object_name(int index);
@@ -27,22 +31,36 @@ const char *world_inventory_item(int index);
 /* Contact thermometer (LAMPOMITTARI) in the inventory. */
 int world_has_thermometer(void);
 
-/* Can the object be measured with the contact thermometer? */
+/* Special tools (0.20.0). */
+int world_has_camera(void);
+int world_has_multimeter(void);
+int world_object_tool_shop(int index);       /* 1 for the tool cart */
+int world_tool_owned(int tool);              /* 0/1 */
+int world_tool_price(int tool);              /* EUR */
+const char *world_buy_tool(int tool);        /* result text */
+/* Multimeter test of the supply sensor circuit (true wiring state). */
+const char *world_multimeter_test(void);
+
+/* Can the object be measured with the contact thermometer (or the
+   thermal camera, which works without touching the object)? */
 int world_object_can_measure(int index);
 
-/* Measure the surface temperature of the object with the contact
-   thermometer. Returns the result text, or "" if the object cannot be
-   measured or the thermometer is not in the inventory. */
+/* Measure the surface temperature of the object. Returns the result
+   text, or "" if the object cannot be measured or no measuring tool
+   is in the inventory. */
 const char *world_measure_object(int index);
 
-/* Measure the supply and return pipes of the heating network with the
-   contact thermometer (true state). Returns "" without the thermometer. */
+/* Measure the supply and return pipes of the heating network (true
+   state). Returns "" without the thermometer or the thermal camera. */
 const char *world_measure_pipes(void);
 
-/* Per-night world state used by saving and loading (0.16.0). */
+/* Per-night world state used by saving and loading (0.16.0, tools
+   0.20.0). */
 typedef struct {
     int cart_used;
     int has_thermometer;
+    int has_camera;
+    int has_multimeter;
 } WorldState;
 
 void world_get_state(WorldState *state);
