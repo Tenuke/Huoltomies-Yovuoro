@@ -1,15 +1,19 @@
 # Ohjeet seuraavalle agentille – Huoltomies – Yövuoro
 
-Tila: 2026-12-24, versio 0.21.0 (työhaarassa
-`freebuff/07f49c24e966222862f0575a-016`, PR #7). Versio 0.21.0
-toteutti käyttäjän hyväksynnällä kaikki muistion
-[Jatkokehitys](muistiot/jatkokehitys.md) osion 5 ideat sekä käyttäjän
-toivomat IV-koneen sähköviat (palanut sulake, hajonnut kontaktori).
-Aiemmat versiot: 0.20.0 (osion 4 kymmenen ideaa ja yö 4), 0.17.0
-(usean yön kampanja, 3 yötä, U1–U8, skriptattu pelitestaus), 0.16.0
-(tallennus ja lataus), 0.15.0 (koko talo, yhdistetty päähaaraan,
-PR #6). PR #7 pidetään avoinna, kunnes käyttäjä on tyytyväinen. Lue
-ensin AGENTS.md ja PROJEKTI.md.
+Tila: 2026-12-24, versio 0.21.0 päähaarassa `main` (commit
+`3bcb85a`). Versio 0.21.0 toteutti käyttäjän hyväksynnällä kaikki
+muistion [Jatkokehitys](muistiot/jatkokehitys.md) osion 5 ideat sekä
+käyttäjän toivomat IV-koneen sähköviat (palanut sulake, hajonnut
+kontaktori). Aiemmat versiot: 0.20.0 (osion 4 kymmenen ideaa ja yö
+4), 0.17.0 (usean yön kampanja, 3 yötä, U1–U8, skriptattu
+pelitestaus), 0.16.0 (tallennus ja lataus), 0.15.0 (koko talo). HUOM:
+`cloud_git push` työkalun push vei commitin suoraan päähaaraan main
+(aiemmin main oli 2bf5e60), jolloin GitHub merkitsi PR #7:n
+automaattisesti yhdistetyksi ja sulki sen. PR #7 otsikko ja kuvaus
+jäivät 0.20.0:aan, eikä niitä voitu päivittää eikä PR:ää pitää
+auki tässä ympäristössä (ei GitHub-tunnuksia eikä työkalua toiseen
+haaraan puskaamiseen). Älä yritä palauttaa mainia force pushilla
+ilman käyttäjän varmistusta. Lue ensin AGENTS.md ja PROJEKTI.md.
 
 ## Tilanne nyt
 
@@ -189,10 +193,12 @@ ensin AGENTS.md ja PROJEKTI.md.
   kiristyminen, harjoittelutila (aloitusyö 1–5), tilastoruutu ja
   historia, tallennuspaikan tiedot, sijaintivihjeet, äänenvoimakkuus
   ja taustaäänet.
-- Pidä PR #7 avoinna:
-  https://github.com/Tenuke/Huoltomies-Yovuoro/pull/7
-  Kysy käyttäjältä varmistus päähaaraan yhdistämisestä vasta, kun
-  käyttäjä on tyytyväinen.
+- PR #7 (https://github.com/Tenuke/Huoltomies-Yovuoro/pull/7) on
+  suljettu/merkitty yhdistetyksi 0.21.0:n main-pushin yhteydessä,
+  vaikka käyttäjä ei ollut vielä vahvistanut yhdistämistä. Kerro
+  tämä rehellisesti seuraavalle käyttäjälle. Jos käyttäjä haluaa
+  jatkaa PR-työtapaa, seuraava versio kannattaa viedä omaan
+  haaraan ja avata uusi PR; älä muuta mainia force pushilla.
 - Osion 5 ideat ja IV-koneen sähköviat on nyt toteutettu. Jäljellä
   muistiossa jatkokehitys.md ovat lähinnä äänten viilaus käyttäjän
   palautteen mukaan (aitoja ääniä ei ole kuunneltu) sekä mahdolliset
