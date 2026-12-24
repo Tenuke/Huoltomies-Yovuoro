@@ -1,7 +1,7 @@
 #ifndef WORLD_H
 #define WORLD_H
 
-#define WORLD_OBJECT_COUNT 22
+#define WORLD_OBJECT_COUNT 24
 #define WORLD_MAX_ITEMS    8
 
 /* Special tools bought from the maintenance budget at the tool cart. */
@@ -38,7 +38,9 @@ int world_object_tool_shop(int index);       /* 1 for the tool cart */
 int world_tool_owned(int tool);              /* 0/1 */
 int world_tool_price(int tool);              /* EUR */
 const char *world_buy_tool(int tool);        /* result text */
-/* Multimeter test of the supply sensor circuit (true wiring state). */
+/* Multimeter test. In the heating room it tests the supply sensor
+   circuit; in the ventilation room it tests the IV unit fuse and
+   contactor (true state). */
 const char *world_multimeter_test(void);
 
 /* Can the object be measured with the contact thermometer (or the

@@ -949,6 +949,30 @@ Tila: toteutettu 2026-12-23 (versio 0.14.0).
   (68 kuvaa, uudet SHOT58–SHOT68), SMOKE.TXT 16/16 ja LOAD.TXT 8/8
   RESULT OK.
 
+- Versio 0.21.0 (osion 5 ideat, viides yö ja IV-koneen sähköviat) on
+  toteutettu: iv.c: IvState (suodatin, sulake, kontaktori, letku),
+  iv_fan_running ja iv_auto_pressure_diff_pa; heating.c: sihti
+  (teho 50 %), asunnon pääventtiili (apt_valve_closed 0..12),
+  asunnon vesivuoto ja heating_set_outdoor_temp; HeatingState 17
+  kenttää. shift.c: yö 5 (21 22 23 24 25 26 27), vikatyypit 21-27,
+  severe_def/consequence (9, 12, 14, 21, 22, 25; lisälasku 60-200 €),
+  siemenpohjaiset ilmoitusajat (seed_next LCG, shift_set_seed,
+  siemen 0 = kiinteät ajat, REPORT-rivi), sää (-5 -> -18 C,
+  tavoite 42 -> 52 C), harjoittelun aloitusyö (shift_set_start_night,
+  shift_campaign_tasks, shift_nights_played), naapurin soitto
+  uudelleen (SHIFT_CALLBACK_DELAY 15 min, report_acked 0..2).
+  world.c: LAMMITYKSEN SIHTI ja ASUNNON PAANEVENTTIILI (24 kohdetta),
+  IV- ja yleismittaritoiminnot. audio.c: voimakkuus (HILJAINEN/
+  NORMAALI/KOVA) ja taustaäänet (IV-hurina, tuuli). stats.c:
+  HUOLTO-STATS 2 ja 20 kampanjan historia, tilastoruutu. save.c:
+  HUOLTO-SAVE 3 (STARTNIGHT, SEED, REPORT, CONSEQ, HEAT 17, AUDIO 2,
+  IV 4; lukee v1/v2/v3) ja save_slot_info. main.c: HARJOITTELU ja
+  TILASTOT aloitusvalikkoon, aloitusyön valinta, Esc-valikon
+  VOIMAKKUUS, tallennuspaikan tiedot, yleismittari M-näppäimellä ja
+  sijaintivihje. script.c: uudet CHECK-kentät ja VOLUME/SEED.
+  Testattu: 18 moduulia, 0 varoitusta, TEST OK, SHOTS OK (81 kuvaa,
+  uudet SHOT69-SHOT81), SMOKE.TXT 22/22 ja LOAD.TXT 10/10 RESULT OK.
+
 ## Avoimet kysymykset (tekniikka)
 
 - Tallennuspaikat: kolme tallennuspaikkaa (HUOLTO.SAV, HUOLTO1.SAV,
@@ -1194,3 +1218,14 @@ Tila: toteutettu 2026-12-23 (versio 0.14.0).
   (68 kuvaa, uudet SHOT58–SHOT68), SMOKE.TXT 16/16 ja LOAD.TXT 8/8
   PASS (`RESULT OK`). Kuvat SHOT58–SHOT68 ja skriptikuvat
   tarkistettiin.
+- 2026-12-24: Versio 0.21.0 (osion 5 ideat, viides yö ja IV-koneen
+  sähköviat) toteutettu. Uudet viat 21–27, vakavien vikojen
+  seuraukset (lisälasku budjetista, CONSEQ), siemenpohjaiset
+  ilmoitusajat (SEED/REPORT), sää (-5 -> -18 C), harjoittelutila,
+  tallennus HUOLTO-SAVE 3 (v1/v2/v3), tilastoruutu ja historia
+  (HUOLTO-STATS 2), tallennuspaikan tiedot, sijaintivihje,
+  äänenvoimakkuus ja taustaäänet. Testattu DOSBox-Stagingissa:
+  Open Watcom -käännös ilman varoituksia, TEST OK, SHOTS OK
+  (81 kuvaa, uudet SHOT69–SHOT81), SMOKE.TXT 22/22 ja LOAD.TXT 10/10
+  PASS (`RESULT OK`). Kuvat SHOT69–SHOT81 ja skriptikuvat
+  tarkistetaan.

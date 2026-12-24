@@ -16,6 +16,93 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.21.0 - 2026-12-24
+-------------------
+
+Kaikki osion 5 ideat, viides yo ja IV-koneen sahkoviat.
+
+- shift.c/shift.h: viides yo (SHIFT_NIGHTS 5, SHIFT_CAMPAIGN_TASKS 32,
+  SHIFT_DEF_COUNT 28, mallipohja 21 22 23 24 25 26 27) ja uudet
+  vikatyypit 21-27: 21 IV-koneen sulake F1 palanut (asunto 5,
+  SAHKOMIES 190 EUR/60 min; itse vaihto 5 min, fani pysahtyy), 22
+  IV-koneen kontaktori rikki (asunto 11, SAHKOMIES 240 EUR/75 min; ei
+  itse korjattava), 23 lammitysverkon sihti tukossa (asunto 1, LVI
+  160 EUR/45 min; itse puhdistus 10 min, virtaus ja teho 50 %), 24
+  IV:n paine-eroanturin letku irti (asunto 7, LVI 140 EUR/45 min;
+  automaatio 240 Pa, todellinen 80 Pa; itse kiinnitys 5 min), 25
+  asunnon 4 vesivuoto / paaneventtiili (HYSTERINEN, LVI 200 EUR/
+  60 min; itse sulku 5 min), 26 asukkaan oma patteriventtiili kiinni
+  asunnossa 6 (savy ASUKAS ITSE, LVI 120 EUR/45 min; itse avaus
+  5 min), 27 naapurin aiheeton ilmoitus asunnosta
+  10 (savy NAAPURI; kirjaus sulkee; soitto uudelleen 15 min kuluttua,
+  SHIFT_CALLBACK_DELAY, report_acked 0..2). Uudet kohteet: 22
+  LAMMITYKSEN SIHTI ja 23 ASUNNON PAANEVENTTIILI (WORLD_OBJECT_COUNT
+  24).
+- Ilmoitusaikojen vaihtelu: siemenpohjainen LCG (shift_set_seed,
+  shift_seed, SHIFT_SEED_MAX 1000000). Siemen 0 = entiset kiinteat
+  ajat; siemen > 0 arpoo yon paikkakohtaiset ajat: ensimmainen 0-20
+  min alusta, valit 12-41 min, myohaisin <= 266 min (n. 02:26).
+  KIIREINEN puolittaa ajat. Ajat tallennetaan (report_min, REPORT-rivi)
+  ja lasketaan siemenesta; uusi peli valitsee siemenen kellosta,
+  skriptitila kiintea 4242. Ilmoitusten sisalto ja vikojen toiminta
+  eivat muutu.
+- Vakavien vikojen seuraukset: severe_def 9, 12, 14, 21, 22, 25;
+  pelkka kirjaus ei riita (tila jaa LOGGED, huomio VALITON VAARA,
+  KIRJAUS EI RIITA). Yon lopussa hoitamattomasta: 14 vesivahinko
+  150 EUR, 9/12 palovammavaara 80 EUR, 21/22 ilmanvaihtokatko
+  60 EUR, 25 asunnon vesivuoto 200 EUR. Maksu veloitetaan budjetista
+  (budget_left/budget_spent), consequence[7] + CONSEQ-rivi,
+  shift_consequence_text.
+- Saa: ulkona -5 C klo 02:00 asti (240 min), sitten pakkanen
+  kiristyy lineaarisesti -18 C:een viimeiseen minuuttiin (479 = 05:59)
+  (SHIFT_WEATHER_START_MIN/-C, SHIFT_WEATHER_END_C, update_weather,
+  heating_set_outdoor_temp). Menoveden tavoite nousee 42 C:sta 52
+  C:een. Kello 273 menovesi on yha 42 C.
+- iv.c/iv.h: uusi IvState (filter_clogged, fuse_blown,
+  contactor_broken, hose_loose), iv_fan_running,
+  iv_auto_pressure_diff_pa (240 letku irti), iv_set_*.
+- heating.c/heating.h: strainer_clogged (sihti), apt_valve_closed
+  0..12 ja heating_apartment_radiator_temp, apartment_leak ja
+  heating_close_apartment_valve, heating_set_outdoor_temp;
+  HeatingState +3 kenttaa (17).
+- world.c/world.h: sihti ja asunnon paaneventtiili, IV-paneelin
+  tilat (sulake, kontaktori, letku), toiminnot 5/5/10/5/5 min,
+  yleismittari IV-huoneessa (sulake/kontaktori).
+- audio.c/audio.h: aanenvoimakkuus HILJAINEN/NORMAALI/KOVA
+  (audio_set_volume, audio_volume, audio_volume_text) ja taustaaanet
+  (set_ambient: IV-hurina konehuoneessa, tuuli pihalla; ei pumpun
+  kolinan kanssa yhta aikaa).
+- stats.c/stats.h: historia STATS_HISTORY 20, HUOLTO-STATS 2
+  (CAMPAIGNS, BEST_HANDLED, BEST_NIGHT, LOWEST_SPENT, HISTORY,
+  CAMPAIGN-rivit), lukee myos v1:n; tilastoruutu stats_view_draw/
+  stats_view_show.
+- save.c/save.h: HUOLTO-SAVE 3 (lukee v1/v2/v3), SaveSlotInfo ja
+  save_slot_info tallennuspaikkavalikkoon; uudet rivit STARTNIGHT,
+  SEED, REPORT, CONSEQ, HEAT 17 kenttaa, AUDIO 2 kenttaa, IV 4
+  kenttaa; report_acked 0..2.
+- script.c/script.h: CHECK-kentat VOLUME, SEED, START_NIGHT,
+  CAMPAIGN_TASKS, OUTDOOR, AUTO_OUTDOOR, AUTO_TARGET, IV_FAN, IV_FUSE,
+  IV_CONTACTOR, IV_HOSE, IV_AUTO_PRESSURE, AUTO_PRESSURE, STRAINER,
+  APT_VALVE, APT_LEAK, REPORT0-6, CONSEQ0-6, SEVERE0-6; komennot
+  VOLUME ja SEED; DUMP
+  uudet rivit. SMOKE.TXT 22/22 ja LOAD.TXT 10/10 PASS.
+- main.c/shift_view.c/help.c: aloitusvalikko UUSI PELI/JATKA PELIA/
+  HARJOITTELU/TILASTOT/OHJEET/LOPETA; harjoittelun aloitusyovalinta
+  (aloitusyo 1-5, vain yo 1 = koko kampanja tilastoihin); Esc-valikko
+  6 riviä (VOIMAKKUUS valittavissa); tallennuspaikan tiedot (yo,
+  vaikeustaso, kello, budjetti, HARJOITTELU); yleismittari M-nappaimella
+  paneelissa; sijaintivihje (porrashuone ja kerros tai huone)
+  tehtavalistassa, huoltokirjassa ja ilmoitusnakymassa; 5 yon
+  loppuyhteenveto (YOT PALVELTU); paivitetty ohjeistus.
+- Testit: 0 varoitusta, TEST OK (rivit TEST save=1, nights=1,
+  extra=1 tools=1 diff=1 worse=1 save2=1 stats=1), SHOTS OK
+  (81 kuvaa, uudet SHOT69-SHOT81), SMOKE.TXT 22/22 PASS ja LOAD.TXT
+  10/10 PASS (PLAY.LOG: RESULT OK). Kuvat SHOT69-SHOT81 ja
+  skriptikuvat tarkistettiin silmin.
+- Aidot OPL2-aanet, aanenvoimakkuuden korvanvaraiset erot,
+  taustaäänet ja vapaa pelaaminen oikeassa pelisilmukassa jaavat
+  kayttajan kokeiltaviksi.
+
 0.20.0 - 2026-12-24
 -------------------
 

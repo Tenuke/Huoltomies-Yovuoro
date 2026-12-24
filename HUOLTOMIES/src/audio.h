@@ -38,4 +38,14 @@ void audio_order(void);
 void audio_set_muted(int on);
 int audio_is_muted(void);
 
+/* Sound volume (0.21.0, Esc menu): 0 = quiet, 1 = normal, 2 = loud.
+   Also kept across audio_init() and saved with the game. */
+#define AUDIO_VOL_QUIET  0
+#define AUDIO_VOL_NORMAL 1
+#define AUDIO_VOL_LOUD   2
+#define AUDIO_VOL_COUNT  3
+void audio_set_volume(int level);
+int audio_volume(void);
+const char *audio_volume_text(int level);
+
 #endif

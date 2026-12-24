@@ -1,8 +1,9 @@
 # Jatkokehitys – Huoltomies – Yövuoro
 
 Tila: kaikki osion 4 kymmenen ideaa toteutettiin versiona 0.20.0
-(2026-12-24). Osion 5 ideat seuraavaan versioon kirjattiin
-2026-12-24; niitä ei ole vielä päätetty eikä toteutettu.
+(2026-12-24). Osion 5 kaikki ideat seka IV-koneen sähköviat (palanut
+sulake, hajonnut kontaktori) toteutettiin versiona 0.21.0
+(2026-12-24). Uusi kehitys jatkuu käyttäjän valintojen mukaan.
 
 Tähän muistioon on koottu kehityssuunnat. Useimmat on jo toteutettu;
 tilanne näkyy alla:
@@ -338,9 +339,33 @@ on merkitty jokaisen idean kohdalle (pieni / keskisuuri / iso).
 
 ## 5. Ideat seuraavaan versioon (arvio 2026-12-24)
 
-Tila: ehdotuksia, ei päätöksiä. Käyttäjä kysyi 0.20.0:n jälkeen,
-olisiko tehtävien hyvä tulla satunnaisiin aikoihin, ja pyysi ideoita
-seuraavaan versioon. Mitään näistä ei ole vielä toteutettu.
+Tila: toteutettu versiona 0.21.0 (2026-12-24). Käyttäjä hyväksyi
+kaikki osion ideat ja lisäsi toiveen IV-koneen sähkövioista (palanut
+sulake, hajonnut kontaktori). Toteutus:
+
+- Ilmoitusajat: siemenpohjainen LCG (siemen 0 = vanhat kiinteät ajat,
+  muuten 0-20 min alku + 12-41 min välit, viimeisin <= 266 min);
+  siemen ja ajat tallentuvat (SEED, REPORT); KIIREINEN puolittaa.
+- Vakavat viat (9, 12, 14, 21, 22, 25): pelkkä kirjaus ei riitä;
+  hoitamaton aiheuttaa lisälaskun (80/150/60/200 EUR) ja CONSEQ-rivin.
+- Yö 5 ja viat 21-27: IV-sulake F1 (itse vaihto 5 min), IV-
+  kontaktori (vain SAHKOMIES), lammitysverkon sihti (itse puhdistus
+  10 min, teho 50 %), IV:n paine-eroanturin letku irti (itse
+  kiinnitys, automaatio 240 Pa / todellinen 80 Pa), asunnon 4
+  vesivuoto/paaneventtiili (HYSTERINEN, itse sulku), asunnon 6
+  asukkaan oma patteriventtiili (ASUKAS ITSE, itse avaus), naapurin
+  ilmoitus asunnosta 10 (NAAPURI, soitto uudelleen 15 min kuluttua).
+  Uudet kohteet: LAMMITYKSEN SIHTI ja ASUNNON PAANEVENTTIILI.
+- Sää: -5 C klo 02:00 asti, sitten -18 C:een (tavoite 42 -> 52 C).
+- Pienet: tallennuspaikan tiedot (yo, vaikeustaso, kello, budjetti),
+  tilastoruutu ja historia (HUOLTO-STATS 2, 20 kampanjaa),
+  harjoittelutila (aloitusyö 1-5, ei tilastoihin), sijaintivihje
+  (porrashuone ja kerros / huone).
+- Äänet ja asukkaat: voimakkuus HILJAINEN/NORMAALI/KOVA, taustaäänet
+  (IV-hurina, tuuli pihalla), sävyt ASUKAS ITSE ja NAAPURI,
+  naapurin soitto takaisin.
+- Testattu: 0 varoitusta, TEST OK, SHOTS OK (81 kuvaa), SMOKE.TXT
+  22/22 ja LOAD.TXT 10/10 RESULT OK. Ks. VERSIOHISTORIA.TXT.
 
 ### 1. Ilmoitusajat vaihteleviksi — pieni–keskisuuri työ
 
@@ -516,3 +541,12 @@ ja testejä.
   vakavien vikojen seuraukset, uudet itse korjattavat viat, sää,
   pienet parannukset sekä äänet ja asukkaat. Ehdotuksia, ei
   päätöksiä.
+- 2026-12-24: Käyttäjä hyväksyi kaikki osion 5 ideat ja lisäsi
+  toiveen IV-koneen sähkövioista (palanut sulake, hajonnut
+  kontaktori). Kaikki toteutettiin versiona 0.21.0: ilmoitusaikojen
+  siemenpohjainen vaihtelu, vakavien vikojen seuraukset, yö 5 ja
+  viat 21-27 (myös IV-sulake ja -kontaktori), sää, tallennuspaikan
+  tiedot, tilastoruutu ja historia, harjoittelutila, sijaintivihje,
+  äänenvoimakkuus, taustaäänet, sävyt ASUKAS ITSE ja NAAPURI sekä
+  naapurin soitto takaisin. Testattu: 0 varoitusta, TEST OK,
+  SHOTS OK (81 kuvaa), SMOKE/LOAD RESULT OK.

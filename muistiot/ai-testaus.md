@@ -1,7 +1,7 @@
 # AI-agentin pelitestaus – Huoltomies – Yövuoro
 
 Tila: käytössä 2026-12-23 versiosta 0.17.0 alkaen (moduuli
-`script.c/script.h`); päivitetty 0.20.0:aan 2026-12-24. Tämä muistio
+`script.c/script.h`); päivitetty 0.21.0:aan 2026-12-24. Tämä muistio
 kertoo, miten agentti testaa pelin oikeaa pelisilmukkaa itsenäisesti
 DOSBox-Stagingissa ilman ihmisen näppäilyjä.
 
@@ -43,13 +43,14 @@ SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
 
 - `PLAY.LOG` syntyy skriptin aikana ja päättyy aina riveihin
   `CHECKS n FAILED m` ja `RESULT OK` (tai `FAIL`).
-- Pelin tuloste kertoo `HUOLTO.EXE 0.20.0 - playtest OK` tai
+- Pelin tuloste kertoo `HUOLTO.EXE 0.21.0 - playtest OK` tai
   `playtest FAILED` (tarvitaan `> OUT.TXT`, koska VGA-tila ei näytä
   tekstiä).
 - Palautuskoodi on 0, jos kaikki CHECKit menivät läpi ja skripti
   päättyi normaalisti; muuten 1.
-- `SMOKE.TXT` valitsee uuden pelin (KIIREINEN, tallennuspaikka 2) ja
-  tallentaa tiedostoon `HUOLTO1.SAV` (varmuuskopio `HUOLTO1.BAK`);
+- `SMOKE.TXT` valitsee uuden pelin (KIIREINEN, tallennuspaikka 2,
+  siemen 4242) ja tallentaa tiedostoon `HUOLTO1.SAV` (varmuuskopio
+  `HUOLTO1.BAK`);
   `LOAD.TXT` lukee sen. Aja LOAD vasta SMOKEn jälkeen samassa
   hakemistossa. Poista vanhat `HUOLTO.SAV`, `HUOLTO1.SAV`,
   `HUOLTO2.SAV` ja niiden `.BAK`/`.TMP`-tiedostot ennen SMOKEa, jos
@@ -68,6 +69,8 @@ SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy \
 | `ADVANCE n` | Siirtää pelikelloa `n` minuuttia (`shift_advance_minutes`). Ilmoitukset ja ajastukset päivittyvät. |
 | `DIFF n` | Asettaa vaikeustason seuraavaa uutta peliä varten (0 = rauhallinen, 1 = tavallinen, 2 = kiireinen). |
 | `MUTE 0` / `MUTE 1` | Asettaa äänet päälle (0) tai mykiksi (1) suoraan. |
+| `VOLUME n` | Äänenvoimakkuus: 0 = hiljainen, 1 = normaali, 2 = kova (0.21.0). |
+| `SEED n` | Ilmoitusaikojen siemen. 0 = kiinteät vanhat ajat, > 0 = siemenen mukaiset ajat (0.21.0). |
 | `SHOT tiedosto` | Tallentaa näytön RAW-kuvana (VGA 640 x 480, esim. `SHOT S1.RAW`). |
 | `DUMP tiedosto` | Kirjoittaa pelin tilan tekstinä (esim. `DUMP S2.TXT`). |
 | `CHECK kenttä arvo` | Tarkistaa, että kentän arvo on `arvo`; tulos kirjataan PLAY.LOGiin. |
@@ -81,7 +84,7 @@ tuntematon CHECK-kenttä merkitään virheeksi ja tulokseksi tulee FAIL.
 
 | Kenttä | Arvo |
 | --- | --- |
-| `NIGHT` | Yönumero 1–4. |
+| `NIGHT` | Yönumero 1–5. |
 | `ELAPSED` | Kulunut aika minuutteina yön alusta. |
 | `ROOM` | Huoneen numero 0–23. |
 | `PLAYER_X`, `PLAYER_Y` | Pelaajan sijainti pikseleinä. |
@@ -89,6 +92,12 @@ tuntematon CHECK-kenttä merkitään virheeksi ja tulokseksi tulee FAIL.
 | `BEST_NIGHT` | Parhaan yön hoidettujen tehtävien määrä (0.20.0). |
 | `DIFFICULTY` | Vaikeustaso 0 = rauhallinen, 1 = tavallinen, 2 = kiireinen. |
 | `MUTED` | Äänet mykistetty 0/1. |
+| `VOLUME` | Äänenvoimakkuus 0 = hiljainen, 1 = normaali, 2 = kova (0.21.0). |
+| `SEED` | Ilmoitusaikojen siemen (0 = kiinteät ajat) (0.21.0). |
+| `START_NIGHT` | Aloitusyö 1–5 (harjoittelu) (0.21.0). |
+| `CAMPAIGN_TASKS` | Kampanjan tehtävämäärä aloitusyöstä loppuun (0.21.0). |
+| `OUTDOOR` | Todellinen ulkolämpötila C (0.21.0). |
+| `AUTO_OUTDOOR`, `AUTO_TARGET` | Automaation ulkolämpötila ja menoveden tavoite (0.21.0). |
 | `BUDGET_LEFT`, `BUDGET_SPENT`, `BUDGET_AVAILABLE` | Yön budjettiluvut euroina. |
 | `SPENT_TOTAL` | Koko kampanjan kulut euroina. |
 | `SAVE_VALID` | 0/1: onko nykyisen tallennuspaikan tallennus ehjä. |
@@ -104,6 +113,11 @@ tuntematon CHECK-kenttä merkitään virheeksi ja tulokseksi tulee FAIL.
 | `SUPPLY_WIRE_FAULT` | Menoanturin johdinvika 0/1 (0.20.0). |
 | `MOTOR_TRIPPED` | Moottorinsuoja lauennut 0/1 (0.20.0). |
 | `IV_FILTER` | IV-suodatin tukossa 0/1 (0.20.0). |
+| `IV_FAN` | IV-puhallin käy 0/1 (0.21.0). |
+| `IV_FUSE`, `IV_CONTACTOR`, `IV_HOSE` | IV-sulake palanut, kontaktori rikki, letku irti 0/1 (0.21.0). |
+| `IV_AUTO_PRESSURE` | IV-automaation paine-ero Pa (240 letku irti) (0.21.0). |
+| `STRAINER` | Lämmitysverkon sihti tukossa 0/1 (0.21.0). |
+| `APT_VALVE`, `APT_LEAK` | Asunnon pääventtiili suljettu (asunto 0–12) ja asunnon vesivuoto 0/1 (0.21.0). |
 | `RETURN_SENSOR_FAULT`, `RETURN_MODE` | Paluuvesianturin vika 0/1 ja tila 0–2. |
 | `OUTDOOR_SENSOR_FAULT`, `OUTDOOR_MODE` | Ulkoanturin vika 0/1 ja tila 0–2. |
 | `DHW_SENSOR_FAULT`, `DHW_MODE` | Käyttövesianturin vika 0/1 ja tila 0–3. |
@@ -114,6 +128,9 @@ tuntematon CHECK-kenttä merkitään virheeksi ja tulokseksi tulee FAIL.
 | `TASK0`–`TASK6` | Tehtäväpaikan tila: 0 = kesken, 1 = hoidettu, 2 = luovutettu/odottaa. |
 | `CARRIED0`–`CARRIED6` | Onko tehtävä siirtynyt edelliseltä yöltä (0/1). |
 | `WORSE0`–`WORSE6` | Onko siirretty tehtävä pahentunut (0/1). |
+| `REPORT0`–`REPORT6` | Tehtävän ilmoitusaika minuutteina yön alusta (0.21.0). |
+| `SEVERE0`–`SEVERE6` | Onko tehtävä vakava (kirjaus ei riitä) 0/1 (0.21.0). |
+| `CONSEQ0`–`CONSEQ6` | Yön lopun seuraus: 0 = ei, 1 = vesivahinko 150 €, 2 = palovamma 80 €, 3 = IV-katko 60 €, 4 = asunnon vesivuoto 200 € (0.21.0). |
 
 ## DUMP-tiedoston sisältö
 
@@ -129,34 +146,42 @@ ROOM_NAME ...
 PLAYER x y suunta
 HANDLED_TOTAL 0
 BEST_NIGHT 0
-DIFFICULTY 1
-MUTED 0
-BUDGET_LEFT 1000
+DIFFICULTY 2
+START_NIGHT 1
+SEED 4242
+OUTDOOR -5
+MUTED 1
+VOLUME 2
+BUDGET_LEFT 900
 BUDGET_SPENT 0
-BUDGET_AVAILABLE 1000
+BUDGET_AVAILABLE 900
 SPENT_TOTAL 0
 SAVE_VALID 1
 SAVE_NIGHT 1
-TASK i tila kirjattu siirretty tilaus pahentunut
+TASK i tila kirjattu siirretty tilaus pahentunut aika vakava seuraus
 HEAT PUMP 1 NOISE 0 RADIATOR 1 VALVE_STUCK 0
 HEAT SENSORS SUPPLY 0/0 RETURN 0/0 OUTDOOR 0 DHW 0
 DHW 58 AUTO_DHW 58
 TOOLS CAMERA 0 MULTIMETER 0 THERMOMETER 0
 FAULTS LEAK 0 PRESSURE_SENSOR 0 FLOW_SWITCH 0 WIRE 0 MOTOR 0 IV_FILTER 0
+FAULTS2 STRAINER 0 APT_VALVE 0 APT_LEAK 0
+IV FUSE 0 CONTACTOR 0 HOSE 0 FAN 1
 ```
 
 TASK-rivin kentät ovat järjestyksessä: paikka 0–6, tila, kirjattu
-0/1, siirretty 0/1, tilauksen tila 0–2 ja pahentunut 0/1.
+0/1, siirretty 0/1, tilauksen tila 0–2, pahentunut 0/1,
+ ilmoitusaika minuutteina, vakava 0/1 ja seuraus 0–4.
 
 ## Esimerkki: SMOKE.TXT ja LOAD.TXT
 
-`SMOKE.TXT` (16 tarkistusta) testaa 0.20.0:n valikot ja pelisilmukan:
+`SMOKE.TXT` (22 tarkistusta) testaa 0.21.0:n valikot ja pelisilmukan:
 start-valikko → UUSI PELI → vaikeustaso KIIREINEN → tallennuspaikka 2
 → peli alkaa (ROOM 20, NIGHT 1, DIFFICULTY 2, BUDGET_LEFT 900,
-SAVE_VALID 1) → kävely kellariin → tehtävälista (M), huoltokirja (K),
-ohjeruutu (H) → Esc-valikko → AANET: POIS (MUTED 1) → OHJEET →
-TALLENNA PELI tallennuspaikkaan 2 (SAVE_VALID 1, SAVE_NIGHT 1,
-MUTED 1) → LOPETA. Lyhyt ote:
+START_NIGHT 1, SEED 4242, VOLUME 1, MUTED 0, SAVE_VALID 1) → kävely
+kellariin → tehtävälista (M), huoltokirja (K), ohjeruutu (H) →
+Esc-valikko → AANET: POIS (MUTED 1) → VOIMAKKUUS KOVA (VOLUME 2) →
+OHJEET → TALLENNA PELI tallennuspaikkaan 2 (SAVE_VALID 1,
+SAVE_NIGHT 1, MUTED 1, VOLUME 2) → LOPETA. Lyhyt ote:
 
 ```
 CHECK SAVE_VALID 0
@@ -172,30 +197,33 @@ WAIT 40
 CHECK ROOM 20
 CHECK DIFFICULTY 2
 CHECK BUDGET_LEFT 900
+CHECK SEED 4242
+CHECK VOLUME 1
 CHECK SAVE_VALID 1
 ...
 ```
 
-`LOAD.TXT` (8 tarkistusta) käynnistyy aloitusvalikkoon, valitsee JATKA
+`LOAD.TXT` (10 tarkistusta) käynnistyy aloitusvalikkoon, valitsee JATKA
 PELIA, tallennuspaikan 2 (HUOLTO1.SAV), tarkistaa tilan (ROOM 19,
-NIGHT 1, DIFFICULTY 2, MUTED 1, BUDGET_LEFT 900, työkalut 0) ja
-kirjoittaa tilan tiedostoon `T1.TXT`.
+NIGHT 1, DIFFICULTY 2, MUTED 1, VOLUME 2, SEED 4242,
+BUDGET_LEFT 900, työkalut 0) ja kirjoittaa tilan tiedostoon
+`T1.TXT`.
 
-Huom: DOSBox-Stagingilla skriptiajo kestää noin 2 minuuttia
+Huom: DOSBox-Stagingilla skriptiajo kestää noin 2–3 minuuttia
 (WAIT-ruudut ovat hitaita dummy-ohjaimella). Anna timeoutiksi
-vähintään 220 sekuntia.
+vähintään 260 sekuntia.
 
-## Varmistetut tulokset 0.20.0:ssa
+## Varmistetut tulokset 0.21.0:ssa
 
-- `HUOLTO.EXE test`: `TEST OK`, rivit `TEST nights=1` (yöt 1–4,
-  25 tehtävää) ja `TEST extra=1 tools=1 diff=1 worse=1 save2=1
-  stats=1`.
-- `SMOKE.TXT`: `CHECKS 16 FAILED 0`, `RESULT OK`. Tallensi
+- `HUOLTO.EXE test`: `TEST OK`, rivit `TEST save=1`, `TEST nights=1`
+  (yöt 1–5, 32 tehtävää) ja `TEST extra=1 tools=1 diff=1 worse=1
+  save2=1 stats=1` (sisältää 0.21.0:n testit).
+- `SMOKE.TXT`: `CHECKS 22 FAILED 0`, `RESULT OK`. Tallensi
   `HUOLTO1.SAV` ja varmuuskopion `HUOLTO1.BAK`.
-- `LOAD.TXT`: `CHECKS 8 FAILED 0`, `RESULT OK`.
-- `HUOLTO.EXE shots`: `SHOTS OK` (68 kuvaa, SHOT1–SHOT68).
+- `LOAD.TXT`: `CHECKS 10 FAILED 0`, `RESULT OK`.
+- `HUOLTO.EXE shots`: `SHOTS OK` (81 kuvaa, SHOT1–SHOT81).
 - Skriptikuvat `S0.RAW`–`S6.RAW`, `T0.RAW`–`T1.RAW` ja uudet
-  `SHOT58.RAW`–`SHOT68.RAW` tarkistettiin silmin.
+  `SHOT69.RAW`–`SHOT81.RAW` tarkistettiin silmin.
 
 ## Rajoitukset ja jatko
 
@@ -207,7 +235,7 @@ vähintään 220 sekuntia.
   törmäykseen; reitit kannattaa pitää lyhyinä ja tarkistaa
   DUMP-tiedostosta.
 - Skripti ei pysty valitsemaan hiirellä eikä testaamaan koko
-  kampanjaa pelaamalla läpi (25 tehtävää); logiikka testataan
+  kampanjaa pelaamalla läpi (32 tehtävää); logiikka testataan
   `HUOLTO.EXE test` -ajossa ja näkymät `shots`-ajossa.
 - `SHOT`-kuvat ovat raakaa VGA-muistia; ne muunnetaan PNG:ksi
   erillisellä työkalulla (esim. `raw2png.py`), jota ei ole

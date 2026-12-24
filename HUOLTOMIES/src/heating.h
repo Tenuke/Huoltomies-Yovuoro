@@ -63,6 +63,20 @@ int heating_radiator_leak(void);
    stops and cannot be restarted from the pump panel. */
 int heating_motor_tripped(void);
 
+/* Clogged strainer in the heating network (0.21.0): the flow and the
+   heat transfer drop to half. The player can clean the strainer. */
+int heating_strainer_clogged(void);
+
+/* A resident's own radiator valve is closed (0.21.0): only that
+   apartment's radiator stays cold. Value is the apartment number
+   (1-12) or 0 when no resident valve is closed. */
+int heating_apt_valve_closed(void);
+int heating_apartment_radiator_temp(int apt);
+
+/* Water leak in apartment 4 (0.21.0): the apartment main valve leaks
+   until the player closes it. */
+int heating_apartment_leak(void);
+
 /* Domestic hot water temperature sensor fault (automation sensor
    layer). Modes: 0 = ok, 1 = shows target 58 C (real water 22 C),
    2 = shows 22 C (real water 75 C), 3 = shows 45 C (real water
@@ -79,6 +93,9 @@ int heating_primary_flow_dl_h(void);        /* 0.1 m3/h */
 
 /* True state: other measurements and controls. */
 int heating_outdoor_temp(void);      /* C */
+/* Weather change during the night (0.21.0): the outdoor temperature
+   drops as the clock advances (shift.c calls this). */
+void heating_set_outdoor_temp(int temp);
 int heating_valve_position(void);    /* %, saatoventtiili */
 int heating_dhw_temp(void);          /* C, lammas kayttovesi */
 int heating_dhw_target_temp(void);   /* C, tavoitearvo */
@@ -106,6 +123,10 @@ int heating_restart_pump(void);
 /* Close the leaking radiator valve. Returns 1 if it was leaking. */
 int heating_close_leaking_valve(void);
 
+/* Close the apartment main valve in apartment 4. Returns 1 if there
+   was a leak. */
+int heating_close_apartment_valve(void);
+
 /* Fault settings for tests and timed faults (shift.c). */
 void heating_set_pump_stopped(int on);
 void heating_set_pump_noise(int on);
@@ -127,6 +148,9 @@ void heating_set_flow_switch_fault(int on);
 void heating_set_supply_wire_fault(int on);
 void heating_set_radiator_leak(int on);
 void heating_set_motor_tripped(int on);
+void heating_set_strainer_clogged(int on);
+void heating_set_apt_valve_closed(int apt);  /* 0 or apartment 1-12 */
+void heating_set_apartment_leak(int on);
 
 /* Raw state for saving and loading. The fields supply_sensor_fault,
    return_sensor_fault and dhw_sensor_mode hold the sensor mode
@@ -146,6 +170,9 @@ typedef struct {
     int flow_switch_fault;
     int supply_wire_fault;
     int motor_tripped;
+    int strainer_clogged;
+    int apt_valve_closed;
+    int apartment_leak;
 } HeatingState;
 
 void heating_get_state(HeatingState *state);

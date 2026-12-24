@@ -1,6 +1,61 @@
 HUOLTOMIES - YOVUORO
 ====================
 
+Versio 0.21.0: viides yo, uudet sahko- ja IV-viat, seuraukset,
+saa, harjoittelu ja tilastoruutu.
+Peli kestaa nyt viisi yota (YO 1/5 - 5/5). Yo 5 tuo seitseman
+uutta tehtavaa ja vikatyypit 21-27:
+  1. IV-koneen sulake F1 palanut (asunto 5, SAHKOMIES 190 EUR /
+     60 min, itse vaihdettava: vaihda sulake
+     ilmanvaihtokonehuoneessa, 5 min). Kone seisoo.
+  2. IV-koneen kontaktori rikki (asunto 11, SAHKOMIES 240 EUR /
+     75 min). Kone seisoo; kontaktorin vaihtaa sahkemies.
+  3. Lammitysverkon sihti tukossa (asunto 1, LVI-asentaja 160 EUR /
+     45 min, itse puhdistettava: puhdista sihti
+     lammanjakohuoneessa, 10 min). Teho on 50 %.
+  4. IV:n paine-eroanturin letku irti (asunto 7, LVI-asentaja
+     140 EUR / 45 min, itse kiinnitettava: kiinnita anturin letku
+     ilmanvaihtokonehuoneessa, 5 min). Automaatio nayttaa 240 Pa,
+     todellinen paine-ero on 80 Pa.
+  5. Asunnon 4 vesivuoto / paaneventtiili (HYSTERINEN, LVI-asentaja
+     200 EUR / 60 min, itse suljettava: sulje asunnon paaneventtiili,
+     5 min).
+  6. Asukkaan oma patteriventtiili kiinni asunnossa 6 (ASUKAS ITSE,
+     LVI-asentaja 120 EUR / 45 min, itse avattava: avaa
+     patteriventtiili, 5 min).
+  7. Naapurin ilmoitus asunnosta 10 (NAAPURI, LVI-asentaja 130 EUR /
+     45 min): aiheeton. Kirjaus sulkee tehtavan. Naapuri soittaa
+     uudelleen 15 min kuluttua, jos asiaa ei ole kirjattu.
+Yoilla 1-4 on edelleen 6, 6, 6 ja 7 tehtavaa. Koko kampanjassa on 32
+tehtavaa.
+
+Muut uudet asiat:
+- Ilmoitusajat vaihtelevat: uusi peli valitsee siemenen kellosta,
+  ja ilmoitukset tulevat siemenen mukaisiin aikoihin (ensimmainen
+  0-20 min alusta, valit 12-41 min, myohaisin n. klo 02:26). Sama
+  siemen toistaa aina samat ajat. KIIREINEN puolittaa ajat.
+  Skriptitilassa siemen on 4242; siemen 0 antaa vanhat kiinteat
+  ajat.
+- Vakavien vikojen seuraukset: valittoman vaaran tehtavaa (9, 12,
+  14, 21, 22 ja 25) ei voi siirtaa pelkalla kirjauksella. Jos se
+  jaa hoitamatta, yon lopussa veloitetaan budjetista: 14
+  vesivahinko 150 EUR, 9 ja 12 palovamma 80 EUR, 21 ja 22
+  ilmanvaihtokatko 60 EUR ja 25 asunnon vesivuoto 200 EUR.
+- Sää: ulkona on -5 C klo 02:00 asti, minka jalkeen pakkanen
+  kiristyy -18 C:een klo 06:00 mennessa. Menoveden tavoite nousee
+  42 C:sta 52 C:een.
+- Tallennuspaikan valikossa nayttaa tallennuksen yo, vaikeustaso,
+  kello, budjetti ja HARJOITTELU-merkinta.
+- Tilastoruutu: TILASTOT aloitusvalikossa nayttaa HUOLTO.RECin
+  historian (20 viimeista kampanjaa) ja ennatykset.
+- Harjoittelutila: HARJOITTELU aloitusvalikossa aloittaa valitulta
+  yolta 1-5 ilman koko kampanjaa; harjoitus ei mene tilastoihin.
+- Sijaintivihje: tehtavalista, huoltokirja ja ilmoitus kertovat,
+  missa pain taloa kohde on (porrashuone ja kerros tai huone).
+- Aanet: voimakkuus HILJAINEN / NORMAALI / KOVA Esc-valikossa,
+  taustaaanet (IV-koneen hurina konehuoneessa ja tuuli pihalla).
+- Tallennus HUOLTO-SAVE 3 (lukee v1, v2 ja v3).
+
 Versio 0.20.0: kymmenen kehitysideaa ja neljas yo.
 Peli kestaa nyt nelja yota (YO 1/4 - 4/4). Yo 4 tuo seitseman
 tehtavaa ja uudet vikatyypit 14-20:
@@ -129,7 +184,8 @@ L              : esineen paneelissa mittaa kohteen lampotilan
                  LAMPOMITTARIN tai LAMPOKAMERAN)
 Esc            : sulje paneeli, mittarinakyma tai valikko
                  (valikossa JATKA / TALLENNA PELI / AANET: PAALLA
-                 tai POIS / OHJEET / LOPETA)
+                 tai POIS / VOIMAKKUUS: HILJAINEN, NORMAALI tai
+                 KOVA / OHJEET / LOPETA)
 
 Aloitusvalikko
 --------------
@@ -140,11 +196,20 @@ siita, onko tallennuksia:
 - UUSI PELI: valitse ensin vaikeustaso (RAUHALLINEN, TAVALLINEN
   tai KIIREINEN), sitten tallennuspaikka (1, 2 tai 3). Jos
   valitussa paikassa on tallennus, peli kysyy vahvistuksen
-  (ENTER = KYLLA, ESC = EI). Uusi peli aloittaa yon 1 alusta ja
-  tallentaa tilan valittuun tallennuspaikkaan.
+  (ENTER = KYLLA, ESC = EI). Uusi peli aloittaa yon 1 alusta,
+  valitsee ilmoitusaikojen siemenen kellosta ja tallentaa tilan
+  valittuun tallennuspaikkaan. Tallennuspaikan valinnassa naytetaan
+  jokaisen paikan tallennuksen yo, vaikeustaso, kello, budjetti ja
+  mahdollinen HARJOITTELU-merkinta.
 - JATKA PELIA: nakyy, kun jossakin tallennuspaikassa on ehja
   tallennus. Valitse tallennuspaikka. Jos lataus epaonnistuu, peli
   palaa aloitusvalikkoon ja nayttaa virheen.
+- HARJOITTELU: aloita harjoitus valitsemalla vaikeustaso,
+  tallennuspaikka, aloitusyo (1-5) ja siemen. Harjoitus alkaa
+  valitun yon alusta ja jatkuu kampanjan loppuun. Vain yon 1
+  alusta aloitettu peli lasketaan tilastoihin.
+- TILASTOT: avaa tilastoruudun, joka nayttaa HUOLTO.RECin
+  historian (20 viimeista kampanjaa) ja ennatykset.
 - OHJEET: avaa ohjeruudun (sama kuin H pelissa).
 - LOPETA: poistuu DOSiin.
 
@@ -182,11 +247,16 @@ huonetta:
   PALUUVEDEN LAMPOMITTARI, PAINEMITTARI ja alimpana MITTARITAULU.
   Vasemmassa alakulmassa on TYOKALUKARRY, josta saa LAMPOMITTARIN
   inventaarioon ja voi ostaa LAMPOKAMERAN (300 EUR) ja YLEISMITTARIN
-  (200 EUR) huoltobudjetista. Ovi kellariin on alaseinan vasemmassa
-  laidassa.
+  (200 EUR) huoltobudjetista. Huoneessa on myos LAMMITYKSEN SIHTI
+  (0.21.0), jonka voi puhdistaa itse. Ovi kellariin on alaseinan
+  vasemmassa laidassa.
 - ILMANVAIHTOKONEHUONE: ilmanvaihtokoneet. Jokainen kone avaa saman
   paneelin (ILMANVAIHTOKONE). Paneelista voi vaihtaa tukkeutuneen
-  suodattimen (VAIHDA SUODATIN, 10 min). Ei mittarinakymaa.
+  suodattimen (VAIHDA SUODATIN, 10 min), vaihtaa palaneen sulakkeen
+  F1 (VAIHDA SULAKE, 5 min) ja kiinnittaa irronneen anturin letkun
+  (KIINNITA ANTURIN LETKU, 5 min). Rikki olevaa kontaktoria ei voi
+  vaihtaa itse; yleismittari (M paneelissa) kertoo, onko vika
+  sulakkeessa vai kontaktorissa. Ei mittarinakymaa.
 - SAHKOPAAKESKUS: sahkopaakeskuksen kaapit. Jokainen kaappi avaa
   saman paneelin (SAHKOPAAKESKUS). Paneelista voi palauttaa
   lauenneen moottorinsuojan (PALAUTA MOOTTORINSUOJA, 5 min). Ei
@@ -229,9 +299,9 @@ pintalampotilan todellisesta tilasta. Tulos naytetaan alareunassa
 "L = MITTAA KOSKETUSMITTARILLA" nakyy, kun lampomittari on mukana.
 
 Vikailmoituksia tulee tehtavalistalle (M) kuusi yoilla 1-3 ja
-seitseman yolla 4. Ilmoituksessa ja tehtavalistassa nakyy myos
-ilmoittajan saevy: HYSTERINEN, VALINPITAMATON, TEKNINEN,
-IKAANTYNYT tai JARJESTELMA (etavalvonta).
+seitseman yoilla 4 ja 5. Ilmoituksessa ja tehtavalistassa nakyy
+myos ilmoittajan saevy: HYSTERINEN, VALINPITAMATON, TEKNINEN,
+IKAANTYNYT, JARJESTELMA (etavalvonta), ASUKAS ITSE tai NAAPURI.
 
 Aanet (AdLib / OPL2)
 --------------------
@@ -251,8 +321,13 @@ yhteensopivaa aanta, peli toimii silti ilman aania.
 - Asentajan valmistuminen: lyhyt kilahdus (ASENTAJA KAYNYT -ilmoitus).
 - Taustamusiikkia ei ole.
 
-Aanet voi mykistaa Esc-valikosta (AANET: POIS). Mykistys ei muuta
-pelitilaa ja se tallentuu tallennukseen (AUDIO-rivi).
+Aanet voi mykistaa Esc-valikosta (AANET: POIS) ja aanenvoimakkuus
+valitaan samasta valikosta (VOIMAKKUUS: HILJAINEN, NORMAALI tai
+KOVA). Kumpikaan ei muuta pelitilaa, ja ne tallentuvat tallennukseen
+(AUDIO-rivi).
+
+Taustaäänet (0.21.0): ilmanvaihtokonehuoneessa kuuluu koneen hurina
+(ja se lakkaa, kun kone seisoo) ja pihalla tuulen humina.
 
 Mittaristo ja mittarinakyma
 ---------------------------
@@ -324,12 +399,20 @@ Vikailmoitukset ja kiireellisyys
 --------------------------------
 
 Asukkaat ilmoittavat vioista puhelimitse. Ilmoitus tulee koko
-ruudulle: asunto, kiireellisyysluokka, asukkaan oma kuvaus ja
-ilmoitusta vastaava tehtava. Enter kuittaa ilmoituksen. Ilmoitukset
-tulevat yon aikana tehtavakohtaisten ilmoitusaikojen mukaan. Yo 1:
-kello 22:00, 22:10, 22:30, 23:00, 23:30 ja 00:00. Yo 2: 22:00,
-22:30, 22:45, 23:00, 23:30 ja 00:00. Yo 3: 22:00, 22:20, 22:30,
-23:00, 23:30 ja 00:00.
+ruudulle: asunto, kiireellisyysluokka, asukkaan oma kuvaus,
+sijaintivihje (porrashuone ja kerros tai huone) ja ilmoitusta
+vastaava tehtava. Enter kuittaa ilmoituksen. Ilmoitukset tulevat
+yon aikana siemenen mukaan vaihteleviin aikoihin (0.21.0):
+ensimmainen 0-20 min alusta, valit 12-41 min ja myohaisin n. klo
+02:26. Sama siemen toistaa aina samat ajat, ja KIIREINEN puolittaa
+ne. Siemen 0 kayttaa vanhoja kiinteita aikoja (yo 1: 22:00, 22:10,
+22:30, 23:00, 23:30 ja 00:00; yo 2: 22:00, 22:30, 22:45, 23:00,
+23:30 ja 00:00; yo 3: 22:00, 22:20, 22:30, 23:00, 23:30 ja 00:00).
+Vakavan vian (9, 12, 14, 21, 22 ja 25) ilmoituksessa lukee
+VALITON VAARA, KIRJAUS EI RIITA: pelkka kirjaus ei riita, vaan
+vika pitaa korjata tai tilata ammattilainen. Hoitamatta jaanyt
+vakava vika aiheuttaa yon lopussa lisalaskun budjetista (ks. Yo 5
+ja uudet viat).
 
 Kiireellisyysluokat ovat VALITON, KIIREELLINEN, NORMAALI ja EI
 KIIREELLINEN. Luokka naytetaan seka tekstina etta varina: VALITON
@@ -390,19 +473,19 @@ Vuoron alussa on kuusi vikaa:
 Usean yon kampanja
 ------------------
 
-Peli kestaa nelja yota (YO 1/4 - 4/4). Yot 1-3 on kuvattu tassa
-osiossa ja yo 4 kohdassa Yo 4 ja uudet viat. Yo alkaa klo 22:00
-ja paattyy klo 06:00. Jokainen yo tuo 1000 EUR lisaa
-huoltobudjettia (vaikeustasosta riippuen 900-1200 EUR); kayttamatta
-jaanyt raha siirtyy seuraavalle yolle. Kun yo paattyy, yhteenveto
-nayttaa yon tehtavat, huomiot ja arvion. Yoilla 1-3 Enter aloittaa
-seuraavan yon (peli tallentaa sen automaattisesti) ja Esc lopettaa
-pelin tallennus jaa voimaan. Yo 4:n yhteenvedon Enter avaa
-loppuyhteenvedon URAN YHTEENVETO (hoidetut tehtavat, kaytetty
-raha, jaljella oleva budjetti ja arvio); sen Enter paivittaa
-tilastot (HUOLTO.REC), poistaa tallennuksen ja lopettaa pelin.
-Esc yo 4:n yhteenvedosta jattaa tallennuksen, joten yo 4:n voi
-pelata uudelleen.
+Peli kestaa viisi yota (YO 1/5 - 5/5). Yot 1-3 on kuvattu tassa
+osiossa, yo 4 kohdassa Yo 4 ja uudet viat ja yo 5 kohdassa Yo 5 ja
+uudet viat. Yo alkaa klo 22:00 ja paattyy klo 06:00. Jokainen yo
+tuo 1000 EUR lisaa huoltobudjettia (vaikeustasosta riippuen
+900-1200 EUR); kayttamatta jaanyt raha siirtyy seuraavalle yolle.
+Kun yo paattyy, yhteenveto nayttaa yon tehtavat, huomiot ja arvion.
+Yoilla 1-4 Enter aloittaa seuraavan yon (peli tallentaa sen
+automaattisesti) ja Esc lopettaa pelin tallennus jaa voimaan.
+Yo 5:n yhteenvedon Enter avaa loppuyhteenvedon URAN YHTEENVETO
+(YOT PALVELTU, hoidetut tehtavat, kaytetty raha, jaljella oleva
+budjetti ja arvio); sen Enter paivittaa tilastot (HUOLTO.REC),
+poistaa tallennuksen ja lopettaa pelin. Esc yo 5:n yhteenvedosta
+jattaa tallennuksen, joten yo 5:n voi pelata uudelleen.
 
 Seuraavalle yolle siirtyvat keskeneraiset tehtavat (AVOIN,
 KIRJATTU ja LUOVUTETTU) kirjauksineen; ne nakyvat listassa heti
@@ -497,6 +580,51 @@ vikatyypit 14-20:
    MOOTTORINSUOJA, 5 min), niin pumppu kaynnistyy ja tehtava on
    VALMIS.
 
+Yo 5 ja uudet viat (0.21.0)
+---------------------------
+
+Viides yo (YO 5/5) tuo seitseman uutta tehtavaa ja vikatyypit
+21-27. Ilmoitusajat vaihtelevat siemenen mukaan; skriptitilassa
+(siemen 4242) yo 5:n ilmoitukset tulevat klo 22:11, 22:40, 22:56,
+23:09, 23:21, 23:54 ja 00:32.
+
+1. ILMA ON TUKEVA (ASUNTO 5), NORMAALI, saevy VALINPITAMATON.
+   SAHKOMIES 190 EUR / 60 min. Ilmanvaihtokoneen sulake F1 on
+   palanut: kone seisoo eika aaneta kuulu. Paneelista voit vaihtaa
+   sulakkeen itse (VAIHDA SULAKE, 5 min), jolloin kone kaynnistyy
+   ja tehtava on VALMIS. Yleismittari (M paneelissa) nayttaa
+   sulakkeen tilan.
+2. ILMANVAIHTO SEISOO (ASUNTO 11), KIIREELLINEN, saevy TEKNINEN.
+   SAHKOMIES 240 EUR / 75 min. Ilmanvaihtokoneen kontaktori on
+   rikki: kone seisoo, sulake on ehja. Kontaktoria ei voi vaihtaa
+   itse; paneeli ja yleismittari kertovat, etta kontaktori ei veda.
+   Tehtava on KIIREELLINEN ja hoitamaton aiheuttaa
+   ilmanvaihtokatkon.
+3. PATTERIT OVAT HAALEITA (ASUNTO 1), KIIREELLINEN, saevy
+   IKAANTYNYT. LVI-asentaja 160 EUR / 45 min. Lammitysverkon sihti
+   on tukossa: virtaus ja teho ovat 50 %. Puhdista sihti itse
+   lammanjakohuoneessa (PUHDISTA SIHTI, 10 min).
+4. ILMA TUNTUU TUKEVALTA (ASUNTO 7), NORMAALI, saevy TEKNINEN.
+   LVI-asentaja 140 EUR / 45 min. IV:n paine-eroanturin letku on
+   irti: automaatio nayttaa paine-eroksi 240 Pa ja suodatin nayttaa
+   tukkeutuneelta, vaikka suodatin on puhdas ja todellinen paine-ero
+   on 80 Pa. Kiinnita letku itse ilmanvaihtokonehuoneessa
+   (KIINNITA ANTURIN LETKU, 5 min).
+5. VETTA LATTIALLA (ASUNTO 4), VALITON, saevy HYSTERINEN. LVI-
+   asentaja 200 EUR / 60 min. Asunnon paaneventtiili vuotaa:
+   kylpyhuoneessa on vetta lattialla. Sulje asunnon paaneventtiili
+   itse asunnossa 4 (5 min), jolloin vuoto lakkaa ja tehtava on
+   VALMIS. Hoitamaton vika aiheuttaa asunnon vesivuodon (200 EUR).
+6. PATTERI ON KYLMAA (ASUNTO 6), NORMAALI, saevy ASUKAS ITSE.
+   LVI-asentaja 120 EUR / 45 min. Asukas on itse sulkenut oman
+   patteriventtiilinsa. Avaa patteriventtiili itse asunnossa 6
+   (PATTERI (ASUNTO 6), 5 min).
+7. NAAPURIN ILMOITUS (ASUNTO 10), NORMAALI, saevy NAAPURI.
+   LVI-asentaja 130 EUR / 45 min. Naapuri ilmoittaa toisen asunnon
+   puolesta; tarkistus osoittaa, etta vikaa ei ole. Kirjaus sulkee
+   tehtavan. Jos asiaa ei ole kirjattu 15 min kuluttua, naapuri
+   soittaa uudelleen (SOITTO UUDELLEEN).
+
 Itse korjattavat viat
 ---------------------
 
@@ -509,9 +637,17 @@ Pelaaja voi hoitaa itse (Enter kohteen edessa):
   pysahtyneen pumpun (yo 2) ja hiljentaa kolinan kasin (pumppu
   pysahtyy silti uudelleen 2 tunnin kuluttua). Jos moottorinsuoja
   on lauennut, paneeli neuvoo tarkistamaan sahkopaakeskuksen.
-- ILMANVAIHTOKONE: vaihda suodatin, 10 min (yo 4).
+- ILMANVAIHTOKONE: vaihda suodatin, 10 min (yo 4); vaihda
+  palanut sulake F1, 5 min (yo 5); kiinnita irronnut anturin letku,
+  5 min (yo 5).
 - SAHKOPAAKESKUS: palauta moottorinsuoja, 5 min. Pumppu
   kaynnistyy samalla (yo 4).
+- LAMMITYKSEN SIHTI (lammanjakohuone): puhdista sihti, 10 min
+  (yo 5).
+- ASUNNON PAANEVENTTIILI (asunto 4): sulje paaneventtiili, 5 min
+  (yo 5).
+- PATTERI (ASUNTO 6): avaa asukkaan sulkema patteriventtiili, 5 min
+  (yo 5).
 
 Itse tehdyista toimenpiteista ei mene huoltobudjetin maksua.
 
@@ -529,6 +665,8 @@ Siita voi ostaa myos kaksi erikoistyokalua huoltobudjetista:
   paneelin komento). Nayttaa "YLEISMITTARI: MENOANTURIN PIIRI
   AUKI. JOHDINVIKA." tai "YLEISMITTARI: MENOANTURIN PIIRI EHJA."
   Silla voi varmentaa menoanturin johdinvian (yo 4, tehtava 4).
+  Ilmanvaihtokonehuoneessa yleismittari (M paneelissa) kertoo,
+  onko koneen sulake ehja vai onko kontaktori rikki (yo 5).
 
 Ostokset maksetaan yon huoltobudjetista (shift_spend_tools), ja
 ne tallentuvat (WORLD-rivi). Ilman tyokaluja vian voi silti
@@ -537,17 +675,16 @@ selvittaa mittarinakyman ja analogisten mittareiden ristiintarkistuksella.
 Vaikeustasot
 ------------
 
-Uuden pelin alussa valitaan vaikeustaso. Peli ei kayta
-satunnaislukuja, joten taso on aina sama mutta saannot ja luvut
-vaihtelevat:
+Uuden pelin alussa valitaan vaikeustaso. Viat ja mittaukset ovat
+aina samoja eika niissa ole satunnaislukuja; vain ilmoitusajat
+vaihtelevat tallennetun siemenen mukaan (0.21.0). Tasot:
 
 - RAUHALLINEN (indeksi 0): budjetti 1200 EUR/yo, asentaja saapuu
   45 min kuluttua.
 - TAVALLINEN (indeksi 1): budjetti 1000 EUR/yo, asentaja saapuu
   60 min kuluttua. Ennallaan oleva perustaso.
 - KIIREINEN (indeksi 2): budjetti 900 EUR/yo, asentaja saapuu
-  90 min kuluttua ja ilmoitukset tulevat puolta nopeammin
-  (esim. yo 1:n toinen ilmoitus klo 22:05 eika 22:10).
+  90 min kuluttua ja ilmoitukset tulevat puolta nopeammin.
 
 Taso tallentuu tallennukseen (DIFFICULTY-rivi) ja nakyy pelin
 valikoissa. Uusi peli valitsee aina vaikeustason ennen
@@ -633,8 +770,9 @@ loppuyhteenvedon jalkeen.
 Tallennus ja lataus
 -------------------
 
-Peli kayttaa kolmea tallennuspaikkaa (0.20.0). Tiedostot ovat pelin
-kansiossa (DOSin nykyisessa hakemistossa):
+Peli kayttaa kolmea tallennuspaikkaa (0.20.0; tallennusmuoto on
+HUOLTO-SAVE 3 versiosta 0.21.0). Tiedostot ovat pelin kansiossa
+(DOSin nykyisessa hakemistossa):
 
 - paikka 1: HUOLTO.SAV (varmuuskopio HUOLTO.BAK)
 - paikka 2: HUOLTO1.SAV (varmuuskopio HUOLTO1.BAK)
@@ -649,25 +787,30 @@ epaonnistuu, vanha tallennus jaa paikalleen.
   alussa valittuun tallennuspaikkaan. Jos tallennus epaonnistuu, peli
   nayttaa ilmoituksen "TALLENNUS EPAONNISTUI. TARKISTA LEVY JA
   KANSIO." ja jatkaa vasta Enterin jalkeen.
-- Esc-valikko: JATKA, TALLENNA PELI, AANET: PAALLA/POIS, OHJEET ja
-  LOPETA. TALLENNA PELI kysyy tallennuspaikan ja tallentaa nykyisen
-  tilan; viesti "PELI TALLENNETTU." tai virhe "TALLENNUS
-  EPAONNISTUI.". LOPETA ei tallenna itse. Jos tallennuspaikassa on
-  jo tallennus, se korvataan (vanha jaa .BAK-tiedostoon).
-- Tallennukseen tulevat: yo, kulunut aika, pumpun ajastus,
-  huoltobudjetti, seitseman tehtavapaikan kirjaukset, kuittaukset,
-  tilaukset ja hinnat, pahentumismerkinnat, vaikeustaso, paras
-  yotulos, anturitilat, ilmanvaihdon suodatin, patteriventtiili ja
-  vuoto, tyokalut ja lampomittari, aanen mykistys seka huone, hahmon
-  sijainti ja suunta. Nopeutettu kello ei tallennu: lataus alkaa aina
-  1x-nopeudella.
-- Tallennus on tekstitiedosto (otsikko HUOLTO-SAVE 2, rivit NIGHT,
+- Esc-valikko: JATKA, TALLENNA PELI, AANET: PAALLA/POIS,
+  VOIMAKKUUS: HILJAINEN / NORMAALI / KOVA, OHJEET ja LOPETA.
+  TALLENNA PELI kysyy tallennuspaikan ja tallentaa nykyisen tilan;
+  viesti "PELI TALLENNETTU." tai virhe "TALLENNUS EPAONNISTUI.".
+  LOPETA ei tallenna itse. Jos tallennuspaikassa on jo tallennus, se
+  korvataan (vanha jaa .BAK-tiedostoon).
+- Tallennukseen tulevat: yo, aloitusyo, ilmoitusaikojen siemen ja
+  ajat, kulunut aika, pumpun ajastus, huoltobudjetti, seitseman
+  tehtavapaikan kirjaukset, kuittaukset, tilaukset ja hinnat,
+  pahentumismerkinnat, vakavien vikojen seuraukset, vaikeustaso, paras
+  yotulos, anturitilat, ilmanvaihdon tila (suodatin, sulake,
+  kontaktori, letku), lampoverkon sihti, asunnon paaneventtiili ja
+  vuoto, tyokalut ja lampomittari, aanen mykistys ja voimakkuus
+  seka huone, hahmon sijainti ja suunta. Nopeutettu kello ei
+  tallennu: lataus alkaa aina 1x-nopeudella.
+- Tallennus on tekstitiedosto (otsikko HUOLTO-SAVE 3, rivit NIGHT,
   ELAPSED, PUMP_STOP, BUDGET_LEFT, BUDGET_SPENT, SPENT_TOTAL,
-  HANDLED_TOTAL, BESTNIGHT, DIFFICULTY, DEFS, seitseman TASK-rivia,
-  WORSE, HEAT, AUDIO, WORLD, IV, PLAYER ja END).
-- Vanha 0.16.0-0.17.0 tallennus (HUOLTO-SAVE 1) ladataan yha:
-  puuttuvat uudet kentat saavat oletusarvot (vaikeustaso TAVALLINEN,
-  aanet paalla, uudet tyokalut ja viat 0, pahentumismerkinnat 0).
+  HANDLED_TOTAL, BESTNIGHT, DIFFICULTY, STARTNIGHT, SEED, DEFS,
+  seitseman TASK-rivia, WORSE, REPORT, CONSEQ, HEAT, AUDIO, WORLD,
+  IV, PLAYER ja END).
+- Vanha 0.16.0-0.17.0 tallennus (HUOLTO-SAVE 1) ja 0.20.0:n
+  tallennus (HUOLTO-SAVE 2) ladataan yha: puuttuvat kentat saavat
+  oletusarvot (aloitusyo 1, siemen 0 eli vanhat kiinteat ajat,
+  seuraukset 0, uudet viat 0).
 - Rikkinainen, puuttuva tai vaaralla arvolla oleva tallennus
   hylataan eika nykyinen tila muutu. Tarkistus tehdaan ensin
   valiaikaiseen rakenteeseen.
@@ -675,15 +818,20 @@ epaonnistuu, vanha tallennus jaa paikalleen.
 Tilastot
 --------
 
-Valmiit kampanjat tallennetaan tiedostoon HUOLTO.REC (otsikko
-HUOLTO-STATS 1). Tiedosto sisaltaa valmiiden kampanjoiden maaran
-(CAMPAIGNS), suurimman hoidettujen tehtavien maaran (BEST_HANDLED),
-parhaan yhden yon tuloksen (BEST_NIGHT) ja pienimman kampanjan
-kokonaiskulun euroina (LOWEST_SPENT). Aloitusvalikko nayttaa
-tiivisteen ("TILASTOT: KAMPPANJOITA n PARAS x/25 PARAS YO y
-HALVIN z EUR"), jos kampanjoita on. Rikkinainen tiedosto ohitetaan
-eika estä pelaamista. Kirjoitus tehdaan valiaikaistiedoston
-(HUOLTO.STX) kautta.
+Valmiit kampanjat tallennetaan tiedostoon HUOLTO.REC (0.21.0:ssa
+otsikko HUOLTO-STATS 2). Tiedosto sisaltaa valmiiden kampanjoiden
+maaran (CAMPAIGNS), suurimman hoidettujen tehtavien maaran
+(BEST_HANDLED), parhaan yhden yon tuloksen (BEST_NIGHT),
+pienimman kampanjan kokonaiskulun euroina (LOWEST_SPENT) ja
+20 viimeisimman kampanjan historian (HISTORY ja CAMPAIGN-rivit:
+hoidetut, paras yo ja kulut). Aloitusvalikko nayttaa tiivisteen
+("TILASTOT: KAMPPANJOITA n PARAS x/32 PARAS YO y HALVIN z EUR"),
+jos kampanjoita on, ja TILASTOT-valinta avaa koko historian ja
+ennatykset sisaltavan tilastoruudun. Vanha HUOLTO-STATS 1 -tiedosto
+luetaan yha. Harjoittelutilassa (aloitusyo 2-5) pelattua kampanjaa ei
+lisata tilastoihin. Rikkinainen tiedosto ohitetaan eika esta
+pelaamista. Kirjoitus tehdaan valiaikaistiedoston (HUOLTO.STX)
+kautta.
 
 Tiedostot
 ---------
@@ -692,23 +840,27 @@ src/main.c        ohjelman alku, pelisilmukka ja testit
 src/video.c       VGA Mode 12h ja piirtaminen
 src/font.c        5 x 7 pikselin kirjasin (skaalaus 1 ja 2)
 src/input.c       nappaimiston luku
-src/audio.c       AdLib/OPL2-aanet, pumpun hurina ja mykistys
+src/audio.c       AdLib/OPL2-aanet, pumpun hurina, mykistys,
+                  aanenvoimakkuus ja taustaaanet
 src/map.c         huoneet, kartat, ovet ja tormaystarkistus
 src/player.c      pelihahmo ja liikkuminen
 src/ui.c          kayttoliittymapaneelit
-src/world.c       esineet, inventaario ja tehtavat
-src/heating.c     lammanjakokeskuksen simulaatio
+src/world.c       esineet, inventaario ja tehtavat (24 kohdetta)
+src/heating.c     lammanjakokeskuksen simulaatio, sihti, asunnon
+                  paaneventtiili ja saan muutos
 src/meter_view.c  mittarinakyma ja kiekkomittarit
-src/shift.c       yovuoron kello, viat (21 vikatyyppia), tehtavien
+src/shift.c       yovuoron kello, viat (28 vikatyyppia), tehtavien
                   tilat, kirjaukset, ammattilaistilaukset,
-                  huoltobudjetti, vaikeustasot ja paheneminen
+                  huoltobudjetti, vaikeustasot, paheneminen,
+                  siemenpohjaiset ilmoitusajat ja seuraukset
 src/shift_view.c  huoltokirja, ilmoitusnakyma, ammattilaisen
                   tilausnakyma, ASENTAJA KAYNYT -ilmoitus ja yhteenvetonakyma
-src/iv.c          ilmanvaihtokoneen suodatin ja paine-ero
+src/iv.c          ilmanvaihtokoneen suodatin, paine-ero, sulake,
+                  kontaktori ja anturin letku
 src/help.c        ohjeruutu (H ja OHJEET)
-src/stats.c       kampanjatilastot (HUOLTO.REC)
-src/save.c        tallennus ja lataus (3 tallennuspaikkaa, v2 ja v1,
-                  varmuuskopio), tilannekuvat
+src/stats.c       kampanjatilastot ja historia (HUOLTO.REC, STATS 2)
+src/save.c        tallennus ja lataus (3 tallennuspaikkaa, v3, v2 ja
+                  v1, varmuuskopio, tallennuspaikan tiedot), tilannekuvat
 src/script.c      skriptattu pelitestaus (HUOLTO.EXE play)
 scripts/          esimerkkiskriptit SMOKE.TXT ja LOAD.TXT
 Makefile          kaannos (Open Watcom, medium-malli -mm)
@@ -753,7 +905,7 @@ ja saapumispaikat, huonekohtaiset kohteet, ruutujen tormaykset ja
 kavelyreitit pihalta porrashuoneisiin A ja B, asuntoihin 1, 6, 11
 ja 12, kellariin, lammanjakohuoneeseen, ilmanvaihtokonehuoneeseen,
 sahkopaakeskukseen ja varastoon, muiden asuntojen patterit ja niiden
-tilat, 22 kohdetta, myos kaikki saman tilan koneet, kaapit ja hyllyt)
+tilat, 24 kohdetta, myos kaikki saman tilan koneet, kaapit ja hyllyt)
 seka lammanjakokeskuksen simulaation (terve tila, pysahtynyt pumppu,
 matala paine, jumittunut saatoventtiili seka viallinen menoveden,
 ulkolampotilan ja kayttoveden lampotila-anturi). Lisaksi se
@@ -787,7 +939,8 @@ tilauksen valmistumisen, siirretyt tehtavat, yon 2 ja 3 tuoreet
 mallipohjat (DEFS 6 7 10 3 4 12 ja 0 11 2 13 8 9), viat U1-U8,
 kirjaukset, hinnat, korjaukset, huomiot, budjetin, kellon
 nollauksen, usean yon tallennuksen ja latauksen, 0.16.0-tallennuksen,
-kaikkien 25 tehtavan neljan yon kampanjan seka loppuyhteenvedon
+kaikkien 32 tehtavan viiden yon kampanjan (myos yo 5:n viat 21-27,
+itse korjaukset ja yo 5:n loppuyhteenveto) seka loppuyhteenvedon
 arvosanan. Lisatesti (uusi rivi "TEST extra=1 tools=1 diff=1
 worse=1 save2=1 stats=1") kattaa 0.20.0:n: vikatyyppien 14-20
 aloitustilat, itse korjattavat kohteet (venttiilin sulku, suodattimen
@@ -797,6 +950,15 @@ vaikeustasot (budjetit, asentajan saapumisajat, KIIREINEN puolittaa
 ilmoitusajat), pahenemisen (50 EUR lisamaksu ja huomiot),
 tallennuksen v2-kierroksen, kolme tallennuspaikkaa, varmuuskopion,
 v1-tallennuksen yhteensopivuuden seka tilastotiedoston HUOLTO.REC.
+Saman lisatestin 0.21.0-osuus kattaa ilmoitusaikojen siemenen (siemen
+0 = kiinteat ajat, muut siemenet vaihtelevat ajat ja kuittaukset),
+saan muutoksen (-5 -> -18 C ja menoveden tavoite), vikatyypit 21-27
+ja niiden itse korjaukset, vakavien vikojen seuraukset (kirjaus ei
+riita, nelja lisalaskutyyppia), harjoittelutilan (aloitusyo 1-5, vain
+yo 1 tilastoihin), aanenvoimakkuuden, tallennuksen v3-kierroksen,
+tallennuspaikan tiedot (save_slot_info), v2-tallennuksen
+yhteensopivuuden seka HUOLTO-STATS 2:n historian ja vanhan
+v1-tilastotiedoston.
 
     HUOLTO.EXE play <skripti>
 
@@ -809,8 +971,8 @@ Ohjeet: muistiot/ai-testaus.md.
 
     HUOLTO.EXE shots
 
-Piirtaa kuusikymmentakahdeksan nayttokuvaa tiedostoihin SHOT1.RAW -
-SHOT68.RAW. Kuvat 1-30: lammanjakohuone, tehtavalista, inventaario,
+Piirtaa kahdeksankymmentayksi nayttokuvaa tiedostoihin SHOT1.RAW -
+SHOT81.RAW. Kuvat 1-30: lammanjakohuone, tehtavalista, inventaario,
 pumpun paneeli, patterin paneeli asunnossa 12 ennen korjausta ja
 korjauksen jalkeen, mittarinakyma terveessa tilassa, mittarinakyma
 matalalla paineella, mittarinakyma pysahtyneella pumpulla, huoltokirjan
@@ -828,13 +990,14 @@ mittarinakyma kayttoveden lampotila-anturin vian aikana (SHOT26:
 kiekkomittari 22 C, automaation LAMPOTILA 58 C), puhelinilmoitus
 tehtavasta 5 (SHOT27), huoltokirja kuudella tehtavalla (SHOT28),
 peliruutu nopean ajan merkinnalla (SHOT29) ja Esc-valikko
-(SHOT30: JATKA, TALLENNA PELI, LOPETA). Uudet kuvat 31-43: piha ja talon julkisivu
+(SHOT30: JATKA, TALLENNA PELI, AANET, OHJEET, LOPETA). Uudet kuvat 31-43: piha ja talon julkisivu
 (SHOT31), piha sisaankaynti A:n edessa (SHOT32), porrashuone B
 1. kerros (SHOT33), asunnot 1-4 (SHOT34-SHOT37), asunnon 1 muun
 patterin paneeli (SHOT38), asunto 6 (SHOT39), kellari (SHOT40),
 ilmanvaihtokonehuone (SHOT41), sahkopaakeskus (SHOT42) ja varasto
 (SHOT43). Kuvat 44-45: aloitusvalikko tallennuksen kanssa
-(SHOT44: UUSI PELI, JATKA PELIA, LOPETA) ja Esc-valikko
+(SHOT44: UUSI PELI, JATKA PELIA, HARJOITTELU, TILASTOT, OHJEET,
+LOPETA) ja Esc-valikko
 tallennusviestilla "PELI TALLENNETTU." (SHOT45). Huonekuvissa nakyy
 huoneen nimi. Suunnitelmassa olleet SHOT31 ja SHOT32 siirtyivat
 kuviksi SHOT44 ja SHOT45, koska versio 0.15.0 kaytti kuvat 31-43. SHOT3 (inventaario) ja
@@ -855,4 +1018,14 @@ tyokalukarry lampokameran oston jalkeen (SHOT62), paineanturin vika
 mittarinakymassa (SHOT63), yo 4:n ilmoitus seitsemasta tehtavasta
 (SHOT64), yo 4:n tehtavalista seitsemalla tehtavalla (SHOT65), yo 4:n
 huoltokirja (SHOT66), huoltokirja kolmen tilauksen jalkeen (SHOT67)
-ja yo 4:n yhteenveto (SHOT68).
+ja yo 4:n yhteenveto (SHOT68). Kuvat 69-81 (0.21.0): harjoittelun
+aloitusyovalikko (SHOT69), aloitusvalikko harjoittelu- ja
+tilastovalinnoilla (SHOT70), yo 5:n ilmoitus asunnon 4 vesivuodosta
+(SHOT71), yo 5:n tehtavalista (SHOT72), yo 5:n huoltokirja (SHOT73),
+IV-koneen palanut sulake (SHOT74), IV-koneen rikki kontaktori
+(SHOT75), lammitysverkon tukkeutunut sihti mittarinakymassa
+(SHOT76), asunnon 4 vesivuoto ja paaneventtiili (SHOT77), asukkaan
+oma suljettu patteriventtiili asunnossa 6 (SHOT78), pakkanen -18 C
+ja menoveden tavoite 52 C (SHOT79), tilastoruutu historiolla
+(SHOT80) ja yo 5:n yhteenveto hoitamattomien vakavien vikojen
+seurauksineen (SHOT81).

@@ -1,7 +1,7 @@
-# Smoke test for scripted playtest input (0.20.0 menus).
+# Smoke test for scripted playtest input (0.21.0 menus).
 # Start menu -> new game -> difficulty (KIIREINEN) -> save slot 2 ->
 # report -> move to door -> kellari -> task list -> log view -> help ->
-# Esc menu -> mute off -> help -> save to slot 2 -> quit from menu.
+# Esc menu -> mute on -> volume LOUD -> help -> save to slot 2 -> quit.
 CHECK SAVE_VALID 0
 KEY ENTER
 WAIT 30
@@ -22,6 +22,9 @@ CHECK ROOM 20
 CHECK NIGHT 1
 CHECK DIFFICULTY 2
 CHECK BUDGET_LEFT 900
+CHECK START_NIGHT 1
+CHECK SEED 4242
+CHECK VOLUME 1
 CHECK MUTED 0
 CHECK CAMERA 0
 CHECK MULTIMETER 0
@@ -70,8 +73,17 @@ WAIT 5
 KEY ENTER
 WAIT 10
 SHOT S5C.RAW
+CHECK VOLUME 2
+KEY DOWN
+WAIT 5
 KEY ENTER
 WAIT 10
+SHOT S6.RAW
+CHECK VOLUME 2
+KEY ENTER
+WAIT 10
+KEY UP
+WAIT 5
 KEY UP
 WAIT 5
 KEY UP
@@ -82,10 +94,13 @@ KEY DOWN
 WAIT 5
 KEY ENTER
 WAIT 10
-SHOT S6.RAW
+SHOT S6B.RAW
 CHECK SAVE_VALID 1
 CHECK SAVE_NIGHT 1
 CHECK MUTED 1
+CHECK VOLUME 2
+KEY DOWN
+WAIT 5
 KEY DOWN
 WAIT 5
 KEY DOWN

@@ -2,13 +2,15 @@
 #define SAVE_H
 
 /* Saving and loading. The save file is a small text file so it can be
-   inspected and tested with plain text tools. Version 2 (0.20.0) adds
-   four nights, new heating/ventilation fields, the worsened flags,
-   difficulty, audio mute and the special tools. Version 1 saves
-   (0.16.0-0.17.0) are still read. */
+   inspected and tested with plain text tools. Version 3 (0.21.0) adds
+   the report seed and report times, the starting night for practice,
+   consequences, the volume setting, IV electrical faults, the heating
+   strainer, apartment valve/leak fields and up to two report popups.
+   Version 1 (0.16.0-0.17.0) and version 2 (0.20.0) saves are still
+   read. */
 
 #define SAVE_SLOTS   3
-#define SAVE_VERSION 2
+#define SAVE_VERSION 3
 
 /* Write the current game state to the current save slot. Returns 1 on
    success. On failure the old save file is left untouched and
@@ -36,6 +38,17 @@ int save_current_slot(void);
 int save_slot_valid(int slot);       /* does not change the current slot */
 int save_slot_night(int slot);       /* 0 if none or invalid */
 void save_slot_clear(int slot);
+
+/* Summary of a save slot for the selection menu (0.21.0). */
+typedef struct {
+    int valid;
+    int night;
+    int difficulty;
+    int elapsed_min;
+    int start_night;
+    long budget_left;
+} SaveSlotInfo;
+int save_slot_info(int slot, SaveSlotInfo *info); /* 1 if valid */
 
 /* Test helpers. save_set_file() uses one custom file (the other slots
    are then not available). save_set_slot_base() enables the slot names

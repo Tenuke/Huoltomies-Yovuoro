@@ -230,6 +230,36 @@ static int state_field(const char *field, int *out)
         *out = shift_best_night_handled();
     else if (strcmp(up, "MUTED") == 0)
         *out = audio_is_muted();
+    else if (strcmp(up, "VOLUME") == 0)
+        *out = audio_volume();
+    else if (strcmp(up, "SEED") == 0)
+        *out = (int)shift_seed();
+    else if (strcmp(up, "START_NIGHT") == 0)
+        *out = shift_start_night();
+    else if (strcmp(up, "CAMPAIGN_TASKS") == 0)
+        *out = shift_campaign_tasks();
+    else if (strcmp(up, "OUTDOOR") == 0)
+        *out = heating_outdoor_temp();
+    else if (strcmp(up, "AUTO_OUTDOOR") == 0)
+        *out = heating_auto_outdoor_temp();
+    else if (strcmp(up, "AUTO_TARGET") == 0)
+        *out = heating_auto_supply_target();
+    else if (strcmp(up, "IV_FAN") == 0)
+        *out = iv_fan_running();
+    else if (strcmp(up, "IV_FUSE") == 0)
+        *out = iv_fuse_blown();
+    else if (strcmp(up, "IV_CONTACTOR") == 0)
+        *out = iv_contactor_broken();
+    else if (strcmp(up, "IV_HOSE") == 0)
+        *out = iv_hose_loose();
+    else if (strcmp(up, "IV_AUTO_PRESSURE") == 0)
+        *out = iv_auto_pressure_diff_pa();
+    else if (strcmp(up, "STRAINER") == 0)
+        *out = heating_strainer_clogged();
+    else if (strcmp(up, "APT_VALVE") == 0)
+        *out = heating_apt_valve_closed();
+    else if (strcmp(up, "APT_LEAK") == 0)
+        *out = heating_apartment_leak();
     else if (strcmp(up, "CAMERA") == 0)
         *out = world_has_camera();
     else if (strcmp(up, "MULTIMETER") == 0)
@@ -262,10 +292,22 @@ static int state_field(const char *field, int *out)
                up[7] <= '6' && up[8] == 0) {
         task = up[7] - '0';
         *out = shift_task_carried(task);
-    } else if (strncmp(up, "WORSE", 5) == 0 && up[5] >= '0' &&
+    }     else if (strncmp(up, "WORSE", 5) == 0 && up[5] >= '0' &&
                up[5] <= '6' && up[6] == 0) {
         task = up[5] - '0';
         *out = shift_task_worsened(task);
+    } else if (strncmp(up, "REPORT", 6) == 0 && up[6] >= '0' &&
+               up[6] <= '6' && up[7] == 0) {
+        task = up[6] - '0';
+        *out = shift_report_minute(task);
+    } else if (strncmp(up, "CONSEQ", 6) == 0 && up[6] >= '0' &&
+               up[6] <= '6' && up[7] == 0) {
+        task = up[6] - '0';
+        *out = shift_task_consequence(task);
+    } else if (strncmp(up, "SEVERE", 6) == 0 && up[6] >= '0' &&
+               up[6] <= '6' && up[7] == 0) {
+        task = up[6] - '0';
+        *out = shift_task_severe(task);
     } else
         return 0;
     return 1;
@@ -292,7 +334,11 @@ static int write_dump(const char *name)
     fprintf(f, "HANDLED_TOTAL %d\n", shift_handled_total());
     fprintf(f, "BEST_NIGHT %d\n", shift_best_night_handled());
     fprintf(f, "DIFFICULTY %d\n", shift_difficulty());
+    fprintf(f, "START_NIGHT %d\n", shift_start_night());
+    fprintf(f, "SEED %lu\n", shift_seed());
+    fprintf(f, "OUTDOOR %d\n", heating_outdoor_temp());
     fprintf(f, "MUTED %d\n", audio_is_muted());
+    fprintf(f, "VOLUME %d\n", audio_volume());
     fprintf(f, "BUDGET_LEFT %ld\n", shift_budget_left());
     fprintf(f, "BUDGET_SPENT %ld\n", shift_budget_spent());
     fprintf(f, "BUDGET_AVAILABLE %ld\n", shift_budget_available());
@@ -300,9 +346,11 @@ static int write_dump(const char *name)
     fprintf(f, "SAVE_VALID %d\n", save_valid());
     fprintf(f, "SAVE_NIGHT %d\n", save_night());
     for (i = 0; i < SHIFT_TASK_COUNT; ++i)
-        fprintf(f, "TASK %d %d %d %d %d %d\n", i, shift_task_status(i),
-                shift_task_logged(i), shift_task_carried(i),
-                shift_order_state(i), shift_task_worsened(i));
+        fprintf(f, "TASK %d %d %d %d %d %d %d %d %d\n", i,
+                shift_task_status(i), shift_task_logged(i),
+                shift_task_carried(i), shift_order_state(i),
+                shift_task_worsened(i), shift_report_minute(i),
+                shift_task_severe(i), shift_task_consequence(i));
     fprintf(f, "HEAT PUMP %d NOISE %d RADIATOR %d VALVE_STUCK %d\n",
             heating_pump_running(), heating_pump_noise(),
             heating_radiator_valve_open(), heating_valve_stuck());
@@ -319,6 +367,12 @@ static int write_dump(const char *name)
             heating_radiator_leak(), heating_pressure_sensor_fault(),
             heating_flow_switch_fault(), heating_supply_wire_fault(),
             heating_motor_tripped(), iv_filter_clogged());
+    fprintf(f, "FAULTS2 STRAINER %d APT_VALVE %d APT_LEAK %d\n",
+            heating_strainer_clogged(), heating_apt_valve_closed(),
+            heating_apartment_leak());
+    fprintf(f, "IV FUSE %d CONTACTOR %d HOSE %d FAN %d\n",
+            iv_fuse_blown(), iv_contactor_broken(), iv_hose_loose(),
+            iv_fan_running());
     fflush(f);
     fclose(f);
     return 1;
@@ -430,6 +484,32 @@ int script_read_key(void)
                 passed = 0;
                 ++fail_count;
                 fprintf(log_fp, "ERROR bad MUTE line\n");
+            }
+            fflush(log_fp);
+            continue;
+        }
+        if (strcmp(cmd, "VOLUME") == 0) {
+            value = atoi(arg);
+            if (n >= 2 && value >= 0 && value < AUDIO_VOL_COUNT) {
+                audio_set_volume(value);
+                fprintf(log_fp, "VOLUME %d\n", value);
+            } else {
+                passed = 0;
+                ++fail_count;
+                fprintf(log_fp, "ERROR bad VOLUME line\n");
+            }
+            fflush(log_fp);
+            continue;
+        }
+        if (strcmp(cmd, "SEED") == 0) {
+            value = atoi(arg);
+            if (n >= 2 && value >= 0) {
+                shift_set_seed((unsigned long)value);
+                fprintf(log_fp, "SEED %d\n", value);
+            } else {
+                passed = 0;
+                ++fail_count;
+                fprintf(log_fp, "ERROR bad SEED line\n");
             }
             fflush(log_fp);
             continue;

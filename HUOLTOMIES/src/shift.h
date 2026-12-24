@@ -5,9 +5,31 @@
    log and shift summary. Kept separate from graphics. */
 
 #define SHIFT_TASK_COUNT 7    /* task slots; slot 6 is unused on nights 1-3 */
-#define SHIFT_NIGHTS     4    /* campaign length */
-#define SHIFT_CAMPAIGN_TASKS 25 /* 6 + 6 + 6 + 7 tasks in the campaign */
+#define SHIFT_DEF_COUNT  28   /* fault types 0-27 */
+#define SHIFT_NIGHTS     5    /* campaign length (night 5 added 0.21.0) */
+#define SHIFT_CAMPAIGN_TASKS 32 /* 6 + 6 + 6 + 7 + 7 tasks in the campaign */
 #define SHIFT_ELAPSED_MAX 479 /* last minute of the shift, 22:00 -> 06:00 */
+
+/* Weather change during the night (0.21.0): the frost deepens after
+   02:00 from -5 C to -18 C by 06:00. */
+#define SHIFT_WEATHER_START_MIN 240
+#define SHIFT_WEATHER_START_C   (-5)
+#define SHIFT_WEATHER_END_C     (-18)
+
+/* Consequence of an untreated severe fault at the end of the night
+   (0.21.0). The cost is charged from the maintenance budget. */
+#define SHIFT_CONS_NONE  0
+#define SHIFT_CONS_WATER 1   /* water damage, 150 EUR (leaking radiator valve) */
+#define SHIFT_CONS_SCALD 2   /* scald hazard, 80 EUR (75 C domestic hot water) */
+#define SHIFT_CONS_VENT  3   /* ventilation outage, 60 EUR (IV unit stopped) */
+#define SHIFT_CONS_APT   4   /* water damage, 200 EUR (apartment water leak) */
+#define SHIFT_CONS_WATER_FEE 150
+#define SHIFT_CONS_SCALD_FEE 80
+#define SHIFT_CONS_VENT_FEE  60
+#define SHIFT_CONS_APT_FEE   200
+
+/* Delay of the resident's call back (0.21.0, neighbour report). */
+#define SHIFT_CALLBACK_DELAY 15
 
 /* Urgency classes of a phone report (the resident's initial estimate). */
 #define SHIFT_URG_NOW    0   /* valiton */
@@ -24,7 +46,8 @@
 #define SHIFT_TASK_PRO     5   /* fixed by an ordered professional */
 
 /* Difficulty levels chosen when a new game starts (0.20.0). The game
-   does not use random numbers: each level is a fixed set of rules. */
+   does not use random numbers: each level is a fixed set of rules.
+   Report times may vary by a seed (0.21.0) but the seed is saved. */
 #define SHIFT_DIFF_CALM   0   /* rauhallinen: 1200 EUR/night, pro in 45 min */
 #define SHIFT_DIFF_NORMAL 1   /* tavallinen: 1000 EUR/night, pro in 60 min */
 #define SHIFT_DIFF_BUSY   2   /* kiireinen: 900 EUR/night, pro in 90 min,
@@ -50,6 +73,20 @@
 
 void shift_init(void);
 
+/* Seed for varied report times (0.21.0). Set before shift_init() when
+   a new game starts. Seed 0 keeps the old fixed report times (tests
+   and old saves). The seed is saved with the game. */
+void shift_set_seed(unsigned long seed);
+unsigned long shift_seed(void);
+
+/* Starting night for practice mode (0.21.0). Set before shift_init().
+   Night 1 is the full campaign; starting later skips the earlier
+   nights. Practice games are not added to the statistics. */
+void shift_set_start_night(int night);
+int shift_start_night(void);
+int shift_campaign_tasks(void);   /* tasks from the starting night to the end */
+int shift_nights_played(void);    /* nights from the starting night to the end */
+
 /* Advance the clock from the real time (call once per frame). */
 void shift_tick(void);
 /* Spend game minutes (actions, log entries). Applies timed faults. */
@@ -66,9 +103,9 @@ void shift_set_difficulty(int difficulty);
 const char *shift_difficulty_text(int difficulty);
 const char *shift_difficulty_line(int difficulty);
 
-/* Night campaign (0.17.0, four nights 0.20.0). */
+/* Night campaign (0.17.0, four nights 0.20.0, five nights 0.21.0). */
 int shift_night(void);
-void shift_night_text(char *buf);   /* "YO 1/4", buf at least 8 bytes */
+void shift_night_text(char *buf);   /* "YO 1/5", buf at least 8 bytes */
 int shift_is_last_night(void);
 /* End the current night: finish active orders and collect the totals.
    Idempotent. Does not change the budget or the clock. */
@@ -83,6 +120,7 @@ int shift_handled_total(void);      /* handled tasks over the campaign */
 int shift_best_night_handled(void); /* most handled tasks in one night */
 long shift_spent_total(void);       /* costs over the campaign */
 const char *shift_campaign_grade_text(void);
+const char *shift_consequence_text(int task);
 
 /* Fast clock for testing: F toggles between normal speed and 8x. */
 #define SHIFT_TIME_FAST 8
@@ -100,6 +138,12 @@ const char *shift_task_title(int task);
 int shift_task_status(int task);
 const char *shift_task_status_text(int task);
 
+/* Is the fault an immediate danger (0.21.0)? A careful handover log
+   alone is not enough for these: the fault must be fixed or a
+   professional ordered. */
+int shift_task_severe(int task);
+int shift_task_consequence(int task); /* SHIFT_CONS_* after the night */
+
 /* Phone reports: each task starts from a resident's report. Reports
    arrive during the shift. The urgency class is the resident's initial
    estimate, not the true severity of the fault. */
@@ -109,6 +153,7 @@ int shift_active_task(int index);       /* display index -> task index */
 int shift_report_minute(int task);      /* minutes from shift start */
 void shift_report_time_text(int task, char *buf);  /* "HH:MM" */
 const char *shift_report_place(int task);
+const char *shift_report_location(int task); /* stairwell/floor or room */
 const char *shift_report_tone(int task); /* resident type label */
 const char *shift_report_line(int task, int line); /* 0, 1 or "" */
 int shift_task_urgency(int task);
@@ -164,7 +209,8 @@ const char *shift_note_text(int index);
 const char *shift_grade_text(void);
 
 /* Full shift state for saving and loading (0.16.0, campaign fields
-   0.17.0, difficulty/worsened/best night 0.20.0). */
+   0.17.0, difficulty/worsened/best night 0.20.0, seed/report times/
+   consequences 0.21.0). */
 typedef struct {
     int night;
     int elapsed_min;
@@ -176,6 +222,7 @@ typedef struct {
     int defs[SHIFT_TASK_COUNT];
     int log_opt[SHIFT_TASK_COUNT];
     int report_acked[SHIFT_TASK_COUNT];
+    int report_min[SHIFT_TASK_COUNT];
     int order_state[SHIFT_TASK_COUNT];
     int order_arrive[SHIFT_TASK_COUNT];
     int order_finish[SHIFT_TASK_COUNT];
@@ -183,8 +230,11 @@ typedef struct {
     int pro_event_pending[SHIFT_TASK_COUNT];
     int carried[SHIFT_TASK_COUNT];
     int worsened[SHIFT_TASK_COUNT];
+    int consequence[SHIFT_TASK_COUNT];
     int difficulty;
     int best_night_handled;
+    int start_night;
+    unsigned long seed;
 } ShiftState;
 
 void shift_get_state(ShiftState *state);

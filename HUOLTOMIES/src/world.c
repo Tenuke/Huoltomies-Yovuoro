@@ -18,6 +18,8 @@
 #define OBJ_IV       9
 #define OBJ_ELECTRIC 10
 #define OBJ_STORAGE  11
+#define OBJ_STRAINER 12
+#define OBJ_APT_LEAK 13
 
 typedef struct {
     int room;
@@ -50,7 +52,9 @@ static WorldObject objects[WORLD_OBJECT_COUNT] = {
     { ROOM_APT11, 18, 7, OBJ_RADIATOR_OTHER, "PATTERI (ASUNTO 11)", 0 },
     { ROOM_VENT, 8, 3, OBJ_IV, "ILMANVAIHTOKONE", 0 },
     { ROOM_ELECTRIC, 5, 2, OBJ_ELECTRIC, "SAHKOPAAKESKUS", 0 },
-    { ROOM_STORAGE, 3, 2, OBJ_STORAGE, "VARASTON HYLLYT", 0 }
+    { ROOM_STORAGE, 3, 2, OBJ_STORAGE, "VARASTON HYLLYT", 0 },
+    { ROOM_HEAT, 16, 1, OBJ_STRAINER, "LAMMITYKSEN SIHTI", 0 },
+    { ROOM_APT4, 18, 1, OBJ_APT_LEAK, "ASUNNON PAANEVENTTIILI", 0 }
 };
 
 static const char *inventory[WORLD_MAX_ITEMS];
@@ -117,9 +121,17 @@ int world_object_opens_meter_view(int index)
            kind == OBJ_PRESSURE || kind == OBJ_BOARD;
 }
 
+/* Apartment number (1-12) of the room, or 0 for other rooms. */
+static int apartment_of_room(int room)
+{
+    if (room >= ROOM_APT1 && room <= ROOM_APT12)
+        return room - ROOM_APT1 + 1;
+    return 0;
+}
+
 static const char *build_line(int index, int line)
 {
-    int temp;
+    int temp, apt;
 
     switch (objects[index].kind) {
     case OBJ_PUMP:
@@ -144,6 +156,12 @@ static const char *build_line(int index, int line)
             return "PATTERIVENTTIILI ON AUKI.";
         return "PATTERIVENTTIILI ON KIINNI. VESI EI KIERRA.";
     case OBJ_RADIATOR_OTHER:
+        apt = apartment_of_room(objects[index].room);
+        if (apt != 0 && heating_apt_valve_closed() == apt) {
+            if (line == 0)
+                return "PATTERI ON KYLMAA.";
+            return "PATTERIVENTTIILI ON KIINNI.";
+        }
         temp = heating_network_radiator_temp();
         if (line == 0) {
             if (temp >= 35)
@@ -159,10 +177,25 @@ static const char *build_line(int index, int line)
         }
         return "";
     case OBJ_IV:
+        if (iv_fuse_blown()) {
+            if (line == 0)
+                return "KONE SEISOO. EI AANIA.";
+            return "SULAKE F1 ON PALANUT.";
+        }
+        if (iv_contactor_broken()) {
+            if (line == 0)
+                return "KONE SEISOO. EI AANIA.";
+            return "SULAKE EHJA. KONTAKTORI EI VEDA.";
+        }
         if (iv_filter_clogged()) {
             if (line == 0)
                 return "KONE KAYNNISSA. SUODATIN ON TUKOSSA.";
             return "PAINE-ERO 240 PA. TULOILMA +16 C.";
+        }
+        if (iv_hose_loose()) {
+            if (line == 0)
+                return "KONE KAYNNISSA. AUTOMAATIO HALYTTAA.";
+            return "PAINE-ERO 240 PA. SUODATIN NAYTTAA PUHTAALTA.";
         }
         if (line == 0)
             return "KONE KAYNNISSA. PUHALTAA TASAISESTI.";
@@ -193,6 +226,24 @@ static const char *build_line(int index, int line)
         if (line == 1)
             return "EI HAVAINTOJA. EI TOIMENPITEITA.";
         return "";
+    case OBJ_STRAINER:
+        if (line == 0) {
+            if (heating_strainer_clogged())
+                return "SIHTI ON TUKOSSA. VIRTAUS ON HEIKENTYNYT.";
+            return "SIHTI ON PUHDAS.";
+        }
+        if (heating_strainer_clogged())
+            return "PUHDISTA SIHTI.";
+        return "EI TOIMENPITEITA.";
+    case OBJ_APT_LEAK:
+        if (line == 0) {
+            if (heating_apartment_leak())
+                return "KYLPYHUONEESSA ON VETTA LATTIALLA.";
+            return "EI VUOTOA.";
+        }
+        if (heating_apartment_leak())
+            return "PAANEVENTTIILI VUOTAA.";
+        return "EI TOIMENPITEITA.";
     default:
         return "";
     }
@@ -285,6 +336,13 @@ const char *world_multimeter_test(void)
 {
     if (!world_has_multimeter())
         return "";
+    if (map_room() == ROOM_VENT) {
+        if (iv_fuse_blown())
+            return "YLEISMITTARI: IV-KONEEN SULAKE F1 PALANUT.";
+        if (iv_contactor_broken())
+            return "YLEISMITTARI: IV-KONEEN KONTAKTORI RIKKI.";
+        return "YLEISMITTARI: IV-KONEEN SYOTTO EHJA.";
+    }
     if (heating_supply_wire_fault())
         return "YLEISMITTARI: MENOANTURIN PIIRI AUKI. JOHDINVIKA.";
     return "YLEISMITTARI: MENOANTURIN PIIRI EHJA.";
@@ -301,12 +359,32 @@ const char *world_object_action_label(int index)
             return "AVAA PATTERIVENTTIILI";
         return 0;
     }
+    if (objects[index].kind == OBJ_RADIATOR_OTHER) {
+        if (apartment_of_room(objects[index].room) != 0 &&
+            heating_apt_valve_closed() ==
+                apartment_of_room(objects[index].room))
+            return "AVAA PATTERIVENTTIILI";
+        return 0;
+    }
     if (objects[index].kind == OBJ_PUMP && !heating_pump_running())
         return "KAYNNISTA PUMPPU";
-    if (objects[index].kind == OBJ_IV && iv_filter_clogged())
-        return "VAIHDA SUODATIN";
+    if (objects[index].kind == OBJ_IV) {
+        if (iv_fuse_blown())
+            return "VAIHDA SULAKE";
+        if (iv_contactor_broken())
+            return 0;
+        if (iv_hose_loose())
+            return "KIINNITA ANTURIN LETKU";
+        if (iv_filter_clogged())
+            return "VAIHDA SUODATIN";
+        return 0;
+    }
     if (objects[index].kind == OBJ_ELECTRIC && heating_motor_tripped())
         return "PALAUTA MOOTTORINSUOJA";
+    if (objects[index].kind == OBJ_STRAINER && heating_strainer_clogged())
+        return "PUHDISTA SIHTI";
+    if (objects[index].kind == OBJ_APT_LEAK && heating_apartment_leak())
+        return "SULJE PAANEVENTTIILI";
     return 0;
 }
 
@@ -333,8 +411,24 @@ const char *world_do_action(int index)
             shift_notify_pump_restarted();
             action_result = "PUMPPU KAYNNISTYI UUDELLEEN.";
         }
+    } else if (objects[index].kind == OBJ_RADIATOR_OTHER) {
+        if (apartment_of_room(objects[index].room) != 0 &&
+            heating_apt_valve_closed() ==
+                apartment_of_room(objects[index].room)) {
+            heating_set_apt_valve_closed(0);
+            shift_advance_minutes(5);
+            action_result = "VENTTIILI AVATTU. PATTERI ALKAA LAMMETA.";
+        }
     } else if (objects[index].kind == OBJ_IV) {
-        if (iv_filter_clogged()) {
+        if (iv_fuse_blown()) {
+            iv_set_fuse_blown(0);
+            shift_advance_minutes(5);
+            action_result = "SULAKE VAIHDETTU. ILMAVAIHTO KAYNNISTYI.";
+        } else if (iv_hose_loose()) {
+            iv_set_hose_loose(0);
+            shift_advance_minutes(5);
+            action_result = "LETKU KIINNITETTY. PAINE-ERO 80 PA.";
+        } else if (iv_filter_clogged()) {
             iv_set_filter_clogged(0);
             shift_advance_minutes(10);
             action_result = "SUODATIN VAIHDETTU. ILMAVAIHTO TOIMII.";
@@ -347,6 +441,17 @@ const char *world_do_action(int index)
             shift_notify_pump_restarted();
             shift_advance_minutes(5);
             action_result = "MOOTTORINSUOJA PALAUTETTU. PUMPPU KAYNNISTYI.";
+        }
+    } else if (objects[index].kind == OBJ_STRAINER) {
+        if (heating_strainer_clogged()) {
+            heating_set_strainer_clogged(0);
+            shift_advance_minutes(10);
+            action_result = "SIHTI PUHDISTETTU. VIRTAUS PALAUTUI.";
+        }
+    } else if (objects[index].kind == OBJ_APT_LEAK) {
+        if (heating_close_apartment_valve()) {
+            shift_advance_minutes(5);
+            action_result = "PAANEVENTTIILI SULJETTU. VUOTO LAKKASI.";
         }
     }
     return action_result;
@@ -387,9 +492,14 @@ const char *world_measure_object(int index)
     if (objects[index].kind == OBJ_RADIATOR)
         sprintf(measure_result, "PATTERIN PINTA: %d C",
                 heating_radiator_temp());
-    else if (objects[index].kind == OBJ_RADIATOR_OTHER)
+    else if (objects[index].kind == OBJ_RADIATOR_OTHER) {
+        int apt;
+
+        apt = apartment_of_room(objects[index].room);
         sprintf(measure_result, "PATTERIN PINTA: %d C",
-                heating_network_radiator_temp());
+                apt ? heating_apartment_radiator_temp(apt)
+                    : heating_network_radiator_temp());
+    }
     else if (objects[index].kind == OBJ_PUMP)
         sprintf(measure_result, "PUMPUN RUNKO: %d C",
                 heating_pump_temp());

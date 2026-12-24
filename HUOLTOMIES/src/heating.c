@@ -37,6 +37,9 @@ static int flow_switch_fault;     /* automation reads pump stopped */
 static int supply_wire_fault;     /* automation reads 0 C, valve closed */
 static int radiator_leak;         /* leaking radiator valve (apartment 12) */
 static int motor_tripped;         /* motor protection relay tripped */
+static int strainer_clogged;      /* clogged heating network strainer */
+static int apt_valve_closed;      /* resident valve closed, apartment 1-12 or 0 */
+static int apartment_leak;        /* water leak in apartment 4 */
 
 /* Sensor layer: values the automation reads and shows.
    Kept separate so sensor faults can be added later. */
@@ -92,6 +95,8 @@ static void update_true_state(void)
     if (capacity < 0)
         capacity = 0;
     transfer = transfer * capacity / 100;
+    if (strainer_clogged)
+        transfer = transfer * 50 / 100;
 
     heat_demand = (20 - outdoor_temp) * 2;
     if (heat_demand < 0)
@@ -289,6 +294,9 @@ void heating_init(void)
     supply_wire_fault = 0;
     radiator_leak = 0;
     motor_tripped = 0;
+    strainer_clogged = 0;
+    apt_valve_closed = 0;
+    apartment_leak = 0;
 
     pump_noise = 0;
     supply_temp = 42;
@@ -427,6 +435,40 @@ int heating_motor_tripped(void)
     return motor_tripped;
 }
 
+int heating_strainer_clogged(void)
+{
+    return strainer_clogged;
+}
+
+int heating_apt_valve_closed(void)
+{
+    return apt_valve_closed;
+}
+
+/* The radiator in an apartment follows the network temperature unless
+   the resident's own valve is closed. */
+int heating_apartment_radiator_temp(int apt)
+{
+    if (apt_valve_closed != 0 && apt_valve_closed == apt)
+        return ROOM_TEMP;
+    return heating_network_radiator_temp();
+}
+
+int heating_apartment_leak(void)
+{
+    return apartment_leak;
+}
+
+void heating_set_outdoor_temp(int temp)
+{
+    if (temp < -40)
+        temp = -40;
+    if (temp > 30)
+        temp = 30;
+    outdoor_temp = temp;
+    heating_update();
+}
+
 int heating_primary_supply_temp(void)
 {
     return primary_supply_temp;
@@ -545,6 +587,15 @@ int heating_close_leaking_valve(void)
         return 0;
     radiator_leak = 0;
     radiator_valve_open = 0;
+    heating_update();
+    return 1;
+}
+
+int heating_close_apartment_valve(void)
+{
+    if (!apartment_leak)
+        return 0;
+    apartment_leak = 0;
     heating_update();
     return 1;
 }
@@ -671,6 +722,26 @@ void heating_set_motor_tripped(int on)
     heating_update();
 }
 
+void heating_set_strainer_clogged(int on)
+{
+    strainer_clogged = on ? 1 : 0;
+    heating_update();
+}
+
+void heating_set_apt_valve_closed(int apt)
+{
+    if (apt < 0 || apt > 12)
+        apt = 0;
+    apt_valve_closed = apt;
+    heating_update();
+}
+
+void heating_set_apartment_leak(int on)
+{
+    apartment_leak = on ? 1 : 0;
+    heating_update();
+}
+
 void heating_get_state(HeatingState *state)
 {
     if (state == 0)
@@ -689,6 +760,9 @@ void heating_get_state(HeatingState *state)
     state->flow_switch_fault = flow_switch_fault;
     state->supply_wire_fault = supply_wire_fault;
     state->motor_tripped = motor_tripped;
+    state->strainer_clogged = strainer_clogged;
+    state->apt_valve_closed = apt_valve_closed;
+    state->apartment_leak = apartment_leak;
 }
 
 int heating_set_state(const HeatingState *state)
@@ -708,7 +782,10 @@ int heating_set_state(const HeatingState *state)
         state->pressure_sensor_fault < 0 || state->pressure_sensor_fault > 1 ||
         state->flow_switch_fault < 0 || state->flow_switch_fault > 1 ||
         state->supply_wire_fault < 0 || state->supply_wire_fault > 1 ||
-        state->motor_tripped < 0 || state->motor_tripped > 1)
+        state->motor_tripped < 0 || state->motor_tripped > 1 ||
+        state->strainer_clogged < 0 || state->strainer_clogged > 1 ||
+        state->apt_valve_closed < 0 || state->apt_valve_closed > 12 ||
+        state->apartment_leak < 0 || state->apartment_leak > 1)
         return 0;
     pump_stopped = state->pump_stopped;
     pump_noise_fault = state->pump_noise_fault;
@@ -724,6 +801,9 @@ int heating_set_state(const HeatingState *state)
     flow_switch_fault = state->flow_switch_fault;
     supply_wire_fault = state->supply_wire_fault;
     motor_tripped = state->motor_tripped;
+    strainer_clogged = state->strainer_clogged;
+    apt_valve_closed = state->apt_valve_closed;
+    apartment_leak = state->apartment_leak;
     pressure_dbar = pressure_fault ? 7 : 14;
     heating_update();
     return 1;

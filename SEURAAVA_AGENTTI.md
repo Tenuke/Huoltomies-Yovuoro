@@ -1,44 +1,85 @@
 # Ohjeet seuraavalle agentille – Huoltomies – Yövuoro
 
-Tila: 2026-12-24, versio 0.20.0 (työhaarassa
-`freebuff/07f49c24e966222862f0575a-016`, PR #7). Versio 0.20.0
-toteutti käyttäjän valinnalla "Toteuta kaikki" kaikki kymmenen
-muistion [Jatkokehitys](muistiot/jatkokehitys.md) osion 4 ideaa sekä
-neljännen yön. Aiemmat versiot: 0.17.0 (usean yön kampanja, 3 yötä,
-U1–U8, skriptattu pelitestaus), 0.16.0 (tallennus ja lataus), 0.15.0
-(koko talo, yhdistetty päähaaraan, PR #6). PR #7 pidetään avoinna,
-kunnes käyttäjä on tyytyväinen. Lue ensin AGENTS.md ja PROJEKTI.md.
+Tila: 2026-12-24, versio 0.21.0 (työhaarassa
+`freebuff/07f49c24e966222862f0575a-016`, PR #7). Versio 0.21.0
+toteutti käyttäjän hyväksynnällä kaikki muistion
+[Jatkokehitys](muistiot/jatkokehitys.md) osion 5 ideat sekä käyttäjän
+toivomat IV-koneen sähköviat (palanut sulake, hajonnut kontaktori).
+Aiemmat versiot: 0.20.0 (osion 4 kymmenen ideaa ja yö 4), 0.17.0
+(usean yön kampanja, 3 yötä, U1–U8, skriptattu pelitestaus), 0.16.0
+(tallennus ja lataus), 0.15.0 (koko talo, yhdistetty päähaaraan,
+PR #6). PR #7 pidetään avoinna, kunnes käyttäjä on tyytyväinen. Lue
+ensin AGENTS.md ja PROJEKTI.md.
 
 ## Tilanne nyt
 
 - Peli kääntyy Open Watcomilla 0 varoituksella: 18 moduulia,
   medium-malli `-mm` (ks. Makefile; älä vaihda small-malliin).
-- Kampanja: 4 yötä (`SHIFT_NIGHTS`), 7 tehtäväpaikkaa
-  (`SHIFT_TASK_COUNT`), 25 tehtävää (`SHIFT_CAMPAIGN_TASKS`),
-  vikatyypit 0–20 (`SHIFT_DEF_COUNT` 21). Paikka 7 (indeksi 6) on
+- Kampanja: 5 yötä (`SHIFT_NIGHTS`), 7 tehtäväpaikkaa
+  (`SHIFT_TASK_COUNT`), 32 tehtävää (`SHIFT_CAMPAIGN_TASKS`),
+  vikatyypit 0–27 (`SHIFT_DEF_COUNT` 28). Paikka 7 (indeksi 6) on
   tyhjä öillä 1–3 (`-1`). Yömallipohjat `shift.c`:
   - yö 1: `0 1 2 3 4 5 -1`
   - yö 2: `6 7 10 3 4 12 -1`
   - yö 3: `0 11 2 13 8 9 -1`
   - yö 4: `14 15 16 17 18 19 20`
-- Yön 4 uudet viat (14–20): 14 patteriventtiili vuotaa (asunto 12,
-  itse suljettava), 15 paineanturin vika (asunto 7; automaatio
-  0.7 bar + hälytys, mittari 1.4 bar), 16 virtauskytkimen vika
-  (etävalvonta; pumppu käy, automaatio valittaa), 17 menoanturin
-  johdinvika (asunto 3; automaatio 0 C, mittari 22 C), 18 aiheeton
-  ilmoitus (asunto 9; ei vikaa, kirjaus sulkee), 19 IV-suodatin
-  tukossa (asunto 6, itse vaihto), 20 moottorinsuoja lauennut
-  (asunto 2, itse palautus). Hinnat ja työajat: `shift.c` defects.
+  - yö 5: `21 22 23 24 25 26 27`
+- Yön 5 uudet viat (21–27): 21 IV-koneen sulake F1 palanut (asunto 5,
+  SAHKOMIES 190 €/60 min, itse vaihto 5 min), 22 IV-koneen kontaktori
+  rikki (asunto 11, SAHKOMIES 240 €/75 min, ei itse), 23 lämmityksen
+  sihti tukossa (asunto 1, LVI 160 €/45 min, itse puhdistus 10 min,
+  teho 50 %), 24 IV:n paine-eroanturin letku irti (asunto 7, LVI
+  140 €/45 min, itse kiinnitys 5 min, automaatio 240 Pa / todellinen
+  80 Pa), 25 asunnon 4 vesivuoto/pääventtiili (HYSTERINEN, VALITON,
+  LVI 200 €/60 min, itse sulku 5 min), 26 asukkaan oma patteriventtiili
+  kiinni asunnossa 6 (ASUKAS ITSE, LVI 120 €/45 min, itse avaus 5 min),
+  27 naapurin ilmoitus asunnosta 10 (NAAPURI, LVI 130 €/45 min,
+  aiheeton, kirjaus sulkee, soitto uudelleen `SHIFT_CALLBACK_DELAY`
+  15 min kuluttua; `report_acked` 0..2). Uudet kohteet:
+  `OBJ_STRAINER` LAMMITYKSEN SIHTI (ROOM_HEAT 16,1) ja
+  `OBJ_APT_LEAK` ASUNNON PAANEVENTTIILI (ROOM_APT4 18,1);
+  `WORLD_OBJECT_COUNT` 24.
+- IV-sähköviat: `iv.h` `IvState` (filter_clogged, fuse_blown,
+  contactor_broken, hose_loose), `iv_fan_running`,
+  `iv_auto_pressure_diff_pa` (240 jos letku irti), `iv_set_*`.
+  IV-paneelissa toiminnot: sulake 5 min, letku 5 min, suodatin
+  10 min; kontaktoria ei voi vaihtaa. Yleismittari (M paneelissa)
+  IV-huoneessa kertoo sulakkeen/kontaktorin tilan.
+- Vakavat viat ja seuraukset: `severe_def` = 9, 12, 14, 21, 22, 25.
+  `shift_task_severe(task)`; pelkkä kirjaus ei riitä (LOGGED + huomio
+  VALITON VAARA, KIRJAUS EI RIITA). Yön lopussa hoitamattomasta
+  `shift_task_consequence` + `shift_consequence_text`: 14 vesivahinko
+  150 €, 9/12 palovamma 80 €, 21/22 ilmanvaihtokatko 60 €, 25 asunnon
+  vesivuoto 200 €. Veloitus budjetista (budget_left/budget_spent),
+  `consequence[7]` ja CONSEQ-rivi tallennuksessa.
+- Ilmoitusajat: siemenpohjainen LCG (`shift_set_seed`, `shift_seed`,
+  `SHIFT_SEED_MAX` 1000000). Siemen 0 = entiset kiinteät ajat; siemen
+  > 0: ensimmäinen 0–20 min, välit 12–41 min, viimeisin ≤ 266 min
+  (n. klo 02:26). KIIREINEN puolittaa. Ajat `report_min[7]` ja
+  REPORT-rivi. Uusi peli valitsee siemenen kellosta, skriptitila
+  käyttää kiinteää `SCRIPT_SEED` 4242.
+- Sää: `SHIFT_WEATHER_START_MIN` 240, `SHIFT_WEATHER_START_C` -5,
+  `SHIFT_WEATHER_END_C` -18; `update_weather` laskee lineaarisesti
+  klo 02:00–06:00, `heating_set_outdoor_temp`; menoveden tavoite
+  nousee 42 → 52 C. `shift_init` asettaa `next_pump_stop` vain jos
+  pumppu kolisee ja käy.
+- Heating: `strainer_clogged` (teho 50 %), `apt_valve_closed` 0..12,
+  `apartment_leak`, `heating_close_apartment_valve`,
+  `heating_apartment_radiator_temp`, `heating_set_outdoor_temp`;
+  `HeatingState` 17 kenttää.
 - Asukassävyt: `shift_report_tone(task)` → HYSTERINEN,
-  VALINPITAMATON, TEKNINEN, IKAANTYNYT tai JARJESTELMA (etävalvonta).
-  Näkyy ilmoitusnäkymässä ja listoissa (ILMOITTAJA-rivi).
+  VALINPITAMATON, TEKNINEN, IKAANTYNYT, JARJESTELMA, ASUKAS ITSE,
+  NAAPURI. Näkyy ilmoitusnäkymässä ja listoissa (ILMOITTAJA-rivi).
 - Itse korjattavat: `world_object_action_label` / `world_do_action`
   (patteriventtiilin avaus/sulku 5 min, pumpun käynnistys 5 min,
-  IV-suodattimen vaihto 10 min, moottorisuojan palautus 5 min).
-  Tehtävän tila lasketaan laitetilasta `task_self_fixed` (shift.c):
+  IV-suodattimen vaihto 10 min, moottorisuojan palautus 5 min,
+  IV-sulake 5 min, IV-letku 5 min, sihti 10 min, asunnon pääventtiili
+  5 min, asukkaan patteriventtiili 5 min). `task_self_fixed`:
   def 0 = patteri lämpiää, 10 = pumppu käy, 14 = ei vuotoa,
   18 = kirjaus tehty, 19 = suodatin vaihdettu, 20 = suoja palautettu
-  ja pumppu käy.
+  ja pumppu käy, 21 = `!iv_fuse_blown()`, 22 = `!iv_contactor_broken()`,
+  23 = `!strainer_clogged()`, 24 = `!iv_hose_loose()`, 25 = ei
+  vuotoa/pääventtiili suljettu, 26 = asunnon 6 venttiili auki.
 - Pahentuminen: `shift_next_night` merkitsee siirtyvät tehtävät
   (worsened = 1). `shift_pro_price_now` lisää +50 EUR
   (`SHIFT_WORSENED_FEE`); huomiot ja kirjatekstit kertovat
@@ -49,104 +90,116 @@ kunnes käyttäjä on tyytyväinen. Lue ensin AGENTS.md ja PROJEKTI.md.
   ilmoitusajat puoliksi). `shift_set_difficulty` ennen `shift_init`.
   Näytön järjestys on TAVALLINEN, RAUHALLINEN, KIIREINEN
   (`difficulty_order` main.c:ssä).
+- Harjoittelutila: `shift_set_start_night(1..5)` ennen `shift_init`,
+  `shift_start_night`, `shift_campaign_tasks`, `shift_nights_played`.
+  `night_end_flow` tilastoi (`stats_record`) vain, jos
+  `shift_start_night() == 1`; harjoitus ei mene tilastoihin.
 - Erikoistyökalut: LAMPOKAMERA 300 EUR, YLEISMITTARI 200 EUR.
   `world_buy_tool`, `world_tool_owned`, `world_multimeter_test`;
   ostot veloitetaan `shift_spend_tools`. Molemmat tallentuvat
   WORLD-riville ja toimivat L-mittauksessa (kamera ilman kosketusta).
-- Äänten mykistys: `audio_set_muted` / `audio_is_muted` (pysyy yli
-  `audio_init`-kutsun). AUDIO-rivi tallennuksessa. Uusia efektejä:
-  `audio_paper`, `audio_order` (ks. audio.c).
-- Tallennus (save.c/save.h): muoto `HUOLTO-SAVE 2`;
-  tallennuspaikat 1 = HUOLTO.SAV, 2 = HUOLTO1.SAV, 3 = HUOLTO2.SAV.
-  Kirjoitus .TMP:hen, vanha kopioidaan .BAK:ksi, sitten nimeäminen.
-  Vanha `HUOLTO-SAVE 1` luetaan (oletusarvot uusille kentille).
-  API: `save_select_slot`, `save_current_slot`, `save_slot_valid`,
-  `save_slot_night`, `save_slot_clear`; testit `save_set_file`,
-  `save_set_slot_base`. Rivit: NIGHT, ELAPSED, PUMP_STOP,
-  BUDGET_LEFT, BUDGET_SPENT, SPENT_TOTAL, HANDLED_TOTAL, BESTNIGHT,
-  DIFFICULTY, DEFS (7), TASK × 7 (9 kenttää), WORSE (7), HEAT (14),
-  AUDIO, WORLD (4), IV, PLAYER, END.
-- Tilastot: stats.c/stats.h → HUOLTO.REC (`HUOLTO-STATS 1`,
-  CAMPAIGNS, BEST_HANDLED, BEST_NIGHT, LOWEST_SPENT, kirjoitus
-  HUOLTO.STX:n kautta). Aloitusvalikko näyttää tilastot;
-  `stats_record` kutsutaan, kun loppuyhteenveto suljetaan
-  (`night_end_flow`). Testit käyttävät HUOLTO.TSR:ää.
-- Ilmanvaihto: iv.c/iv.h (`iv_filter_clogged`, `iv_set_filter_clogged`,
-  `iv_pressure_diff_pa` 80/240 Pa, `IvState`). Heating: uudet viat
+- Äänet: `audio_set_muted` / `audio_is_muted`, voimakkuus
+  `AUDIO_VOL_QUIET/NORMAL/LOUD` (`audio_set_volume`, `audio_volume`,
+  `audio_volume_text`, `audio_adjust_volume`), taustaäänet
+  `audio_set_ambient` (IV-hurina konehuoneessa, tuuli pihalla).
+  AUDIO-rivi tallentaa kaksi kenttää (muted volume).
+- Tallennus (save.c/save.h): muoto `HUOLTO-SAVE 3` (lukee v1, v2 ja
+  v3); tallennuspaikat 1 = HUOLTO.SAV, 2 = HUOLTO1.SAV, 3 =
+  HUOLTO2.SAV. Kirjoitus .TMP:hen, vanha kopioidaan .BAK:ksi, sitten
+  nimeäminen. `SaveSlotInfo` ja `save_slot_info` antavat valikkoon
+  yön, vaikeustason, kellon, budjetin ja harjoittelumerkinnän.
+  Rivit: NIGHT, ELAPSED, PUMP_STOP, BUDGET_LEFT, BUDGET_SPENT,
+  SPENT_TOTAL, HANDLED_TOTAL, BESTNIGHT, DIFFICULTY, STARTNIGHT,
+  SEED, DEFS (7), TASK × 7 (9 kenttää), WORSE (7), REPORT (7),
+  CONSEQ (7), HEAT (17), AUDIO (2), WORLD (4), IV (4), PLAYER, END.
+- Tilastot: stats.c/stats.h → HUOLTO.REC (`HUOLTO-STATS 2`,
+  CAMPAIGNS, BEST_HANDLED, BEST_NIGHT, LOWEST_SPENT, HISTORY ≤ 20,
+  CAMPAIGN-rivit; lukee myös v1:n). `stats_view_draw` /
+  `stats_view_show` (TILASTOT-valikko). Kirjoitus HUOLTO.STX:n
+  kautta. Testit käyttävät HUOLTO.TSR:ää.
+- Ilmanvaihto: iv.c/iv.h (suodatin, sulake, kontaktori, letku).
+  Heating: sihti, asunnon pääventtiili ja vuoto, sää; aiemmat viat
   paineanturi, virtauskytkin, menoanturin johdinvika, moottorinsuoja
-  ja patteriventtiilin vuoto; tilat myös `HeatingState`issa.
-- Ohjeruutu: help.c/help.h (`help_view_draw`, `help_view_show`).
-  H pelisilmukassa ja OHJEET aloitus- ja Esc-valikoissa.
+  ja patteriventtiilin vuoto.
+- Ohjeruutu: help.c/help.h, päivitetty 0.21.0:lle. H pelissä ja
+  OHJEET valikoissa.
 - Valikot (main.c): aloitusvalikko UUSI PELI / JATKA PELIA /
-  OHJEET / LOPETA (oletus JATKA, jos tallennus on). UUSI PELI →
-  vaikeustaso → tallennuspaikka (`run_slot_menu(2)`, otsikko
-  "UUSI PELI") → varmistus jos paikassa on tallennus. Esc-valikko:
-  JATKA / TALLENNA PELI / AANET: PAALLA tai POIS / OHJEET / LOPETA.
-  `run_menu` piirtää huoneen uudelleen (`redraw`) slot-valikon ja
-  ohjeen jälkeen, ettei taustalle jää vanhaa paneelia.
-- Työkalukärryn paneeli: 1 = osta LAMPOKAMERA, 2 = osta YLEISMITTARI
-  (vain jos budjetissa on rahaa). HUD-teksti ei mainitse H-näppäintä
-  (mahtuu juuri ja juuri); H lukee silti pelisilmukassa.
+  HARJOITTELU / TILASTOT / OHJEET / LOPETA. UUSI PELI → vaikeustaso
+  → tallennuspaikka (info) → varmistus → siemen kellosta.
+  HARJOITTELU → vaikeustaso → tallennuspaikka → aloitusyö (1–5) →
+  siemen. Esc-valikko (6 riviä): JATKA / TALLENNA PELI / AANET:
+  PAALLA tai POIS / VOIMAKKUUS: HILJAINEN, NORMAALI tai KOVA /
+  OHJEET / LOPETA. Yleismittari avautuu paneelissa M-näppäimellä.
+- Sijaintivihje: `shift_report_location` ja `defect_where`;
+  tehtävälistassa, huoltokirjassa, ilmoituksessa ja lokissa.
 - Aiemmat toiminnallisuudet ennallaan: liikkuminen (Shift 4x),
-  nopea aika (F, 8x), 24 huonetta ja 46 ovilinkkiä, 22 kohdetta,
+  nopea aika (F, 8x), 24 huonetta ja 46 ovilinkkiä, 24 kohdetta,
   mittarinäkymä, L-mittaus, anturiviat, ilmoitukset ja
   kiireellisyysluokat, huoltokirja, ammattilaiset, budjetti,
-  yönvaihto ja loppuyhteenveto.
+  yönvaihto ja loppuyhteenveto (YOT PALVELTU dynaaminen).
 - Hahmon piirto: `player_draw` (player.c) rakentaa vanhan ja uuden
   spriten alueen muistiin ja kirjoittaa kerralla
   `video_save_block` / `video_restore_block`. Älä riko tätä.
   Huoneen vaihto: main.c:n `enter_door` (map_set_room, player_init,
   player_set_dir, player_forget) ja sen jälkeen `draw_room`.
 
-## Testaus ja tulokset 0.20.0:ssa
+## Testaus ja tulokset 0.21.0:ssa
 
 - `make WATCOM=/tmp/owsnap`: 0 varoitusta, 18 moduulia.
-- `HUOLTO.EXE test`: `TEST OK`; uudet rivit `TEST nights=1` ja
+- `HUOLTO.EXE test`: `TEST OK`; rivit `TEST save=1`, `TEST nights=1`,
   `TEST extra=1 tools=1 diff=1 worse=1 save2=1 stats=1`.
-  Testit käyttävät tiedostoja HUOLTO.TST, HT.SAV/HT1.SAV/HT2.SAV ja
-  HUOLTO.TSR sekä siivoavat ne itse.
-- `HUOLTO.EXE shots`: `SHOTS OK`, 68 kuvaa (uudet SHOT58–SHOT68).
-  Ajo kestää DOSBox-Stagingilla noin 12 minuuttia; aja taustalla
+  0.21.0:n testit kattavat siemenen, sään, vikatyypit 21–27,
+  harjoittelun, seuraukset, äänenvoimakkuuden, v3-tallennuksen,
+  tallennuspaikan tiedot, v2-yhteensopivuuden, tilastohistorian ja
+  v1-tilastotiedoston. Testit käyttävät tiedostoja HUOLTO.TST,
+  HT.SAV/HT1.SAV/HT2.SAV ja HUOLTO.TSR sekä siivoavat ne itse.
+- `HUOLTO.EXE shots`: `SHOTS OK`, 81 kuvaa (uudet SHOT69–SHOT81).
+  Ajo kestää DOSBox-Stagingilla noin 12–13 minuuttia; aja taustalla
   (esim. nohup) ja anna timeoutiksi vähintään 1700 s.
-- `HUOLTO.EXE play SMOKE.TXT`: 16/16 CHECK PASS, `RESULT OK`.
-  Valitsee KIIREINEN-tason ja tallennuspaikan 2, avaa ohjeen (H),
-  mykistää äänet, tallentaa Esc-valikosta paikkaan 2 ja lopettaa.
-  Luo HUOLTO1.SAV ja HUOLTO1.BAK.
-- `HUOLTO.EXE play LOAD.TXT`: 8/8 CHECK PASS, `RESULT OK` (lataa
-  paikan 2 aloitusvalikosta JATKA PELIA -toiminnolla).
-- Skriptiajo on hidasta dummy-ohjaimella (SMOKE noin 2 min 12 s);
-  anna timeoutiksi vähintään 220 s ja poista vanhat
-  HUOLTO*.SAV/BAK/TMP-TIEDOSTOT ennen SMOKEA.
-- Kuvat SHOT58–SHOT68 ja skriptikuvat S0–S6, T0–T1 tarkistettiin
-  silmin 0.20.0:ssa (ks. VERSIOHISTORIA.TXT). Aidot OPL2-äänet
-  (myös mykistys) ja vapaa pelaaminen oikeassa pelisilmukassa
-  jäävät käyttäjän kokeiltaviksi: kerro se rehellisesti.
+- `HUOLTO.EXE play SMOKE.TXT`: 22/22 CHECK PASS, `RESULT OK`.
+  Valitsee KIIREINEN-tason ja tallennuspaikan 2, tarkistaa
+  aloitusarvot (DIFFICULTY 2, BUDGET_LEFT 900, START_NIGHT 1,
+  SEED 4242, VOLUME 1), kävelee, avaa paneelin, mykistää äänet,
+  säätää voimakkuuden KOVA-tasolle (VOLUME 2), avaa ohjeen,
+  tallentaa Esc-valikosta paikkaan 2 ja lopettaa. Luo HUOLTO1.SAV
+  ja HUOLTO1.BAK.
+- `HUOLTO.EXE play LOAD.TXT`: 10/10 CHECK PASS, `RESULT OK` (lataa
+  paikan 2 aloitusvalikosta JATKA PELIA -toiminnolla; tarkistaa mm.
+  ROOM 19, DIFFICULTY 2, MUTED 1, VOLUME 2, SEED 4242 ja
+  BUDGET_LEFT 900).
+- Skriptiajo on hidasta dummy-ohjaimella (SMOKE noin 2–3 min); anna
+  timeoutiksi vähintään 260 s ja poista vanhat HUOLTO*.SAV/BAK/TMP-
+  TIEDOSTOT ennen SMOKEA. Kopioi scripts/SMOKE.TXT ja LOAD.TXT
+  build-hakemistoon ennen ajoa.
+- Kuvat SHOT69–SHOT81 ja skriptikuvat S0–S6, T0–T1 tarkistettiin
+  silmin 0.21.0:ssa (ks. VERSIOHISTORIA.TXT). Aidot OPL2-äänet
+  (myös voimakkuus, taustaäänet ja mykistys) ja vapaa pelaaminen
+  oikeassa pelisilmukassa jäävät käyttäjän kokeiltaviksi: kerro se
+  rehellisesti.
 - Onnistunut testi ei riitä kuvaukseksi: kerro loppuvastauksessa
   mitä muuttui, miten testattiin, mitä ei voitu testata ja anna
   linkki uusimpaan HUOLTO.EXE-tiedostoon.
 
 ## Seuraavat askeleet
 
-- Pyydä käyttäjää testaamaan 0.20.0 pelaamalla: uusi peli
-  (vaikeustaso + tallennuspaikka), ohjeruutu H, yö 4 ja viat 14–20,
-  itse korjattavat kohteet (venttiilin sulku, IV-suodatin,
-  moottorinsuoja, aiheettoman ilmoituksen kirjaus), työkalukärryn
-  ostot (1/2), pahentuminen seuraavalla yöllä, äänten mykistys,
-  tallennus kolmeen paikkaan ja lataus sekä tilastot.
+- Pyydä käyttäjää testaamaan 0.21.0 pelaamalla: yö 5 ja viat 21–27
+  (IV-sulake, IV-kontaktori, sihti, anturin letku, asunnon vesivuoto,
+  asukkaan oma venttiili, naapurin ilmoitus ja soitto takaisin),
+  ilmoitusaikojen vaihtelu, vakavien vikojen seuraukset, pakkasen
+  kiristyminen, harjoittelutila (aloitusyö 1–5), tilastoruutu ja
+  historia, tallennuspaikan tiedot, sijaintivihjeet, äänenvoimakkuus
+  ja taustaäänet.
 - Pidä PR #7 avoinna:
   https://github.com/Tenuke/Huoltomies-Yovuoro/pull/7
   Kysy käyttäjältä varmistus päähaaraan yhdistämisestä vasta, kun
   käyttäjä on tyytyväinen.
-- Jäljellä muistiossa jatkokehitys.md ovat äänten viilaus käyttäjän
-  palautteen mukaan (uudet efektit lisättiin 0.20.0:ssa, mutta niitä
-  ei ole kuunneltu) sekä osion 5 uudet ideat (kirjattu 2026-12-24):
-  ilmoitusaikojen vaihtelu, vakavien vikojen seuraukset, uudet itse
-  korjattavat viat, sää, pienet parannukset sekä äänet ja asukkaat.
-  Käyttäjä ei ole vielä valinnut seuraavaa versiota. Ilmoitusaikojen
-  vaihtelu (käyttäjän idea) odottaa päätöstä; siemenpohjainen tapa
-  muuttaisi periaatetta "peli ei käytä satunnaislukuja". Älä muuta
-  aiemmin sovittua (hintoja, budjettia, ääniä, öiden 1–3 sisältöä)
-  kysymättä.
+- Osion 5 ideat ja IV-koneen sähköviat on nyt toteutettu. Jäljellä
+  muistiossa jatkokehitys.md ovat lähinnä äänten viilaus käyttäjän
+  palautteen mukaan (aitoja ääniä ei ole kuunneltu) sekä mahdolliset
+  uudet ideat (toinen talo, työkaverit/delegointi, lisää vikoja).
+  Älä muuta aiemmin sovittua (hintoja, budjettia, ääniä, öiden 1–3
+  sisältöä, 6 tehtävää/yö) kysymättä. Vioissa ja mittauksissa ei ole
+  satunnaislukuja; vain ilmoitusajat käyttävät tallennettua siementä.
 
 ## Säännöt ja tavat
 
@@ -157,7 +210,7 @@ kunnes käyttäjä on tyytyväinen. Lue ensin AGENTS.md ja PROJEKTI.md.
   jatkokehitys.md, ai-testaus.md).
 - Testaa: `make WATCOM=...` ilman varoituksia, DOSBox-Stagingilla
   `HUOLTO.EXE test` (TEST OK), `HUOLTO.EXE shots` (SHOTS OK,
-  68 kuvaa) ja skriptit `HUOLTO.EXE play SMOKE.TXT` /
+  81 kuvaa) ja skriptit `HUOLTO.EXE play SMOKE.TXT` /
   `HUOLTO.EXE play LOAD.TXT` (PLAY.LOG: RESULT OK; ks.
   muistiot/ai-testaus.md). Tarkista kuvien visuaalinen ulkoasu
   silmin ja kerro rehellisesti, mitä ei voi testata
@@ -183,5 +236,14 @@ kunnes käyttäjä on tyytyväinen. Lue ensin AGENTS.md ja PROJEKTI.md.
 - 0.17.0 (usean yön kampanja): 3 yötä, yönvaihto, siirtyvät tehtävät
   ja budjetti, loppuyhteenveto URAN YHTEENVETO, vikatyypit 6–13
   (U1–U8), script.c/script.h ja `HUOLTO.EXE play <skripti>`.
-  Tarkat kuvaukset: README.TXT, VERSIOHISTORIA.TXT ja
-  muistiot/useampi-yo.md.
+- 0.20.0 (osion 4 kymmenen ideaa ja yö 4): vikatyypit 14–20, yö 4,
+  asukassävyt, erikoistyökalut (lämpökamera, yleismittari),
+  pahentuminen (+50 €), äänten mykistys, vaikeustasot, tallennus
+  HUOLTO-SAVE 2, kolme tallennuspaikkaa ja varmuuskopio, tilastot
+  HUOLTO.REC ja ohjeruutu. Tarkat kuvaukset: README.TXT,
+  VERSIOHISTORIA.TXT ja muistiot/useampi-yo.md.
+- 0.21.0 (osion 5 ideat, yö 5 ja IV-koneen sähköviat): vikatyypit
+  21–27, siemenpohjaiset ilmoitusajat, vakavien vikojen seuraukset,
+  sää, tallennus HUOLTO-SAVE 3, tallennuspaikan tiedot, tilastoruutu
+  ja historia (HUOLTO-STATS 2), harjoittelutila, sijaintivihje,
+  äänenvoimakkuus ja taustaäänet.

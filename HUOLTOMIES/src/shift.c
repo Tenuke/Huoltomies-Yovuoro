@@ -11,8 +11,8 @@
 #define PUMP_STOP_MIN    240      /* noisy pump stops at 02:00 */
 #define PUMP_RESTART_MIN 120      /* time to the next stop after a restart */
 #define NO_MORE_STOP     30000    /* fits in 16-bit int */
-#define SHIFT_DEF_COUNT  21       /* fault types 0-20 */
 #define SHIFT_DEF_NONE   (-1)     /* empty task slot */
+#define SHIFT_SEED_MAX   1000000UL
 
 typedef struct {
     const char *title;
@@ -28,12 +28,16 @@ typedef struct {
     const char *log[2];
 } DefectDef;
 
-/* Fault type definitions 0-20. Names are added to the title by the
+/* Fault type definitions 0-27. Names are added to the title by the
    slot number (e.g. "1. ..."). Types 0-5 are night 1's faults; 6-13
    are the new faults U1-U8 on nights 2 and 3; 14-20 are night 4's
    faults (0.20.0): leaking radiator valve, pressure sensor fault, pump
    flow switch fault, supply sensor wiring fault, a false alarm, a
-   clogged ventilation filter and a tripped motor protection relay. */
+   clogged ventilation filter and a tripped motor protection relay.
+   Types 21-27 are night 5's faults (0.21.0): IV unit fuse, IV unit
+   contactor, heating strainer, IV pressure sensor hose, apartment
+   water leak, resident's own closed radiator valve and a neighbour's
+   report with a call back. */
 static const DefectDef defects[SHIFT_DEF_COUNT] = {
     {
         "PATTERI ON KYLMA (ASUNTO 12)", 0, SHIFT_URG_NORMAL, "ASUNTO 12",
@@ -221,18 +225,115 @@ static const DefectDef defects[SHIFT_DEF_COUNT] = {
         { "PATTERIT OVAT AIVAN KYLMIA.", "EIKA AANIA KUULU." },
         "LVI-ASENTAJA", 220, 75,
         { "MOOTTORINSUOJA PALAUTETTU.", "PUMPPU KAY JALLEEN." },
-        { "PUMPPU SEISOO, MOOTTORINSUOJA LAUENNUT.",
+        {         "PUMPPU SEISOO, MOOTTORINSUOJA LAUENNUT.",
           "PUMPPU SEISOO. MOOTTORINSUOJA LAUENNUT SAHKOPAAKESKUKSESSA. PALAUTA SUOJA." }
+    },
+    {
+        "ILMA ON TUKEVA (ASUNTO 5)", 0, SHIFT_URG_NORMAL, "ASUNTO 5",
+        "VALINPITAMATON",
+        { "ASUNNOSSA ON TUKEVA ILMA.", "KONE EI PIDA AANTA." },
+        "SAHKOMIES", 190, 60,
+        { "SULAKE VAIHDETTU.", "ILMAVAIHTO TOIMII." },
+        { "ILMANVAIHTOKONEEN SULAKE PALANUT.",
+          "ILMANVAIHTOKONEEN SULAKE F1 PALANUT. VAIHDA SULAKE ILMANVAIHTOKONEHUONEESSA." }
+    },
+    {
+        "ILMANVAIHTO SEISOO (ASUNTO 11)", 20, SHIFT_URG_URGENT, "ASUNTO 11",
+        "TEKNINEN",
+        { "ILMAVAIHTO ON SEISAHTUNUT.", "KONEESTA EI KUULU AANTA." },
+        "SAHKOMIES", 240, 75,
+        { "KONTAKTORI VAIHDETTU.", "ILMAVAIHTO TOIMII." },
+        { "ILMANVAIHTOKONEEN KONTAKTORI RIKKI.",
+          "ILMANVAIHTOKONEEN KONTAKTORI RIKKI. TILAA SAHKOMIES." }
+    },
+    {
+        "PATTERIT OVAT HAALEITA (ASUNTO 1)", 40, SHIFT_URG_URGENT, "ASUNTO 1",
+        "IKAANTYNYT",
+        { "PATTERIT OVAT VAIN HAALEITA.", "VESI EI TUNNU KIERTAVAN." },
+        "LVI-ASENTAJA", 160, 45,
+        { "SIHTI PUHDISTETTU.", "VIRTAUS ON NORMAALI." },
+        { "LAMMITYSVERKON SIHTI ON TUKOSSA.",
+          "SIHTI TUKOSSA. PUHDISTA SIHTI LAMMONJAKOHUONEESSA." }
+    },
+    {
+        "ILMA TUNTUU TUKEVALTA (ASUNTO 7)", 60, SHIFT_URG_NORMAL, "ASUNTO 7",
+        "TEKNINEN",
+        { "ILMA TUNTUU TUKEVALTA.", "AUTOMAATIO HALYTTAA SUODATTIMESTA." },
+        "LVI-ASENTAJA", 140, 45,
+        { "ANTURIN LETKU KIINNITETTY.", "ILMAVAIHTO TOIMII." },
+        { "SUODATIN ON PUHDAS, ANTURIN LETKU IRTI.",
+          "SUODATIN PUHDAS, PAINE-ERO 80 PA. ANTURIN LETKU IRTI. KIINNITA LETKU ILMANVAIHTOKONEHUONEESSA." }
+    },
+    {
+        "VETTA LATTIALLA (ASUNTO 4)", 80, SHIFT_URG_NOW, "ASUNTO 4",
+        "HYSTERINEN",
+        { "KYLPYHUONEESSA ON VETTA LATTIALLA!", "VESI TULEE KOKO AJAN!" },
+        "LVI-ASENTAJA", 200, 60,
+        { "PAANEVENTTIILI SULJETTU JA VUOTO KORJATTU.", "VUOTO LAKKASI." },
+        { "ASUNNON PAANEVENTTIILI VUOTAA.",
+          "ASUNNON PAANEVENTTIILI VUOTAA, ASUNTO 4. SULJE PAANEVENTTIILI." }
+    },
+    {
+        "PATTERI ON KYLMAA (ASUNTO 6)", 100, SHIFT_URG_NORMAL, "ASUNTO 6",
+        "ASUKAS ITSE",
+        { "OLOHUONEEN PATTERI ON KYLMAA.", "MUISSA HUONEISSA ON LAMMIN." },
+        "LVI-ASENTAJA", 120, 45,
+        { "PATTERIVENTTIILI AVATTU.", "PATTERI LAMPENEE." },
+        { "PATTERIVENTTIILI ON KIINNI.",
+          "PATTERIVENTTIILI KIINNI. AVAA PATTERIVENTTIILI ASUNNOSSA 6." }
+    },
+    {
+        "NAAPURIN ILMOITUS (ASUNTO 10)", 120, SHIFT_URG_NORMAL, "ASUNTO 10",
+        "NAAPURI",
+        { "NAAPURI KERTOI: PATTERIT OVAT KYLMIA.", "SOITAN UUDELLEEN, KUN SAAN HANET KIINNI." },
+        "LVI-ASENTAJA", 130, 45,
+        { "TARKISTUS TEHTY.", "EI TOIMENPITEITA." },
+        { "TARKISTUS: EI VIKAA, PATTERIT LAMPIMIA.",
+          "TARKISTUSRAPORTTI: NAAPURIN PATTERIT LAMPIMIA, EI VIKAA." }
     }
 };
 
-/* Fault type in each task slot on nights 1-4. Nights 1-3 use six slots
-   (slot 6 is empty, -1) and night 4 uses all seven slots. */
+/* Where the fault is fixed: stairwell and floor for apartments, room
+   name for technical spaces (shown as a location hint, 0.21.0). */
+static const char * const defect_where[SHIFT_DEF_COUNT] = {
+    "PORRASH. B, 3. KRS",              /* 0 asunto 12 */
+    "KELLARI, LAMMONJAKOHUONE",        /* 1 */
+    "KELLARI, LAMMONJAKOHUONE",        /* 2 */
+    "KELLARI, LAMMONJAKOHUONE",        /* 3 */
+    "KELLARI, LAMMONJAKOHUONE",        /* 4 */
+    "KELLARI, LAMMONJAKOHUONE",        /* 5 */
+    "KELLARI, LAMMONJAKOHUONE",        /* 6 */
+    "KELLARI, LAMMONJAKOHUONE",        /* 7 */
+    "KELLARI, LAMMONJAKOHUONE",        /* 8 */
+    "KELLARI, LAMMONJAKOHUONE",        /* 9 */
+    "KELLARI, LAMMONJAKOHUONE",        /* 10 */
+    "KELLARI, LAMMONJAKOHUONE",        /* 11 */
+    "KELLARI, LAMMONJAKOHUONE",        /* 12 */
+    "KELLARI, LAMMONJAKOHUONE",        /* 13 */
+    "PORRASH. B, 3. KRS",              /* 14 asunto 12 */
+    "KELLARI, LAMMONJAKOHUONE",        /* 15 */
+    "KELLARI, LAMMONJAKOHUONE",        /* 16 */
+    "KELLARI, LAMMONJAKOHUONE",        /* 17 */
+    "PORRASH. B, 2. KRS",              /* 18 asunto 9 */
+    "KELLARI, ILMANVAIHTOKONEHUONE",   /* 19 */
+    "KELLARI, SAHKOPAAKESKUS",         /* 20 */
+    "KELLARI, ILMANVAIHTOKONEHUONE",   /* 21 */
+    "KELLARI, ILMANVAIHTOKONEHUONE",   /* 22 */
+    "KELLARI, LAMMONJAKOHUONE",        /* 23 */
+    "KELLARI, ILMANVAIHTOKONEHUONE",   /* 24 */
+    "PORRASH. A, 2. KRS",              /* 25 asunto 4 */
+    "PORRASH. A, 3. KRS",              /* 26 asunto 6 */
+    "PORRASH. B, 2. KRS"               /* 27 asunto 10 */
+};
+
+/* Fault type in each task slot on nights 1-5. Nights 1-3 use six slots
+   (slot 6 is empty, -1); nights 4 and 5 use all seven slots. */
 static const int night_templates[SHIFT_NIGHTS][SHIFT_TASK_COUNT] = {
     { 0, 1, 2, 3, 4, 5, SHIFT_DEF_NONE },
     { 6, 7, 10, 3, 4, 12, SHIFT_DEF_NONE },
     { 0, 11, 2, 13, 8, 9, SHIFT_DEF_NONE },
-    { 14, 15, 16, 17, 18, 19, 20 }
+    { 14, 15, 16, 17, 18, 19, 20 },
+    { 21, 22, 23, 24, 25, 26, 27 }
 };
 
 static unsigned long last_real;
@@ -242,11 +343,15 @@ static int night_finalized;
 static int elapsed_min;
 static int next_pump_stop;
 static int difficulty = SHIFT_DIFF_NORMAL;
+static int start_night = 1;
+static unsigned long report_seed;
 static int task_defs[SHIFT_TASK_COUNT];
 static int log_opt[SHIFT_TASK_COUNT];
 static int report_acked[SHIFT_TASK_COUNT];
+static int report_minutes[SHIFT_TASK_COUNT];
 static int carried[SHIFT_TASK_COUNT];
 static int worsened[SHIFT_TASK_COUNT];
+static int consequence[SHIFT_TASK_COUNT];
 static char title_buf[SHIFT_TASK_COUNT][56];
 
 /* Professionals: order state, schedule, charged price and budget.
@@ -365,6 +470,20 @@ static void apply_fault(int def)
         heating_set_pump_stopped(1);
         heating_set_motor_tripped(1);
         next_pump_stop = NO_MORE_STOP;
+    } else if (def == 21)
+        iv_set_fuse_blown(1);
+    else if (def == 22)
+        iv_set_contactor_broken(1);
+    else if (def == 23)
+        heating_set_strainer_clogged(1);
+    else if (def == 24)
+        iv_set_hose_loose(1);
+    else if (def == 25)
+        heating_set_apartment_leak(1);
+    else if (def == 26)
+        heating_set_apt_valve_closed(6);
+    else if (def == 27) {
+        /* Neighbour's report: the system is healthy. */
     }
 }
 
@@ -420,7 +539,56 @@ static void repair_fault(int def)
         heating_set_motor_tripped(0);
         heating_set_pump_stopped(0);
         next_pump_stop = NO_MORE_STOP;
+    } else if (def == 21)
+        iv_set_fuse_blown(0);
+    else if (def == 22)
+        iv_set_contactor_broken(0);
+    else if (def == 23)
+        heating_set_strainer_clogged(0);
+    else if (def == 24)
+        iv_set_hose_loose(0);
+    else if (def == 25)
+        heating_set_apartment_leak(0);
+    else if (def == 26)
+        heating_set_apt_valve_closed(0);
+    else if (def == 27) {
+        /* Neighbour's report: nothing to repair. */
     }
+}
+
+/* Severe faults are an immediate danger: a handover log alone is not
+   enough, and an untreated fault causes a consequence at night end
+   (0.21.0). */
+static int severe_def(int def)
+{
+    return def == 9 || def == 12 || def == 14 || def == 21 ||
+           def == 22 || def == 25;
+}
+
+static int consequence_for_def(int def)
+{
+    if (def == 14)
+        return SHIFT_CONS_WATER;
+    if (def == 9 || def == 12)
+        return SHIFT_CONS_SCALD;
+    if (def == 21 || def == 22)
+        return SHIFT_CONS_VENT;
+    if (def == 25)
+        return SHIFT_CONS_APT;
+    return SHIFT_CONS_NONE;
+}
+
+static int consequence_fee(int type)
+{
+    if (type == SHIFT_CONS_WATER)
+        return SHIFT_CONS_WATER_FEE;
+    if (type == SHIFT_CONS_SCALD)
+        return SHIFT_CONS_SCALD_FEE;
+    if (type == SHIFT_CONS_VENT)
+        return SHIFT_CONS_VENT_FEE;
+    if (type == SHIFT_CONS_APT)
+        return SHIFT_CONS_APT_FEE;
+    return 0;
 }
 
 /* Tasks the player can finish without a professional. Returns 1 when
@@ -445,6 +613,20 @@ static int task_self_fixed(int task)
         return !iv_filter_clogged();
     if (def == 20)
         return !heating_motor_tripped() && heating_pump_running();
+    if (def == 21)
+        return !iv_fuse_blown();
+    if (def == 22)
+        return !iv_contactor_broken();
+    if (def == 23)
+        return !heating_strainer_clogged();
+    if (def == 24)
+        return !iv_hose_loose();
+    if (def == 25)
+        return !heating_apartment_leak();
+    if (def == 26)
+        return heating_apt_valve_closed() == 0;
+    if (def == 27)
+        return log_opt[task] >= 0;
     return 0;
 }
 
@@ -497,6 +679,136 @@ static void update_faults(void)
     }
 }
 
+/* Weather change during the night: -5 C at 22:00, stays until 02:00,
+   then the frost deepens to -18 C by 06:00. */
+static void update_weather(void)
+{
+    int drop, temp;
+
+    if (elapsed_min <= SHIFT_WEATHER_START_MIN) {
+        temp = SHIFT_WEATHER_START_C;
+    } else {
+        drop = (13 * (elapsed_min - SHIFT_WEATHER_START_MIN)) /
+               (SHIFT_ELAPSED_MAX - SHIFT_WEATHER_START_MIN);
+        if (drop > 13)
+            drop = 13;
+        temp = SHIFT_WEATHER_START_C - drop;
+    }
+    heating_set_outdoor_temp(temp);
+}
+
+/* Small deterministic generator for varied report times (0.21.0).
+   Only report times use it; fault behaviour and measurements stay
+   deterministic. Seed 0 keeps the old fixed report times. */
+static unsigned long seed_next(unsigned long *state)
+{
+    *state = (*state * 1103515245UL + 12345UL) & 0x7FFFFFFFUL;
+    return *state;
+}
+
+static int template_task_count(int night_no)
+{
+    int i, n;
+
+    n = 0;
+    for (i = 0; i < SHIFT_TASK_COUNT; ++i)
+        if (night_templates[night_no - 1][i] >= 0)
+            ++n;
+    return n;
+}
+
+/* Fill the report times for a night. With keep_carried = 1 the times
+   of carried task slots are left unchanged. */
+static void build_report_times(int night_no, int keep_carried)
+{
+    unsigned long state;
+    int i, minute, gap, def, n, count;
+
+    if (night_no < 1 || night_no > SHIFT_NIGHTS)
+        return;
+    if (report_seed == 0) {
+        for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
+            if (keep_carried && carried[i])
+                continue;
+            def = task_def(i);
+            report_minutes[i] = (def >= 0) ? defects[def].report_min : 0;
+        }
+        return;
+    }
+    state = report_seed + (unsigned long)night_no * 7919UL;
+    minute = (int)(seed_next(&state) % 21UL);   /* 0..20 min after 22:00 */
+    count = template_task_count(night_no);
+    n = 0;
+    for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
+        if (night_templates[night_no - 1][i] < 0) {
+            if (!(keep_carried && carried[i]) && !carried[i])
+                report_minutes[i] = 0;
+            continue;
+        }
+        if (!(keep_carried && carried[i]))
+            report_minutes[i] = minute;
+        if (n + 1 < count) {
+            gap = 12 + (int)(seed_next(&state) % 30UL); /* 12..41 min */
+            minute += gap;
+        }
+        ++n;
+    }
+}
+
+void shift_set_seed(unsigned long seed)
+{
+    report_seed = (seed > SHIFT_SEED_MAX) ? (seed % SHIFT_SEED_MAX) : seed;
+}
+
+unsigned long shift_seed(void)
+{
+    return report_seed;
+}
+
+void shift_set_start_night(int n)
+{
+    if (n < 1 || n > SHIFT_NIGHTS)
+        return;
+    start_night = n;
+}
+
+int shift_start_night(void)
+{
+    return start_night;
+}
+
+int shift_nights_played(void)
+{
+    return SHIFT_NIGHTS - start_night + 1;
+}
+
+int shift_campaign_tasks(void)
+{
+    int n, total;
+
+    total = 0;
+    for (n = start_night; n <= SHIFT_NIGHTS; ++n)
+        total += template_task_count(n);
+    return total;
+}
+
+int shift_task_severe(int task)
+{
+    int def;
+
+    def = task_def(task);
+    if (def < 0)
+        return 0;
+    return severe_def(def);
+}
+
+int shift_task_consequence(int task)
+{
+    if (task < 0 || task >= SHIFT_TASK_COUNT)
+        return SHIFT_CONS_NONE;
+    return consequence[task];
+}
+
 int shift_difficulty(void)
 {
     return difficulty;
@@ -536,24 +848,27 @@ void shift_init(void)
 {
     int i;
 
-    /* Start of night 1: six faults, including a closed radiator valve
-       (heating_init) and the five other faults of the first template. */
+    /* Start of the first night (or the chosen practice night): faults
+       include a closed radiator valve (heating_init) and the template
+       faults of that night. */
     heating_init();
     iv_init();
+    if (start_night < 1 || start_night > SHIFT_NIGHTS)
+        start_night = 1;
 
     last_real = (unsigned long)time(0);
     time_fast = 0;
-    night = 1;
+    night = start_night;
     night_finalized = 0;
     elapsed_min = 0;
-    next_pump_stop = PUMP_STOP_MIN;
+    next_pump_stop = NO_MORE_STOP;
     budget_left = shift_budget_start();
     budget_spent = 0;
     spent_total = 0;
     handled_total = 0;
     best_night_handled = 0;
     for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
-        task_defs[i] = night_templates[0][i];
+        task_defs[i] = night_templates[night - 1][i];
         update_title(i);
         log_opt[i] = -1;
         report_acked[i] = 0;
@@ -564,9 +879,15 @@ void shift_init(void)
         pro_event_pending[i] = 0;
         carried[i] = 0;
         worsened[i] = 0;
+        consequence[i] = 0;
+        report_minutes[i] = 0;
         if (task_defs[i] >= 0)
             apply_fault(task_defs[i]);
     }
+    if (heating_pump_noise() && heating_pump_running())
+        next_pump_stop = PUMP_STOP_MIN;
+    build_report_times(night, 0);
+    update_weather();
 }
 
 int shift_time_fast(void)
@@ -597,6 +918,7 @@ void shift_tick_seconds(int real_seconds)
     if (add > SHIFT_END_MIN - elapsed_min)
         add = SHIFT_END_MIN - elapsed_min;
     elapsed_min += add;
+    update_weather();
     update_faults();
 }
 
@@ -622,6 +944,7 @@ void shift_advance_minutes(int minutes)
     elapsed_min += minutes;
     if (elapsed_min > SHIFT_END_MIN)
         elapsed_min = SHIFT_END_MIN;
+    update_weather();
     update_faults();
 }
 
@@ -723,6 +1046,26 @@ void shift_finish_night(void)
     handled_total += handled;
     if (handled > best_night_handled)
         best_night_handled = handled;
+
+    /* Consequences of severe faults left untreated (0.21.0): an extra
+       bill is charged from the maintenance budget and the summary
+       shows what happened. */
+    for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
+        int def, type, fee;
+        long pay;
+
+        def = task_def(i);
+        type = consequence_for_def(def);
+        if (type == SHIFT_CONS_NONE)
+            continue;
+        if (task_self_fixed(i) || order_state[i] == SHIFT_ORDER_DONE)
+            continue;
+        consequence[i] = type;
+        fee = consequence_fee(type);
+        pay = ((long)fee <= budget_left) ? (long)fee : budget_left;
+        budget_left -= pay;
+        budget_spent += pay;
+    }
     spent_total += budget_spent;
     night_finalized = 1;
 }
@@ -747,6 +1090,7 @@ int shift_next_night(void)
 
     night = night + 1;
     for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
+        consequence[i] = 0;
         if (old_def[i] >= 0 &&
             (old_status[i] == SHIFT_TASK_OPEN ||
              old_status[i] == SHIFT_TASK_LOGGED ||
@@ -773,6 +1117,7 @@ int shift_next_night(void)
     }
     for (i = 0; i < SHIFT_TASK_COUNT; ++i)
         pro_event_pending[i] = 0;
+    build_report_times(night, 1);
 
     budget_left += shift_budget_start();
     budget_spent = 0;
@@ -780,6 +1125,7 @@ int shift_next_night(void)
     time_fast = 0;
     last_real = (unsigned long)time(0);
     night_finalized = 0;
+    update_weather();
 
     if (heating_pump_noise() && heating_pump_running())
         next_pump_stop = PUMP_STOP_MIN;
@@ -800,7 +1146,12 @@ int shift_report_minute(int task)
     def = task_def(task);
     if (def < 0)
         return 0;
-    minute = defects[def].report_min;
+    if (task < 0 || task >= SHIFT_TASK_COUNT)
+        return 0;
+    if (report_minutes[task] > 0 || carried[task] || report_seed != 0)
+        minute = report_minutes[task];
+    else
+        minute = defects[def].report_min;
     if (difficulty == SHIFT_DIFF_BUSY)
         minute = minute / 2;
     return minute;
@@ -871,6 +1222,16 @@ const char *shift_report_place(int task)
     return defects[def].place;
 }
 
+const char *shift_report_location(int task)
+{
+    int def;
+
+    def = task_def(task);
+    if (def < 0)
+        return "";
+    return defect_where[def];
+}
+
 const char *shift_report_tone(int task)
 {
     int def;
@@ -881,6 +1242,14 @@ const char *shift_report_tone(int task)
     return defects[def].tone;
 }
 
+/* 1 when the neighbour's report (def 27) has had its call back. */
+static int callback_due(int task)
+{
+    if (task_def(task) != 27)
+        return 0;
+    return elapsed_min >= shift_report_minute(task) + SHIFT_CALLBACK_DELAY;
+}
+
 const char *shift_report_line(int task, int line)
 {
     int def;
@@ -888,6 +1257,8 @@ const char *shift_report_line(int task, int line)
     def = task_def(task);
     if (def < 0 || line < 0 || line > 1)
         return "";
+    if (def == 27 && line == 1 && callback_due(task))
+        return "SOITTO UUDELLEEN: NAAPURI ON KUNNOSSA.";
     return defects[def].line[line];
 }
 
@@ -919,9 +1290,14 @@ int shift_pending_report(void)
 {
     int i;
 
-    for (i = SHIFT_TASK_COUNT - 1; i >= 0; --i)
-        if (shift_task_arrived(i) && !report_acked[i])
+    for (i = SHIFT_TASK_COUNT - 1; i >= 0; --i) {
+        if (!shift_task_arrived(i))
+            continue;
+        if (report_acked[i] == 0)
             return i;
+        if (report_acked[i] == 1 && callback_due(i))
+            return i;
+    }
     return -1;
 }
 
@@ -929,7 +1305,10 @@ void shift_ack_report(int task)
 {
     if (task < 0 || task >= SHIFT_TASK_COUNT)
         return;
-    report_acked[task] = 1;
+    if (callback_due(task))
+        report_acked[task] = 2;
+    else if (report_acked[task] == 0)
+        report_acked[task] = 1;
 }
 
 const char *shift_task_title(int task)
@@ -1017,6 +1396,61 @@ const char *shift_log_option_text(int task, int opt)
             return "PUMPPU SEISOO.";
         return defects[20].log[1];
     }
+    if (def == 21) {
+        if (!iv_fuse_blown()) {
+            if (opt == 0)
+                return "ILMANVAIHTO KUNNOSSA, SULAKE VAIHDETTU.";
+            return "ILMANVAIHTOKONEEN SULAKE F1 PALANUT. VAIHDOIN SULAKKEEN, ILMAVAIHTO TOIMII.";
+        }
+        if (opt == 0)
+            return "ILMANVAIHTOKONEEN SULAKE ON PALANUT.";
+        return defects[21].log[1];
+    }
+    if (def == 23) {
+        if (!heating_strainer_clogged()) {
+            if (opt == 0)
+                return "SIHTI PUHDISTETTU, VIRTAUS NORMAALI.";
+            return "LAMMITYSVERKON SIHTI TUKOSSA. PUHDISTIN SIHIN, VIRTAUS ON NORMAALI.";
+        }
+        if (opt == 0)
+            return "LAMMITYSVERKON SIHTI ON TUKOSSA.";
+        return defects[23].log[1];
+    }
+    if (def == 24) {
+        if (!iv_hose_loose()) {
+            if (opt == 0)
+                return "LETKU KIINNITETTY, PAINE-ERO 80 PA.";
+            return "PAINE-EROANTURIN LETKU IRTI. KIINNITIN LETKUN, PAINE-ERO 80 PA.";
+        }
+        if (opt == 0)
+            return "SUODATIN ON PUHDAS, ANTURIN LETKU IRTI.";
+        return defects[24].log[1];
+    }
+    if (def == 25) {
+        if (!heating_apartment_leak()) {
+            if (opt == 0)
+                return "PAANEVENTTIILI SULJETTU, VUOTO LAKKASI.";
+            return "ASUNNON PAANEVENTTIILI VUOTI. SULJIN VENTTIILIN, VUOTO LAKKASI.";
+        }
+        if (opt == 0)
+            return "ASUNNON PAANEVENTTIILI VUOTAA.";
+        return defects[25].log[1];
+    }
+    if (def == 26) {
+        if (heating_apt_valve_closed() == 0) {
+            if (opt == 0)
+                return "PATTERIVENTTIILI AVATTU, PATTERI LAMPENEE.";
+            return "PATTERIVENTTIILI OLI KIINNI. AVASIN VENTTIILIN, PATTERI LAMPENEE.";
+        }
+        if (opt == 0)
+            return "PATTERIVENTTIILI ON KIINNI.";
+        return defects[26].log[1];
+    }
+    if (def == 27) {
+        if (opt == 0)
+            return "TARKISTUS: EI VIKAA, PATTERIT LAMPIMIA.";
+        return defects[27].log[1];
+    }
     return defects[def].log[opt];
 }
 
@@ -1037,7 +1471,7 @@ int shift_log_option_good(int task, int opt)
     if (def < 0)
         return 0;
     /* A false alarm report is closed by the check itself. */
-    if (def == 18)
+    if (def == 18 || def == 27)
         return 1;
     if (opt == 1)
         return 1;
@@ -1087,6 +1521,9 @@ int shift_task_status(int task)
         return SHIFT_TASK_ORDERED;
     if (log_opt[task] < 0)
         return SHIFT_TASK_OPEN;
+    /* A severe fault cannot be handed over with a log alone. */
+    if (severe_def(def))
+        return SHIFT_TASK_LOGGED;
     return shift_log_option_good(task, log_opt[task]) ?
            SHIFT_TASK_HANDED : SHIFT_TASK_LOGGED;
 }
@@ -1360,6 +1797,21 @@ int shift_note_count(void)
         ++n;
     if (heating_motor_tripped())
         ++n;
+    if (iv_fuse_blown())
+        ++n;
+    if (iv_contactor_broken())
+        ++n;
+    if (iv_hose_loose())
+        ++n;
+    if (heating_strainer_clogged())
+        ++n;
+    if (heating_apartment_leak())
+        ++n;
+    if (heating_apt_valve_closed() != 0)
+        ++n;
+    for (i = 0; i < SHIFT_TASK_COUNT; ++i)
+        if (consequence[i] != SHIFT_CONS_NONE)
+            ++n;
     if (budget_spent > 0)
         ++n;
     return n;
@@ -1389,7 +1841,11 @@ const char *shift_note_text(int index)
             ++n;
         } else if (st == SHIFT_TASK_LOGGED) {
             if (index == n) {
-                if (worsened[i])
+                if (severe_def(task_def(i)))
+                    sprintf(text_buf,
+                            "TEHTAVA %d: VALITON VAARA, KIRJAUS EI RIITA.",
+                            i + 1);
+                else if (worsened[i])
                     sprintf(text_buf,
                             "TEHTAVA %d: VIKA PAHENTUNUT, KIRJAUS PUUTTEELLINEN.",
                             i + 1);
@@ -1491,6 +1947,46 @@ const char *shift_note_text(int index)
             return "MOOTTORINSUOJA ON LAUENNUT SAHKOPAAKESKUKSESSA.";
         ++n;
     }
+    if (iv_fuse_blown()) {
+        if (index == n)
+            return "ILMANVAIHTOKONEEN SULAKE ON PALANUT.";
+        ++n;
+    }
+    if (iv_contactor_broken()) {
+        if (index == n)
+            return "ILMANVAIHTOKONEEN KONTAKTORI ON RIKKI.";
+        ++n;
+    }
+    if (iv_hose_loose()) {
+        if (index == n)
+            return "PAINE-EROANTURIN LETKU ON IRTI.";
+        ++n;
+    }
+    if (heating_strainer_clogged()) {
+        if (index == n)
+            return "LAMMITYSVERKON SIHTI ON TUKOSSA.";
+        ++n;
+    }
+    if (heating_apartment_leak()) {
+        if (index == n)
+            return "ASUNNON 4 PAANEVENTTIILI VUOTAA.";
+        ++n;
+    }
+    if (heating_apt_valve_closed() != 0) {
+        if (index == n) {
+            sprintf(text_buf, "ASUNNON %d PATTERIVENTTIILI ON KIINNI.",
+                    heating_apt_valve_closed());
+            return text_buf;
+        }
+        ++n;
+    }
+    for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
+        if (consequence[i] == SHIFT_CONS_NONE)
+            continue;
+        if (index == n)
+            return shift_consequence_text(i);
+        ++n;
+    }
     if (budget_spent > 0 && index == n) {
         sprintf(text_buf,
                 "BUDJETTIA KAYTETTY %ld EUR, JALJELLA %ld EUR.",
@@ -1498,6 +1994,21 @@ const char *shift_note_text(int index)
         return text_buf;
     }
     return 0;
+}
+
+const char *shift_consequence_text(int task)
+{
+    if (task < 0 || task >= SHIFT_TASK_COUNT)
+        return "";
+    if (consequence[task] == SHIFT_CONS_WATER)
+        return "VESIVAHINKO: PATTERIVENTTIILI VUOTI, LISAKULU 150 EUR.";
+    if (consequence[task] == SHIFT_CONS_SCALD)
+        return "PALOVAMMAVAARA: KUUMA VESI 75 C, LISAKULU 80 EUR.";
+    if (consequence[task] == SHIFT_CONS_VENT)
+        return "ILMANVAIHTOKATKO: KONE SEISOO, LISAKULU 60 EUR.";
+    if (consequence[task] == SHIFT_CONS_APT)
+        return "VESIVAHINKO: ASUNNON VESIVUOTO, LISAKULU 200 EUR.";
+    return "";
 }
 
 const char *shift_grade_text(void)
@@ -1524,11 +2035,16 @@ const char *shift_grade_text(void)
 
 const char *shift_campaign_grade_text(void)
 {
-    if (handled_total >= 23)
-        return "NELJA YOTA HOIDETTU ERINOMAISESTI.";
-    if (handled_total >= 17)
-        return "NELJA YOTA HOIDETTU HYVIN.";
-    if (handled_total >= 10)
+    int total;
+
+    total = shift_campaign_tasks();
+    if (total <= 0)
+        return "";
+    if (handled_total * 10 >= total * 9)
+        return "KAMPANJA HOIDETTU ERINOMAISESTI.";
+    if (handled_total * 10 >= total * 7)
+        return "KAMPANJA HOIDETTU HYVIN.";
+    if (handled_total * 10 >= total * 4)
         return "KAMPANJA MENI KOHTUULLISESTI.";
     return "KAMPANJA JAETTI LIIAN MONELTA OSIN KESKEN.";
 }
@@ -1548,10 +2064,13 @@ void shift_get_state(ShiftState *state)
     state->handled_total = handled_total;
     state->difficulty = difficulty;
     state->best_night_handled = best_night_handled;
+    state->start_night = start_night;
+    state->seed = report_seed;
     for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
         state->defs[i] = task_defs[i];
         state->log_opt[i] = log_opt[i];
         state->report_acked[i] = report_acked[i];
+        state->report_min[i] = report_minutes[i];
         state->order_state[i] = order_state[i];
         state->order_arrive[i] = order_arrive[i];
         state->order_finish[i] = order_finish[i];
@@ -1559,16 +2078,21 @@ void shift_get_state(ShiftState *state)
         state->pro_event_pending[i] = pro_event_pending[i];
         state->carried[i] = carried[i];
         state->worsened[i] = worsened[i];
+        state->consequence[i] = consequence[i];
     }
 }
 
 int shift_set_state(const ShiftState *state)
 {
-    int i, j;
+    int i, j, missing_times;
 
     if (state == 0)
         return 0;
     if (state->night < 1 || state->night > SHIFT_NIGHTS)
+        return 0;
+    if (state->start_night < 1 || state->start_night > SHIFT_NIGHTS)
+        return 0;
+    if (state->seed > SHIFT_SEED_MAX)
         return 0;
     if (state->elapsed_min < 0 || state->elapsed_min > SHIFT_ELAPSED_MAX)
         return 0;
@@ -1598,10 +2122,19 @@ int shift_set_state(const ShiftState *state)
             if (state->defs[i] == state->defs[j])
                 return 0;
     }
+    missing_times = 0;
     for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
         if (state->log_opt[i] < -1 || state->log_opt[i] > 1)
             return 0;
-        if (state->report_acked[i] < 0 || state->report_acked[i] > 1)
+        if (state->report_acked[i] < 0 || state->report_acked[i] > 2)
+            return 0;
+        if (state->report_min[i] < -1 ||
+            state->report_min[i] > SHIFT_ELAPSED_MAX)
+            return 0;
+        if (state->report_min[i] < 0)
+            missing_times = 1;
+        if (state->consequence[i] < SHIFT_CONS_NONE ||
+            state->consequence[i] > SHIFT_CONS_APT)
             return 0;
         if (state->order_state[i] < SHIFT_ORDER_NONE ||
             state->order_state[i] > SHIFT_ORDER_DONE)
@@ -1630,10 +2163,13 @@ int shift_set_state(const ShiftState *state)
     handled_total = state->handled_total;
     difficulty = state->difficulty;
     best_night_handled = state->best_night_handled;
+    start_night = state->start_night;
+    report_seed = state->seed;
     for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
         task_defs[i] = state->defs[i];
         log_opt[i] = state->log_opt[i];
         report_acked[i] = state->report_acked[i];
+        report_minutes[i] = state->report_min[i];
         order_state[i] = state->order_state[i];
         order_arrive[i] = state->order_arrive[i];
         order_finish[i] = state->order_finish[i];
@@ -1641,8 +2177,20 @@ int shift_set_state(const ShiftState *state)
         pro_event_pending[i] = state->pro_event_pending[i];
         carried[i] = state->carried[i];
         worsened[i] = state->worsened[i];
+        consequence[i] = state->consequence[i];
+    }
+    if (missing_times) {
+        if (report_seed != 0) {
+            build_report_times(night, 0);
+        } else {
+            for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
+                j = task_def(i);
+                report_minutes[i] = (j >= 0) ? defects[j].report_min : 0;
+            }
+        }
     }
     update_all_titles();
+    update_weather();
     night_finalized = 0;
     time_fast = 0;
     last_real = (unsigned long)time(0);

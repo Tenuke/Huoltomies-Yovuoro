@@ -176,6 +176,8 @@ int save_game(void)
     fprintf(f, "HANDLED_TOTAL %d\n", ss.handled_total);
     fprintf(f, "BESTNIGHT %d\n", ss.best_night_handled);
     fprintf(f, "DIFFICULTY %d\n", ss.difficulty);
+    fprintf(f, "STARTNIGHT %d\n", ss.start_night);
+    fprintf(f, "SEED %lu\n", ss.seed);
     fprintf(f, "DEFS");
     for (i = 0; i < SHIFT_TASK_COUNT; ++i)
         fprintf(f, " %d", ss.defs[i]);
@@ -191,17 +193,27 @@ int save_game(void)
     for (i = 0; i < SHIFT_TASK_COUNT; ++i)
         fprintf(f, " %d", ss.worsened[i]);
     fprintf(f, "\n");
-    fprintf(f, "HEAT %d %d %d %d %d %d %d %d %d %d %d %d %d %d\n",
+    fprintf(f, "REPORT");
+    for (i = 0; i < SHIFT_TASK_COUNT; ++i)
+        fprintf(f, " %d", ss.report_min[i]);
+    fprintf(f, "\n");
+    fprintf(f, "CONSEQ");
+    for (i = 0; i < SHIFT_TASK_COUNT; ++i)
+        fprintf(f, " %d", ss.consequence[i]);
+    fprintf(f, "\n");
+    fprintf(f, "HEAT %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d %d\n",
             hs.pump_stopped, hs.pump_noise_fault, hs.pressure_fault,
             hs.valve_stuck, hs.supply_sensor_fault, hs.return_sensor_fault,
             hs.outdoor_sensor_mode, hs.dhw_sensor_mode,
             hs.radiator_valve_open, hs.radiator_leak,
             hs.pressure_sensor_fault, hs.flow_switch_fault,
-            hs.supply_wire_fault, hs.motor_tripped);
-    fprintf(f, "AUDIO %d\n", audio_is_muted());
+            hs.supply_wire_fault, hs.motor_tripped,
+            hs.strainer_clogged, hs.apt_valve_closed, hs.apartment_leak);
+    fprintf(f, "AUDIO %d %d\n", audio_is_muted(), audio_volume());
     fprintf(f, "WORLD %d %d %d %d\n", ws.cart_used, ws.has_thermometer,
             ws.has_camera, ws.has_multimeter);
-    fprintf(f, "IV %d\n", is.filter_clogged);
+    fprintf(f, "IV %d %d %d %d\n", is.filter_clogged, is.fuse_blown,
+            is.contactor_broken, is.hose_loose);
     fprintf(f, "PLAYER %d %d %d %d\n",
             map_room(), player_x(), player_y(), player_dir());
     fprintf(f, "END\n");
@@ -301,14 +313,14 @@ static int player_position_ok(int room, int x, int y, int dir)
 
 static int parse_save(const char *file,
                       ShiftState *ss, HeatingState *hs, WorldState *ws,
-                      IvState *is, int *p_muted,
+                      IvState *is, int *p_muted, int *p_volume,
                       int *p_room, int *p_x, int *p_y, int *p_dir,
                       int report)
 {
     FILE *f;
     char line[SAVE_LINE_MAX];
     char tail;
-    long v, a[14];
+    long v, a[17];
     long budget_left, budget_spent, spent_total;
     int i, j, ok, version, task_rows, def_count, heat_fields;
     int room, px, py, dir;
@@ -328,6 +340,8 @@ static int parse_save(const char *file,
         version = 1;
     else if (strcmp(line, "HUOLTO-SAVE 2") == 0)
         version = 2;
+    else if (strcmp(line, "HUOLTO-SAVE 3") == 0)
+        version = 3;
     else
         goto done;
 
@@ -336,12 +350,16 @@ static int parse_save(const char *file,
     memset(ws, 0, sizeof(*ws));
     memset(is, 0, sizeof(*is));
     *p_muted = 0;
+    *p_volume = AUDIO_VOL_NORMAL;
     ss->difficulty = SHIFT_DIFF_NORMAL;
+    ss->start_night = 1;
+    ss->seed = 0;
     for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
         ss->defs[i] = -1;
         ss->log_opt[i] = -1;
         ss->order_arrive[i] = -1;
         ss->order_finish[i] = -1;
+        ss->report_min[i] = -1;
     }
 
     if (!read_long(f, "NIGHT", &v) || v < 1 || v > SHIFT_NIGHTS)
@@ -391,6 +409,15 @@ static int parse_save(const char *file,
             goto done;
         ss->difficulty = (int)v;
     }
+    if (version >= 3) {
+        if (!read_long(f, "STARTNIGHT", &v) || v < 1 ||
+            v > SHIFT_NIGHTS)
+            goto done;
+        ss->start_night = (int)v;
+        if (!read_long(f, "SEED", &v) || v < 0 || v > 1000000L)
+            goto done;
+        ss->seed = (unsigned long)v;
+    }
 
     def_count = (version == 1) ? 6 : SHIFT_TASK_COUNT;
     if (read_line(f, line, SAVE_LINE_MAX) != 1 ||
@@ -409,7 +436,7 @@ static int parse_save(const char *file,
             goto done;
     }
     for (i = 0; i < def_count; ++i) {
-        if (a[i] < -1 || a[i] >= 21)
+        if (a[i] < -1 || a[i] >= SHIFT_DEF_COUNT)
             goto done;
         if (a[i] >= 0) {
             for (j = i + 1; j < def_count; ++j)
@@ -430,7 +457,7 @@ static int parse_save(const char *file,
             goto done;
         if (a[1] < -1 || a[1] > 1)
             goto done;
-        if (a[2] < 0 || a[2] > 1)
+        if (a[2] < 0 || a[2] > ((version >= 3) ? 2 : 1))
             goto done;
         if (a[3] < SHIFT_ORDER_NONE || a[3] > SHIFT_ORDER_DONE)
             goto done;
@@ -452,7 +479,7 @@ static int parse_save(const char *file,
         ss->carried[i] = (int)a[8];
     }
 
-    if (version == 2) {
+    if (version >= 2) {
         if (read_line(f, line, SAVE_LINE_MAX) != 1 ||
             sscanf(line, "WORSE %ld %ld %ld %ld %ld %ld %ld %c",
                    &a[0], &a[1], &a[2], &a[3], &a[4], &a[5], &a[6],
@@ -464,23 +491,51 @@ static int parse_save(const char *file,
             ss->worsened[i] = (int)a[i];
         }
     }
+    if (version >= 3) {
+        if (read_line(f, line, SAVE_LINE_MAX) != 1 ||
+            sscanf(line, "REPORT %ld %ld %ld %ld %ld %ld %ld %c",
+                   &a[0], &a[1], &a[2], &a[3], &a[4], &a[5], &a[6],
+                   &tail) != 7)
+            goto done;
+        for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
+            if (a[i] < -1 || a[i] > SHIFT_ELAPSED_MAX)
+                goto done;
+            ss->report_min[i] = (int)a[i];
+        }
+        if (read_line(f, line, SAVE_LINE_MAX) != 1 ||
+            sscanf(line, "CONSEQ %ld %ld %ld %ld %ld %ld %ld %c",
+                   &a[0], &a[1], &a[2], &a[3], &a[4], &a[5], &a[6],
+                   &tail) != 7)
+            goto done;
+        for (i = 0; i < SHIFT_TASK_COUNT; ++i) {
+            if (a[i] < SHIFT_CONS_NONE || a[i] > SHIFT_CONS_APT)
+                goto done;
+            ss->consequence[i] = (int)a[i];
+        }
+    }
 
-    heat_fields = (version == 1) ? 9 : 14;
+    heat_fields = (version == 1) ? 9 : ((version == 2) ? 14 : 17);
     if (read_line(f, line, SAVE_LINE_MAX) != 1 ||
         strncmp(line, "HEAT ", 5) != 0)
         goto done;
-    for (i = 0; i < 14; ++i)
+    for (i = 0; i < 17; ++i)
         a[i] = 0;
     if (heat_fields == 9) {
         if (sscanf(line, "HEAT %ld %ld %ld %ld %ld %ld %ld %ld %ld %c",
                    &a[0], &a[1], &a[2], &a[3], &a[4], &a[5], &a[6],
                    &a[7], &a[8], &tail) != 9)
             goto done;
-    } else {
+    } else if (heat_fields == 14) {
         if (sscanf(line, "HEAT %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %c",
                    &a[0], &a[1], &a[2], &a[3], &a[4], &a[5], &a[6],
                    &a[7], &a[8], &a[9], &a[10], &a[11], &a[12], &a[13],
                    &tail) != 14)
+            goto done;
+    } else {
+        if (sscanf(line, "HEAT %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %ld %c",
+                   &a[0], &a[1], &a[2], &a[3], &a[4], &a[5], &a[6],
+                   &a[7], &a[8], &a[9], &a[10], &a[11], &a[12], &a[13],
+                   &a[14], &a[15], &a[16], &tail) != 17)
             goto done;
     }
     if (a[0] < 0 || a[0] > 1 || a[1] < 0 || a[1] > 1 ||
@@ -496,6 +551,9 @@ static int parse_save(const char *file,
         a[11] < 0 || a[11] > 1 || a[12] < 0 || a[12] > 1 ||
         a[13] < 0 || a[13] > 1)
         goto done;
+    if (a[14] < 0 || a[14] > 1 || a[15] < 0 || a[15] > 12 ||
+        a[16] < 0 || a[16] > 1)
+        goto done;
     hs->pump_stopped = (int)a[0];
     hs->pump_noise_fault = (int)a[1];
     hs->pressure_fault = (int)a[2];
@@ -510,6 +568,9 @@ static int parse_save(const char *file,
     hs->flow_switch_fault = (int)a[11];
     hs->supply_wire_fault = (int)a[12];
     hs->motor_tripped = (int)a[13];
+    hs->strainer_clogged = (int)a[14];
+    hs->apt_valve_closed = (int)a[15];
+    hs->apartment_leak = (int)a[16];
 
     if (version == 2) {
         if (read_line(f, line, SAVE_LINE_MAX) != 1 ||
@@ -517,6 +578,13 @@ static int parse_save(const char *file,
             (a[0] != 0 && a[0] != 1))
             goto done;
         *p_muted = (int)a[0];
+    } else if (version >= 3) {
+        if (read_line(f, line, SAVE_LINE_MAX) != 1 ||
+            sscanf(line, "AUDIO %ld %ld %c", &a[0], &a[1], &tail) != 2 ||
+            (a[0] != 0 && a[0] != 1) || a[1] < 0 || a[1] >= AUDIO_VOL_COUNT)
+            goto done;
+        *p_muted = (int)a[0];
+        *p_volume = (int)a[1];
     }
 
     if (version == 1) {
@@ -541,11 +609,25 @@ static int parse_save(const char *file,
         ws->has_thermometer = (int)a[1];
         ws->has_camera = (int)a[2];
         ws->has_multimeter = (int)a[3];
-        if (read_line(f, line, SAVE_LINE_MAX) != 1 ||
-            sscanf(line, "IV %ld %c", &a[0], &tail) != 1 ||
-            (a[0] != 0 && a[0] != 1))
-            goto done;
-        is->filter_clogged = (int)a[0];
+        if (version == 2) {
+            if (read_line(f, line, SAVE_LINE_MAX) != 1 ||
+                sscanf(line, "IV %ld %c", &a[0], &tail) != 1 ||
+                (a[0] != 0 && a[0] != 1))
+                goto done;
+            is->filter_clogged = (int)a[0];
+        } else {
+            if (read_line(f, line, SAVE_LINE_MAX) != 1 ||
+                sscanf(line, "IV %ld %ld %ld %ld %c", &a[0], &a[1], &a[2],
+                       &a[3], &tail) != 4)
+                goto done;
+            for (i = 0; i < 4; ++i)
+                if (a[i] != 0 && a[i] != 1)
+                    goto done;
+            is->filter_clogged = (int)a[0];
+            is->fuse_blown = (int)a[1];
+            is->contactor_broken = (int)a[2];
+            is->hose_loose = (int)a[3];
+        }
     }
 
     if (read_line(f, line, SAVE_LINE_MAX) != 1 ||
@@ -592,14 +674,14 @@ int save_load(void)
     WorldState ws;
     IvState is;
     char file[72], tmp[72], bak[72];
-    int loud, room, x, y, dir;
+    int loud, volume, room, x, y, dir;
 
     if (!slot_files(current_slot, file, tmp, bak)) {
         set_error_text(0);
         return 0;
     }
-    if (!parse_save(file, &ss, &hs, &ws, &is, &loud, &room, &x, &y, &dir,
-                    1))
+    if (!parse_save(file, &ss, &hs, &ws, &is, &loud, &volume, &room, &x, &y,
+                    &dir, 1))
         return 0;
     if (!shift_set_state(&ss) || !heating_set_state(&hs) ||
         !world_set_state(&ws) || !iv_set_state(&is)) {
@@ -607,6 +689,7 @@ int save_load(void)
         return 0;
     }
     audio_set_muted(loud);
+    audio_set_volume(volume);
     map_set_room(room);
     player_place(x, y, dir);
     player_forget();
@@ -621,11 +704,11 @@ int save_valid(void)
     WorldState ws;
     IvState is;
     char file[72], tmp[72], bak[72];
-    int loud, room, x, y, dir;
+    int loud, volume, room, x, y, dir;
 
     if (!slot_files(current_slot, file, tmp, bak))
         return 0;
-    return parse_save(file, &ss, &hs, &ws, &is, &loud, &room, &x, &y,
+    return parse_save(file, &ss, &hs, &ws, &is, &loud, &volume, &room, &x, &y,
                       &dir, 0);
 }
 
@@ -636,11 +719,11 @@ int save_night(void)
     WorldState ws;
     IvState is;
     char file[72], tmp[72], bak[72];
-    int loud, room, x, y, dir;
+    int loud, volume, room, x, y, dir;
 
     if (!slot_files(current_slot, file, tmp, bak))
         return 0;
-    if (!parse_save(file, &ss, &hs, &ws, &is, &loud, &room, &x, &y,
+    if (!parse_save(file, &ss, &hs, &ws, &is, &loud, &volume, &room, &x, &y,
                     &dir, 0))
         return 0;
     return ss.night;
@@ -653,12 +736,12 @@ int save_slot_valid(int slot)
     WorldState ws;
     IvState is;
     char file[72], tmp[72], bak[72];
-    int loud, room, x, y, dir;
+    int loud, volume, room, x, y, dir;
 
     if (!slot_files(slot, file, tmp, bak))
         return 0;
-    return parse_save(file, &ss, &hs, &ws, &is, &loud, &room, &x, &y,
-                      &dir, 0);
+    return parse_save(file, &ss, &hs, &ws, &is, &loud, &volume, &room, &x,
+                      &y, &dir, 0);
 }
 
 int save_slot_night(int slot)
@@ -668,14 +751,45 @@ int save_slot_night(int slot)
     WorldState ws;
     IvState is;
     char file[72], tmp[72], bak[72];
-    int loud, room, x, y, dir;
+    int loud, volume, room, x, y, dir;
 
     if (!slot_files(slot, file, tmp, bak))
         return 0;
-    if (!parse_save(file, &ss, &hs, &ws, &is, &loud, &room, &x, &y,
+    if (!parse_save(file, &ss, &hs, &ws, &is, &loud, &volume, &room, &x, &y,
                     &dir, 0))
         return 0;
     return ss.night;
+}
+
+int save_slot_info(int slot, SaveSlotInfo *info)
+{
+    ShiftState ss;
+    HeatingState hs;
+    WorldState ws;
+    IvState is;
+    char file[72], tmp[72], bak[72];
+    int loud, volume, room, x, y, dir;
+
+    if (info == 0)
+        return 0;
+    info->valid = 0;
+    info->night = 0;
+    info->difficulty = SHIFT_DIFF_NORMAL;
+    info->elapsed_min = 0;
+    info->start_night = 1;
+    info->budget_left = 0;
+    if (!slot_files(slot, file, tmp, bak))
+        return 0;
+    if (!parse_save(file, &ss, &hs, &ws, &is, &loud, &volume, &room, &x, &y,
+                    &dir, 0))
+        return 0;
+    info->valid = 1;
+    info->night = ss.night;
+    info->difficulty = ss.difficulty;
+    info->elapsed_min = ss.elapsed_min;
+    info->start_night = ss.start_night;
+    info->budget_left = ss.budget_left;
+    return 1;
 }
 
 void save_slot_clear(int slot)

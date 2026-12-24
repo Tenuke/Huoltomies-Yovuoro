@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <string.h>
 #include "shift_view.h"
 #include "video.h"
 #include "font.h"
@@ -86,6 +87,8 @@ void log_view_draw(int screen, int task, int sel)
             sprintf(buf, "TILA: %s", shift_task_status_text(row));
             font_draw_text(48, y + 16, buf,
                            status_color(shift_task_status(row)), 1);
+            font_draw_text(604 - font_text_width(shift_report_location(row), 1),
+                           y + 16, shift_report_location(row), C_GRAY, 1);
             if (shift_task_logged(row))
                 font_draw_text(60, y + 27, shift_task_log_text(row), C_GRAY, 1);
             if (shift_task_carried(row)) {
@@ -195,9 +198,11 @@ void report_view_draw(int task)
     ui_panel(16, 56, 608, 320, "VIKAILMOITUS");
 
     font_draw_text(36, 108, shift_report_place(task), C_WHITE, 2);
+    sprintf(buf, "SIIAINTI: %s", shift_report_location(task));
+    font_draw_text(36, 130, buf, C_GRAY, 1);
     urg = shift_task_urgency(task);
     sprintf(buf, "KIIREELLISYYS: %s", shift_urgency_text(urg));
-    font_draw_text(36, 140, buf, (unsigned char)shift_urgency_color(urg), 2);
+    font_draw_text(36, 146, buf, (unsigned char)shift_urgency_color(urg), 2);
 
     font_draw_text(36, 186, "ASUKAS ILMOITTAA:", C_GRAY, 1);
     for (i = 0; i < 2; ++i) {
@@ -376,9 +381,26 @@ void summary_view_draw(void)
 
     ui_panel(16, 268, 608, 166, "HUOMIOT");
     n = shift_note_count();
-    for (i = 0; i < n && i < 14; ++i) {
-        y = 300 + i * 9;
-        font_draw_text(36, y, shift_note_text(i), C_WHITE, 1);
+    if (n <= 16) {
+        for (i = 0; i < n; ++i) {
+            y = 300 + i * 8;
+            font_draw_text(36, y, shift_note_text(i), C_WHITE, 1);
+        }
+    } else {
+        /* Many notes (e.g. consequences on night 5): two columns so
+           every note stays visible. */
+        int half = (n + 1) / 2;
+        if (half > 16)
+            half = 16;
+        for (i = 0; i < n && i < 32; ++i) {
+            if (i < half) {
+                y = 300 + i * 8;
+                font_draw_text(24, y, shift_note_text(i), C_WHITE, 1);
+            } else {
+                y = 300 + (i - half) * 8;
+                font_draw_text(324, y, shift_note_text(i), C_WHITE, 1);
+            }
+        }
     }
 
     text_centered(VGA_WIDTH / 2, 438, shift_grade_text(), C_YELLOW, 2);
@@ -407,11 +429,16 @@ int summary_view_show(void)
 void final_view_draw(void)
 {
     char buf[64];
+    char title[24];
 
     video_clear(C_BLACK);
     text_centered(VGA_WIDTH / 2, 20, "URAN YHTEENVETO", C_YELLOW, 2);
-    ui_panel(16, 76, 608, 310, "NELJA YOTA");
-    sprintf(buf, "PALVELIT %d YOTA", SHIFT_NIGHTS);
+    if (shift_nights_played() == 1)
+        strcpy(title, "1 YO");
+    else
+        sprintf(title, "%d YOTA", shift_nights_played());
+    ui_panel(16, 76, 608, 310, title);
+    sprintf(buf, "YOT PALVELTU: %d", shift_nights_played());
     font_draw_text(48, 128, buf, C_WHITE, 2);
     sprintf(buf, "TEHTAVIA HOIDETTU %d / %d", shift_handled_total(),
             SHIFT_CAMPAIGN_TASKS);

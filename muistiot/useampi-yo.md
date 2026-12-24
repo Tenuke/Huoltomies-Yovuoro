@@ -3,8 +3,8 @@
 Tila: 0.16.0 (tallennus ja lataus) toteutettu 2026-12-23; 0.17.0
 (useampi yö) toteutettu 2026-12-23 agentin itsenäisellä
 päätöksellä; 0.20.0 (neljäs yö, seitsemäs tehtäväpaikka, tallennus
-v2 ja kolme tallennuspaikkaa) toteutettu 2026-12-24 (ks. muistion
-loppu). Käyttäjä pyysi 2026-12-23 lisää uusia vikoja uusille
+v2 ja kolme tallennuspaikkaa) ja 0.21.0 (viides yö, tallennus v3,
+harjoittelutila) toteutettu 2026-12-24 (ks. muistion loppu). Käyttäjä pyysi 2026-12-23 lisää uusia vikoja uusille
 öille, joten öiden 2 ja 3 mallipohjia laajennettiin: kummallakin
 yöllä on nyt neljä uutta vikaa ja kaksi vanhaa vikaa, yhteensä
 kahdeksan uutta vikatyppiä (U1–U8). Toteutuksen kuvaus ja tulokset
@@ -900,6 +900,43 @@ Käyttäjä valitsi 2026-12-24 kaikki kymmenen kehitysideaa
   `TEST extra=1 tools=1 diff=1 worse=1 save2=1 stats=1`), SHOTS OK
   (68 kuvaa), SMOKE.TXT 16/16 ja LOAD.TXT 8/8 RESULT OK.
 
+## Versio 0.21.0: viides yö ja tallennus v3 (toteutettu 2026-12-24)
+
+Käyttäjä hyväksyi kaikki jatkokehitys.md:n osion 5 ideat ja lisäsi
+IV-koneen sähköviat (palanut sulake, hajonnut kontaktori).
+
+- `SHIFT_NIGHTS` 5, `SHIFT_CAMPAIGN_TASKS` 32, `SHIFT_DEF_COUNT` 28.
+  Yö 5:n mallipohja on `21 22 23 24 25 26 27`:
+  21 IV-koneen sulake F1 palanut (asunto 5, SAHKOMIES 190 €/60 min;
+  vaihda itse 5 min, fani pysähtyy),
+  22 IV-koneen kontaktori rikki (asunto 11, SAHKOMIES 240 €/75 min;
+  ei itse korjattava, fani pysähtyy),
+  23 lämmitysverkon sihti tukossa (asunto 1, LVI 160 €/45 min;
+  puhdista itse 10 min, virtaus ja teho 50 %),
+  24 IV:n paine-eroanturin letku irti (asunto 7, LVI 140 €/45 min;
+  kiinnitä itse 5 min; automaatio 240 Pa, todellinen 80 Pa),
+  25 asunnon 4 vesivuoto/pääventtiili (HYSTERINEN, LVI 200 €/60 min;
+  sulje pääventtiili itse 5 min),
+  26 asukkaan oma patteriventtiili kiinni asunnossa 6 (ASUKAS ITSE,
+  LVI 120 €/45 min; avaa itse 5 min),
+  27 naapurin aiheeton ilmoitus asunnosta 10 (NAAPURI, LVI 130 €/
+  45 min; kirjaus sulkee; soitto uudelleen 15 min kuluttua).
+- Uudet kohteet: 22 LAMMITYKSEN SIHTI (lämmönjakohuone) ja 23
+  ASUNNON PAANEVENTTIILI (asunto 4). IV-paneelista vaihdetaan sulake,
+  kiinnitetään letku ja vaihdetaan suodatin; kontaktori vaatii
+  sähkömiehen. Yleismittari (M paneelissa) kertoo IV-huoneessa
+  sulakkeen tai kontaktorin tilan.
+- Vakavat viat 21, 22 ja 25 (sekä vanhat 9, 12, 14): pelkkä kirjaus ei
+  riitä, ja hoitamaton aiheuttaa yön lopussa lisälaskun (IV-katko
+  60 €, asunnon vesivuoto 200 €).
+- Ilmoitusajat: siemen (SEED) valitaan uudessa pelissä kellosta,
+  skriptitilassa 4242; siemen 0 = vanhat ajat. Harjoittelutila:
+  aloitusyö 1-5, vain yö 1 lisää tilastoihin. Tallennus HUOLTO-SAVE 3
+  (lukee v1/v2/v3), tallennuspaikan valikossa yö, vaikeustaso, kello
+  ja budjetti (save_slot_info).
+- Testattu: 18 moduulia, 0 varoitusta, TEST OK, SHOTS OK (81 kuvaa),
+  SMOKE.TXT 22/22 ja LOAD.TXT 10/10 RESULT OK.
+
 ## Valinnat ja vahvistus
 
 Käyttäjä valitsi 2026-12-23: 3 yötä, 1000 €/yö siirtyvällä säästöllä,
@@ -958,3 +995,12 @@ testata pelaamalla ja antaa palautetta.
   HUOLTO-SAVE 2, kolme tallennuspaikkaa ja varmuuskopio. Testattu:
   TEST OK, SHOTS OK (68 kuvaa), SMOKE.TXT 16/16 ja LOAD.TXT 8/8
   RESULT OK. Ks. README.TXT ja VERSIOHISTORIA.TXT.
+- 2026-12-24: Versio 0.21.0 toteutettu: viides yö (mallipohja
+  21 22 23 24 25 26 27), vikatyypit 21-27 (IV-sulake, IV-kontaktori,
+  lämmityksen sihti, IV:n anturin letku, asunnon vesivuoto, asukkaan
+  oma venttiili, naapurin ilmoitus), vakavien vikojen seuraukset,
+  siemenpohjaiset ilmoitusajat, sää, tallennus HUOLTO-SAVE 3,
+  harjoittelutila, tilastoruutu ja historia, tallennuspaikan tiedot,
+  sijaintivihje, äänenvoimakkuus ja taustaäänet. Testattu: TEST OK,
+  SHOTS OK (81 kuvaa), SMOKE.TXT 22/22 ja LOAD.TXT 10/10 RESULT OK.
+  Ks. README.TXT ja VERSIOHISTORIA.TXT.

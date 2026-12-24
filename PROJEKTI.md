@@ -29,9 +29,9 @@ käyttäjältä ensin varmistus.
 - [Tekniikka](muistiot/tekniikka.md) – kohdealusta, työkalut, ohjaus, rakenne ja suunnitelma: Mode 12h ja mittarinäkymä.
 - [MVP](muistiot/mvp.md) – ensimmäisen pelattavan version tavoitteet.
 - [Ammattilaiset](muistiot/ammattilaiset.md) – ammattilaisten hinnat, kestot ja vianrajaus.
-- [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin: äänten viilaus, useampi yö ja tallennus sekä anturiviat ja mittausten ristiintarkistus. Osion 4 kymmenen ideaa toteutettiin 0.20.0:ssa. Osion 5 ideat seuraavaan versioon kirjattiin 2026-12-24.
+- [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin: äänten viilaus, useampi yö ja tallennus sekä anturiviat ja mittausten ristiintarkistus. Osion 4 kymmenen ideaa toteutettiin 0.20.0:ssa ja osion 5 kaikki ideat seka IV-koneen sähköviat 0.21.0:ssa (2026-12-24).
 - [Anturiviat](muistiot/anturiviat.md) – kehityssuunta 3: anturiviat ja mittausten ristiintarkistus (vaiheet 1 ja 2 toteutettu versioissa 0.12.0 ja 0.13.0).
-- [Useampi yö ja tallennus](muistiot/useampi-yo.md) – tallennus ja lataus (0.16.0), usean yön kampanja (0.17.0) ja neljäs yö (0.20.0) toteutettu; öiden 2–4 uudet viat.
+- [Useampi yö ja tallennus](muistiot/useampi-yo.md) – tallennus ja lataus (0.16.0), usean yön kampanja (0.17.0), neljäs yö (0.20.0) ja viides yö seka tallennus v3 (0.21.0) toteutettu; öiden 2–5 uudet viat.
 - [AI-agentin pelitestaus](muistiot/ai-testaus.md) – ohjeet ja työkalut agentille pelin itsenäiseen testaamiseen (skriptattu pelisilmukka, tilaloki ja kuvat).
 
 ## Päätökset
@@ -356,6 +356,21 @@ vahvistusta:
   (HUOLTO.SAV, HUOLTO1.SAV, HUOLTO2.SAV), varmuuskopio (*.BAK) ja
   tuki vanhalle v1-tallennukselle. Yö 4: tehtäväpaikka 7,
   vikatyypit 14–20. Ks. README.TXT ja VERSIOHISTORIA.TXT.
+- Osion 5 ideat, viides yö ja IV-koneen sähköviat (0.21.0, toteutettu
+  2026-12-24, käyttäjä hyväksyi kaikki ja pyysi myös IV-koneen
+  sähkövikoja): viides yö (7 tehtävää, vikatyypit 21–27, yhteensä 32
+  tehtävää), IV-koneen palanut sulake ja hajonnut kontaktori,
+  lämmitysverkon sihti, IV:n anturin letku irti, asunnon vesivuoto ja
+  pääventtiili, asukkaan oma patteriventtiili, naapurin ilmoitus ja
+  soitto takaisin. Ilmoitusaikojen siemenpohjainen vaihtelu (siemen
+  tallentuu; siemen 0 = vanhat ajat), vakavien vikojen seuraukset
+  (lisälasku 60–200 € budjetista, pelkkä kirjaus ei riitä), sää
+  (-5 -> -18 C), tallennuspaikan tiedot, tilastoruutu ja historia
+  (HUOLTO-STATS 2, 20 kampanjaa), harjoittelutila (aloitusyö 1–5, ei
+  tilastoihin), sijaintivihje, äänenvoimakkuus (hiljainen/normaali/
+  kova), taustaäänet (IV-hurina, tuuli), uudet asukassävyt ASUKAS ITSE
+  ja NAAPURI. Tallennus HUOLTO-SAVE 3 (lukee v1/v2/v3). Öiden 1–3
+  sisältö, 6 tehtävää/yö ja aiemmat säännöt säilyvät ennallaan.
 
 ## Avoin idea: työkaverit
 
@@ -378,24 +393,18 @@ Paine- ja paluuvesianturin viat sekä johdotus- ja monimutkaisemmat
 viat ovat vielä ideoita. Paineanturivialle ei ole toistaiseksi hyvää
 asukasilmoitusta.
 
-Tallennus ja lataus (0.16.0), usean yön kampanja (0.17.0) sekä
-kaikki kymmenen kehitysideaa ja neljäs yö (0.20.0) on toteutettu.
-Käyttäjä valitsi 2026-12-24 kaikki muistion
-[Jatkokehitys](muistiot/jatkokehitys.md) osion 4 ideat, ja ne
-toteutettiin versiona 0.20.0 (ks. README.TXT ja
-VERSIOHISTORIA.TXT). Seuraavan version ideat (mm. tehtävien
-ilmoitusajat vaihteleviksi, vakavien vikojen seuraukset, uudet itse
-korjattavat viat, sää, pienet parannukset sekä äänet ja asukkaat) on
-koottu saman muistion osioon 5. Käyttäjä ei ole vielä valinnut,
-mitä seuraavaksi toteutetaan.
-
-Ilmoitusaikojen vaihtelu (avoin kysymys, käyttäjän idea 2026-12-24):
-nyt ilmoitukset tulevat kiinteisiin aikoihin ja kaikki ennen
-puoltayötä. Jos ajat muutetaan vaihteleviksi, se voidaan tehdä
-siemenpohjaisella deterministisellä generaattorilla (siemen
-tallennetaan peliin) tai valmiilla aikataulupohjilla. Siemenpohjainen
-tapa muuttaisi päätöstä "peli ei käytä satunnaislukuja". Asia odottaa
-käyttäjän päätöstä.
+Tallennus ja lataus (0.16.0), usean yön kampanja (0.17.0), osion 4
+ideat ja neljäs yö (0.20.0) sekä osion 5 ideat, viides yö ja IV-koneen
+sähköviat (0.21.0) on toteutettu. Käyttäjä hyväksyi 2026-12-24 kaikki
+muistion [Jatkokehitys](muistiot/jatkokehitys.md) osion 5 ideat ja
+pyysi lisäksi IV-koneen sähkövikoja (palanut sulake, hajonnut
+kontaktori); ne toteutettiin versiona 0.21.0 (ks. README.TXT ja
+VERSIOHISTORIA.TXT). Ilmoitusaikojen vaihtelu toteutettiin
+siemenpohjaisella deterministisellä generaattorilla: siemen
+tallennetaan peliin (SEED), skriptitilassa siemen on kiinteä 4242 ja
+siemen 0 säilyttää vanhat kiinteät ajat. Vioilla ja mittauksilla ei
+yhä ole satunnaislukuja. Seuraava kehitys odottaa käyttäjän
+palautetta ja valintoja.
 
 Agentin oma pelitestausmenetelmä on käytössä:
 `HUOLTO.EXE play <skripti>`, CHECK- ja DUMP-komennot sekä SMOKE.TXT
@@ -417,8 +426,8 @@ Pelisuunnittelu:
   seuraaviin öihin?
 - Miten puutteellinen kirjaus näkyy pelissä konkreettisesti?
   (0.8.0: puutteellinen kirjaus nostaa ammattilaisen hintaa 50 €.)
-- Useat yöt: neljä yötä samassa talossa (0.20.0, päätetty
-  2026-12-24).
+- Useat yöt: viisi yötä samassa talossa (0.21.0, päätetty
+  2026-12-24; 0.20.0:ssa neljä yötä).
 - Vaikeustasot: rauhallinen, tavallinen ja kiireinen (0.20.0,
   päätetty 2026-12-24). Peli ei käytä satunnaislukuja.
 - Yövuoron tulos siirtyy seuraavaan yöhön: budjetin säästö ja
@@ -734,4 +743,16 @@ sovelluksen sulkemista ja uudelleenkäynnistystä ei voi testata
   `TEST extra=1 tools=1 diff=1 worse=1 save2=1 stats=1`), SHOTS OK
   (68 kuvaa), SMOKE.TXT 16/16 PASS ja LOAD.TXT 8/8 PASS
   (`RESULT OK`). Ääniä ei kuunneltu eikä vapaata pelaamista
+  testattu; käyttäjä voi kokeilla niitä pelaamalla.
+- 2026-12-24: Käyttäjä hyväksyi kaikki osion 5 ideat ja pyysi lisäksi
+  IV-koneen sähkövikoja (palanut sulake, hajonnut kontaktori). Versio
+  0.21.0 toteutettu: viides yö (vikatyypit 21–27, 32 tehtävää),
+  ilmoitusaikojen siemenpohjainen vaihtelu, vakavien vikojen
+  seuraukset (lisälasku 60–200 €), sää (-5 -> -18 C), tallennus
+  HUOLTO-SAVE 3 (lukee v1/v2/v3), tallennuspaikan tiedot,
+  tilastoruutu ja historia (HUOLTO-STATS 2), harjoittelutila,
+  sijaintivihje, äänenvoimakkuus, taustaäänet ja uudet asukassävyt.
+  Testattu DOSBox-Stagingissa: Open Watcom -käännös ilman
+  varoituksia, TEST OK, SHOTS OK (81 kuvaa), SMOKE.TXT 22/22 ja
+  LOAD.TXT 10/10 PASS (`RESULT OK`). Ääniä ja vapaata pelaamista ei
   testattu; käyttäjä voi kokeilla niitä pelaamalla.
