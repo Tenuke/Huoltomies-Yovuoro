@@ -8,13 +8,17 @@ paine, yö 6 ja karttanäkymä (P). Aiemmat versiot: 0.21.0 (osion 5
 ideat, yö 5 ja IV-koneen sähköviat), 0.20.0 (osion 4 kymmenen ideaa
 ja yö 4), 0.17.0 (usean yön kampanja, 3 yötä, U1–U8, skriptattu
 pelitestaus), 0.16.0 (tallennus ja lataus), 0.15.0 (koko talo). HUOM:
-`cloud_git push` työkalun push vei commitin suoraan päähaaraan main
-(aiemmin main oli 2bf5e60), jolloin GitHub merkitsi PR #7:n
-automaattisesti yhdistetyksi ja sulki sen. PR #7 otsikko ja kuvaus
-jäivät 0.20.0:aan, eikä niitä voitu päivittää eikä PR:ää pitää
-auki tässä ympäristössä (ei GitHub-tunnuksia eikä työkalua toiseen
-haaraan puskaamiseen). Älä yritä palauttaa mainia force pushilla
-ilman käyttäjän varmistusta. Lue ensin AGENTS.md ja PROJEKTI.md.
+päähaara main on nyt commitissa d7a0d8b (0.22.0). `cloud_git push`
+vei 0.22.0:n commitit suoraan päähaaraan main (ac53331..d7a0d8b,
+kiinni 2026-12-24), joten 0.22.0:sta ei tehty omaa PR:ää eikä
+omaa haaraa pushattu erikseen. Sama työkalu vei 0.21.0:n aiemmin
+suoraan mainiin (sitä ennen main oli 2bf5e60), jolloin GitHub
+merkitsi PR #7:n automaattisesti yhdistetyksi ja sulki sen. PR #7
+otsikko ja kuvaus jäivät 0.20.0:aan, eikä niitä voitu päivittää
+eikä PR:ää pitää auki tässä ympäristössä (ei GitHub-tunnuksia eikä
+työkalua toiseen haaraan puskaamiseen). Älä yritä palauttaa mainia
+force pushilla ilman käyttäjän varmistusta. Lue ensin AGENTS.md ja
+PROJEKTI.md.
 
 ## Tilanne nyt
 
@@ -250,7 +254,9 @@ ilman käyttäjän varmistusta. Lue ensin AGENTS.md ja PROJEKTI.md.
   paineanturi piilottaa matalan paineen), karttanäkymä (P),
   harjoittelutila (aloitusyö 1–6) ja tallennuksen lataus vanhasta
   v3-tallennuksesta.
-- PR #7 (https://github.com/Tenuke/Huoltomies-Yovuoro/pull/7) on
+- Päähaara main on commitissa d7a0d8b (0.22.0), ja myös 0.22.0:n
+  push meni suoraan mainiin cloud_git push -työkalulla. PR #7
+  (https://github.com/Tenuke/Huoltomies-Yovuoro/pull/7) on
   suljettu/merkitty yhdistetyksi 0.21.0:n main-pushin yhteydessä,
   vaikka käyttäjä ei ollut vielä vahvistanut yhdistämistä. Kerro
   tämä rehellisesti seuraavalle käyttäjälle. Jos käyttäjä haluaa
