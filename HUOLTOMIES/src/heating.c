@@ -40,6 +40,8 @@ static int motor_tripped;         /* motor protection relay tripped */
 static int strainer_clogged;      /* clogged heating network strainer */
 static int apt_valve_closed;      /* resident valve closed, apartment 1-12 or 0 */
 static int apartment_leak;        /* water leak in apartment 4 */
+static int apt_radiator_air;      /* air lock in a radiator, apartment 1-12 or 0 */
+static int dhw_pump_stopped;      /* domestic hot water circulation pump stopped */
 
 /* Sensor layer: values the automation reads and shows.
    Kept separate so sensor faults can be added later. */
@@ -319,6 +321,8 @@ void heating_init(void)
     strainer_clogged = 0;
     apt_valve_closed = 0;
     apartment_leak = 0;
+    apt_radiator_air = 0;
+    dhw_pump_stopped = 0;
 
     pump_noise = 0;
     supply_temp = 42;
@@ -478,12 +482,73 @@ int heating_apt_valve_closed(void)
 }
 
 /* The radiator in an apartment follows the network temperature unless
-   the resident's own valve is closed. */
+   the resident's own valve is closed. A radiator with an air lock is
+   cold on top and only half warm on the surface. */
 int heating_apartment_radiator_temp(int apt)
 {
+    int mean;
+
     if (apt_valve_closed != 0 && apt_valve_closed == apt)
         return ROOM_TEMP;
-    return heating_network_radiator_temp();
+    mean = heating_network_radiator_temp();
+    if (apt_radiator_air != 0 && apt_radiator_air == apt)
+        return ROOM_TEMP + (mean - ROOM_TEMP) / 2;
+    return mean;
+}
+
+int heating_apt_radiator_air(void)
+{
+    return apt_radiator_air;
+}
+
+void heating_set_apt_radiator_air(int apt)
+{
+    if (apt < 0 || apt > 12)
+        apt = 0;
+    apt_radiator_air = apt;
+    heating_update();
+}
+
+int heating_bleed_radiator(int apt)
+{
+    if (apt_radiator_air == 0 || apt_radiator_air != apt)
+        return 0;
+    apt_radiator_air = 0;
+    heating_update();
+    return 1;
+}
+
+int heating_dhw_pump_stopped(void)
+{
+    return dhw_pump_stopped;
+}
+
+void heating_set_dhw_pump_stopped(int on)
+{
+    dhw_pump_stopped = on ? 1 : 0;
+    heating_update();
+}
+
+int heating_restart_dhw_pump(void)
+{
+    if (!dhw_pump_stopped)
+        return 0;
+    dhw_pump_stopped = 0;
+    heating_update();
+    return 1;
+}
+
+int heating_has_alarm(void)
+{
+    if (pump_stopped || pump_noise_fault || pressure_fault || valve_stuck ||
+        supply_sensor_mode != 0 || return_sensor_mode != 0 ||
+        outdoor_sensor_mode != 0 || dhw_sensor_mode != 0 ||
+        pressure_sensor_mode != 0 || flow_switch_fault ||
+        supply_wire_fault || radiator_leak || motor_tripped ||
+        strainer_clogged || apt_valve_closed != 0 || apartment_leak ||
+        apt_radiator_air != 0 || dhw_pump_stopped)
+        return 1;
+    return 0;
 }
 
 int heating_apartment_leak(void)
@@ -801,6 +866,8 @@ void heating_get_state(HeatingState *state)
     state->strainer_clogged = strainer_clogged;
     state->apt_valve_closed = apt_valve_closed;
     state->apartment_leak = apartment_leak;
+    state->apt_radiator_air = apt_radiator_air;
+    state->dhw_pump_stopped = dhw_pump_stopped;
 }
 
 int heating_set_state(const HeatingState *state)
@@ -823,7 +890,9 @@ int heating_set_state(const HeatingState *state)
         state->motor_tripped < 0 || state->motor_tripped > 1 ||
         state->strainer_clogged < 0 || state->strainer_clogged > 1 ||
         state->apt_valve_closed < 0 || state->apt_valve_closed > 12 ||
-        state->apartment_leak < 0 || state->apartment_leak > 1)
+        state->apartment_leak < 0 || state->apartment_leak > 1 ||
+        state->apt_radiator_air < 0 || state->apt_radiator_air > 12 ||
+        state->dhw_pump_stopped < 0 || state->dhw_pump_stopped > 1)
         return 0;
     pump_stopped = state->pump_stopped;
     pump_noise_fault = state->pump_noise_fault;
@@ -842,6 +911,8 @@ int heating_set_state(const HeatingState *state)
     strainer_clogged = state->strainer_clogged;
     apt_valve_closed = state->apt_valve_closed;
     apartment_leak = state->apartment_leak;
+    apt_radiator_air = state->apt_radiator_air;
+    dhw_pump_stopped = state->dhw_pump_stopped;
     heating_update();
     return 1;
 }

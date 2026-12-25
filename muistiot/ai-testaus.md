@@ -259,3 +259,13 @@ Aiemmat tulokset: 0.21.0:ssa TEST OK, SHOTS OK (81 kuvaa), SMOKE
   projektin tiedostoissa.
 - Jatkossa skriptiin voi lisätä komentoja (esim. hiiren liike,
   valikon valinta suoraan, usean tehtävän automaattinen hoito).
+
+- 2026-12-24: Versio 0.23.0: SMOKE.TXT paivitetty Esc-valikon
+  seitsemalle riville (PAIVAKIRJA valilla 2) ja paivakirjan
+  kuvakaappaukseen S5D.RAW; ajo kestaa dummy-ohjaimella noin 3-4
+  min (timeout >= 270 s). Uusi testirivi TEST v23=1 (src/test23.c)
+  kattaa yo 7:n, tyokaverin, haasteet, palautteen, paivakirjan,
+  tallennuksen v6 ja tilastot v3. HUOLTO.EXE shots tuottaa yha
+  87 kuvaa (SHOT1-SHOT87); uudet 0.23.0:n nakymat tarkistettiin
+  testilla ja skriptikuvilla S5D (paivakirja) ja S5 (Esc-valikko).
+  Ajo: TEST OK, SHOTS OK, SMOKE 25/25 ja LOAD 11/11 RESULT OK.

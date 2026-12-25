@@ -1272,3 +1272,15 @@ Tila: toteutettu 2026-12-23 (versio 0.14.0).
   SHOTS OK (87 kuvaa, uudet SHOT82–SHOT87), SMOKE.TXT 25/25 ja
   LOAD.TXT 11/11 PASS (`RESULT OK`). Kuvat SHOT82–SHOT87 ja
   skriptikuva S2B tarkistettiin.
+
+- 2026-12-24: Versio 0.23.0 toteutettu: uusi testimoduuli
+  src/test23.c (testirivi TEST v23=1; main.c:n testiapufunktioiden
+  puskurit siirretty kekomuistiin, jotta 16-bittisen DOS-buildin
+  data-alue riittaa) ja linkkausasetus -k4096 (4 kB pino).
+  Lammitykseen patterin ilmalukko ja kayttovesikieron pumppu,
+  taloon kolme uutta kohdetta (WORLD_OBJECT_COUNT 27), save v6,
+  stats v3, tyokaveri, paivystyshaasteet, aamun palaute,
+  paivakirja ja visuaaliset vihjeet. Testattu DOSBox-Stagingilla:
+  Open Watcom -kaannos ilman varoituksia (20 moduulia), TEST OK,
+  SHOTS OK (87 kuvaa), SMOKE.TXT 25/25 ja LOAD.TXT 11/11 PASS
+  (RESULT OK).

@@ -1,7 +1,7 @@
 #ifndef WORLD_H
 #define WORLD_H
 
-#define WORLD_OBJECT_COUNT 24
+#define WORLD_OBJECT_COUNT 27
 #define WORLD_MAX_ITEMS    8
 
 /* Special tools bought from the maintenance budget at the tool cart. */
@@ -56,13 +56,23 @@ const char *world_measure_object(int index);
    state). Returns "" without the thermometer or the thermal camera. */
 const char *world_measure_pipes(void);
 
+/* Building fixtures that can fail (0.23.0): the stairwell lamp of
+   stairwell B and the apartment fuse panel in the electrical room.
+   Both are simple self-fix jobs (spare part 12 EUR for the lamp). */
+int world_stair_lamp_burnt(void);
+void world_set_stair_lamp_burnt(int on);
+int world_apt_fuse_blown(void);
+void world_set_apt_fuse_blown(int on);
+
 /* Per-night world state used by saving and loading (0.16.0, tools
-   0.20.0). */
+   0.20.0, fixtures 0.23.0). */
 typedef struct {
     int cart_used;
     int has_thermometer;
     int has_camera;
     int has_multimeter;
+    int stair_lamp_burnt;
+    int apt_fuse_blown;
 } WorldState;
 
 void world_get_state(WorldState *state);

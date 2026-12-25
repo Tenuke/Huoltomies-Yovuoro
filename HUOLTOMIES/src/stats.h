@@ -1,18 +1,25 @@
 #ifndef STATS_H
 #define STATS_H
 
-/* Campaign statistics (0.20.0, history and stats screen 0.21.0). A
-   small text file (HUOLTO.REC) keeps the number of completed
-   campaigns, the best result, the lowest cost and the latest
-   campaigns. The game does not use random numbers for fault
-   behaviour, so the numbers are comparable between campaigns. */
+/* Campaign statistics (0.20.0, history and stats screen 0.21.0,
+   difficulty/date/nights/challenge 0.23.0). A small text file
+   (HUOLTO.REC) keeps the number of completed campaigns, the best
+   result, the lowest cost and the latest campaigns. The game does not
+   use random numbers for fault behaviour, so the numbers are
+   comparable between campaigns. Format HUOLTO-STATS 3; versions 1 and
+   2 are still read. */
 
 #define STATS_HISTORY 20
+#define STATS_TEXT_MAX 16
 
 typedef struct {
     int handled;       /* handled tasks in the campaign */
     int best_night;    /* most handled tasks in one night */
     long spent;        /* campaign cost in EUR */
+    int difficulty;    /* 0..2, or -1 for an old entry without it */
+    int nights;        /* nights played, 0 = unknown (old entry) */
+    char date[11];     /* YYYY-MM-DD, or "" */
+    char challenge[STATS_TEXT_MAX]; /* challenge code, or "" */
 } StatsEntry;
 
 typedef struct {
@@ -33,8 +40,18 @@ void stats_set_file(const char *name);
 int stats_load(Stats *out);
 
 /* Add one finished campaign to the statistics file. Creates the file
-   if needed. A failed write leaves the old file untouched. */
-void stats_record(int handled, int best_night, long spent);
+   if needed. A failed write leaves the old file untouched.
+   challenge is a short code ("KOYHA_YO", "PUHDAS_POYTA",
+   "KOKO_KAMPANJA") or "" for a normal campaign. */
+void stats_record(int handled, int best_night, long spent, int difficulty,
+                  int nights, const char *challenge);
+
+/* Date written into new entries. "" uses the DOS clock; tests set a
+   fixed date ("2026-12-24"). */
+void stats_set_date(const char *date);
+
+/* Display name of a challenge code, or "" for a normal campaign. */
+const char *stats_challenge_label(const char *code);
 
 /* Full statistics screen (start menu TILASTOT). */
 void stats_view_draw(void);

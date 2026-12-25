@@ -16,6 +16,81 @@ Versionumero on muotoa X.Y.Z.
 Ennen versiota 1.0.0 peli on kehitysvaiheessa. Jokaisesta versiosta
 kirjataan paivamaara, muutokset ja miten se testattiin.
 
+0.23.0 - 2026-12-24
+-------------------
+
+Seitsemas yo, tyokaveri apuun, paivystyshaasteet, aamun palaute,
+paivakirja ja elavammat visuaaliset vihjeet.
+
+- heating.c/heating.h: patterin ilmalukko (apt_radiator_air 0-12,
+  heating_apt_radiator_air/set, heating_bleed_radiator; patterin
+  lampotila ROOM_TEMP + (verkon lampotila - ROOM_TEMP) / 2) ja
+  kayttovesikieron pumppu (dhw_pump_stopped,
+  heating_dhw_pump_stopped/set, heating_restart_dhw_pump) seka
+  heating_has_alarm (automaation paneelin halytysvalo). HeatingState
+  19 kenttaa.
+- world.c/world.h: uudet kohteet OBJ_DHW_PUMP (KAYTTOVESIKIERON
+  PUMPPU, ROOM_HEAT 16,2), OBJ_LAMP (PORRASHUONEEN VALAISIN,
+  ROOM_STAIR_B1 16,1) ja OBJ_APT_FUSE (ASUNTOJEN SULAKEKESKUS,
+  ROOM_ELECTRIC 12,2); WORLD_OBJECT_COUNT 27. Toiminnot: ilmaaminen
+  4 min, lampun vaihto 5 min ja 12 EUR budjetista (shift_spend_fee),
+  pumpun kaynnistys 5 min, sulakkeen palautus 5 min. world_reset
+  nollaa myos porrasvalon ja sulakkeen; WorldState 6 kenttaa.
+- shift.c/shift.h: vikatyypit 31-35 (31 ilmalukko asunto 3, LVI
+  110 EUR/45 min; 32 palanut porrasvalo, SAHKOMIES 90 EUR/30 min;
+  33 kayttovesikieron pumppu seisoo, LVI 110 EUR/45 min; 34 asunnon
+  9 sulake, SAHKOMIES 120 EUR/45 min; 35 kellarivaloilmoitus, saevy
+  PUHELIAS, SAHKOMIES 90 EUR/30 min, kirjaus sulkee), yo 7:n
+  mallipohja 31 32 33 34 35 0 23, SHIFT_NIGHTS 7, SHIFT_DEF_COUNT 36
+  ja SHIFT_CAMPAIGN_TASKS 46.
+- Tyokaveri: SHIFT_COL_FEE 90 EUR, SHIFT_COL_ARRIVE 50 min, tyoaika
+  5 min (sihti ja IV:n letku 10 min), raja rauhallisella 2 ja
+  tavallisella/kiireisella 1. Soittolista: 0, 10, 18, 19, 21,
+  23-27, 31-35. Funktiot shift_colleague_limit/used/eligible/can/
+  deny_text/do/state/price/finish_minute/finish_text,
+  shift_pending_col_event ja shift_ack_col_event.
+- Paivystyshaasteet: SHIFT_CH_POOR (KOYHA YO, yo 4, 400 EUR, 6/7),
+  SHIFT_CH_CLEAN (PUHDAS POYTA, yo 5, 0 lisalaskua) ja SHIFT_CH_FULL
+  (KOKO KAMPANJA, 7 yota, 43/46, enintaan 3500 EUR). Funktiot
+  shift_set_challenge, shift_challenge, shift_challenge_name/code/
+  line/goal_text/end_night/passed ja shift_counts_in_stats.
+- Aamun palaute ja yoraportit: NightReport (night, handled, tasks,
+  spent, consequence_count, consequence_fee), shift_night_report,
+  shift_report_grade_text ja shift_report_note_text; palaute
+  (2-4 kommenttia: lisalaskut ensin, sitten avoimet valitukset,
+  sitten kiitokset) ja sanalliset arviot (satisfaction, condition,
+  campaign_satisfaction ja campaign_condition).
+- shift_view.c: huoltokirjan tyokaveririvit ja A = TYOKAVERI -vihje,
+  tyokaverin valmistumisilmoitus, paivakirja (PAIVAKIRJA, J ja
+  Esc-valikko), uusi yhteenveto (tehtavat, aamun kuulumiset,
+  huomiot, arviot ja arvosana) ja loppuyhteenveto (paivakirja,
+  asukkaat, talon kunto ja haasteen tulos).
+- main.c: GAME_VERSION 0.23.0; HUD J = PAIVAKIRJA; visuaaliset
+  vihjeet (pimea lamppu, huurtuva patteri, seisova pumppu, palanut
+  sulake ja automaation paneelin halytysvalo); Esc-valikko 7 rivina
+  (PAIVAKIRJA); aloitusvalikon HAASTEET ja haastavalikko; tallennus
+  v6; tilastot v3; J- ja A-nappaimet; testit.
+- save.c/save.h: HUOLTO-SAVE 6 (CHALLENGE, NREPORTS/NREPORT,
+  COLLEAGUE ja 7 COL-rivia, HEAT 19 kenttaa ja WORLD 6 kenttaa);
+  lukee v1-v6. SaveSlotInfo.challenge.
+- stats.c/stats.h: HUOLTO-STATS 3 (vaikeustaso, yojen maara,
+  paivamaara ja haastekoodi CAMPAIGN-rivilla), lukee v1-v3;
+  stats_record uusilla parametreilla, stats_set_date ja
+  stats_challenge_label; tilastoruutu nayttaa 8 viimeista kahdella
+  rivilla.
+- script.c: CHECK-kentat APT_AIR, DHW_PUMP_STOPPED, STAIR_LAMP,
+  APT_FUSE, CHALLENGE, CH_PASSED, REPORTS, COLLEAGUE ja COL0-COL6;
+  DUMPiin rivit SMALL FAULTS ja GAME.
+- Testit: 0 varoitusta, TEST OK (rivit TEST save=1, TEST nights=1,
+  TEST extra=1 tools=1 diff=1 worse=1 save2=1 stats=1 ja
+  TEST v23=1), uusi testimoduuli test23.c; SHOTS OK (87 kuvaa),
+  SMOKE.TXT 25/25 ja LOAD.TXT 11/11 PASS (PLAY.LOG: RESULT OK).
+  Uusi KAYTTOEHDOT.TXT, paivitetty README ja DOSBox-X-ohjeet, paketti
+  HUOLTOMIES-V0.23.0.ZIP ja tagi v0.23.0. Aania ja vapaata
+  pelaamista ei testattu; kayttaja voi kokeilla niita pelaamalla.
+  Toista taloa, verkon paineen itse nostamista eika aanien viilausta
+  toteutettu.
+
 0.22.0 - 2026-12-24
 -------------------
 

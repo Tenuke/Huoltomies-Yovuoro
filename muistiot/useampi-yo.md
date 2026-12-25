@@ -1048,3 +1048,15 @@ testata pelaamalla ja antaa palautetta.
   ja kuvat. Testattu: 19 moduulia, 0 varoitusta, TEST OK, SHOTS OK
   (87 kuvaa), SMOKE.TXT 25/25 ja LOAD.TXT 11/11 RESULT OK.
   Ks. README.TXT ja VERSIOHISTORIA.TXT.
+
+- 2026-12-24: Versio 0.23.0 toteutettu: seitsemas yo (mallipohja
+  31 32 33 34 35 0 23, vikatyypit 31-35, kampanja 46 tehtavaa),
+  tyokaveri apuun (A, 90 EUR, saapuu 50 min, raja 2/1/1),
+  paivystyshaasteet (KOYHA YO, PUHDAS POYTA, KOKO KAMPANJA),
+  aamun palaute, yoraportit ja paivakirja (J), tallennus
+  HUOLTO-SAVE 6 (CHALLENGE, NREPORTS/NREPORT, COLLEAGUE/COL,
+  HEAT 19 ja WORLD 6 kenttaa; lukee v1-v6) ja tilastot
+  HUOLTO-STATS 3 (vaikeustaso, yot, paivamaara ja haaste).
+  Testattu: 0 varoitusta, TEST OK (TEST v23=1), SHOTS OK (87
+  kuvaa), SMOKE 25/25 ja LOAD 11/11 RESULT OK. Ks. README.TXT ja
+  VERSIOHISTORIA.TXT.

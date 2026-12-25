@@ -12,7 +12,7 @@ OBJS = build/main.obj build/video.obj build/input.obj \
        build/ui.obj build/world.obj build/heating.obj build/iv.obj \
        build/meter_view.obj build/shift.obj build/shift_view.obj \
        build/audio.obj build/save.obj build/help.obj build/stats.obj \
-       build/script.obj build/floormap.obj
+       build/script.obj build/floormap.obj build/test23.obj
 
 all: $(OUT)
 
@@ -24,7 +24,7 @@ build/%.obj: src/%.c | build
 
 $(OUT): $(OBJS)
 	WATCOM=$(WATCOM) INCLUDE=$(WATCOM)/h PATH=$(WATCOM)/binl64:$(WATCOM)/binw:$$PATH \
-		$(LD) -bt=dos -mm -fe=$(OUT) $(OBJS)
+		$(LD) -bt=dos -mm -k4096 -fe=$(OUT) $(OBJS)
 
 clean:
 	rm -f build/*.obj $(OUT) build/OUT.TXT build/TESTIMG.* build/SHOT*.RAW build/SHOT*.PNG

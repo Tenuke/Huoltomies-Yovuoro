@@ -5,9 +5,9 @@
    log and shift summary. Kept separate from graphics. */
 
 #define SHIFT_TASK_COUNT 7    /* task slots; slot 6 is unused on nights 1-3 */
-#define SHIFT_DEF_COUNT  31   /* fault types 0-30 */
-#define SHIFT_NIGHTS     6    /* campaign length (night 6 added 0.22.0) */
-#define SHIFT_CAMPAIGN_TASKS 39 /* 6 + 6 + 6 + 7 + 7 + 7 tasks in the campaign */
+#define SHIFT_DEF_COUNT  36   /* fault types 0-35 */
+#define SHIFT_NIGHTS     7    /* campaign length (night 7 added 0.23.0) */
+#define SHIFT_CAMPAIGN_TASKS 46 /* 6+6+6+7+7+7+7 tasks in the campaign */
 #define SHIFT_ELAPSED_MAX 479 /* last minute of the shift, 22:00 -> 06:00 */
 
 /* Weather change during the night (0.21.0): the frost deepens after
@@ -71,6 +71,32 @@
 #define SHIFT_ORDER_ACTIVE 1   /* ordered, on the way or working */
 #define SHIFT_ORDER_DONE   2   /* work finished, fault repaired */
 
+/* Colleague (tyokaveri) on call (0.23.0): a cheaper helper for simple
+   self-fixable tasks only. A call costs SHIFT_COL_FEE from the
+   maintenance budget, the colleague arrives after SHIFT_COL_ARRIVE
+   minutes and handles at most a few tasks per night (calm 2, normal 1,
+   busy 1). */
+#define SHIFT_COL_FEE        90
+#define SHIFT_COL_ARRIVE     50
+#define SHIFT_COL_LIMIT_CALM 2
+#define SHIFT_COL_NONE   0
+#define SHIFT_COL_ACTIVE 1
+#define SHIFT_COL_DONE   2
+
+/* Duty challenges (paivystyshaasteet, 0.23.0). Each challenge is a
+   fixed setup with fixed report times (seed 0) and a clear goal. */
+#define SHIFT_CH_NONE   0
+#define SHIFT_CH_POOR   1   /* KOYHA YO: night 4, 400 EUR, 6/7 tasks */
+#define SHIFT_CH_CLEAN  2   /* PUHDAS POYTA: night 5, no extra bills */
+#define SHIFT_CH_FULL   3   /* KOKO KAMPANJA: 43/46 tasks, max 3500 EUR */
+#define SHIFT_CH_COUNT  3
+#define SHIFT_POOR_NIGHT  4
+#define SHIFT_POOR_BUDGET 400
+#define SHIFT_POOR_GOAL   6
+#define SHIFT_CLEAN_NIGHT 5
+#define SHIFT_FULL_GOAL   43
+#define SHIFT_FULL_SPENT  3500
+
 void shift_init(void);
 
 /* Seed for varied report times (0.21.0). Set before shift_init() when
@@ -103,9 +129,10 @@ void shift_set_difficulty(int difficulty);
 const char *shift_difficulty_text(int difficulty);
 const char *shift_difficulty_line(int difficulty);
 
-/* Night campaign (0.17.0, four nights 0.20.0, five nights 0.21.0). */
+/* Night campaign (0.17.0, four nights 0.20.0, five nights 0.21.0,
+   six nights 0.22.0, seven nights 0.23.0). */
 int shift_night(void);
-void shift_night_text(char *buf);   /* "YO 1/5", buf at least 8 bytes */
+void shift_night_text(char *buf);   /* "YO 1/7", buf at least 8 bytes */
 int shift_is_last_night(void);
 /* End the current night: finish active orders and collect the totals.
    Idempotent. Does not change the budget or the clock. */
@@ -200,9 +227,11 @@ int shift_pending_pro_event(void);       /* task done, popup not seen */
 void shift_ack_pro_event(int task);
 const char *shift_pro_event_line(int task, int line); /* 0, 1 or "" */
 
-/* Tool purchases from the maintenance budget (0.20.0). Returns 1 and
-   charges the budget when there is enough money left. */
+/* Spend from the maintenance budget (0.20.0 tools, 0.23.0 general
+   fee such as the spare bulb). Returns 1 and charges the budget when
+   there is enough money left. */
 int shift_spend_tools(int cost);
+int shift_spend_fee(int cost);
 
 /* Called when the player restarts the pump from its panel. */
 void shift_notify_pump_restarted(void);
@@ -212,9 +241,66 @@ int shift_note_count(void);
 const char *shift_note_text(int index);
 const char *shift_grade_text(void);
 
+/* Duty challenges (0.23.0). Set before shift_init(). A challenge
+   fixes the starting night, difficulty, budget and report times
+   (seed 0). shift_challenge_passed() tells the result after the last
+   night: 1 = passed, 0 = failed, -1 = not a challenge. */
+void shift_set_challenge(int id);
+int shift_challenge(void);
+const char *shift_challenge_name(int id);
+const char *shift_challenge_code(int id);
+const char *shift_challenge_line(int id);
+const char *shift_challenge_goal_text(void);
+int shift_challenge_end_night(void);
+int shift_challenge_passed(void);
+int shift_counts_in_stats(void);   /* 1 if the game is recorded in HUOLTO.REC */
+
+/* Night reports (0.23.0): one short record of every finished night
+   for the campaign diary. */
+typedef struct {
+    int night;              /* night number 1..SHIFT_NIGHTS */
+    int handled;            /* tasks handled that night */
+    int tasks;              /* tasks that night */
+    long spent;             /* money spent that night, EUR */
+    int consequence_count;  /* untreated severe faults that caused a bill */
+    int consequence_fee;    /* extra bills of that night, EUR */
+} NightReport;
+int shift_report_count(void);
+const NightReport *shift_night_report(int index);
+const char *shift_report_grade_text(const NightReport *report);
+const char *shift_report_note_text(const NightReport *report);
+
+/* Morning feedback (0.23.0): 2-4 resident comments derived from the
+   real events of the night, plus verbal assessments. No new scoring:
+   the comments and assessments come from handled tasks, consequences
+   and open faults. */
+int shift_feedback_count(void);
+const char *shift_feedback_speaker(int index);
+const char *shift_feedback_line(int index, int line);
+const char *shift_satisfaction_text(void);
+const char *shift_condition_text(void);
+const char *shift_campaign_satisfaction_text(void);
+const char *shift_campaign_condition_text(void);
+
+/* Colleague on call (0.23.0): delegation of simple tasks (A in the
+   task list). Returns 1 when the call succeeded and the fee was
+   charged from the maintenance budget. */
+int shift_colleague_limit(void);
+int shift_colleague_used(void);
+int shift_colleague_eligible(int task);
+int shift_colleague_can(int task);
+const char *shift_colleague_deny_text(int task);
+int shift_colleague_do(int task);
+int shift_colleague_state(int task);
+int shift_colleague_price(int task);
+int shift_colleague_finish_minute(int task);
+void shift_colleague_finish_text(int task, char *buf);
+int shift_pending_col_event(void);      /* task done by colleague, popup not seen */
+void shift_ack_col_event(int task);
+
 /* Full shift state for saving and loading (0.16.0, campaign fields
    0.17.0, difficulty/worsened/best night 0.20.0, seed/report times/
-   consequences 0.21.0). */
+   consequences 0.21.0, night reports/challenge/colleague 0.23.0). */
 typedef struct {
     int night;
     int elapsed_min;
@@ -239,6 +325,14 @@ typedef struct {
     int best_night_handled;
     int start_night;
     unsigned long seed;
+    int challenge;
+    int night_report_count;
+    NightReport reports[SHIFT_NIGHTS];
+    int colleague_used;
+    int col_state[SHIFT_TASK_COUNT];
+    int col_finish[SHIFT_TASK_COUNT];
+    int col_fee[SHIFT_TASK_COUNT];
+    int col_event[SHIFT_TASK_COUNT];
 } ShiftState;
 
 void shift_get_state(ShiftState *state);

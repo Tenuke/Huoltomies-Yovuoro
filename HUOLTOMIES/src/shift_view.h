@@ -22,6 +22,14 @@ void order_view_show(int task);
 void pro_event_view_draw(int task);
 void pro_event_view_show(int task);
 
+/* Popup when the colleague on call (0.23.0) has finished the work. */
+void col_event_view_draw(int task);
+void col_event_view_show(int task);
+
+/* Campaign diary (0.23.0): one short report of every finished night. */
+void diary_view_draw(void);
+void diary_view_show(void);
+
 void summary_view_draw(void);
 /* Returns 1 for Enter (next night or final summary), 0 for Esc. */
 int summary_view_show(void);

@@ -7,11 +7,15 @@
    consequences, the volume setting, IV electrical faults, the heating
    strainer, apartment valve/leak fields and up to two report popups.
    Version 4 (0.22.0) adds the faulty IV pressure difference sensor and
-   the visited rooms of the floor map. Version 1 (0.16.0-0.17.0),
-   version 2 (0.20.0) and version 3 (0.21.0) saves are still read. */
+   the visited rooms of the floor map. Version 5 (0.23.0) adds the
+   challenge, the night reports of the campaign diary, the radiator
+   air lock and the domestic hot water pump (HEAT 19 fields) and the
+   stairwell lamp and apartment fuse (WORLD 6 fields). Version 6
+   (0.23.0) adds the colleague on call (COLLEAGUE/COL lines).
+   Versions 1-4 are still read. */
 
 #define SAVE_SLOTS   3
-#define SAVE_VERSION 4
+#define SAVE_VERSION 6
 
 /* Write the current game state to the current save slot. Returns 1 on
    success. On failure the old save file is left untouched and
@@ -47,6 +51,7 @@ typedef struct {
     int difficulty;
     int elapsed_min;
     int start_night;
+    int challenge;
     long budget_left;
 } SaveSlotInfo;
 int save_slot_info(int slot, SaveSlotInfo *info); /* 1 if valid */

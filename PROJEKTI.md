@@ -29,9 +29,9 @@ käyttäjältä ensin varmistus.
 - [Tekniikka](muistiot/tekniikka.md) – kohdealusta, työkalut, ohjaus, rakenne ja suunnitelma: Mode 12h ja mittarinäkymä.
 - [MVP](muistiot/mvp.md) – ensimmäisen pelattavan version tavoitteet.
 - [Ammattilaiset](muistiot/ammattilaiset.md) – ammattilaisten hinnat, kestot ja vianrajaus.
-- [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin: äänten viilaus, useampi yö ja tallennus sekä anturiviat ja mittausten ristiintarkistus. Osion 4 kymmenen ideaa toteutettiin 0.20.0:ssa ja osion 5 kaikki ideat seka IV-koneen sähköviat 0.21.0:ssa (2026-12-24). Osio 6 sisältää uudet kehitysideat 0.22.0:n pohjalta (arvio 2026-12-24).
+- [Jatkokehitys](muistiot/jatkokehitys.md) – ideoita tuleviin versioihin: äänten viilaus, useampi yö ja tallennus sekä anturiviat ja mittausten ristiintarkistus. Osion 4 kymmenen ideaa toteutettiin 0.20.0:ssa ja osion 5 kaikki ideat seka IV-koneen sähköviat 0.21.0:ssa (2026-12-24). Osio 6 sisältää uudet kehitysideat 0.22.0:n pohjalta (arvio 2026-12-24); osion 6 kohdat 1–6 ja 8:n ei-ääniosat toteutettiin 0.23.0:ssa (2026-12-24), toinen talo ja äänten viilaus jäivät myöhemmäksi.
 - [Anturiviat](muistiot/anturiviat.md) – kehityssuunta 3: anturiviat ja mittausten ristiintarkistus (vaiheet 1 ja 2 toteutettu versioissa 0.12.0 ja 0.13.0, vaihe 3 versiossa 0.22.0).
-- [Useampi yö ja tallennus](muistiot/useampi-yo.md) – tallennus ja lataus (0.16.0), usean yön kampanja (0.17.0), neljäs yö (0.20.0), viides yö seka tallennus v3 (0.21.0) ja kuudes yö seka tallennus v4 (0.22.0) toteutettu; öiden 2–6 uudet viat.
+- [Useampi yö ja tallennus](muistiot/useampi-yo.md) – tallennus ja lataus (0.16.0), usean yön kampanja (0.17.0), neljäs yö (0.20.0), viides yö seka tallennus v3 (0.21.0), kuudes yö seka tallennus v4 (0.22.0) ja seitsemäs yö seka tallennus v6 (0.23.0) toteutettu; öiden 2–7 uudet viat.
 - [AI-agentin pelitestaus](muistiot/ai-testaus.md) – ohjeet ja työkalut agentille pelin itsenäiseen testaamiseen (skriptattu pelisilmukka, tilaloki ja kuvat).
 
 ## Päätökset
@@ -388,13 +388,15 @@ vahvistusta:
   Käyttäjän aiemmin sopimat säännöt (yöt 1–3, 6 tehtävää/yö,
   vikojen deterministisyys, hinnat ja budjetti) säilyvät ennallaan.
 
-## Avoin idea: työkaverit
+## Työkaveri apuun (toteutettu 0.23.0:ssa)
 
-Työkavereiden mukaantulo on avoin kysymys. On avoinna, toteutetaanko
-ne ja millä tavalla.
-
-Mahdollinen idea: pelaaja voi delegoida joitakin työtehtäviä
-ratkaistavaksi. Avoinna on, mitä resurssia delegointi kuluttaisi.
+Käyttäjä valitsi 2026-12-24 kaikki osion 6 ideat. Päivystävä
+työkaveri toteutettiin: pelaaja soittaa työkaverille tehtävälistasta
+tai huoltokirjasta (A). Puhelu maksaa 90 € huoltobudjetista,
+työkaveri saapuu 50 min kuluttua ja hoitaa vain yksinkertaisia itse
+korjattavia tehtäviä ja aiheettomia tarkistuksia (ei sähkö- eikä
+automaatiovikoja). Yössä hän ehtii hoitaa rauhallisella 2,
+tavallisella ja kiireisellä 1 tehtävän.
 
 ## Avoimet kysymykset
 
@@ -405,8 +407,13 @@ tallennus sekä anturiviat ja mittausten ristiintarkistus. Uudet ideat
 asukkaiden palaute ja huumori, yöraportit ja tilastot, elävä talo
 (visuaaliset vihjeet), arjen pienet huoltotyöt, työkaveri apuun eli
 delegointi, päivystyshaasteet, toinen talo tai kausi 2 sekä äänet ja
-1.0-valmistelu. Käyttäjä valitsee niistä seuraavat toteutettavat;
-mitään uutta ei ole vielä päätetty.
+1.0-valmistelu. Käyttäjä pyysi 2026-12-24 "Toteuta kaikki": kohdat
+1–6 ja 8:n ei-ääniosat (käyttöehdot, README, ZIP, DOSBox-X-ohjeet,
+tagi ja viimeinen testikierros) toteutettiin versiona 0.23.0.
+Toinen talo (kohta 7) ja äänten viilaus (kohta 8) jäivät odottamaan
+käyttäjän palautetta; verkon paineen itse nosto jätettiin pois,
+koska se muuttaisi aiemmin sovittua 0.6.0:n päätöstä ja vaatisi
+käyttäjän varmistuksen.
 
 Kehityssuunta 3 (anturiviat ja mittausten ristiintarkistus) on
 aloitettu: vaihe 1 toteutettiin versiossa 0.12.0, vaihe 2
@@ -417,8 +424,10 @@ toteutettu; monimutkaisemmat anturiviat ovat yhä ideoita.
 
 Tallennus ja lataus (0.16.0), usean yön kampanja (0.17.0), osion 4
 ideat ja neljäs yö (0.20.0), osion 5 ideat, viides yö ja IV-koneen
-sähköviat (0.21.0) sekä anturivikojen vaihe 3, kuudes yö ja
-karttanäkymä (0.22.0) on toteutettu. Käyttäjä hyväksyi 2026-12-24 kaikki
+sähköviat (0.21.0), anturivikojen vaihe 3, kuudes yö ja
+karttanäkymä (0.22.0) sekä osion 6 ideat, seitsemäs yö, työkaveri,
+päivystyshaasteet, palaute, päiväkirja ja visuaaliset vihjeet
+(0.23.0) on toteutettu. Käyttäjä hyväksyi 2026-12-24 kaikki
 muistion [Jatkokehitys](muistiot/jatkokehitys.md) osion 5 ideat ja
 pyysi lisäksi IV-koneen sähkövikoja (palanut sulake, hajonnut
 kontaktori); ne toteutettiin versiona 0.21.0 (ks. README.TXT ja
@@ -449,16 +458,17 @@ Pelisuunnittelu:
   seuraaviin öihin?
 - Miten puutteellinen kirjaus näkyy pelissä konkreettisesti?
   (0.8.0: puutteellinen kirjaus nostaa ammattilaisen hintaa 50 €.)
-- Useat yöt: kuusi yötä samassa talossa (0.22.0; 0.21.0:ssa viisi
-  yötä, 0.20.0:ssa neljä yötä).
+- Useat yöt: seitsemän yötä samassa talossa (0.23.0; 0.22.0:ssa
+  kuusi, 0.21.0:ssa viisi ja 0.20.0:ssa neljä yötä).
 - Vaikeustasot: rauhallinen, tavallinen ja kiireinen (0.20.0,
   päätetty 2026-12-24). Peli ei käytä satunnaislukuja.
 - Yövuoron tulos siirtyy seuraavaan yöhön: budjetin säästö ja
   hoitamattomat tehtävät jatkuvat; korjatut viat palaavat uusina
   (päätetty 2026-12-23).
-- Toteutetaanko työkaverit ja miten? Delegointi on mahdollinen idea.
-  Avoinna: mitä resurssia delegointi kuluttaisi? Ehdotus on muistion
-  [Jatkokehitys](muistiot/jatkokehitys.md) osiossa 6, kohta 5.
+- Työkaveri apuun: toteutettu 0.23.0:ssa (päivystävä työkaveri,
+  puhelu 90 € budjetista, rajattu tehtävävalikoima ja 1–2 tehtävää
+  yössä; ks. [Jatkokehitys](muistiot/jatkokehitys.md) osio 6,
+  kohta 5).
 - Tarkistetaan pelin termilista, kun peli on valmis. Osa termeistä
   voi olla pelin kontekstissa OK (esim. säätöautomatiikka vai
   rakennusautomaatio). Silloin päätetään mahdollisista muutoksista.
@@ -801,3 +811,20 @@ sovelluksen sulkemista ja uudelleenkäynnistystä ei voi testata
   jatkokehitys.md osioon 6 (8 ideaa, työmääräarviot ja ehdotettu
   järjestys 0.23.0–0.25.0). Käyttäjä pyysi ideoita eikä vielä
   toteutusta; mitään koodia ei muutettu.
+- 2026-12-24: Käyttäjä pyysi "Toteuta kaikki" (muistion jatkokehitys.md
+  osion 6 ideat). Versio 0.23.0 toteutettu: seitsemäs yö (vikatyypit
+  31–35: patterin ilmaaminen, porrashuoneen lamppu, käyttövesikierron
+  pumppu, asunnon 9 sulake ja aiheeton kellarivaloilmoitus; kampanja
+  46 tehtävää), työkaveri apuun (A, 90 €, saapuu 50 min, rajattu
+  tehtävävalikoima), päivystyshaasteet (KOYHA YÖ, PUHDAS PÖYTÄ, KOKO
+  KAMPANJA), aamun palaute, yöraportit ja päiväkirja (J), visuaaliset
+  vihjeet (pimeä lamppu, huurtuva patteri, seisova pumppu, palanut
+  sulake, automaation hälytysvalo), tallennus HUOLTO-SAVE 6 (lukee
+  v1–v6), tilastot HUOLTO-STATS 3, uusi testitiedosto test23.c,
+  käyttöehdot KAYTTOEHDOT.TXT, päivitetty README ja DOSBox-X-ohjeet,
+  ZIP-paketti sekä tagi v0.23.0. Toinen talo (osio 6 kohta 7),
+  verkon paineen itse nosto ja äänten viilaus jätettiin pois
+  käyttäjän varmistusta tai palautetta odottamaan. Testattu:
+  Open Watcom 0 varoitusta, TEST OK (myös TEST v23=1), SHOTS OK
+  (87 kuvaa), SMOKE.TXT 25/25 ja LOAD.TXT 11/11 PASS (RESULT OK).
+  Ks. README.TXT ja VERSIOHISTORIA.TXT.

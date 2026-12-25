@@ -268,7 +268,27 @@ static int state_field(const char *field, int *out)
         *out = heating_apt_valve_closed();
     else if (strcmp(up, "APT_LEAK") == 0)
         *out = heating_apartment_leak();
-    else if (strcmp(up, "CAMERA") == 0)
+    else if (strcmp(up, "APT_AIR") == 0)
+        *out = heating_apt_radiator_air();
+    else if (strcmp(up, "DHW_PUMP_STOPPED") == 0)
+        *out = heating_dhw_pump_stopped();
+    else if (strcmp(up, "STAIR_LAMP") == 0)
+        *out = world_stair_lamp_burnt();
+    else if (strcmp(up, "APT_FUSE") == 0)
+        *out = world_apt_fuse_blown();
+    else if (strcmp(up, "CHALLENGE") == 0)
+        *out = shift_challenge();
+    else if (strcmp(up, "CH_PASSED") == 0)
+        *out = shift_challenge_passed();
+    else if (strcmp(up, "REPORTS") == 0)
+        *out = shift_report_count();
+    else if (strcmp(up, "COLLEAGUE") == 0)
+        *out = shift_colleague_used();
+    else if (strncmp(up, "COL", 3) == 0 && up[3] >= '0' && up[3] <= '6' &&
+             up[4] == 0) {
+        task = up[3] - '0';
+        *out = shift_colleague_state(task);
+    } else if (strcmp(up, "CAMERA") == 0)
         *out = world_has_camera();
     else if (strcmp(up, "MULTIMETER") == 0)
         *out = world_has_multimeter();
@@ -391,6 +411,12 @@ static int write_dump(const char *name)
     fprintf(f, "MAP VISITED %d MASK %ld ROOM_VISITED %d\n",
             map_visited_count(), (long)map_visited_mask(),
             map_room_visited(map_room()));
+    fprintf(f, "SMALL FAULTS AIR %d STAIR_LAMP %d DHW_PUMP %d APT_FUSE %d\n",
+            heating_apt_radiator_air(), world_stair_lamp_burnt(),
+            heating_dhw_pump_stopped(), world_apt_fuse_blown());
+    fprintf(f, "GAME CHALLENGE %d CH_PASSED %d REPORTS %d COLLEAGUE %d\n",
+            shift_challenge(), shift_challenge_passed(),
+            shift_report_count(), shift_colleague_used());
     fflush(f);
     fclose(f);
     return 1;

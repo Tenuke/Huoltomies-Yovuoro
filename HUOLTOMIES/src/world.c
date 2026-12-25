@@ -20,6 +20,11 @@
 #define OBJ_STORAGE  11
 #define OBJ_STRAINER 12
 #define OBJ_APT_LEAK 13
+#define OBJ_DHW_PUMP 14
+#define OBJ_LAMP     15
+#define OBJ_APT_FUSE 16
+
+#define LAMP_PART_COST 12   /* EUR, spare bulb from the maintenance budget */
 
 typedef struct {
     int room;
@@ -54,8 +59,14 @@ static WorldObject objects[WORLD_OBJECT_COUNT] = {
     { ROOM_ELECTRIC, 5, 2, OBJ_ELECTRIC, "SAHKOPAAKESKUS", 0 },
     { ROOM_STORAGE, 3, 2, OBJ_STORAGE, "VARASTON HYLLYT", 0 },
     { ROOM_HEAT, 16, 1, OBJ_STRAINER, "LAMMITYKSEN SIHTI", 0 },
-    { ROOM_APT4, 18, 1, OBJ_APT_LEAK, "ASUNNON PAANEVENTTIILI", 0 }
+    { ROOM_APT4, 18, 1, OBJ_APT_LEAK, "ASUNNON PAANEVENTTIILI", 0 },
+    { ROOM_HEAT, 16, 2, OBJ_DHW_PUMP, "KAYTTOVESIKIERON PUMPPU", 0 },
+    { ROOM_STAIR_B1, 16, 1, OBJ_LAMP, "PORRASHUONEEN VALAISIN", 0 },
+    { ROOM_ELECTRIC, 12, 2, OBJ_APT_FUSE, "ASUNTOJEN SULAKEKESKUS", 0 }
 };
+
+static int stair_lamp_burnt;
+static int apt_fuse_blown;
 
 static const char *inventory[WORLD_MAX_ITEMS];
 static int inventory_count = 0;
@@ -162,6 +173,11 @@ static const char *build_line(int index, int line)
                 return "PATTERI ON KYLMAA.";
             return "PATTERIVENTTIILI ON KIINNI.";
         }
+        if (apt != 0 && heating_apt_radiator_air() == apt) {
+            if (line == 0)
+                return "PATTERI ON YLHAALTA KYLMAA.";
+            return "PATTERISSA ON ILMAA. ILMAA PATTERI.";
+        }
         temp = heating_network_radiator_temp();
         if (line == 0) {
             if (temp >= 35)
@@ -248,6 +264,33 @@ static const char *build_line(int index, int line)
         }
         if (heating_apartment_leak())
             return "PAANEVENTTIILI VUOTAA.";
+        return "EI TOIMENPITEITA.";
+    case OBJ_DHW_PUMP:
+        if (line == 0) {
+            if (heating_dhw_pump_stopped())
+                return "PUMPPU SEISOO. LAMMIN VESI JAHTYY.";
+            return "KAYNNISSA. LAMMIN VESI KIERTAA.";
+        }
+        if (heating_dhw_pump_stopped())
+            return "KAYNNISTA PUMPPU.";
+        return "EI TOIMENPITEITA.";
+    case OBJ_LAMP:
+        if (line == 0) {
+            if (stair_lamp_burnt)
+                return "VALAISIN ON PIMEA. LAMPPU ON PALANUT.";
+            return "VALAISIN PALAA.";
+        }
+        if (stair_lamp_burnt)
+            return "VAIHDA LAMPPU. VARAOSA 12 EUR.";
+        return "EI TOIMENPITEITA.";
+    case OBJ_APT_FUSE:
+        if (line == 0) {
+            if (apt_fuse_blown)
+                return "ASUNNON 9 SULAKE ON PALANUT.";
+            return "SULAKKEET OVAT EHJAT.";
+        }
+        if (apt_fuse_blown)
+            return "PALAUTA SULAKE.";
         return "EI TOIMENPITEITA.";
     default:
         return "";
@@ -375,6 +418,10 @@ const char *world_object_action_label(int index)
             heating_apt_valve_closed() ==
                 apartment_of_room(objects[index].room))
             return "AVAA PATTERIVENTTIILI";
+        if (apartment_of_room(objects[index].room) != 0 &&
+            heating_apt_radiator_air() ==
+                apartment_of_room(objects[index].room))
+            return "ILMAA PATTERI";
         return 0;
     }
     if (objects[index].kind == OBJ_PUMP && !heating_pump_running())
@@ -396,6 +443,12 @@ const char *world_object_action_label(int index)
         return "PUHDISTA SIHTI";
     if (objects[index].kind == OBJ_APT_LEAK && heating_apartment_leak())
         return "SULJE PAANEVENTTIILI";
+    if (objects[index].kind == OBJ_DHW_PUMP && heating_dhw_pump_stopped())
+        return "KAYNNISTA KAYTTOVESIPUMPPU";
+    if (objects[index].kind == OBJ_LAMP && stair_lamp_burnt)
+        return "VAIHDA LAMPPU";
+    if (objects[index].kind == OBJ_APT_FUSE && apt_fuse_blown)
+        return "PALAUTA SULAKE";
     return 0;
 }
 
@@ -429,6 +482,11 @@ const char *world_do_action(int index)
             heating_set_apt_valve_closed(0);
             shift_advance_minutes(5);
             action_result = "VENTTIILI AVATTU. PATTERI ALKAA LAMMETA.";
+        } else if (apartment_of_room(objects[index].room) != 0 &&
+                   heating_bleed_radiator(
+                       apartment_of_room(objects[index].room))) {
+            shift_advance_minutes(4);
+            action_result = "PATTERI ILMATTU. PATTERI LAMPENEE.";
         }
     } else if (objects[index].kind == OBJ_IV) {
         if (iv_fuse_blown()) {
@@ -463,6 +521,27 @@ const char *world_do_action(int index)
         if (heating_close_apartment_valve()) {
             shift_advance_minutes(5);
             action_result = "PAANEVENTTIILI SULJETTU. VUOTO LAKKASI.";
+        }
+    } else if (objects[index].kind == OBJ_DHW_PUMP) {
+        if (heating_restart_dhw_pump()) {
+            shift_advance_minutes(5);
+            action_result = "KAYTTOVESIKIERON PUMPPU KAYNNISTYI.";
+        }
+    } else if (objects[index].kind == OBJ_LAMP) {
+        if (stair_lamp_burnt) {
+            if (shift_spend_fee(LAMP_PART_COST)) {
+                stair_lamp_burnt = 0;
+                shift_advance_minutes(5);
+                action_result = "LAMPPU VAIHDETTU. VALO SYTTYI.";
+            } else {
+                action_result = "BUDJETTI EI RIITA VARAOSAAN.";
+            }
+        }
+    } else if (objects[index].kind == OBJ_APT_FUSE) {
+        if (apt_fuse_blown) {
+            apt_fuse_blown = 0;
+            shift_advance_minutes(5);
+            action_result = "SULAKE PALAUTETTU. SAHKOT TOIMIVAT.";
         }
     }
     return action_result;
@@ -527,6 +606,26 @@ const char *world_measure_pipes(void)
     return pipe_result;
 }
 
+int world_stair_lamp_burnt(void)
+{
+    return stair_lamp_burnt;
+}
+
+void world_set_stair_lamp_burnt(int on)
+{
+    stair_lamp_burnt = on ? 1 : 0;
+}
+
+int world_apt_fuse_blown(void)
+{
+    return apt_fuse_blown;
+}
+
+void world_set_apt_fuse_blown(int on)
+{
+    apt_fuse_blown = on ? 1 : 0;
+}
+
 void world_reset(void)
 {
     int i;
@@ -534,6 +633,8 @@ void world_reset(void)
     for (i = 0; i < WORLD_OBJECT_COUNT; ++i)
         objects[i].used = 0;
     inventory_count = 0;
+    stair_lamp_burnt = 0;
+    apt_fuse_blown = 0;
     action_result = "";
     measure_result[0] = 0;
     pipe_result[0] = 0;
@@ -553,6 +654,8 @@ void world_get_state(WorldState *state)
     state->has_thermometer = world_has_thermometer();
     state->has_camera = world_has_camera();
     state->has_multimeter = world_has_multimeter();
+    state->stair_lamp_burnt = stair_lamp_burnt;
+    state->apt_fuse_blown = apt_fuse_blown;
 }
 
 int world_set_state(const WorldState *state)
@@ -564,7 +667,9 @@ int world_set_state(const WorldState *state)
     if ((state->cart_used != 0 && state->cart_used != 1) ||
         (state->has_thermometer != 0 && state->has_thermometer != 1) ||
         (state->has_camera != 0 && state->has_camera != 1) ||
-        (state->has_multimeter != 0 && state->has_multimeter != 1))
+        (state->has_multimeter != 0 && state->has_multimeter != 1) ||
+        (state->stair_lamp_burnt != 0 && state->stair_lamp_burnt != 1) ||
+        (state->apt_fuse_blown != 0 && state->apt_fuse_blown != 1))
         return 0;
     for (i = 0; i < WORLD_OBJECT_COUNT; ++i)
         objects[i].used = 0;
@@ -578,6 +683,8 @@ int world_set_state(const WorldState *state)
         add_item("LAMPOKAMERA");
     if (state->has_multimeter)
         add_item("YLEISMITTARI");
+    stair_lamp_burnt = state->stair_lamp_burnt ? 1 : 0;
+    apt_fuse_blown = state->apt_fuse_blown ? 1 : 0;
     action_result = "";
     measure_result[0] = 0;
     pipe_result[0] = 0;

@@ -85,6 +85,23 @@ int heating_apartment_radiator_temp(int apt);
    until the player closes it. */
 int heating_apartment_leak(void);
 
+/* Radiator air lock (0.23.0): value is the apartment number (1-12)
+   whose radiator has air, or 0. The radiator is cold on top and warm
+   below until the player bleeds it. */
+int heating_apt_radiator_air(void);
+void heating_set_apt_radiator_air(int apt);
+int heating_bleed_radiator(int apt);     /* 1 if air was let out */
+
+/* Domestic hot water circulation pump (0.23.0): when stopped the hot
+   water cools in the pipes and residents wait for warm water. */
+int heating_dhw_pump_stopped(void);
+void heating_set_dhw_pump_stopped(int on);
+int heating_restart_dhw_pump(void);      /* 1 if it was stopped */
+
+/* 1 if any fault or warning on the heating side is active. Used for
+   the alarm light of the automation panel (0.23.0). */
+int heating_has_alarm(void);
+
 /* Domestic hot water temperature sensor fault (automation sensor
    layer). Modes: 0 = ok, 1 = shows target 58 C (real water 22 C),
    2 = shows 22 C (real water 75 C), 3 = shows 45 C (real water
@@ -182,6 +199,8 @@ typedef struct {
     int strainer_clogged;
     int apt_valve_closed;
     int apartment_leak;
+    int apt_radiator_air;
+    int dhw_pump_stopped;
 } HeatingState;
 
 void heating_get_state(HeatingState *state);

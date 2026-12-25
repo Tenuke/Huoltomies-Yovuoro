@@ -476,6 +476,12 @@ ja testejä.
 
 ## 6. Uudet kehitysideat 0.22.0:n pohjalta (arvio 2026-12-24)
 
+> Toteutettu 0.23.0:ssa (2026-12-24): kohdat 1–6 ja 8:n ei-ääniosat
+> (käyttöehdot, README, ZIP, DOSBox-X-ohjeet, tagi ja viimeinen
+> testikierros). Kohdan 7 toinen talo ja äänien viilaus jäivät
+> myöhemmäksi; kohdan 4 verkon paineen itse nosto jätettiin pois,
+> koska se muuttaisi 0.6.0:n päätöstä.
+
 Tila: ehdotus, ei päätöksiä. Käyttäjä pyysi ideoita 2026-12-24 eikä
 vielä toteutusta; mitään koodia ei muutettu.
 
@@ -808,3 +814,13 @@ ennalta määrätty ja reilu.
   apuun (delegointi), päivystyshaasteet, toinen talo tai kausi 2
   sekä äänet ja 1.0-valmistelu. Ehdotuksia, ei päätöksiä; mitään
   koodia ei muutettu.
+- 2026-12-24: Käyttäjä valitsi "Toteuta kaikki". Osion 6 kohdat 1–6
+  ja 8:n ei-ääniosat toteutettiin versiona 0.23.0: aamun palaute ja
+  paivakirja (J), yoraportit ja tilastot HUOLTO-STATS 3, visuaaliset
+  vihjeet, arjen pienet huoltotyot (vikatyypit 31-35 ja yo 7),
+  tyokaveri apuun (A), paivystyshaasteet (KOYHA YO, PUHDAS POYTA,
+  KOKO KAMPANJA), kayttoehdot, README, ZIP, DOSBox-X-ohjeet ja tagi
+  v0.23.0. Toinen talo (kohta 7), verkon paineen itse nosto ja
+  aanien viilaus jaivat pois. Testattu: 0 varoitusta, TEST OK
+  (TEST v23=1), SHOTS OK (87 kuvaa), SMOKE 25/25 ja LOAD 11/11
+  RESULT OK. Ks. README.TXT ja VERSIOHISTORIA.TXT.

@@ -1,0 +1,41 @@
+HUOLTOMIES - YOVUORO
+Kayttoehdot
+===========
+
+1. Viihdekaytto
+Peli on tarkoitettu ainoastaan viihdekayttoon. Se ei ole opetus-,
+koulutus- eika tyonohjausohjelma. Pelin sisaltoa (viat, mittarit,
+ohjeet, korjaukset, hinnat ja toimintatavat) ei saa kayttaa ohjeena
+kiinteistotekniikan, sahko-, LVI- tai turvallisuustoissa eika
+oikeiden laitteiden huoltamiseen. Oikeat sahko- ja LVI-tyot tehdaan
+aina ammattilaisten ja voimassa olevien maaraysten mukaan.
+
+2. Ei takuuta
+Peli tarjotaan sellaisenaan ("as is") ilman mitaan takuuta. Tekija ei
+vastaa siita, etta peli toimii jokaisessa ymparistossa tai etta
+siina ei ole virheita. Pelaaja kayttaa pelia omalla vastuullaan.
+
+3. Vastuun rajaus
+Tekija ei vastaa mistaan valittomasta eika valillisesta vahingosta
+(esimerkiksi tietojen menetys, laitteiston tai ohjelmiston vaurio,
+liiketoiminnan keskeytys tai muu taloudellinen menetys), joka johtuu
+pelin kaytosta, asentamisesta tai siita etta pelia ei voida kayttaa.
+Talla rajauksella ei rajoiteta vastuuta, jota lain mukaan ei saa
+rajoittaa.
+
+4. Lisenssi
+Pelin lahdekoodi ja ohjelma ovat MIT-lisenssin alaisia (ks. tiedosto
+LICENSE). Pelin tekstit, kuvat, aani ja muu sisalto ovat tekijan
+tekijanoikeuden alaisia, ja ne kuuluvat saman lisenssin piiriin
+soveltuvin osin. Lisenssi sallii kayton, muokkaamisen ja jakamisen
+lisenssin ehtojen mukaisesti.
+
+5. Kolmannen osapuolen ohjelmat
+Peli on tarkoitettu ajettavaksi DOS-ymparistossa, kuten DOSBoxissa
+tai DOSBox-X:ssa. Nama ohjelmat eivat kuulu peliin eivatka taman
+kayttoehtojen piiriin; niilla on omat lisenssinsa ja kayttoehtonsa.
+
+6. Muutokset
+Naita kayttoehtoja voidaan muuttaa pelin uusien versioiden mukana.
+Kullakin versiolla on voimassa se kayttoehtoteksti, joka on pakattu
+sen mukana.
