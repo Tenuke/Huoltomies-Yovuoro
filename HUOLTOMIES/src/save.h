@@ -12,7 +12,7 @@
    air lock and the domestic hot water pump (HEAT 19 fields) and the
    stairwell lamp and apartment fuse (WORLD 6 fields). Version 6
    (0.23.0) adds the colleague on call (COLLEAGUE/COL lines).
-   Versions 1-4 are still read. */
+   Versions 1-5 are still read. */
 
 #define SAVE_SLOTS   3
 #define SAVE_VERSION 6

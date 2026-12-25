@@ -443,8 +443,8 @@ static const int defect_room[SHIFT_DEF_COUNT] = {
     ROOM_KELLARI                      /* 35 cellar lamp complaint */
 };
 
-/* Fault type in each task slot on nights 1-6. Nights 1-3 use six slots
-   (slot 6 is empty, -1); nights 4-6 use all seven slots. Night 6
+/* Fault type in each task slot on nights 1-7. Nights 1-3 use six slots
+   (slot 6 is empty, -1); nights 4-7 use all seven slots. Night 6
    (0.22.0) gathers the sensor and wiring faults: return sensor wiring,
    IV pressure difference sensor, masked low pressure, closed radiator
    valve, stopped pump, clogged strainer and a neighbour's report. */

@@ -40,6 +40,33 @@ static int file_has(const char *path, const char *needle)
     return strstr(v23_fbuf, needle) != 0;
 }
 
+/* Copy a v6 save as a v5 file: no COLLEAGUE or COL lines. */
+static int write_v5(const char *src, const char *dst)
+{
+    FILE *in, *out;
+    char line[256];
+
+    in = fopen(src, "rb");
+    if (in == 0)
+        return 0;
+    out = fopen(dst, "wb");
+    if (out == 0) {
+        fclose(in);
+        return 0;
+    }
+    while (fgets(line, sizeof(line), in) != 0) {
+        if (strncmp(line, "COLLEAGUE", 9) == 0 ||
+            strncmp(line, "COL ", 4) == 0)
+            continue;
+        if (strncmp(line, "HUOLTO-SAVE 6", 13) == 0)
+            line[12] = '5';
+        fputs(line, out);
+    }
+    fclose(in);
+    fclose(out);
+    return 1;
+}
+
 static int state_equal(const ShiftState *a, const ShiftState *b)
 {
     int i;
@@ -793,6 +820,24 @@ static void check_save_v6(void)
     CHECK(ok == 1 && shift_night() == 6);
     CHECK(shift_colleague_used() == 0);
     CHECK(shift_colleague_state(2) == SHIFT_COL_NONE);
+
+    /* First 0.23.0 draft format (HUOLTO-SAVE 5): no COLLEAGUE lines. */
+    CHECK(write_v5("H23.TST", "H23V5.TST") == 1);
+    CHECK(file_has("H23V5.TST", "HUOLTO-SAVE 5"));
+    CHECK(!file_has("H23V5.TST", "COLLEAGUE"));
+    fresh(1, SHIFT_DIFF_CALM, SHIFT_CH_POOR, 0);
+    save_set_file("H23V5.TST");
+    CHECK(save_load() == 1);
+    CHECK(shift_night() == 5);
+    CHECK(shift_challenge() == SHIFT_CH_NONE);
+    CHECK(shift_report_count() == 1);
+    CHECK(shift_handled_total() == 1 && shift_spent_total() == 410);
+    CHECK(shift_colleague_used() == 0);
+    CHECK(shift_colleague_state(2) == SHIFT_COL_NONE);
+    CHECK(shift_pending_col_event() == -1);
+    remove("H23V5.TST");
+    remove("H23V5.BAK");
+    save_set_file("H23.TST");
     save_clear();
     remove("H23.TST");
     remove("H23.BAK");

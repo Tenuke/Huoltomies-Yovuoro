@@ -57,7 +57,7 @@ PROJEKTI.md.
 - Työkaveri: `SHIFT_COL_FEE` 90 €, `SHIFT_COL_ARRIVE` 50 min, työ
   5 min (sihti ja IV:n letku 10 min), raja 2/1/1 (rauhallinen /
   tavallinen / kiireellinen). Kelpaavat viat: 0, 10, 18, 19, 21,
-  23–27, 31–35. Soitto A:lla tehtävälistassa tai huoltokirjassa.
+  23–27, 31–35. Soitto A:lla huoltokirjassa (T tilaa ammattilaisen).
   Funktiot `shift_colleague_*`, `shift_pending_col_event`,
   `shift_ack_col_event`.
 - Päivystyshaasteet: `SHIFT_CH_POOR` KOYHA YO (yö 4, 400 €, 6/7),
@@ -83,10 +83,12 @@ PROJEKTI.md.
   asukkaat, talon kunto, haasteen tulos).
 - Main.c: `GAME_VERSION` 0.23.0; HUD `J = PAIVAKIRJA`; visuaaliset
   vihjeet (`hint_frame`, `draw_hints`, `animate_hints`: pimeä
-  lamppu, huurtuva patteri, seisova pumppu, palanut sulake,
-  automaation paneelin hälytysvalo); Esc-valikko 7 riviä; aloitus-
+  porrasvalo, lammikot, pysähtynyt IV-puhallin, tumma IV-suodatin,
+  automaation paneelin ja sähkökeskuksen merkkivalot); Esc-valikko
+  7 riviä; aloitus-
   valikko 7/6 riviä (HAASTEET koodi 3); haastavalikko; J ja A.
-- Testit: `src/test23.c` (`run_test_v23`, rivi `TEST v23=1`).
+- Testit: `src/test23.c` (`run_test_v23`, rivi `TEST v23=1`; mukana
+  myös v5-tallennuksen luku ilman COLLEAGUE-rivejä).
   Aiemmat viat ja säännöt ennallaan: ei satunnaislukuja vioissa
   (vain ilmoitusaikojen siemen), 0.6.0:n päätös verkon paineesta
   pysyy (pelaaja ei nosta painetta itse), seuraukset vain

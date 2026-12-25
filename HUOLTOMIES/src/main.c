@@ -6441,8 +6441,8 @@ static void run_shots(void)
     video_save_raw("SHOT81.RAW");
 
     /* 0.22.0: floor map, return sensor wiring fault, masked low
-       pressure, faulty IV pressure sensor, night 6 task list and
-       night 6 summary. */
+       pressure and faulty IV pressure sensor. SHOT86-87 now show
+       the night 7 task list and summary (SHIFT_NIGHTS). */
     shift_set_start_night(5);
     shift_set_seed(0);
     shift_init();
@@ -6497,7 +6497,7 @@ static void run_shots(void)
     draw_tasks_panel();
     video_save_raw("SHOT86.RAW");
 
-    /* Night 6 summary: all seven tasks handled. */
+    /* Night 7 summary: all seven tasks handled. */
     shift_log_task(0, 1);
     shift_log_task(1, 1);
     shift_log_task(2, 1);

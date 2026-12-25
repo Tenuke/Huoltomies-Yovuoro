@@ -391,8 +391,8 @@ vahvistusta:
 ## Työkaveri apuun (toteutettu 0.23.0:ssa)
 
 Käyttäjä valitsi 2026-12-24 kaikki osion 6 ideat. Päivystävä
-työkaveri toteutettiin: pelaaja soittaa työkaverille tehtävälistasta
-tai huoltokirjasta (A). Puhelu maksaa 90 € huoltobudjetista,
+työkaveri toteutettiin: pelaaja soittaa työkaverille huoltokirjasta
+(A). Puhelu maksaa 90 € huoltobudjetista,
 työkaveri saapuu 50 min kuluttua ja hoitaa vain yksinkertaisia itse
 korjattavia tehtäviä ja aiheettomia tarkistuksia (ei sähkö- eikä
 automaatiovikoja). Yössä hän ehtii hoitaa rauhallisella 2,
@@ -818,8 +818,9 @@ sovelluksen sulkemista ja uudelleenkäynnistystä ei voi testata
   46 tehtävää), työkaveri apuun (A, 90 €, saapuu 50 min, rajattu
   tehtävävalikoima), päivystyshaasteet (KOYHA YÖ, PUHDAS PÖYTÄ, KOKO
   KAMPANJA), aamun palaute, yöraportit ja päiväkirja (J), visuaaliset
-  vihjeet (pimeä lamppu, huurtuva patteri, seisova pumppu, palanut
-  sulake, automaation hälytysvalo), tallennus HUOLTO-SAVE 6 (lukee
+  vihjeet (pimeä porrasvalo, lammikot, tukkeutunut IV-suodatin,
+  pysähtynyt IV-puhallin, automaation ja sähkökeskuksen merkkivalot),
+  tallennus HUOLTO-SAVE 6 (lukee
   v1–v6), tilastot HUOLTO-STATS 3, uusi testitiedosto test23.c,
   käyttöehdot KAYTTOEHDOT.TXT, päivitetty README ja DOSBox-X-ohjeet,
   ZIP-paketti sekä tagi v0.23.0. Toinen talo (osio 6 kohta 7),

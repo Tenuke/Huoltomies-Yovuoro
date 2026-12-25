@@ -28,8 +28,8 @@ Yo 7:n mallipohja on 31 32 33 34 35 0 23. Yoilla 1-6 on edelleen
 6, 6, 6, 7, 7 ja 7 tehtavaa.
 
 Muut uudet asiat:
-- Tyokaveri apuun: tehtavalistassa ja huoltokirjassa A soittaa
-  tyokaverille (puhelu 90 EUR budjetista). Han hoitaa vain
+- Tyokaveri apuun: huoltokirjassa A soittaa tyokaverille (puhelu
+  90 EUR budjetista). Han hoitaa vain
   yksinkertaisia itse korjattavia tehtavia (ei sahko- eika
   automaatiovikoja), saapuu 50 min kuluttua ja ehtii yossa
   rauhallisella 2, tavallisella ja kiireisella 1 tehtavan.
@@ -42,10 +42,12 @@ Muut uudet asiat:
   kommentit (2-4 kpl) ja sanalliset arviot (asukkaat, talon kunto).
   J avaa paivakirjan myos kesken pelin; loppuyhteenvedossa on koko
   kampanjan paivakirja ja haasteen tulos ONNISTUI / EI ONNISTUNUT.
-- Elavammat visuaaliset vihjeet: pimea porrasvalo, huurtunut
-  patteri (ilmalukko), seisova kayttovesipumppu ja palanut sulake
-  nayttavat tilansa peliruudussa, ja automaation paneelin
-  halytysvalo palaa, kun lammityspuolella on vika.
+- Elavammat visuaaliset vihjeet: pimea porrasvalo, lammikot
+  vuotavien patteriventtiilien alla (asunto 12 ja asunnon 4
+  paaventtiili), tukkeutunut IV-suodatin ja pysahtynyt IV-puhallin
+  konehuoneessa seka automaation paneelin ja sahkoppakeskuksen
+  merkkivalot nayttavat tilansa peliruudussa. Automaation paneelin
+  halytysvalo palaa, kun lammityspuolella on vika tai varoitus.
 - Tallennusmuoto on HUOLTO-SAVE 6 (uudet rivit CHALLENGE, NREPORTS/
   NREPORT ja COLLEAGUE/COL, HEAT 19 kenttaa ja WORLD 6 kenttaa).
   Vanhat tallennukset (v1-v5) luetaan edelleen.
@@ -180,8 +182,7 @@ P              : karttanakyma (kaydyt huoneet, oma sijainti, portaat
                  ja avoimet tehtavat; sulje P, Enter tai Esc)
 I              : inventaario
 K              : huoltokirja (tehtavan valinta ja kirjaus;
-                 tehtavalistassa T = tilaa ammattilainen ja
-                 A = soita tyokaverille)
+                 T = tilaa ammattilainen ja A = soita tyokaverille)
 J              : paivakirja (kampanjan paivakirja ja palaute;
                  sulje Enter tai Esc)
 H              : ohjeruutu (sulje Enter tai Esc)
@@ -311,7 +312,7 @@ pintalampotilan todellisesta tilasta. Tulos naytetaan alareunassa
 "L = MITTAA KOSKETUSMITTARILLA" nakyy, kun lampomittari on mukana.
 
 Vikailmoituksia tulee tehtavalistalle (M) kuusi yoilla 1-3 ja
-seitseman yoilla 4 ja 5. Ilmoituksessa ja tehtavalistassa nakyy
+seitseman yoilla 4-7. Ilmoituksessa ja tehtavalistassa nakyy
 myos ilmoittajan saevy: HYSTERINEN, VALINPITAMATON, TEKNINEN,
 IKAANTYNYT, JARJESTELMA (etavalvonta), ASUKAS ITSE tai NAAPURI.
 
@@ -485,19 +486,21 @@ Vuoron alussa on kuusi vikaa:
 Usean yon kampanja
 ------------------
 
-Peli kestaa kuusi yota (YO 1/6 - 6/6). Yot 1-3 on kuvattu tassa
+Peli kestaa seitseman yota (YO 1/7 - 7/7). Yot 1-3 on kuvattu tassa
 osiossa, yo 4 kohdassa Yo 4 ja uudet viat, yo 5 kohdassa Yo 5 ja
-uudet viat ja yo 6 kohdassa Yo 6 ja anturiviat, vaihe 3. Yo alkaa
-klo 22:00 ja paattyy klo 06:00. Jokainen yo tuo 1000 EUR lisaa
-huoltobudjettia (vaikeustasosta riippuen 900-1200 EUR); kayttamatta
-jaanyt raha siirtyy seuraavalle yolle. Kun yo paattyy, yhteenveto
-nayttaa yon tehtavat, huomiot ja arvion. Yoilla 1-5 Enter aloittaa
-seuraavan yon (peli tallentaa sen automaattisesti) ja Esc lopettaa
-pelin tallennus jaa voimaan. Yo 6:n yhteenvedon Enter avaa
-loppuyhteenvedon URAN YHTEENVETO (YOT PALVELTU, hoidetut tehtavat,
-kaytetty raha, jaljella oleva budjetti ja arvio); sen Enter
+uudet viat, yo 6 kohdassa Yo 6 ja anturiviat, vaihe 3 ja yo 7
+kohdassa Yo 7 ja uudet huoltotyot. Yo alkaa klo 22:00 ja paattyy klo
+06:00. Jokainen yo tuo 1000 EUR lisaa huoltobudjettia
+(vaikeustasosta riippuen 900-1200 EUR); kayttamatta jaanyt raha
+siirtyy seuraavalle yolle. Kun yo paattyy, yhteenveto nayttaa yon
+tehtavat, aamun kuulumiset, huomiot, arviot ja arvosanan. Yoilla
+1-6 Enter aloittaa seuraavan yon (peli tallentaa sen automaattisesti)
+ja Esc lopettaa pelin tallennus jaa voimaan. Yo 7:n yhteenvedon Enter
+avaa loppuyhteenvedon URAN YHTEENVETO (yot palveltu, hoidetut
+tehtavat, paras yo, kulut, jaljella oleva budjetti, kampanjan
+paivakirja, arviot ja haasteessa haasteen tulos); sen Enter
 paivittaa tilastot (HUOLTO.REC), poistaa tallennuksen ja lopettaa
-pelin. Esc yo 6:n yhteenvedosta jattaa tallennuksen, joten yo 6:n
+pelin. Esc yo 7:n yhteenvedosta jattaa tallennuksen, joten yo 7:n
 voi pelata uudelleen.
 
 Seuraavalle yolle siirtyvat keskeneraiset tehtavat (AVOIN,
@@ -671,8 +674,8 @@ Seitsemas yo (YO 7/7) on kampanjan viimeinen yo. Sen mallipohja on
 Tyokaveri, paivystyshaasteet, palaute ja paivakirja (0.23.0)
 -----------------------------------------------------------
 
-- Tyokaveri apuun: tehtavalistassa ja huoltokirjassa A soittaa
-  paivystavalle tyokaverille. Puhelu maksaa 90 EUR huoltobudjetista,
+- Tyokaveri apuun: huoltokirjassa A soittaa paivystavalle
+  tyokaverille. Puhelu maksaa 90 EUR huoltobudjetista,
   tyokaveri saapuu 50 min kuluttua ja hoitaa tehtavan 5 minuutissa
   (sihti ja IV:n anturin letku 10 min). Han hoitaa vain
   yksinkertaisia itse korjattavia tehtavia ja aiheettomia
@@ -696,15 +699,18 @@ Tyokaveri, paivystyshaasteet, palaute ja paivakirja (0.23.0)
   J avaa paivakirjan, jossa on yhteenveto menneista oista ja
   loppuyhteenvedossa koko kampanjan paivakirja seka haasteen tulos
   ONNISTUI / EI ONNISTUNUT.
-- Visuaaliset vihjeet: pimea porrasvalo, huurtunut patteri
-  (ilmalukko), seisova kayttovesipumppu ja palanut sulake nayttavat
-  tilansa peliruudussa. Automaation paneelin halytysvalo palaa, kun
+- Visuaaliset vihjeet: porrashuoneen pimea lamppu, lammikot vuotavan
+  patteriventtiilin alla (asunto 12) ja asunnon 4 paaventtiilin luona,
+  ilmanvaihtokoneen puhallin pyorii tai pysahtyy ja suodatin tummuu
+  konehuoneessa seka rakennusautomaation paneelin ja sahkoppakeskuksen
+  merkkivalot. Automaation paneelin halytysvalo palaa, kun
   lammityspuolella on vika tai varoitus.
 
 Yo 6 ja anturiviat, vaihe 3 (0.22.0)
 ------------------------------------
 
-Kuudes yo (YO 6/6) on kampanjan viimeinen yo. Sen mallipohja on
+Yo 6 (0.22.0) toi anturiviat, niiden johdinviat ja uudet huoltotyot.
+Sen mallipohja on
 28 29 30 0 10 23 27 ja ilmoitusajat (siemen 0) ovat 40, 80, 100,
 0, 45, 40 ja 120 min yon alusta. Uudet vikatyypit:
 
@@ -1141,7 +1147,8 @@ aiheeton kellarivaloilmoitus), tyokaverin soitot, rajat ja palkkiot,
 paivystyshaasteet (KOYHA YO, PUHDAS POYTA, KOKO KAMPANJA seka
 niiden onnistuminen ja epaonnistuminen), aamun palautteen ja
 yoraportit, paivakirjan tekstit, tallennuksen v6-kierroksen
-(haaste, yoraportit, tyokaverin soitot), tilastotiedoston
+(haaste, yoraportit, tyokaverin soitot) ja v5-tallennuksen
+lukemisen (ei COLLEAGUE- eika COL-riveja), tilastotiedoston
 HUOLTO-STATS 3:n haastetiedot seka lammityksen ja talon uudet
 tilat.
 
@@ -1213,13 +1220,13 @@ IV-koneen palanut sulake (SHOT74), IV-koneen rikki kontaktori
 oma suljettu patteriventtiili asunnossa 6 (SHOT78), pakkanen -18 C
 ja menoveden tavoite 52 C (SHOT79), tilastoruutu historiolla
 (SHOT80) ja yo 5:n yhteenveto hoitamattomien vakavien vikojen
-seurauksineen (SHOT81). Kuvat 82-87 (0.22.0): karttanakyma
+seurauksineen (SHOT81). Kuvat 82-85 (0.22.0): karttanakyma
 kaydyilla huoneilla ja avoimilla tehtavilla (SHOT82), mittarinakyma
 paluuveden anturin johdinvian aikana (SHOT83: automaatio PALUUVESI
 0 C ja TAVOITE 80 C), mittarinakyma paineanturin piilottamalla
 matalalla paineella (SHOT84: automaatio PAINE 1.4 bar ilman
 halytysta, mittari 0.7 bar), IV:n viallinen paine-eroanturi
 (SHOT85: KONE KAYNNISSA. AUTOMAATIO HALYTTAA. ja yleismittarin
-ilmoitus PAINE-EROANTURI VIALLINEN.), yo 6:n tehtavalista
-(SHOT86) ja yo 6:n yhteenveto kaikilla seitsemalla tehtavalla
-(SHOT87).
+ilmoitus PAINE-EROANTURI VIALLINEN.) (SHOT85). Kuvat 86-87
+(0.23.0): yo 7:n tehtavalista uusine vikoineen (SHOT86) ja yo 7:n
+yhteenveto kaikilla seitsemalla tehtavalla (SHOT87).

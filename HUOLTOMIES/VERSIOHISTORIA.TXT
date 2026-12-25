@@ -66,13 +66,15 @@ paivakirja ja elavammat visuaaliset vihjeet.
   huomiot, arviot ja arvosana) ja loppuyhteenveto (paivakirja,
   asukkaat, talon kunto ja haasteen tulos).
 - main.c: GAME_VERSION 0.23.0; HUD J = PAIVAKIRJA; visuaaliset
-  vihjeet (pimea lamppu, huurtuva patteri, seisova pumppu, palanut
-  sulake ja automaation paneelin halytysvalo); Esc-valikko 7 rivina
+  vihjeet (pimea porrasvalo, lammikot, tukkeutunut IV-suodatin,
+  pysahtynyt IV-puhallin seka automaation paneelin ja
+  sahkoppakeskuksen merkkivalot); Esc-valikko 7 rivina
   (PAIVAKIRJA); aloitusvalikon HAASTEET ja haastavalikko; tallennus
   v6; tilastot v3; J- ja A-nappaimet; testit.
 - save.c/save.h: HUOLTO-SAVE 6 (CHALLENGE, NREPORTS/NREPORT,
   COLLEAGUE ja 7 COL-rivia, HEAT 19 kenttaa ja WORLD 6 kenttaa);
-  lukee v1-v6. SaveSlotInfo.challenge.
+  lukee v1-v6 (v6-kierros, v5-tallennus ilman COLLEAGUE-riveja ja
+  vanhemmat). SaveSlotInfo.challenge.
 - stats.c/stats.h: HUOLTO-STATS 3 (vaikeustaso, yojen maara,
   paivamaara ja haastekoodi CAMPAIGN-rivilla), lukee v1-v3;
   stats_record uusilla parametreilla, stats_set_date ja
